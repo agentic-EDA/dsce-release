@@ -1,0 +1,67 @@
+schema_version: 2
+status: APPROVED
+source: FM-Agent functional/cycle specs plus source review
+design_freeze: Chronon implementation baseline
+verification:
+  status: NOT_RUN
+legacy_hardware_contract_used: false
+systemc_used: false
+memories:
+- name: origLine
+  owner: pixel_frontend
+  read_latency: 1
+  conflict_rule: one explicit 1R1W port; same-address read/write is rejected unless
+    separately specified
+  organization: 4 banks x 4111 x 17-bit per core
+  capacity_bits_per_core: 279548
+- name: currLine/prevLine
+  owner: line_store
+  read_latency: 1
+  conflict_rule: one explicit 1R1W port; same-address read/write is rejected unless
+    separately specified
+  organization: currLine 4 banks plus prevLine 5 banks, 4111x17-bit each per core
+  capacity_bits_per_core: 628983
+- name: prevLinePred
+  owner: block_prediction
+  read_latency: 1
+  conflict_rule: one explicit 1R1W port; same-address read/write is rejected unless
+    separately specified
+  organization: 1366x4-bit per core
+  capacity_bits_per_core: 5464
+- name: ich_history
+  owner: ich
+  logical_entries_per_component: 32
+  read_latency: 1
+  conflict_rule: one explicit 1R1W port; same-address read/write is rejected unless
+    separately specified
+  organization: 4x32x17-bit plus 32 valid bits per core
+  capacity_bits_per_core: 2208
+- name: encBalanceFifo/seSizeFifo/shifter
+  owner: substream_mux
+  read_latency: 1
+  conflict_rule: one explicit 1R1W port; same-address read/write is rejected unless
+    separately specified
+  organization: per SSP; formulas from InitializeDSCState and fifo_init
+  capacity_formula:
+    max_se_size: 4*bits_per_component+4
+    shifter_bits: 8*floor((mux_word_size+max_se_size+7)/8)
+    enc_balance_bits: 8*floor(((mux_word_size+max_se_size-1)*max_se_size+7)/8)
+    se_size_fifo_bits: 8*floor((8*(mux_word_size+max_se_size-1)+7)/8)
+  max_16bpc_shifter_bits: 136
+  max_16bpc_enc_balance_bits: 8912
+  max_16bpc_se_size_fifo_bits: 1048
+- name: pps_store
+  owner: config
+  capacity_bytes: 128
+  read_latency: 1
+  conflict_rule: one explicit 1R1W port; same-address read/write is rejected unless
+    separately specified
+- name: slice/chunk buffers
+  owner: slice_output
+  read_latency: 1
+  conflict_rule: one explicit 1R1W port; same-address read/write is rejected unless
+    separately specified
+max_slice_width: 4096
+native_width_rule: native420/native422 use slice_width/2 internally
+capacity_note: capacities are parameterized contract values, not measured mapped RAM
+  macros

@@ -1,0 +1,34 @@
+{
+  "schema_version": 1,
+  "name": "dsce-v2-g0-rgb444-8bpc",
+  "status": "LIMITED",
+  "scope_note": "G0/G1 初始合法域；不是对 DSC 全格式覆盖的声明。",
+  "fields": {
+    "width": {"kind": "choice", "values": [32, 64, 96]},
+    "height": {"kind": "choice", "values": [32, 64]},
+    "slice_width": {"kind": "choice", "values": [32]},
+    "slice_height": {"kind": "choice", "values": [32]},
+    "bpc": {"kind": "choice", "values": [8]},
+    "bpp": {"kind": "choice", "values": [8]},
+    "dsc_version_minor": {"kind": "choice", "values": [2]},
+    "pixel_format": {"kind": "choice", "values": ["RGB444"]},
+    "vbr": {"kind": "choice", "values": [0, 1]},
+    "block_pred": {"kind": "choice", "values": [0, 1]},
+    "pattern": {"kind": "choice", "values": ["flat", "ramp", "random", "checker"]}
+  },
+  "constraints": [
+    "width % slice_width == 0",
+    "height % slice_height == 0",
+    "slice_width % 3 != 1",
+    "pixel_format == RGB444 implies USE_YUV_INPUT=0 and all chroma modes disabled",
+    "bpc == 8 and bpp == 8 select the frozen rc_8bpc_8bpp.cfg input"
+  ],
+  "excluded_until_explicitly_verified": [
+    "DSC 1.1",
+    "YCbCr and native/simple 4:2:0 or 4:2:2",
+    "10/12/14/16 bpc and other bpp rates",
+    "non-32-pixel slice geometries",
+    "automatic RC parameter generation"
+  ],
+  "observables": ["dsc", "decoder_yuv", "encoder_reconstruction", "pps", "slice", "chunk", "post_mux_bits"]
+}

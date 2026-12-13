@@ -1,0 +1,49 @@
+schema_version: 2
+status: APPROVED
+source: FM-Agent functional/cycle specs plus source review
+design_freeze: Chronon implementation baseline
+verification:
+  status: NOT_RUN
+legacy_hardware_contract_used: false
+systemc_used: false
+transactions:
+- name: slice_encode
+  key:
+  - slice_id
+  inputs:
+  - stable config
+  - ordered PixelSample
+  outputs:
+  - Chunk
+  - ChunkMetadata
+  - ReconSample
+  - Status
+  postcondition: post_mux_bits is bits, not bytes or ticks
+- name: pqr
+  key:
+  - slice
+  - hpos
+  - vpos
+  - sample
+  - unit
+  - qp
+  reference: PredictionLoop functional spec
+  observables: PqrResult all fields
+  observer_rule: one/two identical observations allowed; conflicts are errors; reset
+    uses last completed attempt
+- name: config_pps
+  key:
+  - config_id
+  - slice_id
+  rule: validated stable config is atomically visible before task acceptance
+- name: frame_output
+  key:
+  - frame
+  - band
+  - y
+  - x
+  rule: y-major then x within each band; completion order is not output order
+- name: reset
+  key:
+  - task_id
+  rule: cancel active task, discard partial outputs, restart from a complete new frame

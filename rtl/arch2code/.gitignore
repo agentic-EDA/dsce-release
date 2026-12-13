@@ -1,0 +1,4 @@
+.gen/
+*.db
+build/
+obj_dir/

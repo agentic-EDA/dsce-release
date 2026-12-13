@@ -1,0 +1,971 @@
+schema_version: 1
+status: APPROVED
+source: G1 functional C plus G2 hardware/state mapping; no legacy Chronon input
+modules:
+- name: config
+  abi_review: APPROVED
+  compile_subc: true
+  abi:
+    kind: multi_operation
+    header: subc/config.h
+    source: subc/config.c
+    state_owner: config
+    foreign_state_access: request/response values only
+  operations:
+  - name: build
+    contract: validate configuration and return immutable cfg/PPS/RC projection
+  verification:
+    status: PASS
+    scope: MODULE_LEVEL_C_DIFFERENTIAL
+    report: reports/G3-subc-io.json
+- name: frame_input
+  abi_review: APPROVED
+  compile_subc: true
+  abi:
+    kind: multi_operation
+    header: subc/frame_input.h
+    source: subc/frame_input.c
+    state_owner: frame_input
+    foreign_state_access: request/response values only
+  operations:
+  - name: next_sample
+    contract: return packed input sample and frame/band/slice coordinates
+  verification:
+    status: PASS
+    scope: MODULE_LEVEL_C_DIFFERENTIAL
+    report: reports/G3-subc-io.json
+- name: frame_output
+  abi_review: APPROVED
+  compile_subc: true
+  abi:
+    kind: multi_operation
+    header: subc/frame_output.h
+    source: subc/frame_output.c
+    state_owner: frame_output
+    foreign_state_access: request/response values only
+  operations:
+  - name: commit_chunk
+    contract: order y/x chunks and return DSCF/VBR framing events
+  - name: commit_status
+    contract: aggregate slice completion and errors
+  verification:
+    status: PASS
+    scope: MODULE_LEVEL_C_DIFFERENTIAL
+    report: reports/G3-subc-io.json
+- name: slice_ctrl
+  abi_review: APPROVED
+  compile_subc: true
+  abi:
+    kind: control
+    header: subc/slice_ctrl.h
+    source: subc/slice_ctrl.c
+    state_owner: slice_ctrl
+    foreign_state_access: request/response values only
+  operations:
+  - name: next_stage
+    contract: advance the reviewed S0-S17 control slice without executing the whole
+      encoder
+  verification:
+    status: PASS
+    scope: MODULE_LEVEL_C_DIFFERENTIAL
+    report: reports/G3-slice-ctrl-abi.json
+- name: pixel_frontend
+  abi_review: APPROVED
+  compile_subc: true
+  abi:
+    kind: multi_operation
+    header: subc/pixel_frontend.h
+    source: subc/pixel_frontend.c
+    state_owner: pixel_frontend
+    foreign_state_access: request/response values only
+  operations:
+  - name: fetch_line
+    contract: convert and store original samples with native-format padding
+  verification:
+    status: PASS
+    scope: MODULE_LEVEL_C_DIFFERENTIAL
+    report: reports/G3-subc-io.json
+- name: line_store
+  abi_review: APPROVED
+  compile_subc: true
+  abi:
+    kind: memory
+    header: subc/subc_line_store.h
+    source: subc/subc_line_store.c
+    state_owner: line_store
+    foreign_state_access: request/response values only
+  operations:
+  - name: write
+    contract: serialize PQR/MPP/ICH writes
+  - name: read
+    contract: return synchronous tagged line read response
+  - name: advance_line
+    contract: commit currLine to prevLine at the line barrier
+  verification:
+    status: PASS
+    scope: MODULE_LEVEL_C_DIFFERENTIAL
+    report: reports/G3-subc-core.json
+- name: block_prediction
+  abi_review: APPROVED
+  compile_subc: true
+  abi:
+    kind: multi_operation
+    header: subc/block_prediction.h
+    source: subc/block_prediction.c
+    state_owner: block_prediction
+    foreign_state_access: request/response values only
+  operations:
+  - name: accumulate
+    contract: update BP/edge history from final reconstruction
+  - name: search
+    contract: return prevLinePred at the end-of-line barrier
+  verification:
+    status: PASS
+    scope: MODULE_LEVEL_C_DIFFERENTIAL
+    report: reports/G3-subc-decision.json
+- name: pqr
+  abi_review: APPROVED
+  compile_subc: true
+  abi:
+    kind: multi_operation
+    header: subc/subc_pqr.h
+    source: subc/subc_pqr.c
+    state_owner: pqr
+    foreign_state_access: request/response values only
+  operations:
+  - name: begin_sample
+    contract: compute prediction, normal/midpoint residual and reconstruction
+  - name: clamp_midpoint
+    contract: advance at most one midpoint-residual convergence step
+  verification:
+    status: PASS
+    scope: MODULE_LEVEL_C_DIFFERENTIAL
+    report: reports/G3-subc-core.json
+- name: flatness
+  abi_review: APPROVED
+  compile_subc: true
+  abi:
+    kind: multi_operation
+    header: subc/flatness.h
+    source: subc/flatness.c
+    state_owner: flatness
+    foreign_state_access: request/response values only
+  operations:
+  - name: evaluate
+    contract: return flatness history and QP adjustment request without writing RC
+      state
+  verification:
+    status: PASS
+    scope: MODULE_LEVEL_C_DIFFERENTIAL
+    report: reports/G3-subc-decision.json
+- name: ich
+  abi_review: APPROVED
+  compile_subc: true
+  abi:
+    kind: multi_operation
+    header: subc/ich.h
+    source: subc/ich.c
+    state_owner: ich
+    foreign_state_access: request/response values only
+  operations:
+  - name: lookup
+    contract: return ICH candidates from explicit history/line inputs
+  - name: update
+    contract: commit owned MRU/valid history
+  verification:
+    status: PASS
+    scope: MODULE_LEVEL_C_DIFFERENTIAL
+    report: reports/G3-subc-decision.json
+- name: mode_commit
+  abi_review: APPROVED
+  compile_subc: true
+  abi:
+    kind: multi_operation
+    header: subc/mode_commit.h
+    source: subc/mode_commit.c
+    state_owner: mode_commit
+    foreign_state_access: request/response values only
+  operations:
+  - name: decide
+    contract: return MPP/ICH decisions
+  - name: commit
+    contract: return final line writes and leftRecon update
+  verification:
+    status: PASS
+    scope: MODULE_LEVEL_C_DIFFERENTIAL
+    report: reports/G3-subc-decision.json
+- name: entropy
+  abi_review: APPROVED
+  compile_subc: true
+  abi:
+    kind: multi_operation
+    header: subc/entropy.h
+    source: subc/entropy.c
+    state_owner: entropy
+    foreign_state_access: request/response values only
+  operations:
+  - name: encode_unit
+    contract: return per-SSP syntax and decision events
+  - name: encode_group
+    contract: return group coded bits without writing RC/mode owners
+  verification:
+    status: PASS
+    scope: MODULE_LEVEL_C_DIFFERENTIAL
+    report: reports/G3-subc-entropy.json
+- name: rate_control
+  abi_review: APPROVED
+  compile_subc: true
+  abi:
+    kind: multi_operation
+    header: subc/rate_control.h
+    source: subc/rate_control.c
+    state_owner: rate_control
+    foreign_state_access: request/response values only
+  operations:
+  - name: commit_group
+    contract: commit coded bits/flatness requests and return next-group QP
+  - name: remove_bits
+    contract: return chunk-size events without writing slice_output
+  verification:
+    status: PASS
+    scope: MODULE_LEVEL_C_DIFFERENTIAL
+    report: reports/G3-subc-entropy.json
+- name: substream_mux
+  abi_review: APPROVED
+  compile_subc: true
+  abi:
+    kind: multi_operation
+    header: subc/substream_mux.h
+    source: subc/substream_mux.c
+    state_owner: substream_mux
+    foreign_state_access: request/response values only
+  operations:
+  - name: push_syntax
+    contract: accept syntax in explicit SSP arbitration order
+  - name: drain
+    contract: return chunk/data and post-mux metadata
+  verification:
+    status: PASS
+    scope: MODULE_LEVEL_C_DIFFERENTIAL
+    report: reports/G3-subc-entropy.json
+- name: slice_output
+  abi_review: APPROVED
+  compile_subc: true
+  abi:
+    kind: multi_operation
+    header: subc/slice_output.h
+    source: subc/slice_output.c
+    state_owner: slice_output
+    foreign_state_access: request/response values only
+  operations:
+  - name: commit_recon
+    contract: convert and enqueue reconstruction
+  - name: commit_chunk
+    contract: own slice/chunk buffers and sizes
+  verification:
+    status: PASS
+    scope: MODULE_LEVEL_C_DIFFERENTIAL
+    report: reports/G3-subc-io.json
+function_assignments:
+- c_function: populate_pps
+  module: config
+  action: INTERNAL_SLICE
+  source: functional_c/support/codec_main.c
+  source_lines:
+  - 1047
+  - 1260
+  evidence:
+  - contract/mapping.yaml
+  - G1 functional C source definition
+  slice: validated_config_projection
+- c_function: compute_offset
+  module: config
+  action: INTERNAL_SLICE
+  source: functional_c/support/codec_main.c
+  source_lines:
+  - 616
+  - 641
+  evidence:
+  - contract/mapping.yaml
+  - G1 functional C source definition
+  slice: config_offset_projection
+- c_function: compute_rc_parameters
+  module: config
+  action: INTERNAL_SLICE
+  source: functional_c/support/codec_main.c
+  source_lines:
+  - 661
+  - 802
+  evidence:
+  - contract/mapping.yaml
+  - G1 functional C source definition
+  slice: config_rc_projection
+- c_function: Qp2Qlevel
+  module: config
+  action: EXACT_BODY
+  source: functional_c/support/codec_main.c
+  source_lines:
+  - 816
+  - 844
+  evidence:
+  - contract/mapping.yaml
+  - G1 functional C source definition
+- c_function: check_qp_for_overflow
+  module: config
+  action: EXACT_BODY
+  source: functional_c/support/codec_main.c
+  source_lines:
+  - 860
+  - 892
+  evidence:
+  - contract/mapping.yaml
+  - G1 functional C source definition
+- c_function: generate_rc_parameters
+  module: config
+  action: INTERNAL_SLICE
+  source: functional_c/support/codec_main.c
+  source_lines:
+  - 904
+  - 1031
+  evidence:
+  - contract/mapping.yaml
+  - G1 functional C source definition
+  slice: config_rc_generation
+- c_function: write_pps
+  module: config
+  action: EXACT_BODY
+  source: functional_c/support/dsc_utils.c
+  source_lines:
+  - 514
+  - 595
+  evidence:
+  - contract/mapping.yaml
+  - G1 functional C source definition
+- c_function: simple422to444
+  module: frame_input
+  action: EXACT_BODY
+  source: functional_c/support/dsc_utils.c
+  source_lines:
+  - 306
+  - 338
+  evidence:
+  - contract/mapping.yaml
+  - G1 functional C source definition
+- c_function: simple444to422
+  module: frame_output
+  action: EXACT_BODY
+  source: functional_c/support/dsc_utils.c
+  source_lines:
+  - 344
+  - 373
+  evidence:
+  - contract/mapping.yaml
+  - G1 functional C source definition
+- c_function: write_dsc_data
+  module: frame_output
+  action: INTERNAL_SLICE
+  source: functional_c/support/codec_main.c
+  source_lines:
+  - 521
+  - 547
+  evidence:
+  - contract/mapping.yaml
+  - G1 functional C source definition
+  slice: file_free_frame_serialization
+- c_function: InitializeDSCState
+  module: slice_ctrl
+  action: INTERNAL_SLICE
+  source: functional_c/group_p01.c
+  source_lines:
+  - 50
+  - 172
+  evidence:
+  - contract/mapping.yaml
+  - G1 functional C source definition
+  slice: distributed_module_initialization
+- c_function: DSC_Algorithm
+  module: slice_ctrl
+  action: INTERNAL_SLICE
+  source: functional_c/group_p05.c
+  source_lines:
+  - 171
+  - 664
+  evidence:
+  - contract/mapping.yaml
+  - G1 functional C source definition
+  slice: S0_S17_controller_stage_slices
+- c_function: DSC_Encode
+  module: slice_ctrl
+  action: CONTROL_ONLY
+  source: functional_c/group_p05.c
+  source_lines:
+  - 667
+  - 670
+  evidence:
+  - contract/mapping.yaml
+  - G1 functional C source definition
+- c_function: ErrorHandler
+  module: slice_ctrl
+  action: EXACT_BODY
+  source: functional_c/group_p05.c
+  source_lines:
+  - 50
+  - 92
+  evidence:
+  - contract/mapping.yaml
+  - G1 functional C source definition
+- c_function: PopulateOrigLine
+  module: pixel_frontend
+  action: INTERNAL_SLICE
+  source: functional_c/group_p05.c
+  source_lines:
+  - 111
+  - 168
+  evidence:
+  - contract/mapping.yaml
+  - G1 functional C source definition
+  slice: input_line_fetch_without_frame_loop
+- c_function: rgb2ycocg
+  module: pixel_frontend
+  action: EXACT_BODY
+  source: functional_c/support/dsc_utils.c
+  source_lines:
+  - 145
+  - 218
+  evidence:
+  - contract/mapping.yaml
+  - G1 functional C source definition
+- c_function: yuv_444_422_region
+  module: pixel_frontend
+  action: EXACT_BODY
+  source: functional_c/support/dsc_utils.c
+  source_lines:
+  - 385
+  - 389
+  evidence:
+  - contract/mapping.yaml
+  - G1 functional C source definition
+- c_function: SampToLineBuf
+  module: line_store
+  action: SHARED_HELPER
+  source: functional_c/group_p05.c
+  source_lines:
+  - 95
+  - 108
+  evidence:
+  - contract/mapping.yaml
+  - G1 functional C source definition
+- c_function: BlockPredSearch
+  module: block_prediction
+  action: EXACT_BODY
+  source: functional_c/group_p03.c
+  source_lines:
+  - 433
+  - 582
+  evidence:
+  - contract/mapping.yaml
+  - G1 functional C source definition
+- c_function: QuantizeResidual
+  module: pqr
+  action: EXACT_BODY
+  source: functional_c/group_p02.c
+  source_lines:
+  - 50
+  - 60
+  evidence:
+  - contract/mapping.yaml
+  - G1 functional C source definition
+- c_function: SamplePredict
+  module: pqr
+  action: SHARED_HELPER
+  source: functional_c/group_p02.c
+  source_lines:
+  - 63
+  - 138
+  evidence:
+  - contract/mapping.yaml
+  - G1 functional C source definition
+- c_function: FindMidpoint
+  module: pqr
+  action: SHARED_HELPER
+  source: functional_c/group_p02.c
+  source_lines:
+  - 141
+  - 149
+  evidence:
+  - contract/mapping.yaml
+  - G1 functional C source definition
+- c_function: PredictionLoop
+  module: pqr
+  action: INTERNAL_SLICE
+  source: functional_c/group_p02.c
+  source_lines:
+  - 152
+  - 293
+  evidence:
+  - contract/mapping.yaml
+  - G1 functional C source definition
+  slice: encoder_prediction_residual_reconstruction_slices
+- c_function: IsFlatnessInfoSent
+  module: flatness
+  action: EXACT_BODY
+  source: functional_c/group_p01.c
+  source_lines:
+  - 274
+  - 277
+  evidence:
+  - contract/mapping.yaml
+  - G1 functional C source definition
+- c_function: IsOrigFlatHIndex
+  module: flatness
+  action: EXACT_BODY
+  source: functional_c/group_p03.c
+  source_lines:
+  - 585
+  - 654
+  evidence:
+  - contract/mapping.yaml
+  - G1 functional C source definition
+- c_function: FlatnessAdjustment
+  module: flatness
+  action: INTERNAL_SLICE
+  source: functional_c/group_p04.c
+  source_lines:
+  - 649
+  - 722
+  evidence:
+  - contract/mapping.yaml
+  - G1 functional C source definition
+  slice: flatness_history_and_rc_adjustment_request
+- c_function: HistoryLookup
+  module: ich
+  action: EXACT_BODY
+  source: functional_c/group_p03.c
+  source_lines:
+  - 50
+  - 107
+  evidence:
+  - contract/mapping.yaml
+  - G1 functional C source definition
+- c_function: IsOrigWithinQerr
+  module: ich
+  action: EXACT_BODY
+  source: functional_c/group_p03.c
+  source_lines:
+  - 110
+  - 166
+  evidence:
+  - contract/mapping.yaml
+  - G1 functional C source definition
+- c_function: UpdateHistoryElement
+  module: ich
+  action: EXACT_BODY
+  source: functional_c/group_p03.c
+  source_lines:
+  - 169
+  - 221
+  evidence:
+  - contract/mapping.yaml
+  - G1 functional C source definition
+- c_function: PickBestHistoryValue
+  module: ich
+  action: EXACT_BODY
+  source: functional_c/group_p03.c
+  source_lines:
+  - 224
+  - 265
+  evidence:
+  - contract/mapping.yaml
+  - G1 functional C source definition
+- c_function: UpdateICHistory
+  module: ich
+  action: EXACT_BODY
+  source: functional_c/group_p03.c
+  source_lines:
+  - 268
+  - 306
+  evidence:
+  - contract/mapping.yaml
+  - G1 functional C source definition
+- c_function: EstimateBitsForGroup
+  module: mode_commit
+  action: EXACT_BODY
+  source: functional_c/group_p03.c
+  source_lines:
+  - 309
+  - 356
+  evidence:
+  - contract/mapping.yaml
+  - G1 functional C source definition
+- c_function: UsingMidpoint
+  module: mode_commit
+  action: EXACT_BODY
+  source: functional_c/group_p03.c
+  source_lines:
+  - 359
+  - 378
+  evidence:
+  - contract/mapping.yaml
+  - G1 functional C source definition
+- c_function: IchDecision
+  module: mode_commit
+  action: EXACT_BODY
+  source: functional_c/group_p03.c
+  source_lines:
+  - 381
+  - 430
+  evidence:
+  - contract/mapping.yaml
+  - G1 functional C source definition
+- c_function: UpdateMidpoint
+  module: mode_commit
+  action: EXACT_BODY
+  source: functional_c/group_p04.c
+  source_lines:
+  - 584
+  - 608
+  evidence:
+  - contract/mapping.yaml
+  - G1 functional C source definition
+- c_function: UseICHistory
+  module: mode_commit
+  action: EXACT_BODY
+  source: functional_c/group_p04.c
+  source_lines:
+  - 611
+  - 646
+  evidence:
+  - contract/mapping.yaml
+  - G1 functional C source definition
+- c_function: MapQpToQlevel
+  module: entropy
+  action: SHARED_HELPER
+  source: functional_c/group_p01.c
+  source_lines:
+  - 175
+  - 192
+  evidence:
+  - contract/mapping.yaml
+  - G1 functional C source definition
+- c_function: MaxResidualSize
+  module: entropy
+  action: SHARED_HELPER
+  source: functional_c/group_p01.c
+  source_lines:
+  - 195
+  - 202
+  evidence:
+  - contract/mapping.yaml
+  - G1 functional C source definition
+- c_function: GetQpAdjPredSize
+  module: entropy
+  action: EXACT_BODY
+  source: functional_c/group_p01.c
+  source_lines:
+  - 205
+  - 224
+  evidence:
+  - contract/mapping.yaml
+  - G1 functional C source definition
+- c_function: FindResidualSize
+  module: entropy
+  action: SHARED_HELPER
+  source: functional_c/group_p01.c
+  source_lines:
+  - 227
+  - 258
+  evidence:
+  - contract/mapping.yaml
+  - G1 functional C source definition
+- c_function: PredictSize
+  module: entropy
+  action: EXACT_BODY
+  source: functional_c/group_p01.c
+  source_lines:
+  - 261
+  - 271
+  evidence:
+  - contract/mapping.yaml
+  - G1 functional C source definition
+- c_function: EscapeCodeSize
+  module: entropy
+  action: EXACT_BODY
+  source: functional_c/group_p04.c
+  source_lines:
+  - 50
+  - 58
+  evidence:
+  - contract/mapping.yaml
+  - G1 functional C source definition
+- c_function: VLCUnit
+  module: entropy
+  action: INTERNAL_SLICE
+  source: functional_c/group_p04.c
+  source_lines:
+  - 61
+  - 270
+  evidence:
+  - contract/mapping.yaml
+  - G1 functional C source definition
+  slice: per_ssp_syntax_without_foreign_state_commit
+- c_function: VLCGroup
+  module: entropy
+  action: INTERNAL_SLICE
+  source: functional_c/group_p04.c
+  source_lines:
+  - 273
+  - 362
+  evidence:
+  - contract/mapping.yaml
+  - G1 functional C source definition
+  slice: group_syntax_without_rc_or_mode_commit
+- c_function: ceil_log2
+  module: entropy
+  action: EXACT_BODY
+  source: functional_c/support/dsc_utils.c
+  source_lines:
+  - 67
+  - 73
+  evidence:
+  - contract/mapping.yaml
+  - G1 functional C source definition
+- c_function: CalcFullnessOffset
+  module: rate_control
+  action: EXACT_BODY
+  source: functional_c/group_p04.c
+  source_lines:
+  - 725
+  - 823
+  evidence:
+  - contract/mapping.yaml
+  - G1 functional C source definition
+- c_function: RemoveBitsEncoderBuffer
+  module: rate_control
+  action: INTERNAL_SLICE
+  source: functional_c/group_p04.c
+  source_lines:
+  - 826
+  - 856
+  evidence:
+  - contract/mapping.yaml
+  - G1 functional C source definition
+  slice: rate_buffer_and_chunk_size_event
+- c_function: RateControl
+  module: rate_control
+  action: EXACT_BODY
+  source: functional_c/group_p04.c
+  source_lines:
+  - 859
+  - 1086
+  evidence:
+  - contract/mapping.yaml
+  - G1 functional C source definition
+- c_function: WriteEntryToBitstream
+  module: substream_mux
+  action: EXACT_BODY
+  source: functional_c/support/multiplex.c
+  source_lines:
+  - 60
+  - 80
+  evidence:
+  - contract/mapping.yaml
+  - G1 functional C source definition
+- c_function: AddBits
+  module: substream_mux
+  action: EXACT_BODY
+  source: functional_c/support/multiplex.c
+  source_lines:
+  - 89
+  - 93
+  evidence:
+  - contract/mapping.yaml
+  - G1 functional C source definition
+- c_function: ProcessGroupEnc
+  module: substream_mux
+  action: EXACT_BODY
+  source: functional_c/support/multiplex.c
+  source_lines:
+  - 116
+  - 152
+  evidence:
+  - contract/mapping.yaml
+  - G1 functional C source definition
+- c_function: putbits
+  module: substream_mux
+  action: EXACT_BODY
+  source: functional_c/support/dsc_utils.c
+  source_lines:
+  - 81
+  - 101
+  evidence:
+  - contract/mapping.yaml
+  - G1 functional C source definition
+- c_function: fifo_init
+  module: substream_mux
+  action: EXACT_BODY
+  source: functional_c/support/fifo.c
+  source_lines:
+  - 43
+  - 51
+  evidence:
+  - contract/mapping.yaml
+  - G1 functional C source definition
+- c_function: fifo_clear
+  module: substream_mux
+  action: EXACT_BODY
+  source: functional_c/support/fifo.c
+  source_lines:
+  - 55
+  - 61
+  evidence:
+  - contract/mapping.yaml
+  - G1 functional C source definition
+- c_function: fifo_free
+  module: substream_mux
+  action: EXACT_BODY
+  source: functional_c/support/fifo.c
+  source_lines:
+  - 66
+  - 69
+  evidence:
+  - contract/mapping.yaml
+  - G1 functional C source definition
+- c_function: fifo_get_bits
+  module: substream_mux
+  action: EXACT_BODY
+  source: functional_c/support/fifo.c
+  source_lines:
+  - 77
+  - 108
+  evidence:
+  - contract/mapping.yaml
+  - G1 functional C source definition
+- c_function: fifo_put_bits
+  module: substream_mux
+  action: EXACT_BODY
+  source: functional_c/support/fifo.c
+  source_lines:
+  - 115
+  - 140
+  evidence:
+  - contract/mapping.yaml
+  - G1 functional C source definition
+- c_function: ycocg2rgb
+  module: slice_output
+  action: EXACT_BODY
+  source: functional_c/support/dsc_utils.c
+  source_lines:
+  - 225
+  - 300
+  evidence:
+  - contract/mapping.yaml
+  - G1 functional C source definition
+- c_function: yuv_422_444_region
+  module: slice_output
+  action: EXACT_BODY
+  source: functional_c/support/dsc_utils.c
+  source_lines:
+  - 375
+  - 379
+  evidence:
+  - contract/mapping.yaml
+  - G1 functional C source definition
+- c_function: DSC_Decode
+  action: REFERENCE_ONLY
+  source: functional_c/group_p05.c
+  evidence:
+  - contract/mapping.yaml exclusion inventory
+- c_function: GetBits
+  action: REFERENCE_ONLY
+  source: functional_c/support/multiplex.c
+  evidence:
+  - contract/mapping.yaml exclusion inventory
+- c_function: ProcessGroupDec
+  action: REFERENCE_ONLY
+  source: functional_c/support/multiplex.c
+  evidence:
+  - contract/mapping.yaml exclusion inventory
+- c_function: VLDGroup
+  action: REFERENCE_ONLY
+  source: functional_c/group_p04.c
+  evidence:
+  - contract/mapping.yaml exclusion inventory
+- c_function: VLDUnit
+  action: REFERENCE_ONLY
+  source: functional_c/group_p04.c
+  evidence:
+  - contract/mapping.yaml exclusion inventory
+- c_function: assign_line
+  action: AUXILIARY_SOFTWARE
+  source: functional_c/support/codec_main.c
+  evidence:
+  - contract/mapping.yaml exclusion inventory
+- c_function: fifo_clone
+  action: REFERENCE_ONLY
+  source: functional_c/support/fifo.c
+  evidence:
+  - contract/mapping.yaml exclusion inventory
+- c_function: fifo_flip_get_bits
+  action: AUXILIARY_SOFTWARE
+  source: functional_c/support/fifo.c
+  evidence:
+  - contract/mapping.yaml exclusion inventory
+- c_function: fifo_flip_put_bits
+  action: AUXILIARY_SOFTWARE
+  source: functional_c/support/fifo.c
+  evidence:
+  - contract/mapping.yaml exclusion inventory
+- c_function: getbits
+  action: REFERENCE_ONLY
+  source: functional_c/support/dsc_utils.c
+  evidence:
+  - contract/mapping.yaml exclusion inventory
+- c_function: parse_cfgfile
+  action: AUXILIARY_SOFTWARE
+  source: functional_c/support/codec_main.c
+  evidence:
+  - contract/mapping.yaml exclusion inventory
+- c_function: parse_pps
+  action: REFERENCE_ONLY
+  source: functional_c/support/dsc_utils.c
+  evidence:
+  - contract/mapping.yaml exclusion inventory
+- c_function: print_pps
+  action: AUXILIARY_SOFTWARE
+  source: functional_c/support/dsc_utils.c
+  evidence:
+  - contract/mapping.yaml exclusion inventory
+- c_function: print_pps_v2
+  action: AUXILIARY_SOFTWARE
+  source: functional_c/support/dsc_utils.c
+  evidence:
+  - contract/mapping.yaml exclusion inventory
+- c_function: process_args
+  action: AUXILIARY_SOFTWARE
+  source: functional_c/support/codec_main.c
+  evidence:
+  - contract/mapping.yaml exclusion inventory
+- c_function: read_dsc_data
+  action: REFERENCE_ONLY
+  source: functional_c/support/codec_main.c
+  evidence:
+  - contract/mapping.yaml exclusion inventory
+- c_function: set_defaults
+  action: AUXILIARY_SOFTWARE
+  source: functional_c/support/codec_main.c
+  evidence:
+  - contract/mapping.yaml exclusion inventory
+- c_function: split_base_and_ext
+  action: AUXILIARY_SOFTWARE
+  source: functional_c/support/codec_main.c
+  evidence:
+  - contract/mapping.yaml exclusion inventory
+- c_function: usage
+  action: AUXILIARY_SOFTWARE
+  source: functional_c/support/codec_main.c
+  evidence:
+  - contract/mapping.yaml exclusion inventory
+approval_rule: APPROVED only after each ABI and internal slice is source-reviewed
+  and independently compiled
+verification:
+  status: NOT_RUN

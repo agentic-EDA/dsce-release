@@ -1,0 +1,357 @@
+// User-owned PQR implementation; included after arch2code generated declarations.
+// PqrUnit configuration is constant for a synthesized instance.  The full
+// design's testbench wrapper and the dedicated module test wrapper override
+// this parameter from the frozen case configuration.
+parameter logic PQR_NATIVE_420 = 1'b0;
+
+localparam logic [2:0] PQR_IDLE = 3'd0, PQR_PREV = 3'd1, PQR_CURR = 3'd2,
+                       PQR_BLOCK = 3'd3, PQR_ORIG = 3'd4, PQR_CLAMP = 3'd5,
+                       PQR_SEND = 3'd6;
+
+pqr_request_st active_request;
+logic [2:0] state, read_index;
+logic [7:0] pred_type, current_qlevel, current_depth, current_component;
+logic [15:0] h_offset, last_slice;
+int signed block_index;
+logic [31:0] original_value;
+int signed predicted_value, midpoint_value;
+int signed normal_residual_value, midpoint_residual_value;
+int signed normal_recon_value, midpoint_recon_value;
+int signed prev_line[0:63], curr_line[0:63], residuals[0:3][0:2];
+logic [7:0] predictions[0:2047];
+// Validity bits stand in for the bulk zero-fill of the prediction cache.
+// Reads of an invalid entry return zero, which is exactly the value the
+// former 2048-element init loops wrote, so the cache never needs a bulk
+// reset and can be inferred as a single-write-port RAM for G6.
+logic [2047:0] predictions_valid;
+int signed left_recon_values[0:3];
+logic [31:0] residual0_value, residual1_value;
+logic awaiting_line, awaiting_orig;
+logic [31:0] sample_predicted, midpoint_from_leaf;
+logic [31:0] quant_normal, quant_midpoint, recon_normal, recon_midpoint;
+logic [31:0] midpoint_size;
+logic [7:0] max_residual_size;
+logic [15:0] clamp_iterations;
+integer init_index;
+
+logic [15:0] request_group_index;
+// One-cycle prediction-cache read pipeline.  predictions is a single-write,
+// synchronous-read table so G6 can map it to a block RAM: the read address
+// is presented on the request-accept edge and the captured data is used on
+// the following edge.  The PQR FSM spends at least six cycles in PQR_PREV
+// before pred_type/block_index are consumed, so the one-cycle capture offset
+// does not change the externally visible cycle sequence.
+logic [7:0] pred_rdata;
+logic pred_rvalid;
+logic pred_pending;
+logic [15:0] pred_hpos;
+logic [15:0] pred_vpos;
+logic [7:0] pred_unit;
+logic [7:0] pred_type_calc;
+logic [31:0] pred_block_calc;
+logic [7:0] prev_component_value;
+logic [15:0] block_address;
+logic [5:0] block_sample_index;
+logic [5:0] prev_m2_index, prev_m1_index, prev_0_index;
+logic [5:0] prev_p1_index, prev_p2_index, prev_p3_index, curr_m1_index;
+logic [5:0] prev_write_index;
+
+always_comb begin
+    request_group_index = request.data.hpos / 16'd3;
+end
+
+always_comb begin
+    prev_component_value = current_component;
+    if (PQR_NATIVE_420 && current_component == 8'd2)
+        prev_component_value = 8'd2 + {7'd0, active_request.vpos[0]};
+    block_address = block_index < 0 ? 16'd0 : block_index[15:0];
+    block_sample_index = block_address[5:0];
+    prev_m2_index = h_offset[5:0] - 6'd2;
+    prev_m1_index = h_offset[5:0] - 6'd1;
+    prev_0_index = h_offset[5:0];
+    prev_p1_index = h_offset[5:0] + 6'd1;
+    prev_p2_index = h_offset[5:0] + 6'd2;
+    prev_p3_index = h_offset[5:0] + 6'd3;
+    curr_m1_index = h_offset[5:0] - 6'd1;
+    prev_write_index = h_offset[5:0] - 6'd2 + {3'd0, read_index};
+    max_residual_size = current_depth - current_qlevel;
+end
+
+wire [31:0] original_for_leaf = (state == PQR_ORIG && awaiting_orig && orig_resp.vld) ?
+                                orig_resp.data.sample : original_value;
+
+// Repository direct leaves are combinational; this unit owns all state.
+dsce_sample_predict_direct u_predict (
+    .prev_m2(prev_line[prev_m2_index]), .prev_m1(prev_line[prev_m1_index]),
+    .prev_0(prev_line[prev_0_index]), .prev_p1(prev_line[prev_p1_index]),
+    .prev_p2(prev_line[prev_p2_index]), .prev_p3(prev_line[prev_p3_index]),
+    .curr_m1(curr_line[curr_m1_index]), .curr_block(curr_line[block_sample_index]),
+    .hpos(32'(active_request.hpos)), .pred_type(32'(pred_type)),
+    .qlevel(32'(current_qlevel)), .cpnt_depth(32'(current_depth)),
+    .residual0(residual0_value), .residual1(residual1_value), .out(sample_predicted));
+
+dsce_find_midpoint_direct u_midpoint (
+    .cpnt_depth(32'(current_depth)),
+    .left_recon(left_recon_values[current_component[1:0]]),
+    .qlevel(32'(current_qlevel)), .out(midpoint_from_leaf));
+// Fused normal quantize + reconstruct: compute e, e+offset and e-offset in
+// parallel from original_for_leaf/sample_predicted instead of chaining three
+// serial 32-bit carry-propagate adders.  All identities are bit-exact with
+// dsce_quantize_residual_direct + dsce_pqr_reconstruct_direct for every
+// 32-bit original/predicted and every 8-bit qlevel/depth (formally proven).
+logic [31:0] norm_offset, norm_mask, norm_e, norm_e_pos, norm_e_neg, norm_e_sel, norm_e_cleared;
+logic [15:0] norm_low_neg;
+logic norm_is_pos, norm_nz, norm_round, norm_int_min;
+logic signed [31:0] norm_shift_neg;
+logic signed [33:0] norm_value;
+logic [31:0] norm_max31;
+
+always_comb begin
+    if (current_qlevel >= 8'd2 && current_qlevel <= 8'd16)
+        norm_offset = (32'd1 << (current_qlevel - 8'd1)) - 32'd1;
+    else
+        norm_offset = 32'd0;
+    norm_mask = (current_qlevel <= 8'd16) ? ((32'd1 << current_qlevel[4:0]) - 32'd1) : 32'd0;
+    norm_e = original_for_leaf - sample_predicted;
+    norm_e_pos = original_for_leaf + norm_offset - sample_predicted;
+    norm_e_neg = original_for_leaf - norm_offset - sample_predicted;
+    norm_is_pos = $signed(norm_e) > 0;
+    norm_e_sel = norm_is_pos ? norm_e_pos : norm_e_neg;
+    norm_e_cleared = (current_qlevel <= 8'd16) ? (norm_e_sel & ~norm_mask) : 32'd0;
+    norm_low_neg = norm_e_neg[15:0] & norm_mask[15:0];
+    norm_nz = |norm_low_neg;
+    norm_round = !norm_is_pos && norm_nz && (current_qlevel <= 8'd16);
+    norm_int_min = (current_qlevel >= 8'd1 && current_qlevel <= 8'd16) && (norm_e_neg == 32'h8000_0000);
+    norm_shift_neg = '0;
+    if (current_qlevel > 8'd16)
+        quant_normal = 32'd0;
+    else if (norm_is_pos)
+        quant_normal = $signed(norm_e_pos) >>> current_qlevel[4:0];
+    else begin
+        norm_shift_neg = $signed(norm_e_neg) >>> current_qlevel[4:0];
+        quant_normal = norm_int_min ? (~norm_shift_neg + 32'd1)
+                                    : (norm_shift_neg + {31'd0, norm_nz});
+    end
+    norm_value = 34'($signed(sample_predicted))
+                 + 34'($signed(norm_e_cleared))
+                 + (34'($signed({31'd0, norm_round})) <<< current_qlevel[4:0])
+                 + {1'b0, (norm_int_min && !norm_is_pos), 32'd0};
+    norm_max31 = (32'd1 << current_depth[4:0]) - 32'd1;
+    if (norm_value < 0 || current_depth == 8'd0)
+        recon_normal = 32'd0;
+    else if (current_depth >= 8'd64)
+        recon_normal = 32'hffff_ffff;
+    else if (current_depth >= 8'd32)
+        recon_normal = norm_value[31:0];
+    else if (norm_value > 34'($signed(norm_max31)))
+        recon_normal = norm_max31;
+    else
+        recon_normal = norm_value[31:0];
+end
+
+dsce_quantize_residual_direct u_quant_midpoint (
+    .e(original_for_leaf-midpoint_from_leaf), .qlevel(32'(current_qlevel)), .out(quant_midpoint));
+dsce_pqr_reconstruct_direct u_recon_midpoint (
+    .predicted(midpoint_value), .residual(midpoint_residual_value),
+    .qlevel(32'(current_qlevel)), .cpnt_depth(32'(current_depth)), .out(recon_midpoint));
+dsce_find_residual_size_direct u_midpoint_size (.eq(midpoint_residual_value), .out(midpoint_size));
+
+always_comb begin
+    residual0_value = residuals[active_request.unit[1:0]][0];
+    residual1_value = residuals[active_request.unit[1:0]][1];
+    request.rdy = rst_n && state == PQR_IDLE;
+    result.vld = rst_n && state == PQR_SEND;
+    line_req.vld = 1'b0;
+    orig_req.vld = 1'b0;
+    line_resp.rdy = rst_n && awaiting_line;
+    orig_resp.rdy = rst_n && awaiting_orig;
+    pred_map.rdy = rst_n;
+    left_recon.rdy = rst_n;
+    line_req.data = '0;
+    orig_req.data = '0;
+    line_req.data.slice_id = active_request.slice;
+    orig_req.data.slice_id = active_request.slice;
+    line_req.data.tag = 8'd1;
+    orig_req.data.tag = 8'd0;
+    line_req.data.component = state == PQR_PREV ? prev_component_value : current_component;
+    orig_req.data.component = current_component;
+    line_req.data.address = 16'd0;
+    orig_req.data.address = active_request.hpos + 16'd5;
+    if (rst_n && state == PQR_PREV && !awaiting_line) begin
+        line_req.vld = 1'b1;
+        line_req.data.address = h_offset - 16'd2 + {13'd0, read_index};
+    end else if (rst_n && state == PQR_CURR && !awaiting_line) begin
+        line_req.vld = 1'b1;
+        line_req.data.tag = 8'd0;
+        line_req.data.address = h_offset - 16'd1;
+    end else if (rst_n && state == PQR_BLOCK && !awaiting_line) begin
+        line_req.vld = 1'b1;
+        line_req.data.tag = 8'd0;
+        line_req.data.address = block_address;
+    end else if (rst_n && state == PQR_ORIG && !awaiting_orig) begin
+        orig_req.vld = 1'b1;
+    end
+    result.data = '0;
+    result.data.slice = active_request.slice;
+    result.data.hpos = active_request.hpos;
+    result.data.vpos = active_request.vpos;
+    result.data.sample = active_request.sample;
+    result.data.unit = active_request.unit;
+    result.data.qp = active_request.qp;
+    result.data.normal_residual = normal_residual_value;
+    result.data.midpoint_residual = midpoint_residual_value;
+    result.data.normal_recon = normal_recon_value;
+    result.data.midpoint_recon = midpoint_recon_value;
+    result.data.original = original_value;
+end
+
+always_ff @(posedge clk) begin
+    if (!rst_n) begin
+        state <= PQR_IDLE;
+        active_request <= '0;
+        read_index <= 3'd0;
+        pred_type <= 8'd0;
+        current_qlevel <= 8'd0;
+        current_depth <= 8'd1;
+        current_component <= 8'd0;
+        h_offset <= 16'd5;
+        block_index <= 0;
+        last_slice <= 16'hffff;
+        original_value <= 32'd0;
+        predicted_value <= 0;
+        midpoint_value <= 0;
+        normal_residual_value <= 0;
+        midpoint_residual_value <= 0;
+        normal_recon_value <= 0;
+        midpoint_recon_value <= 0;
+        clamp_iterations <= 16'd0;
+        awaiting_line <= 1'b0;
+        awaiting_orig <= 1'b0;
+        pred_pending <= 1'b0;
+        pred_rvalid <= 1'b0;
+        pred_rdata <= 8'd0;
+        predictions_valid <= '0;
+        for (init_index = 0; init_index < 4; ++init_index) begin
+            left_recon_values[init_index] <= 0;
+            residuals[init_index][0] <= 0;
+            residuals[init_index][1] <= 0;
+            residuals[init_index][2] <= 0;
+        end
+    end else begin
+        // Unconditional synchronous cache read keeps the RAM port free of a
+        // read-enable signal (the data is only consumed under pred_pending).
+        pred_rdata <= predictions[request_group_index[10:0]];
+        if (pred_pending) begin
+            pred_type_calc = (pred_vpos == 16'd0) ? 8'd1 :
+                             (pred_rvalid ? pred_rdata : 8'd0);
+            // load_model_config currently sets unit_ctype[i] = i.  Native 420
+            // only changes chroma prediction and previous-line selection.
+            if (PQR_NATIVE_420 && pred_unit == 8'd2)
+                pred_type_calc = (pred_vpos <= 16'd1) ? 8'd1 : 8'd0;
+            pred_block_calc = 32'(pred_hpos) + 4;
+            if (pred_type_calc >= 8'd2)
+                pred_block_calc = pred_block_calc - (32'(pred_type_calc) - 2);
+            pred_type <= pred_type_calc;
+            block_index <= $signed(pred_block_calc);
+            pred_pending <= 1'b0;
+        end
+        if (pred_map.vld && pred_map.rdy && pred_map.data.block_index < 16'd2048) begin
+            predictions[pred_map.data.block_index[10:0]] <= pred_map.data.pred_type;
+            predictions_valid[pred_map.data.block_index[10:0]] <= 1'b1;
+        end
+        if (left_recon.vld && left_recon.rdy && left_recon.data.component < 8'd4)
+            left_recon_values[left_recon.data.component[1:0]] <= left_recon.data.sample;
+        if (request.vld && request.rdy) begin
+            active_request <= request.data;
+            current_qlevel <= request.data.qlevel;
+            current_depth <= request.data.component_depth;
+            current_component <= request.data.unit;
+            if (last_slice != request.data.slice ||
+                (request.data.sample == 0 && request.data.unit == 0)) begin
+                for (init_index = 0; init_index < 4; ++init_index) begin
+                    residuals[init_index][0] <= 0;
+                    residuals[init_index][1] <= 0;
+                    residuals[init_index][2] <= 0;
+                end
+            end
+            if (last_slice != request.data.slice) begin
+                predictions_valid <= '0;
+                for (init_index = 0; init_index < 4; ++init_index)
+                    left_recon_values[init_index] <= 0;
+            end
+            last_slice <= request.data.slice;
+            h_offset <= (request.data.hpos / 16'd3) * 16'd3 + 16'd5;
+            pred_rvalid <= (last_slice == request.data.slice) &&
+                           (request_group_index < 16'd2048) &&
+                           predictions_valid[request_group_index[10:0]];
+            pred_hpos <= request.data.hpos;
+            pred_vpos <= request.data.vpos;
+            pred_unit <= request.data.unit;
+            pred_pending <= 1'b1;
+            for (init_index = 0; init_index < 64; ++init_index) begin
+                prev_line[init_index] <= 32'sd1 <<< (request.data.component_depth - 8'd1);
+                curr_line[init_index] <= 32'sd1 <<< (request.data.component_depth - 8'd1);
+            end
+            original_value <= 32'd0;
+            normal_residual_value <= 0;
+            midpoint_residual_value <= 0;
+            normal_recon_value <= 0;
+            midpoint_recon_value <= 0;
+            clamp_iterations <= 16'd0;
+            read_index <= 3'd0;
+            awaiting_line <= 1'b0;
+            awaiting_orig <= 1'b0;
+            state <= PQR_PREV;
+        end else if (state == PQR_PREV) begin
+            if (line_req.vld && line_req.rdy) awaiting_line <= 1'b1;
+            if (awaiting_line && line_resp.vld && line_resp.rdy) begin
+                prev_line[prev_write_index] <= line_resp.data.sample;
+                awaiting_line <= 1'b0;
+                if (read_index == 3'd5) begin
+                    read_index <= 3'd0;
+                    state <= PQR_CURR;
+                end else begin
+                    read_index <= read_index + 3'd1;
+                end
+            end
+        end else if (state == PQR_CURR) begin
+            if (line_req.vld && line_req.rdy) awaiting_line <= 1'b1;
+            if (awaiting_line && line_resp.vld && line_resp.rdy) begin
+                curr_line[curr_m1_index] <= line_resp.data.sample;
+                awaiting_line <= 1'b0;
+                state <= pred_type >= 8'd2 ? PQR_BLOCK : PQR_ORIG;
+            end
+        end else if (state == PQR_BLOCK) begin
+            if (line_req.vld && line_req.rdy) awaiting_line <= 1'b1;
+            if (awaiting_line && line_resp.vld && line_resp.rdy) begin
+                curr_line[block_sample_index] <= line_resp.data.sample;
+                awaiting_line <= 1'b0;
+                state <= PQR_ORIG;
+            end
+        end else if (state == PQR_ORIG) begin
+            if (orig_req.vld && orig_req.rdy) awaiting_orig <= 1'b1;
+            if (awaiting_orig && orig_resp.vld && orig_resp.rdy) begin
+                original_value <= orig_resp.data.sample;
+                predicted_value <= $signed(sample_predicted);
+                midpoint_value <= $signed(midpoint_from_leaf);
+                normal_residual_value <= $signed(quant_normal);
+                midpoint_residual_value <= $signed(quant_midpoint);
+                normal_recon_value <= $signed(recon_normal);
+                residuals[active_request.unit[1:0]][active_request.sample[1:0]] <= $signed(quant_normal);
+                awaiting_orig <= 1'b0;
+                state <= PQR_CLAMP;
+            end
+        end else if (state == PQR_CLAMP) begin
+            if (midpoint_size <= {24'd0, max_residual_size}) begin
+                midpoint_recon_value <= $signed(recon_midpoint);
+                state <= PQR_SEND;
+            end else begin
+                midpoint_residual_value <= midpoint_residual_value > 0 ?
+                                           midpoint_residual_value - 1 : midpoint_residual_value + 1;
+                clamp_iterations <= clamp_iterations + 16'd1;
+            end
+        end else if (state == PQR_SEND && result.rdy) begin
+            state <= PQR_IDLE;
+        end
+    end
+end

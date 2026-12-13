@@ -1,0 +1,792 @@
+simulation:
+  name: dsce_v2_frontend
+  num_workers: 1
+  execution_policy: sequential
+  run_cycles: 20000000
+  observation:
+    enabled: false
+  unit:
+    config:
+      type: ConfigUnit
+      port:
+        config_read_response:
+        - to: slice_ctrl_c0_i0.task
+          delay: 1
+        - to: slice_ctrl_c1_i0.task
+          delay: 1
+        - to: frame_input.task
+          delay: 1
+        - to: frame_output.task
+          delay: 1
+      params:
+        config_file: example-case/case.cfg
+        rc_file: example-case/case.cfg
+        input_file: example-case/input.ppm
+        output_dir: .
+        reset_cycles: ''
+        stall_modulus: 0
+        stall_seed: 0
+        core_id: 0
+        max_cycles: 1000
+    frame_input:
+      type: FrameInputUnit
+      port:
+        pixel:
+        - to: pixel_frontend_c0_i0.pixel
+          delay: 1
+        - to: pixel_frontend_c1_i0.pixel
+          delay: 1
+      params:
+        config_file: example-case/case.cfg
+        rc_file: example-case/case.cfg
+        input_file: example-case/input.ppm
+        output_dir: .
+        reset_cycles: ''
+        stall_modulus: 0
+        stall_seed: 0
+        core_id: 0
+        max_cycles: 1000
+    frame_output:
+      type: FrameOutputUnit
+      params:
+        config_file: example-case/case.cfg
+        rc_file: example-case/case.cfg
+        input_file: example-case/input.ppm
+        output_dir: .
+        reset_cycles: ''
+        stall_modulus: 0
+        stall_seed: 0
+        core_id: 0
+        max_cycles: 1000
+    slice_ctrl_c0_i0:
+      type: SliceCtrlUnit
+      port:
+        pqr_request:
+          to: pqr_c0_i0.request
+          delay: 1
+        cmd_pixel_frontend:
+          to: pixel_frontend_c0_i0.cmd
+          delay: 1
+        cmd_line_store:
+          to: line_store_c0_i0.cmd
+          delay: 1
+        cmd_block_prediction:
+          to: block_prediction_c0_i0.cmd
+          delay: 1
+        cmd_flatness:
+          to: flatness_c0_i0.cmd
+          delay: 1
+        cmd_ich:
+          to: ich_c0_i0.cmd
+          delay: 1
+        cmd_mode_commit:
+          to: mode_commit_c0_i0.cmd
+          delay: 1
+        cmd_rate_control:
+          to: rate_control_c0_i0.cmd
+          delay: 1
+        cmd_substream_mux:
+          to: substream_mux_c0_i0.cmd
+          delay: 1
+        cmd_slice_output:
+          to: slice_output_c0_i0.cmd
+          delay: 1
+        cmd_entropy0:
+          to: entropy_c0_i0.cmd
+          delay: 1
+        cmd_entropy1:
+          to: entropy_c0_i1.cmd
+          delay: 1
+        cmd_entropy2:
+          to: entropy_c0_i2.cmd
+          delay: 1
+        cmd_entropy3:
+          to: entropy_c0_i3.cmd
+          delay: 1
+      params:
+        config_file: example-case/case.cfg
+        rc_file: example-case/case.cfg
+        input_file: example-case/input.ppm
+        output_dir: .
+        reset_cycles: ''
+        stall_modulus: 0
+        stall_seed: 0
+        core_id: 0
+        max_cycles: 1000
+    slice_ctrl_c1_i0:
+      type: SliceCtrlUnit
+      port:
+        pqr_request:
+          to: pqr_c1_i0.request
+          delay: 1
+        cmd_pixel_frontend:
+          to: pixel_frontend_c1_i0.cmd
+          delay: 1
+        cmd_line_store:
+          to: line_store_c1_i0.cmd
+          delay: 1
+        cmd_block_prediction:
+          to: block_prediction_c1_i0.cmd
+          delay: 1
+        cmd_flatness:
+          to: flatness_c1_i0.cmd
+          delay: 1
+        cmd_ich:
+          to: ich_c1_i0.cmd
+          delay: 1
+        cmd_mode_commit:
+          to: mode_commit_c1_i0.cmd
+          delay: 1
+        cmd_rate_control:
+          to: rate_control_c1_i0.cmd
+          delay: 1
+        cmd_substream_mux:
+          to: substream_mux_c1_i0.cmd
+          delay: 1
+        cmd_slice_output:
+          to: slice_output_c1_i0.cmd
+          delay: 1
+        cmd_entropy0:
+          to: entropy_c1_i0.cmd
+          delay: 1
+        cmd_entropy1:
+          to: entropy_c1_i1.cmd
+          delay: 1
+        cmd_entropy2:
+          to: entropy_c1_i2.cmd
+          delay: 1
+        cmd_entropy3:
+          to: entropy_c1_i3.cmd
+          delay: 1
+      params:
+        config_file: example-case/case.cfg
+        rc_file: example-case/case.cfg
+        input_file: example-case/input.ppm
+        output_dir: .
+        reset_cycles: ''
+        stall_modulus: 0
+        stall_seed: 0
+        core_id: 1
+        max_cycles: 1000
+    pixel_frontend_c0_i0:
+      type: PixelFrontendUnit
+      port:
+        orig_resp_pqr:
+          to: pqr_c0_i0.orig_resp
+          delay: 1
+        orig_resp_ich:
+          to: ich_c0_i0.orig_resp
+          delay: 1
+        orig_resp_flat:
+          to: flatness_c0_i0.orig_resp
+          delay: 1
+        resp:
+          to: slice_ctrl_c0_i0.resp_pixel_frontend
+          delay: 1
+      params:
+        config_file: example-case/case.cfg
+        rc_file: example-case/case.cfg
+        input_file: example-case/input.ppm
+        output_dir: .
+        reset_cycles: ''
+        stall_modulus: 0
+        stall_seed: 0
+        core_id: 0
+        max_cycles: 1000
+    pixel_frontend_c1_i0:
+      type: PixelFrontendUnit
+      port:
+        orig_resp_pqr:
+          to: pqr_c1_i0.orig_resp
+          delay: 1
+        orig_resp_ich:
+          to: ich_c1_i0.orig_resp
+          delay: 1
+        orig_resp_flat:
+          to: flatness_c1_i0.orig_resp
+          delay: 1
+        resp:
+          to: slice_ctrl_c1_i0.resp_pixel_frontend
+          delay: 1
+      params:
+        config_file: example-case/case.cfg
+        rc_file: example-case/case.cfg
+        input_file: example-case/input.ppm
+        output_dir: .
+        reset_cycles: ''
+        stall_modulus: 0
+        stall_seed: 0
+        core_id: 1
+        max_cycles: 1000
+    line_store_c0_i0:
+      type: LineStoreUnit
+      port:
+        resp_pqr:
+          to: pqr_c0_i0.line_resp
+          delay: 1
+        resp_ich:
+          to: ich_c0_i0.line_resp
+          delay: 1
+        resp_bp:
+          to: block_prediction_c0_i0.line_resp
+          delay: 1
+        resp:
+          to: slice_ctrl_c0_i0.resp_line_store
+          delay: 1
+      params:
+        config_file: example-case/case.cfg
+        rc_file: example-case/case.cfg
+        input_file: example-case/input.ppm
+        output_dir: .
+        reset_cycles: ''
+        stall_modulus: 0
+        stall_seed: 0
+        core_id: 0
+        max_cycles: 1000
+    line_store_c1_i0:
+      type: LineStoreUnit
+      port:
+        resp_pqr:
+          to: pqr_c1_i0.line_resp
+          delay: 1
+        resp_ich:
+          to: ich_c1_i0.line_resp
+          delay: 1
+        resp_bp:
+          to: block_prediction_c1_i0.line_resp
+          delay: 1
+        resp:
+          to: slice_ctrl_c1_i0.resp_line_store
+          delay: 1
+      params:
+        config_file: example-case/case.cfg
+        rc_file: example-case/case.cfg
+        input_file: example-case/input.ppm
+        output_dir: .
+        reset_cycles: ''
+        stall_modulus: 0
+        stall_seed: 0
+        core_id: 1
+        max_cycles: 1000
+    block_prediction_c0_i0:
+      type: BlockPredictionUnit
+      port:
+        line_req:
+          to: line_store_c0_i0.req_bp
+          delay: 1
+        pred_map:
+          to: pqr_c0_i0.pred_map
+          delay: 1
+        resp:
+          to: slice_ctrl_c0_i0.resp_block_prediction
+          delay: 1
+      params:
+        config_file: example-case/case.cfg
+        rc_file: example-case/case.cfg
+        input_file: example-case/input.ppm
+        output_dir: .
+        reset_cycles: ''
+        stall_modulus: 0
+        stall_seed: 0
+        core_id: 0
+        max_cycles: 1000
+    block_prediction_c1_i0:
+      type: BlockPredictionUnit
+      port:
+        line_req:
+          to: line_store_c1_i0.req_bp
+          delay: 1
+        pred_map:
+          to: pqr_c1_i0.pred_map
+          delay: 1
+        resp:
+          to: slice_ctrl_c1_i0.resp_block_prediction
+          delay: 1
+      params:
+        config_file: example-case/case.cfg
+        rc_file: example-case/case.cfg
+        input_file: example-case/input.ppm
+        output_dir: .
+        reset_cycles: ''
+        stall_modulus: 0
+        stall_seed: 0
+        core_id: 1
+        max_cycles: 1000
+    pqr_c0_i0:
+      type: PqrUnit
+      port:
+        line_req:
+          to: line_store_c0_i0.req_pqr
+          delay: 1
+        orig_req:
+          to: pixel_frontend_c0_i0.orig_req_pqr
+          delay: 1
+        result:
+        - to: mode_commit_c0_i0.pqr_result
+          delay: 1
+        - to: entropy_c0_i0.pqr_result
+          delay: 1
+        - to: entropy_c0_i1.pqr_result
+          delay: 1
+        - to: entropy_c0_i2.pqr_result
+          delay: 1
+        - to: entropy_c0_i3.pqr_result
+          delay: 1
+      params:
+        config_file: example-case/case.cfg
+        rc_file: example-case/case.cfg
+        input_file: example-case/input.ppm
+        output_dir: .
+        reset_cycles: ''
+        stall_modulus: 0
+        stall_seed: 0
+        core_id: 0
+        max_cycles: 1000
+    pqr_c1_i0:
+      type: PqrUnit
+      port:
+        line_req:
+          to: line_store_c1_i0.req_pqr
+          delay: 1
+        orig_req:
+          to: pixel_frontend_c1_i0.orig_req_pqr
+          delay: 1
+        result:
+        - to: mode_commit_c1_i0.pqr_result
+          delay: 1
+        - to: entropy_c1_i0.pqr_result
+          delay: 1
+        - to: entropy_c1_i1.pqr_result
+          delay: 1
+        - to: entropy_c1_i2.pqr_result
+          delay: 1
+        - to: entropy_c1_i3.pqr_result
+          delay: 1
+      params:
+        config_file: example-case/case.cfg
+        rc_file: example-case/case.cfg
+        input_file: example-case/input.ppm
+        output_dir: .
+        reset_cycles: ''
+        stall_modulus: 0
+        stall_seed: 0
+        core_id: 1
+        max_cycles: 1000
+    flatness_c0_i0:
+      type: FlatnessUnit
+      port:
+        orig_req:
+          to: pixel_frontend_c0_i0.orig_req_flat
+          delay: 1
+        resp:
+          to: slice_ctrl_c0_i0.resp_flatness
+          delay: 1
+      params:
+        config_file: example-case/case.cfg
+        rc_file: example-case/case.cfg
+        input_file: example-case/input.ppm
+        output_dir: .
+        reset_cycles: ''
+        stall_modulus: 0
+        stall_seed: 0
+        core_id: 0
+        max_cycles: 1000
+    flatness_c1_i0:
+      type: FlatnessUnit
+      port:
+        orig_req:
+          to: pixel_frontend_c1_i0.orig_req_flat
+          delay: 1
+        resp:
+          to: slice_ctrl_c1_i0.resp_flatness
+          delay: 1
+      params:
+        config_file: example-case/case.cfg
+        rc_file: example-case/case.cfg
+        input_file: example-case/input.ppm
+        output_dir: .
+        reset_cycles: ''
+        stall_modulus: 0
+        stall_seed: 0
+        core_id: 1
+        max_cycles: 1000
+    ich_c0_i0:
+      type: IchUnit
+      port:
+        orig_req:
+          to: pixel_frontend_c0_i0.orig_req_ich
+          delay: 1
+        line_req:
+          to: line_store_c0_i0.req_ich
+          delay: 1
+        resp:
+          to: slice_ctrl_c0_i0.resp_ich
+          delay: 1
+      params:
+        config_file: example-case/case.cfg
+        rc_file: example-case/case.cfg
+        input_file: example-case/input.ppm
+        output_dir: .
+        reset_cycles: ''
+        stall_modulus: 0
+        stall_seed: 0
+        core_id: 0
+        max_cycles: 1000
+    ich_c1_i0:
+      type: IchUnit
+      port:
+        orig_req:
+          to: pixel_frontend_c1_i0.orig_req_ich
+          delay: 1
+        line_req:
+          to: line_store_c1_i0.req_ich
+          delay: 1
+        resp:
+          to: slice_ctrl_c1_i0.resp_ich
+          delay: 1
+      params:
+        config_file: example-case/case.cfg
+        rc_file: example-case/case.cfg
+        input_file: example-case/input.ppm
+        output_dir: .
+        reset_cycles: ''
+        stall_modulus: 0
+        stall_seed: 0
+        core_id: 1
+        max_cycles: 1000
+    mode_commit_c0_i0:
+      type: ModeCommitUnit
+      port:
+        commit:
+          to: ich_c0_i0.commit
+          delay: 1
+        recon:
+          to: slice_output_c0_i0.recon
+          delay: 1
+        line_write:
+          to: line_store_c0_i0.write
+          delay: 1
+        left_recon:
+          to: pqr_c0_i0.left_recon
+          delay: 1
+        resp:
+          to: slice_ctrl_c0_i0.resp_mode_commit
+          delay: 1
+      params:
+        config_file: example-case/case.cfg
+        rc_file: example-case/case.cfg
+        input_file: example-case/input.ppm
+        output_dir: .
+        reset_cycles: ''
+        stall_modulus: 0
+        stall_seed: 0
+        core_id: 0
+        max_cycles: 1000
+    mode_commit_c1_i0:
+      type: ModeCommitUnit
+      port:
+        commit:
+          to: ich_c1_i0.commit
+          delay: 1
+        recon:
+          to: slice_output_c1_i0.recon
+          delay: 1
+        line_write:
+          to: line_store_c1_i0.write
+          delay: 1
+        left_recon:
+          to: pqr_c1_i0.left_recon
+          delay: 1
+        resp:
+          to: slice_ctrl_c1_i0.resp_mode_commit
+          delay: 1
+      params:
+        config_file: example-case/case.cfg
+        rc_file: example-case/case.cfg
+        input_file: example-case/input.ppm
+        output_dir: .
+        reset_cycles: ''
+        stall_modulus: 0
+        stall_seed: 0
+        core_id: 1
+        max_cycles: 1000
+    entropy_c0_i0:
+      type: EntropyUnit
+      port:
+        syntax:
+          to: substream_mux_c0_i0.syntax0
+          delay: 1
+        resp:
+          to: slice_ctrl_c0_i0.resp_entropy0
+          delay: 1
+      params:
+        config_file: example-case/case.cfg
+        rc_file: example-case/case.cfg
+        input_file: example-case/input.ppm
+        output_dir: .
+        reset_cycles: ''
+        stall_modulus: 0
+        stall_seed: 0
+        core_id: 0
+        max_cycles: 1000
+    entropy_c0_i1:
+      type: EntropyUnit
+      port:
+        syntax:
+          to: substream_mux_c0_i0.syntax1
+          delay: 1
+        resp:
+          to: slice_ctrl_c0_i0.resp_entropy1
+          delay: 1
+      params:
+        config_file: example-case/case.cfg
+        rc_file: example-case/case.cfg
+        input_file: example-case/input.ppm
+        output_dir: .
+        reset_cycles: ''
+        stall_modulus: 0
+        stall_seed: 0
+        core_id: 1
+        max_cycles: 1000
+    entropy_c0_i2:
+      type: EntropyUnit
+      port:
+        syntax:
+          to: substream_mux_c0_i0.syntax2
+          delay: 1
+        resp:
+          to: slice_ctrl_c0_i0.resp_entropy2
+          delay: 1
+      params:
+        config_file: example-case/case.cfg
+        rc_file: example-case/case.cfg
+        input_file: example-case/input.ppm
+        output_dir: .
+        reset_cycles: ''
+        stall_modulus: 0
+        stall_seed: 0
+        core_id: 2
+        max_cycles: 1000
+    entropy_c0_i3:
+      type: EntropyUnit
+      port:
+        syntax:
+          to: substream_mux_c0_i0.syntax3
+          delay: 1
+        resp:
+          to: slice_ctrl_c0_i0.resp_entropy3
+          delay: 1
+      params:
+        config_file: example-case/case.cfg
+        rc_file: example-case/case.cfg
+        input_file: example-case/input.ppm
+        output_dir: .
+        reset_cycles: ''
+        stall_modulus: 0
+        stall_seed: 0
+        core_id: 3
+        max_cycles: 1000
+    entropy_c1_i0:
+      type: EntropyUnit
+      port:
+        syntax:
+          to: substream_mux_c1_i0.syntax0
+          delay: 1
+        resp:
+          to: slice_ctrl_c1_i0.resp_entropy0
+          delay: 1
+      params:
+        config_file: example-case/case.cfg
+        rc_file: example-case/case.cfg
+        input_file: example-case/input.ppm
+        output_dir: .
+        reset_cycles: ''
+        stall_modulus: 0
+        stall_seed: 0
+        core_id: 0
+        max_cycles: 1000
+    entropy_c1_i1:
+      type: EntropyUnit
+      port:
+        syntax:
+          to: substream_mux_c1_i0.syntax1
+          delay: 1
+        resp:
+          to: slice_ctrl_c1_i0.resp_entropy1
+          delay: 1
+      params:
+        config_file: example-case/case.cfg
+        rc_file: example-case/case.cfg
+        input_file: example-case/input.ppm
+        output_dir: .
+        reset_cycles: ''
+        stall_modulus: 0
+        stall_seed: 0
+        core_id: 1
+        max_cycles: 1000
+    entropy_c1_i2:
+      type: EntropyUnit
+      port:
+        syntax:
+          to: substream_mux_c1_i0.syntax2
+          delay: 1
+        resp:
+          to: slice_ctrl_c1_i0.resp_entropy2
+          delay: 1
+      params:
+        config_file: example-case/case.cfg
+        rc_file: example-case/case.cfg
+        input_file: example-case/input.ppm
+        output_dir: .
+        reset_cycles: ''
+        stall_modulus: 0
+        stall_seed: 0
+        core_id: 2
+        max_cycles: 1000
+    entropy_c1_i3:
+      type: EntropyUnit
+      port:
+        syntax:
+          to: substream_mux_c1_i0.syntax3
+          delay: 1
+        resp:
+          to: slice_ctrl_c1_i0.resp_entropy3
+          delay: 1
+      params:
+        config_file: example-case/case.cfg
+        rc_file: example-case/case.cfg
+        input_file: example-case/input.ppm
+        output_dir: .
+        reset_cycles: ''
+        stall_modulus: 0
+        stall_seed: 0
+        core_id: 3
+        max_cycles: 1000
+    rate_control_c0_i0:
+      type: RateControlUnit
+      port:
+        qp:
+          to: flatness_c0_i0.qp
+          delay: 1
+        resp:
+          to: slice_ctrl_c0_i0.resp_rate_control
+          delay: 1
+      params:
+        config_file: example-case/case.cfg
+        rc_file: example-case/case.cfg
+        input_file: example-case/input.ppm
+        output_dir: .
+        reset_cycles: ''
+        stall_modulus: 0
+        stall_seed: 0
+        core_id: 0
+        max_cycles: 1000
+    rate_control_c1_i0:
+      type: RateControlUnit
+      port:
+        qp:
+          to: flatness_c1_i0.qp
+          delay: 1
+        resp:
+          to: slice_ctrl_c1_i0.resp_rate_control
+          delay: 1
+      params:
+        config_file: example-case/case.cfg
+        rc_file: example-case/case.cfg
+        input_file: example-case/input.ppm
+        output_dir: .
+        reset_cycles: ''
+        stall_modulus: 0
+        stall_seed: 0
+        core_id: 1
+        max_cycles: 1000
+    substream_mux_c0_i0:
+      type: SubstreamMuxUnit
+      port:
+        chunk:
+        - to: slice_output_c0_i0.chunk
+          delay: 1
+        - to: frame_output.chunk_c0
+          delay: 1
+        metadata:
+        - to: slice_output_c0_i0.metadata
+          delay: 1
+        - to: frame_output.metadata_c0
+          delay: 1
+        resp:
+          to: slice_ctrl_c0_i0.resp_substream_mux
+          delay: 1
+      params:
+        config_file: example-case/case.cfg
+        rc_file: example-case/case.cfg
+        input_file: example-case/input.ppm
+        output_dir: .
+        reset_cycles: ''
+        stall_modulus: 0
+        stall_seed: 0
+        core_id: 0
+        max_cycles: 1000
+    substream_mux_c1_i0:
+      type: SubstreamMuxUnit
+      port:
+        chunk:
+        - to: slice_output_c1_i0.chunk
+          delay: 1
+        - to: frame_output.chunk_c1
+          delay: 1
+        metadata:
+        - to: slice_output_c1_i0.metadata
+          delay: 1
+        - to: frame_output.metadata_c1
+          delay: 1
+        resp:
+          to: slice_ctrl_c1_i0.resp_substream_mux
+          delay: 1
+      params:
+        config_file: example-case/case.cfg
+        rc_file: example-case/case.cfg
+        input_file: example-case/input.ppm
+        output_dir: .
+        reset_cycles: ''
+        stall_modulus: 0
+        stall_seed: 0
+        core_id: 1
+        max_cycles: 1000
+    slice_output_c0_i0:
+      type: SliceOutputUnit
+      port:
+        status:
+          to: frame_output.status_c0
+          delay: 1
+        resp:
+          to: slice_ctrl_c0_i0.resp_slice_output
+          delay: 1
+      params:
+        config_file: example-case/case.cfg
+        rc_file: example-case/case.cfg
+        input_file: example-case/input.ppm
+        output_dir: .
+        reset_cycles: ''
+        stall_modulus: 0
+        stall_seed: 0
+        core_id: 0
+        max_cycles: 1000
+    slice_output_c1_i0:
+      type: SliceOutputUnit
+      port:
+        status:
+          to: frame_output.status_c1
+          delay: 1
+        resp:
+          to: slice_ctrl_c1_i0.resp_slice_output
+          delay: 1
+      params:
+        config_file: example-case/case.cfg
+        rc_file: example-case/case.cfg
+        input_file: example-case/input.ppm
+        output_dir: .
+        reset_cycles: ''
+        stall_modulus: 0
+        stall_seed: 0
+        core_id: 1
+        max_cycles: 1000

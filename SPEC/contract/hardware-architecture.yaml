@@ -1,0 +1,274 @@
+schema_version: 1
+status: APPROVED
+source: FM-Agent functional specs plus contract/source-review.md
+legacy_18_module_contract_read: false
+hardware_module_count_preset: false
+core_count: 2
+entropy_ssp_per_core: 4
+module_type_count: 15
+instance_count: 33
+modules:
+- name: config
+  scope: shared
+  instances: 1
+  functions:
+  - populate_pps
+  - compute_offset
+  - compute_rc_parameters
+  - Qp2Qlevel
+  - check_qp_for_overflow
+  - generate_rc_parameters
+  - write_pps
+  state_owners:
+  - config_id
+  - validated_config
+  - pps_store
+  rationale: populate_pps/write_pps 的配置和 PPS 只有一个稳定版本来源，避免每核可写副本。
+- name: frame_input
+  scope: shared
+  instances: 1
+  functions:
+  - simple422to444
+  state_owners:
+  - frame/band/slice input coordinates
+  - native/simple input packing
+  rationale: codec_main 的 band/slice 输入和 simple422 预处理独立于单核算法。
+- name: frame_output
+  scope: shared
+  instances: 1
+  functions:
+  - simple444to422
+  - write_dsc_data
+  state_owners:
+  - band/y/x output order
+  - DSCF/VBR framing
+  rationale: write_dsc_data 明确要求 band 内 y 后 x 顺序，不能由核完成顺序决定。
+- name: slice_ctrl
+  scope: per_slice_core
+  instances_per_core: 1
+  core_count: 2
+  instances: 2
+  functions:
+  - InitializeDSCState
+  - DSC_Algorithm
+  - DSC_Encode
+  - ErrorHandler
+  state_owners:
+  - task lifecycle
+  - hPos/vPos/groupCount
+  - primaryQp/prevPrimaryQp
+  - unit/component maps
+  rationale: DSC_Algorithm 持有 slice/行/组编排和初始化，不把所有状态放进全局镜像。
+- name: pixel_frontend
+  scope: per_slice_core
+  instances_per_core: 1
+  core_count: 2
+  instances: 2
+  functions:
+  - PopulateOrigLine
+  - rgb2ycocg
+  - yuv_444_422_region
+  state_owners:
+  - origLine
+  - input conversion pipeline
+  rationale: PopulateOrigLine 与 RGB/区域转换共同拥有原图样本路径。
+- name: line_store
+  scope: per_slice_core
+  instances_per_core: 1
+  core_count: 2
+  instances: 2
+  functions:
+  - SampToLineBuf
+  state_owners:
+  - currLine/prevLine physical writes
+  - line-buffer representation
+  rationale: SampToLineBuf 只是数值转换，curr/prevLine 由独立存储所有者统一写入。
+- name: block_prediction
+  scope: per_slice_core
+  instances_per_core: 1
+  core_count: 2
+  instances: 2
+  functions:
+  - BlockPredSearch
+  state_owners:
+  - predErr/lastErr/prevLinePred
+  - bpCount/lastEdgeCount/edgeDetected
+  rationale: prevLinePred 及 BP 搜索历史有独立行末生产者。
+- name: pqr
+  scope: per_slice_core
+  instances_per_core: 1
+  core_count: 2
+  instances: 2
+  functions:
+  - QuantizeResidual
+  - SamplePredict
+  - FindMidpoint
+  - PredictionLoop
+  state_owners:
+  - quantizedResidual/quantizedResidualMid
+  - midpointRecon
+  - maxError/maxMidError
+  rationale: 普通/中点残差与候选重建共享逐样本事务，但不拥有最终提交。
+- name: flatness
+  scope: per_slice_core
+  instances_per_core: 1
+  core_count: 2
+  instances: 2
+  functions:
+  - IsFlatnessInfoSent
+  - IsOrigFlatHIndex
+  - FlatnessAdjustment
+  state_owners:
+  - firstFlat/prevFirstFlat
+  - prevIsFlat/flatnessType
+  - origIsFlat
+  rationale: supergroup 平坦度历史与 QP 调整独立。
+- name: ich
+  scope: per_slice_core
+  instances_per_core: 1
+  core_count: 2
+  instances: 2
+  functions:
+  - HistoryLookup
+  - IsOrigWithinQerr
+  - UpdateHistoryElement
+  - PickBestHistoryValue
+  - UpdateICHistory
+  state_owners:
+  - history pixels/valid
+  - ichLookup/ichPixels
+  - maxIchError/origWithinQerr
+  rationale: 32 项 history 和更新由同一单元串行化，避免 lookup/update 多写者。
+- name: mode_commit
+  scope: per_slice_core
+  instances_per_core: 1
+  core_count: 2
+  instances: 2
+  functions:
+  - EstimateBitsForGroup
+  - UsingMidpoint
+  - IchDecision
+  - UpdateMidpoint
+  - UseICHistory
+  state_owners:
+  - midpointSelected/useMidpoint
+  - ichSelected
+  - leftRecon
+  - final reconstruction commit
+  rationale: MPP/ICH 最终覆盖、leftRecon 和最终重建提交必须单点排序。
+- name: entropy
+  scope: per_slice_core
+  instances_per_core: 4
+  core_count: 2
+  instances: 8
+  functions:
+  - MapQpToQlevel
+  - MaxResidualSize
+  - GetQpAdjPredSize
+  - FindResidualSize
+  - PredictSize
+  - EscapeCodeSize
+  - VLCUnit
+  - VLCGroup
+  - ceil_log2
+  state_owners:
+  - predictedSize/rcSizeUnit
+  - SE prefix/size
+  - codedGroupSize
+  rationale: 每核最多 4 个 SSP 独立产生 SE/predictedSize/coded bits。
+- name: rate_control
+  scope: per_slice_core
+  instances_per_core: 1
+  core_count: 2
+  instances: 2
+  functions:
+  - CalcFullnessOffset
+  - RemoveBitsEncoderBuffer
+  - RateControl
+  state_owners:
+  - stQp/prevQp/prevRange
+  - bufferFullness/RC offsets
+  - bitSaveMode/mppState
+  rationale: RC offset、buffer 和 QP 在同一单元内按组提交，避免跨单元共享可写 RC 状态。
+- name: substream_mux
+  scope: per_slice_core
+  instances_per_core: 1
+  core_count: 2
+  instances: 2
+  functions:
+  - WriteEntryToBitstream
+  - AddBits
+  - ProcessGroupEnc
+  - putbits
+  - fifo_init
+  - fifo_clear
+  - fifo_free
+  - fifo_get_bits
+  - fifo_put_bits
+  state_owners:
+  - encBalanceFifo/seSizeFifo/shifter
+  - postMuxNumBits
+  rationale: FIFO 和 post-mux 位数属于同一复用单元，内部 SSP 数由格式确定。
+- name: slice_output
+  scope: per_slice_core
+  instances_per_core: 1
+  core_count: 2
+  instances: 2
+  functions:
+  - ycocg2rgb
+  - yuv_422_444_region
+  state_owners:
+  - slice/chunk buffers and sizes
+  - reconstruction output queue
+  rationale: slice/chunk 缓冲和重建输出统一生命周期管理。
+reference_only_functions:
+- VLDUnit
+- VLDGroup
+- DSC_Decode
+- GetBits
+- getbits
+- ProcessGroupDec
+- read_dsc_data
+- parse_pps
+- fifo_clone
+auxiliary_functions:
+- assign_line
+- parse_cfgfile
+- process_args
+- split_base_and_ext
+- usage
+- set_defaults
+- print_pps
+- print_pps_v2
+- fifo_flip_get_bits
+- fifo_flip_put_bits
+memory_candidates:
+- name: origLine
+  owner: pixel_frontend
+  read_latency: UNMAPPED
+- name: currLine/prevLine
+  owner: line_store
+  read_latency: UNMAPPED
+- name: prevLinePred
+  owner: block_prediction
+  read_latency: UNMAPPED
+- name: ich_history
+  owner: ich
+  logical_entries_per_component: 32
+  read_latency: UNMAPPED
+- name: encBalanceFifo/seSizeFifo/shifter
+  owner: substream_mux
+  capacity: UNMAPPED
+- name: pps_store
+  owner: config
+  capacity_bytes: 128
+- name: slice/chunk buffers
+  owner: slice_output
+  capacity: chunk_size*slice_height per active slice
+timing_status: APPROVED
+reset_status: APPROVED
+queue_contract_status: APPROVED
+approval_boundary: 已批准为新 Chronon 的实现基线；验证状态独立记录，不构成动态正确性证明。
+verification:
+  status: NOT_RUN
+  note: 设计基线冻结，不是实现正确性证明

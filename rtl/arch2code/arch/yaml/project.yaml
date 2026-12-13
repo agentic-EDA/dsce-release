@@ -1,0 +1,10 @@
+yamlFormat: 2
+projectName: dsce_frame
+projectFiles:
+- dsce_frame.yaml
+topInstance: dsce_verif
+svFilePrefix: dsce_
+dirs:
+  root: ../..
+fileGeneration:
+  fileCopyrightStatement: DSCE v2 contributors

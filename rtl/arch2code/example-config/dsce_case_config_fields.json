@@ -1,0 +1,1897 @@
+{
+  "schema": "dsce-v2-rtl-config-fields-v1",
+  "package": "dsce_case_config_pkg",
+  "case": "/home/zys/devdisk/dsce-v2/evidence/workspace-cleanup-2026-12-04/smoke-case/case.cfg",
+  "case_sha256": "9b6bb6671d187dda22d8bdf8c516555500d97741535fe5c555ca059b6053b7e8",
+  "field_count": 236,
+  "fields": [
+    {
+      "name": "INPUT_RC_MODEL_SIZE",
+      "json_path": "model.input.rc_model_size",
+      "source_type": "subc_config_input_t",
+      "kind": "scalar",
+      "sv_type": "int signed",
+      "value": 8192
+    },
+    {
+      "name": "INPUT_BITS_PER_PIXEL_X16",
+      "json_path": "model.input.bits_per_pixel_x16",
+      "source_type": "subc_config_input_t",
+      "kind": "scalar",
+      "sv_type": "int signed",
+      "value": 128
+    },
+    {
+      "name": "INPUT_BITS_PER_PIXEL_IEEE754",
+      "json_path": "model.input.bits_per_pixel_ieee754",
+      "source_type": "subc_config_input_t",
+      "kind": "scalar",
+      "sv_type": "logic [31:0]",
+      "value": 1090519040
+    },
+    {
+      "name": "INPUT_BITS_PER_COMPONENT",
+      "json_path": "model.input.bits_per_component",
+      "source_type": "subc_config_input_t",
+      "kind": "scalar",
+      "sv_type": "int signed",
+      "value": 8
+    },
+    {
+      "name": "INPUT_ENABLE_422",
+      "json_path": "model.input.enable_422",
+      "source_type": "subc_config_input_t",
+      "kind": "scalar",
+      "sv_type": "int signed",
+      "value": 0
+    },
+    {
+      "name": "INPUT_SIMPLE_422",
+      "json_path": "model.input.simple_422",
+      "source_type": "subc_config_input_t",
+      "kind": "scalar",
+      "sv_type": "int signed",
+      "value": 0
+    },
+    {
+      "name": "INPUT_NATIVE_422",
+      "json_path": "model.input.native_422",
+      "source_type": "subc_config_input_t",
+      "kind": "scalar",
+      "sv_type": "int signed",
+      "value": 0
+    },
+    {
+      "name": "INPUT_NATIVE_420",
+      "json_path": "model.input.native_420",
+      "source_type": "subc_config_input_t",
+      "kind": "scalar",
+      "sv_type": "int signed",
+      "value": 0
+    },
+    {
+      "name": "INPUT_BP_ENABLE",
+      "json_path": "model.input.bp_enable",
+      "source_type": "subc_config_input_t",
+      "kind": "scalar",
+      "sv_type": "int signed",
+      "value": 1
+    },
+    {
+      "name": "INPUT_LINE_BUFFER_BPC",
+      "json_path": "model.input.line_buffer_bpc",
+      "source_type": "subc_config_input_t",
+      "kind": "scalar",
+      "sv_type": "int signed",
+      "value": 9
+    },
+    {
+      "name": "INPUT_INITIAL_DELAY",
+      "json_path": "model.input.initial_delay",
+      "source_type": "subc_config_input_t",
+      "kind": "scalar",
+      "sv_type": "int signed",
+      "value": 512
+    },
+    {
+      "name": "INPUT_SLICE_WIDTH",
+      "json_path": "model.input.slice_width",
+      "source_type": "subc_config_input_t",
+      "kind": "scalar",
+      "sv_type": "int signed",
+      "value": 32
+    },
+    {
+      "name": "INPUT_SLICE_HEIGHT",
+      "json_path": "model.input.slice_height",
+      "source_type": "subc_config_input_t",
+      "kind": "scalar",
+      "sv_type": "int signed",
+      "value": 32
+    },
+    {
+      "name": "INPUT_FIRST_LINE_BPG_OFS",
+      "json_path": "model.input.first_line_bpg_ofs",
+      "source_type": "subc_config_input_t",
+      "kind": "scalar",
+      "sv_type": "int signed",
+      "value": 4
+    },
+    {
+      "name": "INPUT_SECOND_LINE_BPG_OFS",
+      "json_path": "model.input.second_line_bpg_ofs",
+      "source_type": "subc_config_input_t",
+      "kind": "scalar",
+      "sv_type": "int signed",
+      "value": -1
+    },
+    {
+      "name": "INPUT_SECOND_LINE_OFS_ADJ",
+      "json_path": "model.input.second_line_ofs_adj",
+      "source_type": "subc_config_input_t",
+      "kind": "scalar",
+      "sv_type": "int signed",
+      "value": 0
+    },
+    {
+      "name": "INPUT_INITIAL_FULLNESS_OFS",
+      "json_path": "model.input.initial_fullness_ofs",
+      "source_type": "subc_config_input_t",
+      "kind": "scalar",
+      "sv_type": "int signed",
+      "value": 6144
+    },
+    {
+      "name": "INPUT_USE_YUV_INPUT",
+      "json_path": "model.input.use_yuv_input",
+      "source_type": "subc_config_input_t",
+      "kind": "scalar",
+      "sv_type": "int signed",
+      "value": 0
+    },
+    {
+      "name": "INPUT_BIT_DEPTH_CONV_ROUNDING",
+      "json_path": "model.input.bit_depth_conv_rounding",
+      "source_type": "subc_config_input_t",
+      "kind": "scalar",
+      "sv_type": "int signed",
+      "value": 0
+    },
+    {
+      "name": "INPUT_RC_OFFSET",
+      "json_path": "model.input.rc_offset",
+      "source_type": "subc_config_input_t",
+      "kind": "array",
+      "sv_type": "int signed",
+      "length": 15
+    },
+    {
+      "name": "INPUT_RC_MIN_QP",
+      "json_path": "model.input.rc_min_qp",
+      "source_type": "subc_config_input_t",
+      "kind": "array",
+      "sv_type": "int signed",
+      "length": 15
+    },
+    {
+      "name": "INPUT_RC_MAX_QP",
+      "json_path": "model.input.rc_max_qp",
+      "source_type": "subc_config_input_t",
+      "kind": "array",
+      "sv_type": "int signed",
+      "length": 15
+    },
+    {
+      "name": "INPUT_RC_BUF_THRESH",
+      "json_path": "model.input.rc_buf_thresh",
+      "source_type": "subc_config_input_t",
+      "kind": "array",
+      "sv_type": "int signed",
+      "length": 14
+    },
+    {
+      "name": "INPUT_TGT_OFFSET_HI",
+      "json_path": "model.input.tgt_offset_hi",
+      "source_type": "subc_config_input_t",
+      "kind": "scalar",
+      "sv_type": "int signed",
+      "value": 3
+    },
+    {
+      "name": "INPUT_TGT_OFFSET_LO",
+      "json_path": "model.input.tgt_offset_lo",
+      "source_type": "subc_config_input_t",
+      "kind": "scalar",
+      "sv_type": "int signed",
+      "value": 3
+    },
+    {
+      "name": "INPUT_RC_EDGE_FACTOR",
+      "json_path": "model.input.rc_edge_factor",
+      "source_type": "subc_config_input_t",
+      "kind": "scalar",
+      "sv_type": "int signed",
+      "value": 6
+    },
+    {
+      "name": "INPUT_QUANT_INCR_LIMIT0",
+      "json_path": "model.input.quant_incr_limit0",
+      "source_type": "subc_config_input_t",
+      "kind": "scalar",
+      "sv_type": "int signed",
+      "value": 11
+    },
+    {
+      "name": "INPUT_QUANT_INCR_LIMIT1",
+      "json_path": "model.input.quant_incr_limit1",
+      "source_type": "subc_config_input_t",
+      "kind": "scalar",
+      "sv_type": "int signed",
+      "value": 11
+    },
+    {
+      "name": "INPUT_FLATNESS_MIN_QP",
+      "json_path": "model.input.flatness_min_qp",
+      "source_type": "subc_config_input_t",
+      "kind": "scalar",
+      "sv_type": "int signed",
+      "value": 3
+    },
+    {
+      "name": "INPUT_FLATNESS_MAX_QP",
+      "json_path": "model.input.flatness_max_qp",
+      "source_type": "subc_config_input_t",
+      "kind": "scalar",
+      "sv_type": "int signed",
+      "value": 12
+    },
+    {
+      "name": "INPUT_FLATNESS_DET_THRESH",
+      "json_path": "model.input.flatness_det_thresh",
+      "source_type": "subc_config_input_t",
+      "kind": "scalar",
+      "sv_type": "int signed",
+      "value": 2
+    },
+    {
+      "name": "INPUT_ENABLE_VBR",
+      "json_path": "model.input.enable_vbr",
+      "source_type": "subc_config_input_t",
+      "kind": "scalar",
+      "sv_type": "int signed",
+      "value": 0
+    },
+    {
+      "name": "INPUT_FULL_ICH_ERR_PRECISION",
+      "json_path": "model.input.full_ich_err_precision",
+      "source_type": "subc_config_input_t",
+      "kind": "scalar",
+      "sv_type": "int signed",
+      "value": 0
+    },
+    {
+      "name": "INPUT_PIC_WIDTH",
+      "json_path": "model.input.pic_width",
+      "source_type": "subc_config_input_t",
+      "kind": "scalar",
+      "sv_type": "int signed",
+      "value": 96
+    },
+    {
+      "name": "INPUT_PIC_HEIGHT",
+      "json_path": "model.input.pic_height",
+      "source_type": "subc_config_input_t",
+      "kind": "scalar",
+      "sv_type": "int signed",
+      "value": 64
+    },
+    {
+      "name": "INPUT_DSC_VERSION_MINOR",
+      "json_path": "model.input.dsc_version_minor",
+      "source_type": "subc_config_input_t",
+      "kind": "scalar",
+      "sv_type": "int signed",
+      "value": 2
+    },
+    {
+      "name": "INPUT_AUTO_SLICE_HEIGHT_ALGORITHM",
+      "json_path": "model.input.auto_slice_height_algorithm",
+      "source_type": "subc_config_input_t",
+      "kind": "scalar",
+      "sv_type": "int signed",
+      "value": 0
+    },
+    {
+      "name": "INPUT_GENERATE_RC_PARAMETERS",
+      "json_path": "model.input.generate_rc_parameters",
+      "source_type": "subc_config_input_t",
+      "kind": "scalar",
+      "sv_type": "int signed",
+      "value": 0
+    },
+    {
+      "name": "DSC_LINEBUF_DEPTH",
+      "json_path": "model.dsc.linebuf_depth",
+      "source_type": "subc_dsc_cfg_t",
+      "kind": "scalar",
+      "sv_type": "int signed",
+      "value": 9
+    },
+    {
+      "name": "DSC_RCB_BITS",
+      "json_path": "model.dsc.rcb_bits",
+      "source_type": "subc_dsc_cfg_t",
+      "kind": "scalar",
+      "sv_type": "int signed",
+      "value": 6192
+    },
+    {
+      "name": "DSC_BITS_PER_COMPONENT",
+      "json_path": "model.dsc.bits_per_component",
+      "source_type": "subc_dsc_cfg_t",
+      "kind": "scalar",
+      "sv_type": "int signed",
+      "value": 8
+    },
+    {
+      "name": "DSC_CONVERT_RGB",
+      "json_path": "model.dsc.convert_rgb",
+      "source_type": "subc_dsc_cfg_t",
+      "kind": "scalar",
+      "sv_type": "int signed",
+      "value": 1
+    },
+    {
+      "name": "DSC_SLICE_WIDTH",
+      "json_path": "model.dsc.slice_width",
+      "source_type": "subc_dsc_cfg_t",
+      "kind": "scalar",
+      "sv_type": "int signed",
+      "value": 32
+    },
+    {
+      "name": "DSC_SLICE_HEIGHT",
+      "json_path": "model.dsc.slice_height",
+      "source_type": "subc_dsc_cfg_t",
+      "kind": "scalar",
+      "sv_type": "int signed",
+      "value": 32
+    },
+    {
+      "name": "DSC_SIMPLE_422",
+      "json_path": "model.dsc.simple_422",
+      "source_type": "subc_dsc_cfg_t",
+      "kind": "scalar",
+      "sv_type": "int signed",
+      "value": 0
+    },
+    {
+      "name": "DSC_NATIVE_422",
+      "json_path": "model.dsc.native_422",
+      "source_type": "subc_dsc_cfg_t",
+      "kind": "scalar",
+      "sv_type": "int signed",
+      "value": 0
+    },
+    {
+      "name": "DSC_NATIVE_420",
+      "json_path": "model.dsc.native_420",
+      "source_type": "subc_dsc_cfg_t",
+      "kind": "scalar",
+      "sv_type": "int signed",
+      "value": 0
+    },
+    {
+      "name": "DSC_PIC_WIDTH",
+      "json_path": "model.dsc.pic_width",
+      "source_type": "subc_dsc_cfg_t",
+      "kind": "scalar",
+      "sv_type": "int signed",
+      "value": 96
+    },
+    {
+      "name": "DSC_PIC_HEIGHT",
+      "json_path": "model.dsc.pic_height",
+      "source_type": "subc_dsc_cfg_t",
+      "kind": "scalar",
+      "sv_type": "int signed",
+      "value": 64
+    },
+    {
+      "name": "DSC_RC_TGT_OFFSET_HI",
+      "json_path": "model.dsc.rc_tgt_offset_hi",
+      "source_type": "subc_dsc_cfg_t",
+      "kind": "scalar",
+      "sv_type": "int signed",
+      "value": 3
+    },
+    {
+      "name": "DSC_RC_TGT_OFFSET_LO",
+      "json_path": "model.dsc.rc_tgt_offset_lo",
+      "source_type": "subc_dsc_cfg_t",
+      "kind": "scalar",
+      "sv_type": "int signed",
+      "value": 3
+    },
+    {
+      "name": "DSC_BITS_PER_PIXEL",
+      "json_path": "model.dsc.bits_per_pixel",
+      "source_type": "subc_dsc_cfg_t",
+      "kind": "scalar",
+      "sv_type": "int signed",
+      "value": 128
+    },
+    {
+      "name": "DSC_RC_EDGE_FACTOR",
+      "json_path": "model.dsc.rc_edge_factor",
+      "source_type": "subc_dsc_cfg_t",
+      "kind": "scalar",
+      "sv_type": "int signed",
+      "value": 6
+    },
+    {
+      "name": "DSC_RC_QUANT_INCR_LIMIT1",
+      "json_path": "model.dsc.rc_quant_incr_limit1",
+      "source_type": "subc_dsc_cfg_t",
+      "kind": "scalar",
+      "sv_type": "int signed",
+      "value": 11
+    },
+    {
+      "name": "DSC_RC_QUANT_INCR_LIMIT0",
+      "json_path": "model.dsc.rc_quant_incr_limit0",
+      "source_type": "subc_dsc_cfg_t",
+      "kind": "scalar",
+      "sv_type": "int signed",
+      "value": 11
+    },
+    {
+      "name": "DSC_INITIAL_XMIT_DELAY",
+      "json_path": "model.dsc.initial_xmit_delay",
+      "source_type": "subc_dsc_cfg_t",
+      "kind": "scalar",
+      "sv_type": "int signed",
+      "value": 512
+    },
+    {
+      "name": "DSC_INITIAL_DEC_DELAY",
+      "json_path": "model.dsc.initial_dec_delay",
+      "source_type": "subc_dsc_cfg_t",
+      "kind": "scalar",
+      "sv_type": "int signed",
+      "value": 262
+    },
+    {
+      "name": "DSC_BLOCK_PRED_ENABLE",
+      "json_path": "model.dsc.block_pred_enable",
+      "source_type": "subc_dsc_cfg_t",
+      "kind": "scalar",
+      "sv_type": "int signed",
+      "value": 1
+    },
+    {
+      "name": "DSC_FIRST_LINE_BPG_OFS",
+      "json_path": "model.dsc.first_line_bpg_ofs",
+      "source_type": "subc_dsc_cfg_t",
+      "kind": "scalar",
+      "sv_type": "int signed",
+      "value": 4
+    },
+    {
+      "name": "DSC_SECOND_LINE_BPG_OFS",
+      "json_path": "model.dsc.second_line_bpg_ofs",
+      "source_type": "subc_dsc_cfg_t",
+      "kind": "scalar",
+      "sv_type": "int signed",
+      "value": 0
+    },
+    {
+      "name": "DSC_INITIAL_OFFSET",
+      "json_path": "model.dsc.initial_offset",
+      "source_type": "subc_dsc_cfg_t",
+      "kind": "scalar",
+      "sv_type": "int signed",
+      "value": 6144
+    },
+    {
+      "name": "DSC_XSTART",
+      "json_path": "model.dsc.xstart",
+      "source_type": "subc_dsc_cfg_t",
+      "kind": "scalar",
+      "sv_type": "int signed",
+      "value": 0
+    },
+    {
+      "name": "DSC_YSTART",
+      "json_path": "model.dsc.ystart",
+      "source_type": "subc_dsc_cfg_t",
+      "kind": "scalar",
+      "sv_type": "int signed",
+      "value": 0
+    },
+    {
+      "name": "DSC_RC_BUF_THRESH",
+      "json_path": "model.dsc.rc_buf_thresh",
+      "source_type": "subc_dsc_cfg_t",
+      "kind": "array",
+      "sv_type": "int signed",
+      "length": 14
+    },
+    {
+      "name": "DSC_RANGE_MIN_QP",
+      "json_path": "model.dsc.range_min_qp",
+      "source_type": "subc_dsc_cfg_t",
+      "kind": "array",
+      "sv_type": "int signed",
+      "length": 15
+    },
+    {
+      "name": "DSC_RANGE_MAX_QP",
+      "json_path": "model.dsc.range_max_qp",
+      "source_type": "subc_dsc_cfg_t",
+      "kind": "array",
+      "sv_type": "int signed",
+      "length": 15
+    },
+    {
+      "name": "DSC_RANGE_BPG_OFFSET",
+      "json_path": "model.dsc.range_bpg_offset",
+      "source_type": "subc_dsc_cfg_t",
+      "kind": "array",
+      "sv_type": "int signed",
+      "length": 15
+    },
+    {
+      "name": "DSC_RC_MODEL_SIZE",
+      "json_path": "model.dsc.rc_model_size",
+      "source_type": "subc_dsc_cfg_t",
+      "kind": "scalar",
+      "sv_type": "int signed",
+      "value": 8192
+    },
+    {
+      "name": "DSC_FLATNESS_MIN_QP",
+      "json_path": "model.dsc.flatness_min_qp",
+      "source_type": "subc_dsc_cfg_t",
+      "kind": "scalar",
+      "sv_type": "int signed",
+      "value": 3
+    },
+    {
+      "name": "DSC_FLATNESS_MAX_QP",
+      "json_path": "model.dsc.flatness_max_qp",
+      "source_type": "subc_dsc_cfg_t",
+      "kind": "scalar",
+      "sv_type": "int signed",
+      "value": 12
+    },
+    {
+      "name": "DSC_FLATNESS_DET_THRESH",
+      "json_path": "model.dsc.flatness_det_thresh",
+      "source_type": "subc_dsc_cfg_t",
+      "kind": "scalar",
+      "sv_type": "int signed",
+      "value": 2
+    },
+    {
+      "name": "DSC_FLATNESS_MOD",
+      "json_path": "model.dsc.flatness_mod",
+      "source_type": "subc_dsc_cfg_t",
+      "kind": "scalar",
+      "sv_type": "int signed",
+      "value": 0
+    },
+    {
+      "name": "DSC_INITIAL_SCALE_VALUE",
+      "json_path": "model.dsc.initial_scale_value",
+      "source_type": "subc_dsc_cfg_t",
+      "kind": "scalar",
+      "sv_type": "int signed",
+      "value": 19
+    },
+    {
+      "name": "DSC_SCALE_DECREMENT_INTERVAL",
+      "json_path": "model.dsc.scale_decrement_interval",
+      "source_type": "subc_dsc_cfg_t",
+      "kind": "scalar",
+      "sv_type": "int signed",
+      "value": 1
+    },
+    {
+      "name": "DSC_SCALE_INCREMENT_INTERVAL",
+      "json_path": "model.dsc.scale_increment_interval",
+      "source_type": "subc_dsc_cfg_t",
+      "kind": "scalar",
+      "sv_type": "int signed",
+      "value": 93
+    },
+    {
+      "name": "DSC_NFL_BPG_OFFSET",
+      "json_path": "model.dsc.nfl_bpg_offset",
+      "source_type": "subc_dsc_cfg_t",
+      "kind": "scalar",
+      "sv_type": "int signed",
+      "value": 265
+    },
+    {
+      "name": "DSC_NSL_BPG_OFFSET",
+      "json_path": "model.dsc.nsl_bpg_offset",
+      "source_type": "subc_dsc_cfg_t",
+      "kind": "scalar",
+      "sv_type": "int signed",
+      "value": 0
+    },
+    {
+      "name": "DSC_SLICE_BPG_OFFSET",
+      "json_path": "model.dsc.slice_bpg_offset",
+      "source_type": "subc_dsc_cfg_t",
+      "kind": "scalar",
+      "sv_type": "int signed",
+      "value": 13219
+    },
+    {
+      "name": "DSC_FINAL_OFFSET",
+      "json_path": "model.dsc.final_offset",
+      "source_type": "subc_dsc_cfg_t",
+      "kind": "scalar",
+      "sv_type": "int signed",
+      "value": 4320
+    },
+    {
+      "name": "DSC_VBR_ENABLE",
+      "json_path": "model.dsc.vbr_enable",
+      "source_type": "subc_dsc_cfg_t",
+      "kind": "scalar",
+      "sv_type": "int signed",
+      "value": 0
+    },
+    {
+      "name": "DSC_MUX_WORD_SIZE",
+      "json_path": "model.dsc.mux_word_size",
+      "source_type": "subc_dsc_cfg_t",
+      "kind": "scalar",
+      "sv_type": "int signed",
+      "value": 48
+    },
+    {
+      "name": "DSC_CHUNK_SIZE",
+      "json_path": "model.dsc.chunk_size",
+      "source_type": "subc_dsc_cfg_t",
+      "kind": "scalar",
+      "sv_type": "int signed",
+      "value": 32
+    },
+    {
+      "name": "DSC_PPS_IDENTIFIER",
+      "json_path": "model.dsc.pps_identifier",
+      "source_type": "subc_dsc_cfg_t",
+      "kind": "scalar",
+      "sv_type": "int signed",
+      "value": 0
+    },
+    {
+      "name": "DSC_VERY_FLAT_QP",
+      "json_path": "model.dsc.very_flat_qp",
+      "source_type": "subc_dsc_cfg_t",
+      "kind": "scalar",
+      "sv_type": "int signed",
+      "value": 1
+    },
+    {
+      "name": "DSC_SOMEWHAT_FLAT_QP_DELTA",
+      "json_path": "model.dsc.somewhat_flat_qp_delta",
+      "source_type": "subc_dsc_cfg_t",
+      "kind": "scalar",
+      "sv_type": "int signed",
+      "value": 4
+    },
+    {
+      "name": "DSC_SOMEWHAT_FLAT_QP_THRESH",
+      "json_path": "model.dsc.somewhat_flat_qp_thresh",
+      "source_type": "subc_dsc_cfg_t",
+      "kind": "scalar",
+      "sv_type": "int signed",
+      "value": 7
+    },
+    {
+      "name": "DSC_SECOND_LINE_OFS_ADJ",
+      "json_path": "model.dsc.second_line_ofs_adj",
+      "source_type": "subc_dsc_cfg_t",
+      "kind": "scalar",
+      "sv_type": "int signed",
+      "value": 0
+    },
+    {
+      "name": "DSC_VERSION_MINOR",
+      "json_path": "model.dsc.dsc_version_minor",
+      "source_type": "subc_dsc_cfg_t",
+      "kind": "scalar",
+      "sv_type": "int signed",
+      "value": 2
+    },
+    {
+      "name": "DSC_FULL_ICH_ERR_PRECISION",
+      "json_path": "model.dsc.full_ich_err_precision",
+      "source_type": "subc_dsc_cfg_t",
+      "kind": "scalar",
+      "sv_type": "int signed",
+      "value": 0
+    },
+    {
+      "name": "MODEL_SLICE_WIDTH",
+      "json_path": "model.slice_width",
+      "source_type": "ModelConfig",
+      "kind": "scalar",
+      "sv_type": "int signed",
+      "value": 32
+    },
+    {
+      "name": "MODEL_SLICE_HEIGHT",
+      "json_path": "model.slice_height",
+      "source_type": "ModelConfig",
+      "kind": "scalar",
+      "sv_type": "int signed",
+      "value": 32
+    },
+    {
+      "name": "MODEL_INTERNAL_WIDTH",
+      "json_path": "model.internal_width",
+      "source_type": "ModelConfig",
+      "kind": "scalar",
+      "sv_type": "int signed",
+      "value": 32
+    },
+    {
+      "name": "MODEL_NUM_COMPONENTS",
+      "json_path": "model.num_components",
+      "source_type": "ModelConfig",
+      "kind": "scalar",
+      "sv_type": "int signed",
+      "value": 3
+    },
+    {
+      "name": "MODEL_UNITS_PER_GROUP",
+      "json_path": "model.units_per_group",
+      "source_type": "ModelConfig",
+      "kind": "scalar",
+      "sv_type": "int signed",
+      "value": 3
+    },
+    {
+      "name": "MODEL_NUM_SSPS",
+      "json_path": "model.num_ssps",
+      "source_type": "ModelConfig",
+      "kind": "scalar",
+      "sv_type": "int signed",
+      "value": 3
+    },
+    {
+      "name": "MODEL_CPNT_DEPTH",
+      "json_path": "model.cpnt_depth",
+      "source_type": "ModelConfig",
+      "kind": "array",
+      "sv_type": "int signed",
+      "length": 4
+    },
+    {
+      "name": "MODEL_UNIT_CTYPE",
+      "json_path": "model.unit_ctype",
+      "source_type": "ModelConfig",
+      "kind": "array",
+      "sv_type": "int signed",
+      "length": 4
+    },
+    {
+      "name": "MODEL_UNIT_SSP",
+      "json_path": "model.unit_ssp",
+      "source_type": "ModelConfig",
+      "kind": "array",
+      "sv_type": "int signed",
+      "length": 4
+    },
+    {
+      "name": "MODEL_ICH_INDEX_MAP",
+      "json_path": "model.ich_index_map",
+      "source_type": "ModelConfig",
+      "kind": "array",
+      "sv_type": "int signed",
+      "length": 6
+    },
+    {
+      "name": "MODEL_MAX_SE_SIZE",
+      "json_path": "model.max_se_size",
+      "source_type": "ModelConfig",
+      "kind": "array",
+      "sv_type": "int signed",
+      "length": 4
+    },
+    {
+      "name": "MODEL_QUANT_LUMA",
+      "json_path": "model.quant_luma",
+      "source_type": "ModelConfig",
+      "kind": "array",
+      "sv_type": "int signed",
+      "length": 16
+    },
+    {
+      "name": "MODEL_QUANT_CHROMA",
+      "json_path": "model.quant_chroma",
+      "source_type": "ModelConfig",
+      "kind": "array",
+      "sv_type": "int signed",
+      "length": 16
+    },
+    {
+      "name": "MODEL_USE_YUV_INPUT",
+      "json_path": "model.use_yuv_input",
+      "source_type": "ModelConfig",
+      "kind": "scalar",
+      "sv_type": "int signed",
+      "value": 0
+    },
+    {
+      "name": "PPS_SLICE_WIDTH",
+      "json_path": "pps.slice_width",
+      "source_type": "subc_pps_result_t/subc_write_pps",
+      "kind": "scalar",
+      "sv_type": "int signed",
+      "value": 32
+    },
+    {
+      "name": "PPS_SLICE_HEIGHT",
+      "json_path": "pps.slice_height",
+      "source_type": "subc_pps_result_t/subc_write_pps",
+      "kind": "scalar",
+      "sv_type": "int signed",
+      "value": 32
+    },
+    {
+      "name": "PPS_WARNING_COUNT",
+      "json_path": "pps.warning_count",
+      "source_type": "subc_pps_result_t/subc_write_pps",
+      "kind": "scalar",
+      "sv_type": "int signed",
+      "value": 0
+    },
+    {
+      "name": "PPS_BYTES",
+      "json_path": "pps.bytes",
+      "source_type": "subc_pps_result_t/subc_write_pps",
+      "kind": "array",
+      "sv_type": "logic [7:0]",
+      "length": 128
+    },
+    {
+      "name": "DERIVED_QUANT_TABLE_ENTRIES",
+      "json_path": "derived.quant_table_entries",
+      "source_type": "G3 derived configuration",
+      "kind": "scalar",
+      "sv_type": "int signed",
+      "value": 16
+    },
+    {
+      "name": "DERIVED_PIXELS_IN_GROUP",
+      "json_path": "derived.pixels_in_group",
+      "source_type": "G3 derived configuration",
+      "kind": "scalar",
+      "sv_type": "int signed",
+      "value": 3
+    },
+    {
+      "name": "DERIVED_ICH_INDICES_IN_GROUP",
+      "json_path": "derived.ich_indices_in_group",
+      "source_type": "G3 derived configuration",
+      "kind": "scalar",
+      "sv_type": "int signed",
+      "value": 3
+    },
+    {
+      "name": "DERIVED_MULTI_SLICE_PER_LINE",
+      "json_path": "derived.multi_slice_per_line",
+      "source_type": "G3 derived configuration",
+      "kind": "scalar",
+      "sv_type": "int signed",
+      "value": 1
+    },
+    {
+      "name": "DERIVED_MAX_SE_SIZE_MACRO",
+      "json_path": "derived.max_se_size_macro",
+      "source_type": "G3 derived configuration",
+      "kind": "scalar",
+      "sv_type": "int signed",
+      "value": 36
+    },
+    {
+      "name": "DERIVED_COMPONENT_INIT_VALUE",
+      "json_path": "derived.component_init_value",
+      "source_type": "G3 derived configuration",
+      "kind": "array",
+      "sv_type": "int signed",
+      "length": 4
+    },
+    {
+      "name": "DERIVED_PADDING_LEFT",
+      "json_path": "derived.padding_left",
+      "source_type": "G3 derived configuration",
+      "kind": "scalar",
+      "sv_type": "int signed",
+      "value": 5
+    },
+    {
+      "name": "DERIVED_PADDING_RIGHT",
+      "json_path": "derived.padding_right",
+      "source_type": "G3 derived configuration",
+      "kind": "scalar",
+      "sv_type": "int signed",
+      "value": 10
+    },
+    {
+      "name": "DERIVED_LINE_READ_SAMPLES",
+      "json_path": "derived.line_read_samples",
+      "source_type": "G3 derived configuration",
+      "kind": "scalar",
+      "sv_type": "int signed",
+      "value": 47
+    },
+    {
+      "name": "RC_SLICE_WIDTH",
+      "json_path": "modules.rc.slice_width",
+      "source_type": "subc_rc_config_t",
+      "kind": "scalar",
+      "sv_type": "int signed",
+      "value": 32
+    },
+    {
+      "name": "RC_DSC_VERSION_MINOR",
+      "json_path": "modules.rc.dsc_version_minor",
+      "source_type": "subc_rc_config_t",
+      "kind": "scalar",
+      "sv_type": "int signed",
+      "value": 2
+    },
+    {
+      "name": "RC_NATIVE_420",
+      "json_path": "modules.rc.native_420",
+      "source_type": "subc_rc_config_t",
+      "kind": "scalar",
+      "sv_type": "int signed",
+      "value": 0
+    },
+    {
+      "name": "RC_NATIVE_422",
+      "json_path": "modules.rc.native_422",
+      "source_type": "subc_rc_config_t",
+      "kind": "scalar",
+      "sv_type": "int signed",
+      "value": 0
+    },
+    {
+      "name": "RC_BITS_PER_COMPONENT",
+      "json_path": "modules.rc.bits_per_component",
+      "source_type": "subc_rc_config_t",
+      "kind": "scalar",
+      "sv_type": "int signed",
+      "value": 8
+    },
+    {
+      "name": "RC_CONVERT_RGB",
+      "json_path": "modules.rc.convert_rgb",
+      "source_type": "subc_rc_config_t",
+      "kind": "scalar",
+      "sv_type": "int signed",
+      "value": 1
+    },
+    {
+      "name": "RC_VBR_ENABLE",
+      "json_path": "modules.rc.vbr_enable",
+      "source_type": "subc_rc_config_t",
+      "kind": "scalar",
+      "sv_type": "int signed",
+      "value": 0
+    },
+    {
+      "name": "RC_BITS_PER_PIXEL",
+      "json_path": "modules.rc.bits_per_pixel",
+      "source_type": "subc_rc_config_t",
+      "kind": "scalar",
+      "sv_type": "int signed",
+      "value": 128
+    },
+    {
+      "name": "RC_CHUNK_SIZE",
+      "json_path": "modules.rc.chunk_size",
+      "source_type": "subc_rc_config_t",
+      "kind": "scalar",
+      "sv_type": "int signed",
+      "value": 32
+    },
+    {
+      "name": "RC_RCB_BITS",
+      "json_path": "modules.rc.rcb_bits",
+      "source_type": "subc_rc_config_t",
+      "kind": "scalar",
+      "sv_type": "int signed",
+      "value": 6192
+    },
+    {
+      "name": "RC_INITIAL_XMIT_DELAY",
+      "json_path": "modules.rc.initial_xmit_delay",
+      "source_type": "subc_rc_config_t",
+      "kind": "scalar",
+      "sv_type": "int signed",
+      "value": 512
+    },
+    {
+      "name": "RC_MODEL_SIZE",
+      "json_path": "modules.rc.rc_model_size",
+      "source_type": "subc_rc_config_t",
+      "kind": "scalar",
+      "sv_type": "int signed",
+      "value": 8192
+    },
+    {
+      "name": "RC_TGT_OFFSET_HI",
+      "json_path": "modules.rc.rc_tgt_offset_hi",
+      "source_type": "subc_rc_config_t",
+      "kind": "scalar",
+      "sv_type": "int signed",
+      "value": 3
+    },
+    {
+      "name": "RC_TGT_OFFSET_LO",
+      "json_path": "modules.rc.rc_tgt_offset_lo",
+      "source_type": "subc_rc_config_t",
+      "kind": "scalar",
+      "sv_type": "int signed",
+      "value": 3
+    },
+    {
+      "name": "RC_EDGE_FACTOR",
+      "json_path": "modules.rc.rc_edge_factor",
+      "source_type": "subc_rc_config_t",
+      "kind": "scalar",
+      "sv_type": "int signed",
+      "value": 6
+    },
+    {
+      "name": "RC_QUANT_INCR_LIMIT0",
+      "json_path": "modules.rc.rc_quant_incr_limit0",
+      "source_type": "subc_rc_config_t",
+      "kind": "scalar",
+      "sv_type": "int signed",
+      "value": 11
+    },
+    {
+      "name": "RC_QUANT_INCR_LIMIT1",
+      "json_path": "modules.rc.rc_quant_incr_limit1",
+      "source_type": "subc_rc_config_t",
+      "kind": "scalar",
+      "sv_type": "int signed",
+      "value": 11
+    },
+    {
+      "name": "RC_INITIAL_SCALE_VALUE",
+      "json_path": "modules.rc.initial_scale_value",
+      "source_type": "subc_rc_config_t",
+      "kind": "scalar",
+      "sv_type": "int signed",
+      "value": 19
+    },
+    {
+      "name": "RC_SCALE_DECREMENT_INTERVAL",
+      "json_path": "modules.rc.scale_decrement_interval",
+      "source_type": "subc_rc_config_t",
+      "kind": "scalar",
+      "sv_type": "int signed",
+      "value": 1
+    },
+    {
+      "name": "RC_SCALE_INCREMENT_INTERVAL",
+      "json_path": "modules.rc.scale_increment_interval",
+      "source_type": "subc_rc_config_t",
+      "kind": "scalar",
+      "sv_type": "int signed",
+      "value": 93
+    },
+    {
+      "name": "RC_FIRST_LINE_BPG_OFS",
+      "json_path": "modules.rc.first_line_bpg_ofs",
+      "source_type": "subc_rc_config_t",
+      "kind": "scalar",
+      "sv_type": "int signed",
+      "value": 4
+    },
+    {
+      "name": "RC_SECOND_LINE_BPG_OFS",
+      "json_path": "modules.rc.second_line_bpg_ofs",
+      "source_type": "subc_rc_config_t",
+      "kind": "scalar",
+      "sv_type": "int signed",
+      "value": 0
+    },
+    {
+      "name": "RC_NFL_BPG_OFFSET",
+      "json_path": "modules.rc.nfl_bpg_offset",
+      "source_type": "subc_rc_config_t",
+      "kind": "scalar",
+      "sv_type": "int signed",
+      "value": 265
+    },
+    {
+      "name": "RC_NSL_BPG_OFFSET",
+      "json_path": "modules.rc.nsl_bpg_offset",
+      "source_type": "subc_rc_config_t",
+      "kind": "scalar",
+      "sv_type": "int signed",
+      "value": 0
+    },
+    {
+      "name": "RC_SLICE_BPG_OFFSET",
+      "json_path": "modules.rc.slice_bpg_offset",
+      "source_type": "subc_rc_config_t",
+      "kind": "scalar",
+      "sv_type": "int signed",
+      "value": 13219
+    },
+    {
+      "name": "RC_INITIAL_OFFSET",
+      "json_path": "modules.rc.initial_offset",
+      "source_type": "subc_rc_config_t",
+      "kind": "scalar",
+      "sv_type": "int signed",
+      "value": 6144
+    },
+    {
+      "name": "RC_FINAL_OFFSET",
+      "json_path": "modules.rc.final_offset",
+      "source_type": "subc_rc_config_t",
+      "kind": "scalar",
+      "sv_type": "int signed",
+      "value": 4320
+    },
+    {
+      "name": "RC_SECOND_LINE_OFS_ADJ",
+      "json_path": "modules.rc.second_line_ofs_adj",
+      "source_type": "subc_rc_config_t",
+      "kind": "scalar",
+      "sv_type": "int signed",
+      "value": 0
+    },
+    {
+      "name": "RC_UNITS_PER_GROUP",
+      "json_path": "modules.rc.units_per_group",
+      "source_type": "subc_rc_config_t",
+      "kind": "scalar",
+      "sv_type": "int signed",
+      "value": 3
+    },
+    {
+      "name": "RC_BUF_THRESH",
+      "json_path": "modules.rc.rc_buf_thresh",
+      "source_type": "subc_rc_config_t",
+      "kind": "array",
+      "sv_type": "int signed",
+      "length": 14
+    },
+    {
+      "name": "RC_RANGE_MIN_QP",
+      "json_path": "modules.rc.range_min_qp",
+      "source_type": "subc_rc_config_t",
+      "kind": "array",
+      "sv_type": "int signed",
+      "length": 15
+    },
+    {
+      "name": "RC_RANGE_MAX_QP",
+      "json_path": "modules.rc.range_max_qp",
+      "source_type": "subc_rc_config_t",
+      "kind": "array",
+      "sv_type": "int signed",
+      "length": 15
+    },
+    {
+      "name": "RC_RANGE_BPG_OFFSET",
+      "json_path": "modules.rc.range_bpg_offset",
+      "source_type": "subc_rc_config_t",
+      "kind": "array",
+      "sv_type": "int signed",
+      "length": 15
+    },
+    {
+      "name": "ENTROPY_BITS_PER_COMPONENT",
+      "json_path": "modules.entropy.bits_per_component",
+      "source_type": "subc_ent_config_t",
+      "kind": "scalar",
+      "sv_type": "int signed",
+      "value": 8
+    },
+    {
+      "name": "ENTROPY_DSC_VERSION_MINOR",
+      "json_path": "modules.entropy.dsc_version_minor",
+      "source_type": "subc_ent_config_t",
+      "kind": "scalar",
+      "sv_type": "int signed",
+      "value": 2
+    },
+    {
+      "name": "ENTROPY_CONVERT_RGB",
+      "json_path": "modules.entropy.convert_rgb",
+      "source_type": "subc_ent_config_t",
+      "kind": "scalar",
+      "sv_type": "int signed",
+      "value": 1
+    },
+    {
+      "name": "ENTROPY_NATIVE_420",
+      "json_path": "modules.entropy.native_420",
+      "source_type": "subc_ent_config_t",
+      "kind": "scalar",
+      "sv_type": "int signed",
+      "value": 0
+    },
+    {
+      "name": "ENTROPY_NATIVE_422",
+      "json_path": "modules.entropy.native_422",
+      "source_type": "subc_ent_config_t",
+      "kind": "scalar",
+      "sv_type": "int signed",
+      "value": 0
+    },
+    {
+      "name": "ENTROPY_FLATNESS_MIN_QP",
+      "json_path": "modules.entropy.flatness_min_qp",
+      "source_type": "subc_ent_config_t",
+      "kind": "scalar",
+      "sv_type": "int signed",
+      "value": 3
+    },
+    {
+      "name": "ENTROPY_FLATNESS_MAX_QP",
+      "json_path": "modules.entropy.flatness_max_qp",
+      "source_type": "subc_ent_config_t",
+      "kind": "scalar",
+      "sv_type": "int signed",
+      "value": 12
+    },
+    {
+      "name": "ENTROPY_SOMEWHAT_FLAT_QP_THRESH",
+      "json_path": "modules.entropy.somewhat_flat_qp_thresh",
+      "source_type": "subc_ent_config_t",
+      "kind": "scalar",
+      "sv_type": "int signed",
+      "value": 7
+    },
+    {
+      "name": "ENTROPY_UNITS_PER_GROUP",
+      "json_path": "modules.entropy.units_per_group",
+      "source_type": "subc_ent_config_t",
+      "kind": "scalar",
+      "sv_type": "int signed",
+      "value": 3
+    },
+    {
+      "name": "ENTROPY_UNIT_CPNT",
+      "json_path": "modules.entropy.unit_cpnt",
+      "source_type": "subc_ent_config_t",
+      "kind": "array",
+      "sv_type": "int signed",
+      "length": 4
+    },
+    {
+      "name": "ENTROPY_UNIT_SSP",
+      "json_path": "modules.entropy.unit_ssp",
+      "source_type": "subc_ent_config_t",
+      "kind": "array",
+      "sv_type": "int signed",
+      "length": 4
+    },
+    {
+      "name": "ENTROPY_CPNT_BIT_DEPTH",
+      "json_path": "modules.entropy.cpnt_bit_depth",
+      "source_type": "subc_ent_config_t",
+      "kind": "array",
+      "sv_type": "int signed",
+      "length": 4
+    },
+    {
+      "name": "ENTROPY_ICH_INDEX_UNIT_MAP",
+      "json_path": "modules.entropy.ich_index_unit_map",
+      "source_type": "subc_ent_config_t",
+      "kind": "array",
+      "sv_type": "int signed",
+      "length": 6
+    },
+    {
+      "name": "ENTROPY_QUANT_TABLE_LUMA",
+      "json_path": "modules.entropy.quant_table_luma",
+      "source_type": "subc_ent_config_t",
+      "kind": "array",
+      "sv_type": "int signed",
+      "length": 16
+    },
+    {
+      "name": "ENTROPY_QUANT_TABLE_CHROMA",
+      "json_path": "modules.entropy.quant_table_chroma",
+      "source_type": "subc_ent_config_t",
+      "kind": "array",
+      "sv_type": "int signed",
+      "length": 16
+    },
+    {
+      "name": "FLATNESS_DSC_VERSION_MINOR",
+      "json_path": "modules.flatness.dsc_version_minor",
+      "source_type": "subc_flat_cfg_t",
+      "kind": "scalar",
+      "sv_type": "int signed",
+      "value": 2
+    },
+    {
+      "name": "FLATNESS_NATIVE_420",
+      "json_path": "modules.flatness.native_420",
+      "source_type": "subc_flat_cfg_t",
+      "kind": "scalar",
+      "sv_type": "int signed",
+      "value": 0
+    },
+    {
+      "name": "FLATNESS_NUM_COMPONENTS",
+      "json_path": "modules.flatness.num_components",
+      "source_type": "subc_flat_cfg_t",
+      "kind": "scalar",
+      "sv_type": "int signed",
+      "value": 3
+    },
+    {
+      "name": "FLATNESS_SLICE_WIDTH",
+      "json_path": "modules.flatness.slice_width",
+      "source_type": "subc_flat_cfg_t",
+      "kind": "scalar",
+      "sv_type": "int signed",
+      "value": 32
+    },
+    {
+      "name": "FLATNESS_BITS_PER_COMPONENT",
+      "json_path": "modules.flatness.bits_per_component",
+      "source_type": "subc_flat_cfg_t",
+      "kind": "scalar",
+      "sv_type": "int signed",
+      "value": 8
+    },
+    {
+      "name": "FLATNESS_CPNT_BIT_DEPTH",
+      "json_path": "modules.flatness.cpnt_bit_depth",
+      "source_type": "subc_flat_cfg_t",
+      "kind": "array",
+      "sv_type": "int signed",
+      "length": 4
+    },
+    {
+      "name": "FLATNESS_QUANT_TABLE_LUMA",
+      "json_path": "modules.flatness.quant_table_luma",
+      "source_type": "subc_flat_cfg_t",
+      "kind": "array",
+      "sv_type": "int signed",
+      "length": 16
+    },
+    {
+      "name": "FLATNESS_QUANT_TABLE_CHROMA",
+      "json_path": "modules.flatness.quant_table_chroma",
+      "source_type": "subc_flat_cfg_t",
+      "kind": "array",
+      "sv_type": "int signed",
+      "length": 16
+    },
+    {
+      "name": "FLATNESS_MIN_QP",
+      "json_path": "modules.flatness.flatness_min_qp",
+      "source_type": "subc_flat_cfg_t",
+      "kind": "scalar",
+      "sv_type": "int signed",
+      "value": 3
+    },
+    {
+      "name": "FLATNESS_MAX_QP",
+      "json_path": "modules.flatness.flatness_max_qp",
+      "source_type": "subc_flat_cfg_t",
+      "kind": "scalar",
+      "sv_type": "int signed",
+      "value": 12
+    },
+    {
+      "name": "FLATNESS_DET_THRESH",
+      "json_path": "modules.flatness.flatness_det_thresh",
+      "source_type": "subc_flat_cfg_t",
+      "kind": "scalar",
+      "sv_type": "int signed",
+      "value": 2
+    },
+    {
+      "name": "FLATNESS_VERY_FLAT_QP",
+      "json_path": "modules.flatness.very_flat_qp",
+      "source_type": "subc_flat_cfg_t",
+      "kind": "scalar",
+      "sv_type": "int signed",
+      "value": 1
+    },
+    {
+      "name": "FLATNESS_SOMEWHAT_FLAT_QP_DELTA",
+      "json_path": "modules.flatness.somewhat_flat_qp_delta",
+      "source_type": "subc_flat_cfg_t",
+      "kind": "scalar",
+      "sv_type": "int signed",
+      "value": 4
+    },
+    {
+      "name": "FLATNESS_SOMEWHAT_FLAT_QP_THRESH",
+      "json_path": "modules.flatness.somewhat_flat_qp_thresh",
+      "source_type": "subc_flat_cfg_t",
+      "kind": "scalar",
+      "sv_type": "int signed",
+      "value": 7
+    },
+    {
+      "name": "FLATNESS_RC_LAST_RANGE_MAX_QP",
+      "json_path": "modules.flatness.rc_last_range_max_qp",
+      "source_type": "subc_flat_cfg_t",
+      "kind": "scalar",
+      "sv_type": "int signed",
+      "value": 13
+    },
+    {
+      "name": "ICH_NATIVE_420",
+      "json_path": "modules.ich.native_420",
+      "source_type": "subc_ich_cfg_t",
+      "kind": "scalar",
+      "sv_type": "int signed",
+      "value": 0
+    },
+    {
+      "name": "ICH_NATIVE_422",
+      "json_path": "modules.ich.native_422",
+      "source_type": "subc_ich_cfg_t",
+      "kind": "scalar",
+      "sv_type": "int signed",
+      "value": 0
+    },
+    {
+      "name": "ICH_DSC_VERSION_MINOR",
+      "json_path": "modules.ich.dsc_version_minor",
+      "source_type": "subc_ich_cfg_t",
+      "kind": "scalar",
+      "sv_type": "int signed",
+      "value": 2
+    },
+    {
+      "name": "ICH_NUM_COMPONENTS",
+      "json_path": "modules.ich.num_components",
+      "source_type": "subc_ich_cfg_t",
+      "kind": "scalar",
+      "sv_type": "int signed",
+      "value": 3
+    },
+    {
+      "name": "ICH_SLICE_WIDTH",
+      "json_path": "modules.ich.slice_width",
+      "source_type": "subc_ich_cfg_t",
+      "kind": "scalar",
+      "sv_type": "int signed",
+      "value": 32
+    },
+    {
+      "name": "ICH_MULTI_SLICE_PER_LINE",
+      "json_path": "modules.ich.multi_slice_per_line",
+      "source_type": "subc_ich_cfg_t",
+      "kind": "scalar",
+      "sv_type": "int signed",
+      "value": 1
+    },
+    {
+      "name": "ICH_BITS_PER_COMPONENT",
+      "json_path": "modules.ich.bits_per_component",
+      "source_type": "subc_ich_cfg_t",
+      "kind": "scalar",
+      "sv_type": "int signed",
+      "value": 8
+    },
+    {
+      "name": "ICH_CPNT_BIT_DEPTH",
+      "json_path": "modules.ich.cpnt_bit_depth",
+      "source_type": "subc_ich_cfg_t",
+      "kind": "array",
+      "sv_type": "int signed",
+      "length": 4
+    },
+    {
+      "name": "ICH_QUANT_TABLE_LUMA",
+      "json_path": "modules.ich.quant_table_luma",
+      "source_type": "subc_ich_cfg_t",
+      "kind": "array",
+      "sv_type": "int signed",
+      "length": 16
+    },
+    {
+      "name": "ICH_QUANT_TABLE_CHROMA",
+      "json_path": "modules.ich.quant_table_chroma",
+      "source_type": "subc_ich_cfg_t",
+      "kind": "array",
+      "sv_type": "int signed",
+      "length": 16
+    },
+    {
+      "name": "ICH_PIXELS_IN_GROUP",
+      "json_path": "modules.ich.pixels_in_group",
+      "source_type": "subc_ich_cfg_t",
+      "kind": "scalar",
+      "sv_type": "int signed",
+      "value": 3
+    },
+    {
+      "name": "MODE_COMMIT_DSC_VERSION_MINOR",
+      "json_path": "modules.mode_commit.dsc_version_minor",
+      "source_type": "subc_mc_cfg_t",
+      "kind": "scalar",
+      "sv_type": "int signed",
+      "value": 2
+    },
+    {
+      "name": "MODE_COMMIT_NATIVE_420",
+      "json_path": "modules.mode_commit.native_420",
+      "source_type": "subc_mc_cfg_t",
+      "kind": "scalar",
+      "sv_type": "int signed",
+      "value": 0
+    },
+    {
+      "name": "MODE_COMMIT_NATIVE_422",
+      "json_path": "modules.mode_commit.native_422",
+      "source_type": "subc_mc_cfg_t",
+      "kind": "scalar",
+      "sv_type": "int signed",
+      "value": 0
+    },
+    {
+      "name": "MODE_COMMIT_BITS_PER_COMPONENT",
+      "json_path": "modules.mode_commit.bits_per_component",
+      "source_type": "subc_mc_cfg_t",
+      "kind": "scalar",
+      "sv_type": "int signed",
+      "value": 8
+    },
+    {
+      "name": "MODE_COMMIT_BITS_PER_PIXEL",
+      "json_path": "modules.mode_commit.bits_per_pixel",
+      "source_type": "subc_mc_cfg_t",
+      "kind": "scalar",
+      "sv_type": "int signed",
+      "value": 128
+    },
+    {
+      "name": "MODE_COMMIT_CHUNK_SIZE",
+      "json_path": "modules.mode_commit.chunk_size",
+      "source_type": "subc_mc_cfg_t",
+      "kind": "scalar",
+      "sv_type": "int signed",
+      "value": 32
+    },
+    {
+      "name": "MODE_COMMIT_VBR_ENABLE",
+      "json_path": "modules.mode_commit.vbr_enable",
+      "source_type": "subc_mc_cfg_t",
+      "kind": "scalar",
+      "sv_type": "int signed",
+      "value": 0
+    },
+    {
+      "name": "MODE_COMMIT_INITIAL_XMIT_DELAY",
+      "json_path": "modules.mode_commit.initial_xmit_delay",
+      "source_type": "subc_mc_cfg_t",
+      "kind": "scalar",
+      "sv_type": "int signed",
+      "value": 512
+    },
+    {
+      "name": "MODE_COMMIT_SLICE_WIDTH",
+      "json_path": "modules.mode_commit.slice_width",
+      "source_type": "subc_mc_cfg_t",
+      "kind": "scalar",
+      "sv_type": "int signed",
+      "value": 32
+    },
+    {
+      "name": "MODE_COMMIT_NUM_COMPONENTS",
+      "json_path": "modules.mode_commit.num_components",
+      "source_type": "subc_mc_cfg_t",
+      "kind": "scalar",
+      "sv_type": "int signed",
+      "value": 3
+    },
+    {
+      "name": "MODE_COMMIT_UNITS_PER_GROUP",
+      "json_path": "modules.mode_commit.units_per_group",
+      "source_type": "subc_mc_cfg_t",
+      "kind": "scalar",
+      "sv_type": "int signed",
+      "value": 3
+    },
+    {
+      "name": "MODE_COMMIT_UNIT_CTYPE",
+      "json_path": "modules.mode_commit.unit_ctype",
+      "source_type": "subc_mc_cfg_t",
+      "kind": "array",
+      "sv_type": "int signed",
+      "length": 4
+    },
+    {
+      "name": "MODE_COMMIT_UNIT_START_HPOS",
+      "json_path": "modules.mode_commit.unit_start_hpos",
+      "source_type": "subc_mc_cfg_t",
+      "kind": "array",
+      "sv_type": "int signed",
+      "length": 4
+    },
+    {
+      "name": "MODE_COMMIT_PIXELS_IN_GROUP",
+      "json_path": "modules.mode_commit.pixels_in_group",
+      "source_type": "subc_mc_cfg_t",
+      "kind": "scalar",
+      "sv_type": "int signed",
+      "value": 3
+    },
+    {
+      "name": "MODE_COMMIT_ICH_INDICES_IN_GROUP",
+      "json_path": "modules.mode_commit.ich_indices_in_group",
+      "source_type": "subc_mc_cfg_t",
+      "kind": "scalar",
+      "sv_type": "int signed",
+      "value": 3
+    },
+    {
+      "name": "MODE_COMMIT_CPNT_BIT_DEPTH",
+      "json_path": "modules.mode_commit.cpnt_bit_depth",
+      "source_type": "subc_mc_cfg_t",
+      "kind": "array",
+      "sv_type": "int signed",
+      "length": 4
+    },
+    {
+      "name": "MODE_COMMIT_QUANT_TABLE_LUMA",
+      "json_path": "modules.mode_commit.quant_table_luma",
+      "source_type": "subc_mc_cfg_t",
+      "kind": "array",
+      "sv_type": "int signed",
+      "length": 16
+    },
+    {
+      "name": "MODE_COMMIT_QUANT_TABLE_CHROMA",
+      "json_path": "modules.mode_commit.quant_table_chroma",
+      "source_type": "subc_mc_cfg_t",
+      "kind": "array",
+      "sv_type": "int signed",
+      "length": 16
+    },
+    {
+      "name": "MUX_NUM_SSPS",
+      "json_path": "modules.substream_mux.num_ssps",
+      "source_type": "subc_mux_config_t",
+      "kind": "scalar",
+      "sv_type": "int signed",
+      "value": 3
+    },
+    {
+      "name": "MUX_WORD_SIZE",
+      "json_path": "modules.substream_mux.mux_word_size",
+      "source_type": "subc_mux_config_t",
+      "kind": "scalar",
+      "sv_type": "int signed",
+      "value": 48
+    },
+    {
+      "name": "MUX_MAX_SE_SIZE",
+      "json_path": "modules.substream_mux.max_se_size",
+      "source_type": "subc_mux_config_t",
+      "kind": "array",
+      "sv_type": "int signed",
+      "length": 4
+    },
+    {
+      "name": "MUX_MAX_SE_SIZE_MACRO",
+      "json_path": "modules.substream_mux.max_se_size_macro",
+      "source_type": "subc_mux_config_t",
+      "kind": "scalar",
+      "sv_type": "int signed",
+      "value": 36
+    },
+    {
+      "name": "MUX_SHIFTER_BYTES",
+      "json_path": "modules.substream_mux.buffers.shifter_bytes",
+      "source_type": "subc_mux_buffers_t",
+      "kind": "scalar",
+      "sv_type": "int signed",
+      "value": 11
+    },
+    {
+      "name": "MUX_BALANCE_BYTES",
+      "json_path": "modules.substream_mux.buffers.balance_bytes",
+      "source_type": "subc_mux_buffers_t",
+      "kind": "scalar",
+      "sv_type": "int signed",
+      "value": 374
+    },
+    {
+      "name": "MUX_SE_SIZE_BYTES",
+      "json_path": "modules.substream_mux.buffers.se_size_bytes",
+      "source_type": "subc_mux_buffers_t",
+      "kind": "scalar",
+      "sv_type": "int signed",
+      "value": 83
+    },
+    {
+      "name": "MUX_POSTMUX_BYTES",
+      "json_path": "modules.substream_mux.buffers.postmux_bytes",
+      "source_type": "subc_mux_buffers_t",
+      "kind": "scalar",
+      "sv_type": "int signed",
+      "value": 1088
+    },
+    {
+      "name": "SLICE_IO_SLICE_WIDTH",
+      "json_path": "modules.slice_io.slice_width",
+      "source_type": "subc_slice_output_cfg_t/G3 slice I/O",
+      "kind": "scalar",
+      "sv_type": "int signed",
+      "value": 32
+    },
+    {
+      "name": "SLICE_IO_SLICE_HEIGHT",
+      "json_path": "modules.slice_io.slice_height",
+      "source_type": "subc_slice_output_cfg_t/G3 slice I/O",
+      "kind": "scalar",
+      "sv_type": "int signed",
+      "value": 32
+    },
+    {
+      "name": "SLICE_IO_FULL_SLICE_WIDTH",
+      "json_path": "modules.slice_io.full_slice_width",
+      "source_type": "subc_slice_output_cfg_t/G3 slice I/O",
+      "kind": "scalar",
+      "sv_type": "int signed",
+      "value": 32
+    },
+    {
+      "name": "SLICE_IO_NUM_COMPONENTS",
+      "json_path": "modules.slice_io.num_components",
+      "source_type": "subc_slice_output_cfg_t/G3 slice I/O",
+      "kind": "scalar",
+      "sv_type": "int signed",
+      "value": 3
+    },
+    {
+      "name": "SLICE_IO_XSTART",
+      "json_path": "modules.slice_io.xstart",
+      "source_type": "subc_slice_output_cfg_t/G3 slice I/O",
+      "kind": "scalar",
+      "sv_type": "int signed",
+      "value": 0
+    },
+    {
+      "name": "SLICE_IO_YSTART",
+      "json_path": "modules.slice_io.ystart",
+      "source_type": "subc_slice_output_cfg_t/G3 slice I/O",
+      "kind": "scalar",
+      "sv_type": "int signed",
+      "value": 0
+    },
+    {
+      "name": "SLICE_IO_NATIVE_420",
+      "json_path": "modules.slice_io.native_420",
+      "source_type": "subc_slice_output_cfg_t/G3 slice I/O",
+      "kind": "scalar",
+      "sv_type": "int signed",
+      "value": 0
+    },
+    {
+      "name": "SLICE_IO_NATIVE_422",
+      "json_path": "modules.slice_io.native_422",
+      "source_type": "subc_slice_output_cfg_t/G3 slice I/O",
+      "kind": "scalar",
+      "sv_type": "int signed",
+      "value": 0
+    },
+    {
+      "name": "SLICE_IO_VBR_ENABLE",
+      "json_path": "modules.slice_io.vbr_enable",
+      "source_type": "subc_slice_output_cfg_t/G3 slice I/O",
+      "kind": "scalar",
+      "sv_type": "int signed",
+      "value": 0
+    },
+    {
+      "name": "SLICE_IO_CHUNK_SIZE",
+      "json_path": "modules.slice_io.chunk_size",
+      "source_type": "subc_slice_output_cfg_t/G3 slice I/O",
+      "kind": "scalar",
+      "sv_type": "int signed",
+      "value": 32
+    },
+    {
+      "name": "SLICE_IO_RECON_PICTURE_WIDTH",
+      "json_path": "modules.slice_io.recon_picture_width",
+      "source_type": "subc_slice_output_cfg_t/G3 slice I/O",
+      "kind": "scalar",
+      "sv_type": "int signed",
+      "value": 96
+    },
+    {
+      "name": "SLICE_IO_RECON_PICTURE_HEIGHT",
+      "json_path": "modules.slice_io.recon_picture_height",
+      "source_type": "subc_slice_output_cfg_t/G3 slice I/O",
+      "kind": "scalar",
+      "sv_type": "int signed",
+      "value": 64
+    },
+    {
+      "name": "SLICE_IO_CPNT_BIT_DEPTH",
+      "json_path": "modules.slice_io.cpnt_bit_depth",
+      "source_type": "subc_slice_output_cfg_t/G3 slice I/O",
+      "kind": "array",
+      "sv_type": "int signed",
+      "length": 4
+    },
+    {
+      "name": "SLICE_GRID_PIC_WIDTH",
+      "json_path": "modules.slice_io.grid.pic_width",
+      "source_type": "subc_frame_grid_t",
+      "kind": "scalar",
+      "sv_type": "int signed",
+      "value": 96
+    },
+    {
+      "name": "SLICE_GRID_PIC_HEIGHT",
+      "json_path": "modules.slice_io.grid.pic_height",
+      "source_type": "subc_frame_grid_t",
+      "kind": "scalar",
+      "sv_type": "int signed",
+      "value": 64
+    },
+    {
+      "name": "SLICE_GRID_SLICE_WIDTH",
+      "json_path": "modules.slice_io.grid.slice_width",
+      "source_type": "subc_frame_grid_t",
+      "kind": "scalar",
+      "sv_type": "int signed",
+      "value": 32
+    },
+    {
+      "name": "SLICE_GRID_SLICE_HEIGHT",
+      "json_path": "modules.slice_io.grid.slice_height",
+      "source_type": "subc_frame_grid_t",
+      "kind": "scalar",
+      "sv_type": "int signed",
+      "value": 32
+    },
+    {
+      "name": "SLICE_GRID_SLICES_PER_LINE",
+      "json_path": "modules.slice_io.grid.slices_per_line",
+      "source_type": "subc_frame_grid_t",
+      "kind": "scalar",
+      "sv_type": "int signed",
+      "value": 3
+    },
+    {
+      "name": "SLICE_GRID_SLICE_ROWS",
+      "json_path": "modules.slice_io.grid.slice_rows",
+      "source_type": "subc_frame_grid_t",
+      "kind": "scalar",
+      "sv_type": "int signed",
+      "value": 2
+    },
+    {
+      "name": "SLICE_GRID_SLICE_COUNT",
+      "json_path": "modules.slice_io.grid.slice_count",
+      "source_type": "subc_frame_grid_t",
+      "kind": "scalar",
+      "sv_type": "int signed",
+      "value": 6
+    }
+  ]
+}

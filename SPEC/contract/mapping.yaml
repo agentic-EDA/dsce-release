@@ -1,0 +1,1091 @@
+schema_version: 2
+status: APPROVED
+source: FM-Agent functional/cycle specs plus source review
+hardware_module_count_inferred: false
+systemc_used: false
+provenance:
+  functional_groups_sha256: 69df20ed4acc27b0c59b149129a25b9afba0d428ff7c3880853d80b62014b501
+  support_phases_sha256: 67d213596c48db0f9c406abd81e9fea9247da306c2205a7761e469bdad62c82b
+  codec_project: /tmp/dsce-v2/G2/functional-discovery/project
+  support_project: /tmp/dsce-v2/G2/support-discovery/project
+  hardware_architecture_sha256: e7e1ccd7c1e27c8de72f5f3c55ec2f7dbf56506b55b6e9ee41f0614fb1b25889
+c_functions:
+- c_function: InitializeDSCState
+  functional_groups:
+  - P01
+  functional_sources:
+  - functional_c/group_p01.c
+  chronon_unit: slice_ctrl
+  rtl_module: slice_ctrl
+  xls_slice: NOT_APPLICABLE
+  evidence:
+  - FM-Agent functional analysis group
+  hardware_candidate: slice_ctrl
+  planned_chronon_module: slice_ctrl
+  implementation_status: PLANNED
+- c_function: MapQpToQlevel
+  functional_groups:
+  - P01
+  functional_sources:
+  - functional_c/group_p01.c
+  chronon_unit: entropy
+  rtl_module: entropy
+  xls_slice: BOUNDED_LEAF_CANDIDATE
+  evidence:
+  - FM-Agent functional analysis group
+  hardware_candidate: entropy
+  planned_chronon_module: entropy
+  implementation_status: PLANNED
+- c_function: MaxResidualSize
+  functional_groups:
+  - P01
+  functional_sources:
+  - functional_c/group_p01.c
+  chronon_unit: entropy
+  rtl_module: entropy
+  xls_slice: NOT_APPLICABLE
+  evidence:
+  - FM-Agent functional analysis group
+  hardware_candidate: entropy
+  planned_chronon_module: entropy
+  implementation_status: PLANNED
+- c_function: GetQpAdjPredSize
+  functional_groups:
+  - P01
+  functional_sources:
+  - functional_c/group_p01.c
+  chronon_unit: entropy
+  rtl_module: entropy
+  xls_slice: NOT_APPLICABLE
+  evidence:
+  - FM-Agent functional analysis group
+  hardware_candidate: entropy
+  planned_chronon_module: entropy
+  implementation_status: PLANNED
+- c_function: FindResidualSize
+  functional_groups:
+  - P01
+  functional_sources:
+  - functional_c/group_p01.c
+  chronon_unit: dsce_v2::findResidualSize
+  rtl_module: entropy
+  xls_slice: BOUNDED_LEAF_CANDIDATE
+  evidence:
+  - FM-Agent functional analysis group
+  hardware_candidate: entropy
+  chronon_mapping_status: EXACT_FUNCTIONAL
+  planned_chronon_module: entropy
+  implementation_status: EXACT_FUNCTIONAL
+- c_function: PredictSize
+  functional_groups:
+  - P01
+  functional_sources:
+  - functional_c/group_p01.c
+  chronon_unit: entropy
+  rtl_module: entropy
+  xls_slice: BOUNDED_LEAF_CANDIDATE
+  evidence:
+  - FM-Agent functional analysis group
+  hardware_candidate: entropy
+  planned_chronon_module: entropy
+  implementation_status: PLANNED
+- c_function: IsFlatnessInfoSent
+  functional_groups:
+  - P01
+  functional_sources:
+  - functional_c/group_p01.c
+  chronon_unit: flatness
+  rtl_module: flatness
+  xls_slice: NOT_APPLICABLE
+  evidence:
+  - FM-Agent functional analysis group
+  hardware_candidate: flatness
+  planned_chronon_module: flatness
+  implementation_status: PLANNED
+- c_function: QuantizeResidual
+  functional_groups:
+  - P02
+  functional_sources:
+  - functional_c/group_p02.c
+  chronon_unit: dsce_v2::quantizeResidual
+  rtl_module: pqr
+  xls_slice: BOUNDED_LEAF_CANDIDATE
+  evidence:
+  - FM-Agent functional analysis group
+  hardware_candidate: pqr
+  chronon_mapping_status: EXACT_FUNCTIONAL
+  planned_chronon_module: pqr
+  implementation_status: EXACT_FUNCTIONAL
+- c_function: SamplePredict
+  functional_groups:
+  - P02
+  functional_sources:
+  - functional_c/group_p02.c
+  chronon_unit: dsce_v2::samplePredict
+  rtl_module: pqr
+  xls_slice: BOUNDED_LEAF_CANDIDATE
+  evidence:
+  - FM-Agent functional analysis group
+  hardware_candidate: pqr
+  planned_chronon_module: pqr
+  implementation_status: PLANNED
+  chronon_mapping_status: EXACT_FUNCTIONAL
+- c_function: FindMidpoint
+  functional_groups:
+  - P02
+  functional_sources:
+  - functional_c/group_p02.c
+  chronon_unit: pqr
+  rtl_module: pqr
+  xls_slice: BOUNDED_LEAF_CANDIDATE
+  evidence:
+  - FM-Agent functional analysis group
+  hardware_candidate: pqr
+  planned_chronon_module: pqr
+  implementation_status: PLANNED
+- c_function: PredictionLoop
+  functional_groups:
+  - P02
+  functional_sources:
+  - functional_c/group_p02.c
+  chronon_unit: dsce_v2::PqrUnit
+  rtl_module: pqr
+  xls_slice: NOT_APPLICABLE
+  evidence:
+  - FM-Agent functional analysis group
+  hardware_candidate: pqr
+  chronon_mapping_status: PARTIAL_PQR_ARITHMETIC
+  planned_chronon_module: pqr
+  implementation_status: PARTIAL_PQR_ARITHMETIC
+- c_function: HistoryLookup
+  functional_groups:
+  - P03
+  functional_sources:
+  - functional_c/group_p03.c
+  chronon_unit: ich
+  rtl_module: ich
+  xls_slice: NOT_APPLICABLE
+  evidence:
+  - FM-Agent functional analysis group
+  hardware_candidate: ich
+  planned_chronon_module: ich
+  implementation_status: PLANNED
+- c_function: IsOrigWithinQerr
+  functional_groups:
+  - P03
+  functional_sources:
+  - functional_c/group_p03.c
+  chronon_unit: ich
+  rtl_module: ich
+  xls_slice: NOT_APPLICABLE
+  evidence:
+  - FM-Agent functional analysis group
+  hardware_candidate: ich
+  planned_chronon_module: ich
+  implementation_status: PLANNED
+- c_function: UpdateHistoryElement
+  functional_groups:
+  - P03
+  functional_sources:
+  - functional_c/group_p03.c
+  chronon_unit: ich
+  rtl_module: ich
+  xls_slice: NOT_APPLICABLE
+  evidence:
+  - FM-Agent functional analysis group
+  hardware_candidate: ich
+  planned_chronon_module: ich
+  implementation_status: PLANNED
+- c_function: PickBestHistoryValue
+  functional_groups:
+  - P03
+  functional_sources:
+  - functional_c/group_p03.c
+  chronon_unit: ich
+  rtl_module: ich
+  xls_slice: NOT_APPLICABLE
+  evidence:
+  - FM-Agent functional analysis group
+  hardware_candidate: ich
+  planned_chronon_module: ich
+  implementation_status: PLANNED
+- c_function: UpdateICHistory
+  functional_groups:
+  - P03
+  functional_sources:
+  - functional_c/group_p03.c
+  chronon_unit: ich
+  rtl_module: ich
+  xls_slice: NOT_APPLICABLE
+  evidence:
+  - FM-Agent functional analysis group
+  hardware_candidate: ich
+  planned_chronon_module: ich
+  implementation_status: PLANNED
+- c_function: EstimateBitsForGroup
+  functional_groups:
+  - P03
+  functional_sources:
+  - functional_c/group_p03.c
+  chronon_unit: mode_commit
+  rtl_module: mode_commit
+  xls_slice: NOT_APPLICABLE
+  evidence:
+  - FM-Agent functional analysis group
+  hardware_candidate: mode_commit
+  planned_chronon_module: mode_commit
+  implementation_status: PLANNED
+- c_function: UsingMidpoint
+  functional_groups:
+  - P03
+  functional_sources:
+  - functional_c/group_p03.c
+  chronon_unit: mode_commit
+  rtl_module: mode_commit
+  xls_slice: NOT_APPLICABLE
+  evidence:
+  - FM-Agent functional analysis group
+  hardware_candidate: mode_commit
+  planned_chronon_module: mode_commit
+  implementation_status: PLANNED
+- c_function: IchDecision
+  functional_groups:
+  - P03
+  functional_sources:
+  - functional_c/group_p03.c
+  chronon_unit: mode_commit
+  rtl_module: mode_commit
+  xls_slice: NOT_APPLICABLE
+  evidence:
+  - FM-Agent functional analysis group
+  hardware_candidate: mode_commit
+  planned_chronon_module: mode_commit
+  implementation_status: PLANNED
+- c_function: BlockPredSearch
+  functional_groups:
+  - P03
+  functional_sources:
+  - functional_c/group_p03.c
+  chronon_unit: block_prediction
+  rtl_module: block_prediction
+  xls_slice: NOT_APPLICABLE
+  evidence:
+  - FM-Agent functional analysis group
+  hardware_candidate: block_prediction
+  planned_chronon_module: block_prediction
+  implementation_status: PLANNED
+- c_function: IsOrigFlatHIndex
+  functional_groups:
+  - P03
+  functional_sources:
+  - functional_c/group_p03.c
+  chronon_unit: flatness
+  rtl_module: flatness
+  xls_slice: NOT_APPLICABLE
+  evidence:
+  - FM-Agent functional analysis group
+  hardware_candidate: flatness
+  planned_chronon_module: flatness
+  implementation_status: PLANNED
+- c_function: EscapeCodeSize
+  functional_groups:
+  - P04
+  functional_sources:
+  - functional_c/group_p04.c
+  chronon_unit: entropy
+  rtl_module: entropy
+  xls_slice: BOUNDED_LEAF_CANDIDATE
+  evidence:
+  - FM-Agent functional analysis group
+  hardware_candidate: entropy
+  planned_chronon_module: entropy
+  implementation_status: PLANNED
+- c_function: VLCUnit
+  functional_groups:
+  - P04
+  functional_sources:
+  - functional_c/group_p04.c
+  chronon_unit: entropy
+  rtl_module: entropy
+  xls_slice: NOT_APPLICABLE
+  evidence:
+  - FM-Agent functional analysis group
+  hardware_candidate: entropy
+  planned_chronon_module: entropy
+  implementation_status: PLANNED
+- c_function: VLCGroup
+  functional_groups:
+  - P04
+  functional_sources:
+  - functional_c/group_p04.c
+  chronon_unit: entropy
+  rtl_module: entropy
+  xls_slice: NOT_APPLICABLE
+  evidence:
+  - FM-Agent functional analysis group
+  hardware_candidate: entropy
+  planned_chronon_module: entropy
+  implementation_status: PLANNED
+- c_function: VLDUnit
+  functional_groups:
+  - P04
+  functional_sources:
+  - functional_c/group_p04.c
+  chronon_unit: NOT_APPLICABLE
+  rtl_module: NOT_APPLICABLE
+  xls_slice: NOT_APPLICABLE
+  evidence:
+  - FM-Agent functional analysis group
+  hardware_candidate: REFERENCE_ONLY
+  implementation_status: REFERENCE_ONLY
+- c_function: VLDGroup
+  functional_groups:
+  - P04
+  functional_sources:
+  - functional_c/group_p04.c
+  chronon_unit: NOT_APPLICABLE
+  rtl_module: NOT_APPLICABLE
+  xls_slice: NOT_APPLICABLE
+  evidence:
+  - FM-Agent functional analysis group
+  hardware_candidate: REFERENCE_ONLY
+  implementation_status: REFERENCE_ONLY
+- c_function: UpdateMidpoint
+  functional_groups:
+  - P04
+  functional_sources:
+  - functional_c/group_p04.c
+  chronon_unit: mode_commit
+  rtl_module: mode_commit
+  xls_slice: NOT_APPLICABLE
+  evidence:
+  - FM-Agent functional analysis group
+  hardware_candidate: mode_commit
+  planned_chronon_module: mode_commit
+  implementation_status: PLANNED
+- c_function: UseICHistory
+  functional_groups:
+  - P04
+  functional_sources:
+  - functional_c/group_p04.c
+  chronon_unit: mode_commit
+  rtl_module: mode_commit
+  xls_slice: NOT_APPLICABLE
+  evidence:
+  - FM-Agent functional analysis group
+  hardware_candidate: mode_commit
+  planned_chronon_module: mode_commit
+  implementation_status: PLANNED
+- c_function: FlatnessAdjustment
+  functional_groups:
+  - P04
+  functional_sources:
+  - functional_c/group_p04.c
+  chronon_unit: flatness
+  rtl_module: flatness
+  xls_slice: NOT_APPLICABLE
+  evidence:
+  - FM-Agent functional analysis group
+  hardware_candidate: flatness
+  planned_chronon_module: flatness
+  implementation_status: PLANNED
+- c_function: CalcFullnessOffset
+  functional_groups:
+  - P04
+  functional_sources:
+  - functional_c/group_p04.c
+  chronon_unit: rate_control
+  rtl_module: rate_control
+  xls_slice: NOT_APPLICABLE
+  evidence:
+  - FM-Agent functional analysis group
+  hardware_candidate: rate_control
+  planned_chronon_module: rate_control
+  implementation_status: PLANNED
+- c_function: RemoveBitsEncoderBuffer
+  functional_groups:
+  - P04
+  functional_sources:
+  - functional_c/group_p04.c
+  chronon_unit: rate_control
+  rtl_module: rate_control
+  xls_slice: NOT_APPLICABLE
+  evidence:
+  - FM-Agent functional analysis group
+  hardware_candidate: rate_control
+  planned_chronon_module: rate_control
+  implementation_status: PLANNED
+- c_function: RateControl
+  functional_groups:
+  - P04
+  functional_sources:
+  - functional_c/group_p04.c
+  chronon_unit: rate_control
+  rtl_module: rate_control
+  xls_slice: NOT_APPLICABLE
+  evidence:
+  - FM-Agent functional analysis group
+  hardware_candidate: rate_control
+  planned_chronon_module: rate_control
+  implementation_status: PLANNED
+- c_function: ErrorHandler
+  functional_groups:
+  - P05
+  functional_sources:
+  - functional_c/group_p05.c
+  chronon_unit: slice_ctrl
+  rtl_module: slice_ctrl
+  xls_slice: NOT_APPLICABLE
+  evidence:
+  - FM-Agent functional analysis group
+  hardware_candidate: slice_ctrl
+  planned_chronon_module: slice_ctrl
+  implementation_status: PLANNED
+- c_function: SampToLineBuf
+  functional_groups:
+  - P05
+  functional_sources:
+  - functional_c/group_p05.c
+  chronon_unit: line_store
+  rtl_module: line_store
+  xls_slice: BOUNDED_LEAF_CANDIDATE
+  evidence:
+  - FM-Agent functional analysis group
+  hardware_candidate: line_store
+  planned_chronon_module: line_store
+  implementation_status: PLANNED
+- c_function: PopulateOrigLine
+  functional_groups:
+  - P05
+  functional_sources:
+  - functional_c/group_p05.c
+  chronon_unit: pixel_frontend
+  rtl_module: pixel_frontend
+  xls_slice: NOT_APPLICABLE
+  evidence:
+  - FM-Agent functional analysis group
+  hardware_candidate: pixel_frontend
+  planned_chronon_module: pixel_frontend
+  implementation_status: PLANNED
+- c_function: DSC_Algorithm
+  functional_groups:
+  - P05
+  functional_sources:
+  - functional_c/group_p05.c
+  chronon_unit: slice_ctrl
+  rtl_module: slice_ctrl
+  xls_slice: NOT_APPLICABLE
+  evidence:
+  - FM-Agent functional analysis group
+  hardware_candidate: slice_ctrl
+  planned_chronon_module: slice_ctrl
+  implementation_status: PLANNED
+- c_function: DSC_Encode
+  functional_groups:
+  - P05
+  functional_sources:
+  - functional_c/group_p05.c
+  chronon_unit: slice_ctrl
+  rtl_module: slice_ctrl
+  xls_slice: NOT_APPLICABLE
+  evidence:
+  - FM-Agent functional analysis group
+  hardware_candidate: slice_ctrl
+  planned_chronon_module: slice_ctrl
+  implementation_status: PLANNED
+- c_function: DSC_Decode
+  functional_groups:
+  - P05
+  functional_sources:
+  - functional_c/group_p05.c
+  chronon_unit: NOT_APPLICABLE
+  rtl_module: NOT_APPLICABLE
+  xls_slice: NOT_APPLICABLE
+  evidence:
+  - FM-Agent functional analysis group
+  hardware_candidate: REFERENCE_ONLY
+  implementation_status: REFERENCE_ONLY
+- c_function: ceil_log2
+  functional_groups:
+  - support-phase_1
+  functional_sources:
+  - reference/dsc_utils.c
+  - reference/fifo.c
+  chronon_unit: entropy
+  rtl_module: entropy
+  xls_slice: BOUNDED_LEAF_CANDIDATE
+  evidence:
+  - FM-Agent support functional analysis group
+  hardware_candidate: entropy
+  planned_chronon_module: entropy
+  implementation_status: PLANNED
+- c_function: putbits
+  functional_groups: &id001
+  - support-phase_1
+  - support-phase_5
+  functional_sources:
+  - reference/dsc_utils.c
+  - reference/fifo.c
+  - reference/multiplex.c
+  chronon_unit: substream_mux
+  rtl_module: substream_mux
+  xls_slice: BOUNDED_LEAF_CANDIDATE
+  evidence:
+  - FM-Agent support functional analysis group
+  hardware_candidate: substream_mux
+  planned_chronon_module: substream_mux
+  implementation_status: PLANNED
+- c_function: getbits
+  functional_groups: &id002
+  - support-phase_1
+  - support-phase_5
+  functional_sources:
+  - reference/dsc_utils.c
+  - reference/fifo.c
+  - reference/multiplex.c
+  chronon_unit: NOT_APPLICABLE
+  rtl_module: NOT_APPLICABLE
+  xls_slice: NOT_APPLICABLE
+  evidence:
+  - FM-Agent support functional analysis group
+  hardware_candidate: REFERENCE_ONLY
+  implementation_status: REFERENCE_ONLY
+- c_function: fifo_init
+  functional_groups:
+  - support-phase_1
+  functional_sources:
+  - reference/dsc_utils.c
+  - reference/fifo.c
+  chronon_unit: substream_mux
+  rtl_module: substream_mux
+  xls_slice: NOT_APPLICABLE
+  evidence:
+  - FM-Agent support functional analysis group
+  hardware_candidate: substream_mux
+  planned_chronon_module: substream_mux
+  implementation_status: PLANNED
+- c_function: fifo_clear
+  functional_groups:
+  - support-phase_1
+  functional_sources:
+  - reference/dsc_utils.c
+  - reference/fifo.c
+  chronon_unit: substream_mux
+  rtl_module: substream_mux
+  xls_slice: NOT_APPLICABLE
+  evidence:
+  - FM-Agent support functional analysis group
+  hardware_candidate: substream_mux
+  planned_chronon_module: substream_mux
+  implementation_status: PLANNED
+- c_function: fifo_free
+  functional_groups:
+  - support-phase_1
+  functional_sources:
+  - reference/dsc_utils.c
+  - reference/fifo.c
+  chronon_unit: substream_mux
+  rtl_module: substream_mux
+  xls_slice: NOT_APPLICABLE
+  evidence:
+  - FM-Agent support functional analysis group
+  hardware_candidate: substream_mux
+  planned_chronon_module: substream_mux
+  implementation_status: PLANNED
+- c_function: fifo_get_bits
+  functional_groups: &id003
+  - support-phase_1
+  - support-phase_5
+  functional_sources:
+  - reference/dsc_utils.c
+  - reference/fifo.c
+  - reference/multiplex.c
+  chronon_unit: substream_mux
+  rtl_module: substream_mux
+  xls_slice: NOT_APPLICABLE
+  evidence:
+  - FM-Agent support functional analysis group
+  hardware_candidate: substream_mux
+  planned_chronon_module: substream_mux
+  implementation_status: PLANNED
+- c_function: fifo_put_bits
+  functional_groups: &id004
+  - support-phase_1
+  - support-phase_5
+  functional_sources:
+  - reference/dsc_utils.c
+  - reference/fifo.c
+  - reference/multiplex.c
+  chronon_unit: substream_mux
+  rtl_module: substream_mux
+  xls_slice: NOT_APPLICABLE
+  evidence:
+  - FM-Agent support functional analysis group
+  hardware_candidate: substream_mux
+  planned_chronon_module: substream_mux
+  implementation_status: PLANNED
+- c_function: fifo_clone
+  functional_groups:
+  - support-phase_1
+  functional_sources:
+  - reference/dsc_utils.c
+  - reference/fifo.c
+  chronon_unit: NOT_APPLICABLE
+  rtl_module: NOT_APPLICABLE
+  xls_slice: NOT_APPLICABLE
+  evidence:
+  - FM-Agent support functional analysis group
+  hardware_candidate: REFERENCE_ONLY
+  implementation_status: REFERENCE_ONLY
+- c_function: fifo_flip_get_bits
+  functional_groups:
+  - support-phase_1
+  functional_sources:
+  - reference/dsc_utils.c
+  - reference/fifo.c
+  chronon_unit: NOT_APPLICABLE
+  rtl_module: NOT_APPLICABLE
+  xls_slice: NOT_APPLICABLE
+  evidence:
+  - FM-Agent support functional analysis group
+  hardware_candidate: AUXILIARY_SOFTWARE
+  implementation_status: AUXILIARY_SOFTWARE
+- c_function: fifo_flip_put_bits
+  functional_groups:
+  - support-phase_1
+  functional_sources:
+  - reference/dsc_utils.c
+  - reference/fifo.c
+  chronon_unit: NOT_APPLICABLE
+  rtl_module: NOT_APPLICABLE
+  xls_slice: NOT_APPLICABLE
+  evidence:
+  - FM-Agent support functional analysis group
+  hardware_candidate: AUXILIARY_SOFTWARE
+  implementation_status: AUXILIARY_SOFTWARE
+- c_function: rgb2ycocg
+  functional_groups:
+  - support-phase_2
+  functional_sources:
+  - reference/codec_main.c
+  - reference/dsc_utils.c
+  chronon_unit: pixel_frontend
+  rtl_module: pixel_frontend
+  xls_slice: NOT_APPLICABLE
+  evidence:
+  - FM-Agent support functional analysis group
+  hardware_candidate: pixel_frontend
+  planned_chronon_module: pixel_frontend
+  implementation_status: PLANNED
+- c_function: ycocg2rgb
+  functional_groups:
+  - support-phase_2
+  functional_sources:
+  - reference/codec_main.c
+  - reference/dsc_utils.c
+  chronon_unit: slice_output
+  rtl_module: slice_output
+  xls_slice: NOT_APPLICABLE
+  evidence:
+  - FM-Agent support functional analysis group
+  hardware_candidate: slice_output
+  planned_chronon_module: slice_output
+  implementation_status: PLANNED
+- c_function: simple422to444
+  functional_groups:
+  - support-phase_2
+  functional_sources:
+  - reference/codec_main.c
+  - reference/dsc_utils.c
+  chronon_unit: frame_input
+  rtl_module: frame_input
+  xls_slice: NOT_APPLICABLE
+  evidence:
+  - FM-Agent support functional analysis group
+  hardware_candidate: frame_input
+  planned_chronon_module: frame_input
+  implementation_status: PLANNED
+- c_function: simple444to422
+  functional_groups:
+  - support-phase_2
+  functional_sources:
+  - reference/codec_main.c
+  - reference/dsc_utils.c
+  chronon_unit: frame_output
+  rtl_module: frame_output
+  xls_slice: NOT_APPLICABLE
+  evidence:
+  - FM-Agent support functional analysis group
+  hardware_candidate: frame_output
+  planned_chronon_module: frame_output
+  implementation_status: PLANNED
+- c_function: yuv_422_444_region
+  functional_groups:
+  - support-phase_2
+  functional_sources:
+  - reference/codec_main.c
+  - reference/dsc_utils.c
+  chronon_unit: slice_output
+  rtl_module: slice_output
+  xls_slice: NOT_APPLICABLE
+  evidence:
+  - FM-Agent support functional analysis group
+  hardware_candidate: slice_output
+  planned_chronon_module: slice_output
+  implementation_status: PLANNED
+- c_function: yuv_444_422_region
+  functional_groups:
+  - support-phase_2
+  functional_sources:
+  - reference/codec_main.c
+  - reference/dsc_utils.c
+  chronon_unit: pixel_frontend
+  rtl_module: pixel_frontend
+  xls_slice: NOT_APPLICABLE
+  evidence:
+  - FM-Agent support functional analysis group
+  hardware_candidate: pixel_frontend
+  planned_chronon_module: pixel_frontend
+  implementation_status: PLANNED
+- c_function: set_defaults
+  functional_groups:
+  - support-phase_3
+  functional_sources:
+  - reference/codec_main.c
+  chronon_unit: NOT_APPLICABLE
+  rtl_module: NOT_APPLICABLE
+  xls_slice: NOT_APPLICABLE
+  evidence:
+  - FM-Agent support functional analysis group
+  hardware_candidate: AUXILIARY_SOFTWARE
+  implementation_status: AUXILIARY_SOFTWARE
+- c_function: populate_pps
+  functional_groups:
+  - support-phase_3
+  functional_sources:
+  - reference/codec_main.c
+  chronon_unit: config
+  rtl_module: config
+  xls_slice: NOT_APPLICABLE
+  evidence:
+  - FM-Agent support functional analysis group
+  hardware_candidate: config
+  planned_chronon_module: config
+  implementation_status: PLANNED
+- c_function: compute_offset
+  functional_groups:
+  - support-phase_3
+  functional_sources:
+  - reference/codec_main.c
+  chronon_unit: config
+  rtl_module: config
+  xls_slice: NOT_APPLICABLE
+  evidence:
+  - FM-Agent support functional analysis group
+  hardware_candidate: config
+  planned_chronon_module: config
+  implementation_status: PLANNED
+- c_function: compute_rc_parameters
+  functional_groups:
+  - support-phase_3
+  functional_sources:
+  - reference/codec_main.c
+  chronon_unit: config
+  rtl_module: config
+  xls_slice: NOT_APPLICABLE
+  evidence:
+  - FM-Agent support functional analysis group
+  hardware_candidate: config
+  planned_chronon_module: config
+  implementation_status: PLANNED
+- c_function: generate_rc_parameters
+  functional_groups:
+  - support-phase_3
+  functional_sources:
+  - reference/codec_main.c
+  chronon_unit: config
+  rtl_module: config
+  xls_slice: NOT_APPLICABLE
+  evidence:
+  - FM-Agent support functional analysis group
+  hardware_candidate: config
+  planned_chronon_module: config
+  implementation_status: PLANNED
+- c_function: Qp2Qlevel
+  functional_groups:
+  - support-phase_3
+  functional_sources:
+  - reference/codec_main.c
+  chronon_unit: config
+  rtl_module: config
+  xls_slice: NOT_APPLICABLE
+  evidence:
+  - FM-Agent support functional analysis group
+  hardware_candidate: config
+  planned_chronon_module: config
+  implementation_status: PLANNED
+- c_function: check_qp_for_overflow
+  functional_groups:
+  - support-phase_3
+  functional_sources:
+  - reference/codec_main.c
+  chronon_unit: config
+  rtl_module: config
+  xls_slice: NOT_APPLICABLE
+  evidence:
+  - FM-Agent support functional analysis group
+  hardware_candidate: config
+  planned_chronon_module: config
+  implementation_status: PLANNED
+- c_function: write_pps
+  functional_groups: &id005
+  - support-phase_4
+  - support-phase_6
+  functional_sources:
+  - reference/codec_main.c
+  - reference/dsc_utils.c
+  chronon_unit: config
+  rtl_module: config
+  xls_slice: NOT_APPLICABLE
+  evidence:
+  - FM-Agent support functional analysis group
+  hardware_candidate: config
+  planned_chronon_module: config
+  implementation_status: PLANNED
+- c_function: parse_pps
+  functional_groups: &id006
+  - support-phase_4
+  - support-phase_6
+  functional_sources:
+  - reference/codec_main.c
+  - reference/dsc_utils.c
+  chronon_unit: NOT_APPLICABLE
+  rtl_module: NOT_APPLICABLE
+  xls_slice: NOT_APPLICABLE
+  evidence:
+  - FM-Agent support functional analysis group
+  hardware_candidate: REFERENCE_ONLY
+  implementation_status: REFERENCE_ONLY
+- c_function: print_pps
+  functional_groups: &id007
+  - support-phase_4
+  - support-phase_6
+  functional_sources:
+  - reference/codec_main.c
+  - reference/dsc_utils.c
+  chronon_unit: NOT_APPLICABLE
+  rtl_module: NOT_APPLICABLE
+  xls_slice: NOT_APPLICABLE
+  evidence:
+  - FM-Agent support functional analysis group
+  hardware_candidate: AUXILIARY_SOFTWARE
+  implementation_status: AUXILIARY_SOFTWARE
+- c_function: print_pps_v2
+  functional_groups: &id008
+  - support-phase_4
+  - support-phase_6
+  functional_sources:
+  - reference/codec_main.c
+  - reference/dsc_utils.c
+  chronon_unit: NOT_APPLICABLE
+  rtl_module: NOT_APPLICABLE
+  xls_slice: NOT_APPLICABLE
+  evidence:
+  - FM-Agent support functional analysis group
+  hardware_candidate: AUXILIARY_SOFTWARE
+  implementation_status: AUXILIARY_SOFTWARE
+- c_function: AddBits
+  functional_groups:
+  - support-phase_5
+  functional_sources:
+  - reference/dsc_utils.c
+  - reference/fifo.c
+  - reference/multiplex.c
+  chronon_unit: substream_mux
+  rtl_module: substream_mux
+  xls_slice: NOT_APPLICABLE
+  evidence:
+  - FM-Agent support functional analysis group
+  hardware_candidate: substream_mux
+  planned_chronon_module: substream_mux
+  implementation_status: PLANNED
+- c_function: GetBits
+  functional_groups:
+  - support-phase_5
+  functional_sources:
+  - reference/dsc_utils.c
+  - reference/fifo.c
+  - reference/multiplex.c
+  chronon_unit: NOT_APPLICABLE
+  rtl_module: NOT_APPLICABLE
+  xls_slice: NOT_APPLICABLE
+  evidence:
+  - FM-Agent support functional analysis group
+  hardware_candidate: REFERENCE_ONLY
+  implementation_status: REFERENCE_ONLY
+- c_function: WriteEntryToBitstream
+  functional_groups:
+  - support-phase_5
+  functional_sources:
+  - reference/dsc_utils.c
+  - reference/fifo.c
+  - reference/multiplex.c
+  chronon_unit: substream_mux
+  rtl_module: substream_mux
+  xls_slice: NOT_APPLICABLE
+  evidence:
+  - FM-Agent support functional analysis group
+  hardware_candidate: substream_mux
+  planned_chronon_module: substream_mux
+  implementation_status: PLANNED
+- c_function: ProcessGroupEnc
+  functional_groups:
+  - support-phase_5
+  functional_sources:
+  - reference/dsc_utils.c
+  - reference/fifo.c
+  - reference/multiplex.c
+  chronon_unit: substream_mux
+  rtl_module: substream_mux
+  xls_slice: NOT_APPLICABLE
+  evidence:
+  - FM-Agent support functional analysis group
+  hardware_candidate: substream_mux
+  planned_chronon_module: substream_mux
+  implementation_status: PLANNED
+- c_function: ProcessGroupDec
+  functional_groups:
+  - support-phase_5
+  functional_sources:
+  - reference/dsc_utils.c
+  - reference/fifo.c
+  - reference/multiplex.c
+  chronon_unit: NOT_APPLICABLE
+  rtl_module: NOT_APPLICABLE
+  xls_slice: NOT_APPLICABLE
+  evidence:
+  - FM-Agent support functional analysis group
+  hardware_candidate: REFERENCE_ONLY
+  implementation_status: REFERENCE_ONLY
+- c_function: write_dsc_data
+  functional_groups:
+  - support-phase_6
+  functional_sources:
+  - reference/codec_main.c
+  - reference/dsc_utils.c
+  chronon_unit: frame_output
+  rtl_module: frame_output
+  xls_slice: NOT_APPLICABLE
+  evidence:
+  - FM-Agent support functional analysis group
+  hardware_candidate: frame_output
+  planned_chronon_module: frame_output
+  implementation_status: PLANNED
+- c_function: read_dsc_data
+  functional_groups:
+  - support-phase_6
+  functional_sources:
+  - reference/codec_main.c
+  - reference/dsc_utils.c
+  chronon_unit: NOT_APPLICABLE
+  rtl_module: NOT_APPLICABLE
+  xls_slice: NOT_APPLICABLE
+  evidence:
+  - FM-Agent support functional analysis group
+  hardware_candidate: REFERENCE_ONLY
+  implementation_status: REFERENCE_ONLY
+- c_function: assign_line
+  functional_groups:
+  - AUXILIARY_SOFTWARE
+  functional_sources:
+  - functional_c/support/codec_main.c
+  chronon_unit: NOT_APPLICABLE
+  rtl_module: NOT_APPLICABLE
+  xls_slice: NOT_APPLICABLE
+  evidence:
+  - 'FM-Agent support scope: command-line/config-file helper, not encoding hardware'
+  hardware_role: auxiliary_software
+  hardware_candidate: AUXILIARY_SOFTWARE
+  implementation_status: AUXILIARY_SOFTWARE
+- c_function: parse_cfgfile
+  functional_groups:
+  - AUXILIARY_SOFTWARE
+  functional_sources:
+  - functional_c/support/codec_main.c
+  chronon_unit: NOT_APPLICABLE
+  rtl_module: NOT_APPLICABLE
+  xls_slice: NOT_APPLICABLE
+  evidence:
+  - 'FM-Agent support scope: command-line/config-file helper, not encoding hardware'
+  hardware_role: auxiliary_software
+  hardware_candidate: AUXILIARY_SOFTWARE
+  implementation_status: AUXILIARY_SOFTWARE
+- c_function: process_args
+  functional_groups:
+  - AUXILIARY_SOFTWARE
+  functional_sources:
+  - functional_c/support/codec_main.c
+  chronon_unit: NOT_APPLICABLE
+  rtl_module: NOT_APPLICABLE
+  xls_slice: NOT_APPLICABLE
+  evidence:
+  - 'FM-Agent support scope: command-line/config-file helper, not encoding hardware'
+  hardware_role: auxiliary_software
+  hardware_candidate: AUXILIARY_SOFTWARE
+  implementation_status: AUXILIARY_SOFTWARE
+- c_function: split_base_and_ext
+  functional_groups:
+  - AUXILIARY_SOFTWARE
+  functional_sources:
+  - functional_c/support/codec_main.c
+  chronon_unit: NOT_APPLICABLE
+  rtl_module: NOT_APPLICABLE
+  xls_slice: NOT_APPLICABLE
+  evidence:
+  - 'FM-Agent support scope: command-line/config-file helper, not encoding hardware'
+  hardware_role: auxiliary_software
+  hardware_candidate: AUXILIARY_SOFTWARE
+  implementation_status: AUXILIARY_SOFTWARE
+- c_function: usage
+  functional_groups:
+  - AUXILIARY_SOFTWARE
+  functional_sources:
+  - functional_c/support/codec_main.c
+  chronon_unit: NOT_APPLICABLE
+  rtl_module: NOT_APPLICABLE
+  xls_slice: NOT_APPLICABLE
+  evidence:
+  - 'FM-Agent support scope: command-line/config-file helper, not encoding hardware'
+  hardware_role: auxiliary_software
+  hardware_candidate: AUXILIARY_SOFTWARE
+  implementation_status: AUXILIARY_SOFTWARE
+eligible_function_count: 78
+role_assignment_count: 86
+multi_role_functions:
+- c_function: putbits
+  functional_groups: *id001
+- c_function: getbits
+  functional_groups: *id002
+- c_function: fifo_get_bits
+  functional_groups: *id003
+- c_function: fifo_put_bits
+  functional_groups: *id004
+- c_function: write_pps
+  functional_groups: *id005
+- c_function: parse_pps
+  functional_groups: *id006
+- c_function: print_pps
+  functional_groups: *id007
+- c_function: print_pps_v2
+  functional_groups: *id008
+auxiliary_function_count: 5
+hardware_candidate_type_count: 15
+hardware_candidate_instance_count: 33
+missing_analysis_group_count: 0
+unmapped_count: 73
+design_freeze: Chronon implementation baseline
+verification:
+  status: NOT_RUN
+  cycle_contract: NOT_RUN
+legacy_hardware_contract_used: false
+implementation_status: PLANNED

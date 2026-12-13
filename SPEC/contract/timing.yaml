@@ -1,0 +1,38 @@
+schema_version: 2
+status: APPROVED
+source: FM-Agent functional/cycle specs plus source review
+design_freeze: Chronon implementation baseline
+verification:
+  full_model: NOT_RUN
+  rtl: NOT_RUN
+legacy_hardware_contract_used: false
+systemc_used: false
+tick: old state + accepted inputs; one commit at tick end; no C-call-count equivalence
+default_connection_delay: 1
+delay_zero_channels: []
+queue_rule: finite depths from ports.yaml; full+pop permits one same-cycle push
+ram:
+  read_latency: 1
+  read_during_write: no implicit bypass; conflicts prohibited
+reset:
+  kind: synchronous active-low
+  minimum_edges: 2
+  clear: FSM/valid/pending/pointers/credits
+  ram: not bulk-cleared; valid/init state prevents stale consumption
+  restart: complete new frame only
+feedback:
+- RC result at group N commit becomes visible to group N+1, not current group
+- PQR base reconstruction -> MPP commit -> ICH commit -> line/output consumers
+- 'line end: final reconstruction -> line_store -> BP search -> next-line prediction'
+- 'slice end: SE drain -> VBR chunk settlement -> final chunk -> done'
+dual_slice:
+  core_count: 2
+  pairing: adjacent xs only
+  output_order: y then x within band
+pqr:
+  status: PASS
+  contract: contract/pqr-cycle.yaml
+  scope: PqrUnit only; not a full timing contract
+  verification:
+    full_chronon: NOT_RUN
+    rtl: NOT_RUN

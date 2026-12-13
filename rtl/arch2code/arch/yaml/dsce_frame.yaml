@@ -1,0 +1,3527 @@
+yamlFormat: 2
+ipParameters:
+  constants:
+    CORE_ID:
+      value: 0
+      maxValue: 1
+      desc: Slice core index
+    SSP_ID:
+      value: 0
+      maxValue: 3
+      desc: Entropy SSP index
+    STALL_MODULUS:
+      value: 0
+      maxValue: 255
+      desc: Frame-output backpressure modulus
+    STALL_SEED:
+      value: 0
+      maxValue: 2147483647
+      desc: Nonzero 16-bit LFSR backpressure seed
+    CHANNEL_DEPTH:
+      value: 1
+      maxValue: 16
+      desc: Frozen input queue depth
+types:
+  bool:
+    width: 1
+    desc: ABI bool packed word
+  int32_t:
+    width: 32
+    desc: ABI int32_t packed word
+  uint16_t:
+    width: 16
+    desc: ABI uint16_t packed word
+  uint32_t:
+    width: 32
+    desc: ABI uint32_t packed word
+  uint64_t:
+    width: 64
+    desc: ABI uint64_t packed word
+  uint8_t:
+    width: 8
+    desc: ABI uint8_t packed word
+structures:
+  chunk_st:
+    slice_id:
+      varType: uint16_t
+      desc: ABI field slice_id
+    band:
+      varType: uint16_t
+      desc: ABI field band
+    x:
+      varType: uint16_t
+      desc: ABI field x
+    y:
+      varType: uint16_t
+      desc: ABI field y
+    data:
+      varType: uint64_t
+      desc: ABI field data
+    byte_enable:
+      varType: uint8_t
+      desc: ABI field byte_enable
+    last:
+      varType: uint8_t
+      desc: ABI field last
+  chunk_metadata_st:
+    slice_id:
+      varType: uint16_t
+      desc: ABI field slice_id
+    size:
+      varType: uint16_t
+      desc: ABI field size
+    post_mux_bits:
+      varType: uint32_t
+      desc: ABI field post_mux_bits
+    last:
+      varType: uint8_t
+      desc: ABI field last
+  config_word_st:
+    config_id:
+      varType: uint8_t
+      desc: ABI field config_id
+    field_index:
+      varType: uint8_t
+      desc: ABI field field_index
+    data:
+      varType: uint32_t
+      desc: ABI field data
+  left_recon_st:
+    slice_id:
+      varType: uint16_t
+      desc: ABI field slice_id
+    group_id:
+      varType: uint16_t
+      desc: ABI field group_id
+    component:
+      varType: uint8_t
+      desc: ABI field component
+    sample:
+      varType: uint32_t
+      desc: ABI field sample
+  line_read_req_st:
+    slice_id:
+      varType: uint16_t
+      desc: ABI field slice_id
+    component:
+      varType: uint8_t
+      desc: ABI field component
+    address:
+      varType: uint16_t
+      desc: ABI field address
+    tag:
+      varType: uint8_t
+      desc: ABI field tag
+  line_read_resp_st:
+    slice_id:
+      varType: uint16_t
+      desc: ABI field slice_id
+    sample:
+      varType: uint32_t
+      desc: ABI field sample
+    tag:
+      varType: uint8_t
+      desc: ABI field tag
+  line_write_st:
+    slice_id:
+      varType: uint16_t
+      desc: ABI field slice_id
+    component:
+      varType: uint8_t
+      desc: ABI field component
+    address:
+      varType: uint16_t
+      desc: ABI field address
+    sample:
+      varType: uint32_t
+      desc: ABI field sample
+    last:
+      varType: uint8_t
+      desc: ABI field last
+  mode_commit_st:
+    slice_id:
+      varType: uint16_t
+      desc: ABI field slice_id
+    group_id:
+      varType: uint16_t
+      desc: ABI field group_id
+    sample:
+      varType: uint8_t
+      desc: ABI field sample
+    component:
+      varType: uint8_t
+      desc: ABI field component
+    mode:
+      varType: uint8_t
+      desc: ABI field mode
+    recon:
+      varType: uint32_t
+      desc: ABI field recon
+    last:
+      varType: uint8_t
+      desc: ABI field last
+  module_command_st:
+    slice_id:
+      varType: uint16_t
+      desc: ABI field slice_id
+    group_id:
+      varType: uint16_t
+      desc: ABI field group_id
+    opcode:
+      varType: uint8_t
+      desc: ABI field opcode
+    arg0:
+      varType: uint32_t
+      desc: ABI field arg0
+    arg1:
+      varType: uint32_t
+      desc: ABI field arg1
+    arg2:
+      varType: uint32_t
+      desc: ABI field arg2
+    arg3:
+      varType: uint32_t
+      desc: ABI field arg3
+    last:
+      varType: uint8_t
+      desc: ABI field last
+  module_response_st:
+    slice_id:
+      varType: uint16_t
+      desc: ABI field slice_id
+    group_id:
+      varType: uint16_t
+      desc: ABI field group_id
+    opcode:
+      varType: uint8_t
+      desc: ABI field opcode
+    status:
+      varType: uint8_t
+      desc: ABI field status
+    value0:
+      varType: uint32_t
+      desc: ABI field value0
+    value1:
+      varType: uint32_t
+      desc: ABI field value1
+    value2:
+      varType: uint32_t
+      desc: ABI field value2
+  pixel_sample_st:
+    slice_id:
+      varType: uint16_t
+      desc: ABI field slice_id
+    x:
+      varType: uint16_t
+      desc: ABI field x
+    y:
+      varType: uint16_t
+      desc: ABI field y
+    component:
+      varType: uint8_t
+      desc: ABI field component
+    sample:
+      varType: uint16_t
+      desc: ABI field sample
+  pqr_request_st:
+    slice:
+      varType: uint16_t
+      desc: ABI field slice
+    hpos:
+      varType: uint16_t
+      desc: ABI field hpos
+    vpos:
+      varType: uint16_t
+      desc: ABI field vpos
+    sample:
+      varType: uint8_t
+      desc: ABI field sample
+    unit:
+      varType: uint8_t
+      desc: ABI field unit
+    qp:
+      varType: uint8_t
+      desc: ABI field qp
+    qlevel:
+      varType: uint8_t
+      desc: ABI field qlevel
+    component_depth:
+      varType: uint8_t
+      desc: ABI field component_depth
+    original:
+      varType: uint32_t
+      desc: ABI field original
+    predicted:
+      varType: int32_t
+      desc: ABI field predicted
+    midpoint:
+      varType: int32_t
+      desc: ABI field midpoint
+  pqr_result_st:
+    slice:
+      varType: uint16_t
+      desc: ABI field slice
+    hpos:
+      varType: uint16_t
+      desc: ABI field hpos
+    vpos:
+      varType: uint16_t
+      desc: ABI field vpos
+    sample:
+      varType: uint8_t
+      desc: ABI field sample
+    unit:
+      varType: uint8_t
+      desc: ABI field unit
+    qp:
+      varType: uint8_t
+      desc: ABI field qp
+    normal_residual:
+      varType: int32_t
+      desc: ABI field normal_residual
+    midpoint_residual:
+      varType: int32_t
+      desc: ABI field midpoint_residual
+    normal_recon:
+      varType: uint32_t
+      desc: ABI field normal_recon
+    midpoint_recon:
+      varType: uint32_t
+      desc: ABI field midpoint_recon
+    original:
+      varType: uint32_t
+      desc: ABI field original
+  pred_map_st:
+    slice_id:
+      varType: uint16_t
+      desc: ABI field slice_id
+    block_index:
+      varType: uint16_t
+      desc: ABI field block_index
+    pred_type:
+      varType: uint8_t
+      desc: ABI field pred_type
+  qp_broadcast_st:
+    slice_id:
+      varType: uint16_t
+      desc: ABI field slice_id
+    group_id:
+      varType: uint16_t
+      desc: ABI field group_id
+    qp:
+      varType: uint8_t
+      desc: ABI field qp
+    prev_qp:
+      varType: uint8_t
+      desc: ABI field prev_qp
+  recon_sample_st:
+    slice_id:
+      varType: uint16_t
+      desc: ABI field slice_id
+    x:
+      varType: uint16_t
+      desc: ABI field x
+    y:
+      varType: uint16_t
+      desc: ABI field y
+    component:
+      varType: uint8_t
+      desc: ABI field component
+    sample:
+      varType: uint32_t
+      desc: ABI field sample
+  status_st:
+    slice_id:
+      varType: uint16_t
+      desc: ABI field slice_id
+    done:
+      varType: uint8_t
+      desc: ABI field done
+    error:
+      varType: uint8_t
+      desc: ABI field error
+    post_mux_bits:
+      varType: uint32_t
+      desc: ABI field post_mux_bits
+  syntax_element_st:
+    slice_id:
+      varType: uint16_t
+      desc: ABI field slice_id
+    group_id:
+      varType: uint16_t
+      desc: ABI field group_id
+    ssp:
+      varType: uint8_t
+      desc: ABI field ssp
+    data:
+      varType: uint32_t
+      desc: ABI field data
+    nbits:
+      varType: uint8_t
+      desc: ABI field nbits
+interfaces:
+  chunk_if:
+    interfaceType: rdy_vld
+    desc: Frozen Chunk stream
+    structures:
+    - structure: chunk_st
+      structureType: data_t
+  chunk_metadata_if:
+    interfaceType: rdy_vld
+    desc: Frozen ChunkMetadata stream
+    structures:
+    - structure: chunk_metadata_st
+      structureType: data_t
+  config_word_if:
+    interfaceType: rdy_vld
+    desc: Frozen ConfigWord stream
+    structures:
+    - structure: config_word_st
+      structureType: data_t
+  left_recon_if:
+    interfaceType: rdy_vld
+    desc: Frozen LeftRecon stream
+    structures:
+    - structure: left_recon_st
+      structureType: data_t
+  line_read_req_if:
+    interfaceType: rdy_vld
+    desc: Frozen LineReadReq stream
+    structures:
+    - structure: line_read_req_st
+      structureType: data_t
+  line_read_resp_if:
+    interfaceType: rdy_vld
+    desc: Frozen LineReadResp stream
+    structures:
+    - structure: line_read_resp_st
+      structureType: data_t
+  line_write_if:
+    interfaceType: rdy_vld
+    desc: Frozen LineWrite stream
+    structures:
+    - structure: line_write_st
+      structureType: data_t
+  mode_commit_if:
+    interfaceType: rdy_vld
+    desc: Frozen ModeCommit stream
+    structures:
+    - structure: mode_commit_st
+      structureType: data_t
+  module_command_if:
+    interfaceType: rdy_vld
+    desc: Frozen ModuleCommand stream
+    structures:
+    - structure: module_command_st
+      structureType: data_t
+  module_response_if:
+    interfaceType: rdy_vld
+    desc: Frozen ModuleResponse stream
+    structures:
+    - structure: module_response_st
+      structureType: data_t
+  pixel_sample_if:
+    interfaceType: rdy_vld
+    desc: Frozen PixelSample stream
+    structures:
+    - structure: pixel_sample_st
+      structureType: data_t
+  pqr_request_if:
+    interfaceType: rdy_vld
+    desc: Frozen PqrRequest stream
+    structures:
+    - structure: pqr_request_st
+      structureType: data_t
+  pqr_result_if:
+    interfaceType: rdy_vld
+    desc: Frozen PqrResult stream
+    structures:
+    - structure: pqr_result_st
+      structureType: data_t
+  pred_map_if:
+    interfaceType: rdy_vld
+    desc: Frozen PredMap stream
+    structures:
+    - structure: pred_map_st
+      structureType: data_t
+  qp_broadcast_if:
+    interfaceType: rdy_vld
+    desc: Frozen QpBroadcast stream
+    structures:
+    - structure: qp_broadcast_st
+      structureType: data_t
+  recon_sample_if:
+    interfaceType: rdy_vld
+    desc: Frozen ReconSample stream
+    structures:
+    - structure: recon_sample_st
+      structureType: data_t
+  status_if:
+    interfaceType: rdy_vld
+    desc: Frozen Status stream
+    structures:
+    - structure: status_st
+      structureType: data_t
+  syntax_element_if:
+    interfaceType: rdy_vld
+    desc: Frozen SyntaxElement stream
+    structures:
+    - structure: syntax_element_st
+      structureType: data_t
+blocks:
+  dsce_frame:
+    desc: DSCE v2 frame container; no SystemC
+    hasRtl: true
+    hasMdl: false
+    hasVl: false
+    hasTb: false
+    params:
+    - STALL_MODULUS
+    - STALL_SEED
+    ports:
+      pixel_in:
+        interface: pixel_sample_if
+        direction: dst
+      config_write:
+        interface: config_word_if
+        direction: dst
+      dsc_out:
+        interface: chunk_if
+        direction: src
+      frame_status:
+        interface: status_if
+        direction: src
+      slice_status_c0:
+        interface: status_if
+        direction: src
+      slice_status_c1:
+        interface: status_if
+        direction: src
+  config:
+    desc: Frozen config unit; implementation is added in user RTL
+    hasRtl: true
+    hasMdl: false
+    hasVl: false
+    hasTb: false
+  frame_input:
+    desc: Frozen frame_input unit; implementation is added in user RTL
+    hasRtl: true
+    hasMdl: false
+    hasVl: false
+    hasTb: false
+  frame_output:
+    desc: Frozen frame_output unit; implementation is added in user RTL
+    hasRtl: true
+    hasMdl: false
+    hasVl: false
+    hasTb: false
+    params:
+    - STALL_MODULUS
+    - STALL_SEED
+  slice_ctrl:
+    desc: Frozen slice_ctrl unit; implementation is added in user RTL
+    hasRtl: true
+    hasMdl: false
+    hasVl: false
+    hasTb: false
+    params:
+    - CORE_ID
+  pixel_frontend:
+    desc: Frozen pixel_frontend unit; implementation is added in user RTL
+    hasRtl: true
+    hasMdl: false
+    hasVl: false
+    hasTb: false
+  line_store:
+    desc: Frozen line_store unit; implementation is added in user RTL
+    hasRtl: true
+    hasMdl: false
+    hasVl: false
+    hasTb: false
+  block_prediction:
+    desc: Frozen block_prediction unit; implementation is added in user RTL
+    hasRtl: true
+    hasMdl: false
+    hasVl: false
+    hasTb: false
+  pqr:
+    desc: Frozen pqr unit; implementation is added in user RTL
+    hasRtl: true
+    hasMdl: false
+    hasVl: false
+    hasTb: false
+  flatness:
+    desc: Frozen flatness unit; implementation is added in user RTL
+    hasRtl: true
+    hasMdl: false
+    hasVl: false
+    hasTb: false
+  ich:
+    desc: Frozen ich unit; implementation is added in user RTL
+    hasRtl: true
+    hasMdl: false
+    hasVl: false
+    hasTb: false
+  mode_commit:
+    desc: Frozen mode_commit unit; implementation is added in user RTL
+    hasRtl: true
+    hasMdl: false
+    hasVl: false
+    hasTb: false
+  entropy:
+    desc: Frozen entropy unit; implementation is added in user RTL
+    hasRtl: true
+    hasMdl: false
+    hasVl: false
+    hasTb: false
+    params:
+    - SSP_ID
+  rate_control:
+    desc: Frozen rate_control unit; implementation is added in user RTL
+    hasRtl: true
+    hasMdl: false
+    hasVl: false
+    hasTb: false
+  substream_mux:
+    desc: Frozen substream_mux unit; implementation is added in user RTL
+    hasRtl: true
+    hasMdl: false
+    hasVl: false
+    hasTb: false
+  slice_output:
+    desc: Frozen slice_output unit; implementation is added in user RTL
+    hasRtl: true
+    hasMdl: false
+    hasVl: false
+    hasTb: false
+  config__fanout_config_read_response:
+    desc: Explicit fanout preserving the frozen stream
+    hasRtl: true
+    hasMdl: false
+    hasVl: false
+    hasTb: false
+  frame_input__fanout_pixel:
+    desc: Explicit fanout preserving the frozen stream
+    hasRtl: true
+    hasMdl: false
+    hasVl: false
+    hasTb: false
+  pqr_c0_i0__fanout_result:
+    desc: Explicit fanout preserving the frozen stream
+    hasRtl: true
+    hasMdl: false
+    hasVl: false
+    hasTb: false
+  substream_mux_c0_i0__fanout_chunk:
+    desc: Explicit fanout preserving the frozen stream
+    hasRtl: true
+    hasMdl: false
+    hasVl: false
+    hasTb: false
+  substream_mux_c0_i0__fanout_metadata:
+    desc: Explicit fanout preserving the frozen stream
+    hasRtl: true
+    hasMdl: false
+    hasVl: false
+    hasTb: false
+  pqr_c1_i0__fanout_result:
+    desc: Explicit fanout preserving the frozen stream
+    hasRtl: true
+    hasMdl: false
+    hasVl: false
+    hasTb: false
+  substream_mux_c1_i0__fanout_chunk:
+    desc: Explicit fanout preserving the frozen stream
+    hasRtl: true
+    hasMdl: false
+    hasVl: false
+    hasTb: false
+  substream_mux_c1_i0__fanout_metadata:
+    desc: Explicit fanout preserving the frozen stream
+    hasRtl: true
+    hasMdl: false
+    hasVl: false
+    hasTb: false
+  delay_config_word:
+    desc: Frozen bounded elastic channel
+    hasRtl: true
+    hasMdl: false
+    hasVl: false
+    hasTb: false
+    params:
+    - CHANNEL_DEPTH
+  delay_pixel_sample:
+    desc: Frozen bounded elastic channel
+    hasRtl: true
+    hasMdl: false
+    hasVl: false
+    hasTb: false
+    params:
+    - CHANNEL_DEPTH
+  delay_pqr_request:
+    desc: Frozen bounded elastic channel
+    hasRtl: true
+    hasMdl: false
+    hasVl: false
+    hasTb: false
+    params:
+    - CHANNEL_DEPTH
+  delay_pqr_result:
+    desc: Frozen bounded elastic channel
+    hasRtl: true
+    hasMdl: false
+    hasVl: false
+    hasTb: false
+    params:
+    - CHANNEL_DEPTH
+  delay_mode_commit:
+    desc: Frozen bounded elastic channel
+    hasRtl: true
+    hasMdl: false
+    hasVl: false
+    hasTb: false
+    params:
+    - CHANNEL_DEPTH
+  delay_recon_sample:
+    desc: Frozen bounded elastic channel
+    hasRtl: true
+    hasMdl: false
+    hasVl: false
+    hasTb: false
+    params:
+    - CHANNEL_DEPTH
+  delay_line_write:
+    desc: Frozen bounded elastic channel
+    hasRtl: true
+    hasMdl: false
+    hasVl: false
+    hasTb: false
+    params:
+    - CHANNEL_DEPTH
+  delay_left_recon:
+    desc: Frozen bounded elastic channel
+    hasRtl: true
+    hasMdl: false
+    hasVl: false
+    hasTb: false
+    params:
+    - CHANNEL_DEPTH
+  delay_pred_map:
+    desc: Frozen bounded elastic channel
+    hasRtl: true
+    hasMdl: false
+    hasVl: false
+    hasTb: false
+    params:
+    - CHANNEL_DEPTH
+  delay_qp_broadcast:
+    desc: Frozen bounded elastic channel
+    hasRtl: true
+    hasMdl: false
+    hasVl: false
+    hasTb: false
+    params:
+    - CHANNEL_DEPTH
+  delay_line_read_req:
+    desc: Frozen bounded elastic channel
+    hasRtl: true
+    hasMdl: false
+    hasVl: false
+    hasTb: false
+    params:
+    - CHANNEL_DEPTH
+  delay_line_read_resp:
+    desc: Frozen bounded elastic channel
+    hasRtl: true
+    hasMdl: false
+    hasVl: false
+    hasTb: false
+    params:
+    - CHANNEL_DEPTH
+  delay_syntax_element:
+    desc: Frozen bounded elastic channel
+    hasRtl: true
+    hasMdl: false
+    hasVl: false
+    hasTb: false
+    params:
+    - CHANNEL_DEPTH
+  delay_chunk:
+    desc: Frozen bounded elastic channel
+    hasRtl: true
+    hasMdl: false
+    hasVl: false
+    hasTb: false
+    params:
+    - CHANNEL_DEPTH
+  delay_chunk_metadata:
+    desc: Frozen bounded elastic channel
+    hasRtl: true
+    hasMdl: false
+    hasVl: false
+    hasTb: false
+    params:
+    - CHANNEL_DEPTH
+  delay_status:
+    desc: Frozen bounded elastic channel
+    hasRtl: true
+    hasMdl: false
+    hasVl: false
+    hasTb: false
+    params:
+    - CHANNEL_DEPTH
+  delay_module_command:
+    desc: Frozen bounded elastic channel
+    hasRtl: true
+    hasMdl: false
+    hasVl: false
+    hasTb: false
+    params:
+    - CHANNEL_DEPTH
+  delay_module_response:
+    desc: Frozen bounded elastic channel
+    hasRtl: true
+    hasMdl: false
+    hasVl: false
+    hasTb: false
+    params:
+    - CHANNEL_DEPTH
+  dsce_verif:
+    desc: Verification-only container above dsce_frame
+    hasRtl: true
+    hasMdl: false
+    hasVl: false
+    hasTb: false
+  verif_host:
+    desc: Verification-only external stream endpoint
+    hasRtl: true
+    hasMdl: false
+    hasVl: false
+    hasTb: false
+    ports:
+      pixel_in:
+        interface: pixel_sample_if
+        direction: src
+      config_write:
+        interface: config_word_if
+        direction: src
+      dsc_out:
+        interface: chunk_if
+        direction: dst
+      frame_status:
+        interface: status_if
+        direction: dst
+      slice_status_c0:
+        interface: status_if
+        direction: dst
+      slice_status_c1:
+        interface: status_if
+        direction: dst
+instances:
+  config_i:
+    container: dsce_frame
+    instanceType: config
+  frame_input:
+    container: dsce_frame
+    instanceType: frame_input
+  frame_output:
+    container: dsce_frame
+    instanceType: frame_output
+    variant: stall0
+  slice_ctrl_c0_i0:
+    container: dsce_frame
+    instanceType: slice_ctrl
+    variant: core0
+  slice_ctrl_c1_i0:
+    container: dsce_frame
+    instanceType: slice_ctrl
+    variant: core1
+  pixel_frontend_c0_i0:
+    container: dsce_frame
+    instanceType: pixel_frontend
+  pixel_frontend_c1_i0:
+    container: dsce_frame
+    instanceType: pixel_frontend
+  line_store_c0_i0:
+    container: dsce_frame
+    instanceType: line_store
+  line_store_c1_i0:
+    container: dsce_frame
+    instanceType: line_store
+  block_prediction_c0_i0:
+    container: dsce_frame
+    instanceType: block_prediction
+  block_prediction_c1_i0:
+    container: dsce_frame
+    instanceType: block_prediction
+  pqr_c0_i0:
+    container: dsce_frame
+    instanceType: pqr
+  pqr_c1_i0:
+    container: dsce_frame
+    instanceType: pqr
+  flatness_c0_i0:
+    container: dsce_frame
+    instanceType: flatness
+  flatness_c1_i0:
+    container: dsce_frame
+    instanceType: flatness
+  ich_c0_i0:
+    container: dsce_frame
+    instanceType: ich
+  ich_c1_i0:
+    container: dsce_frame
+    instanceType: ich
+  mode_commit_c0_i0:
+    container: dsce_frame
+    instanceType: mode_commit
+  mode_commit_c1_i0:
+    container: dsce_frame
+    instanceType: mode_commit
+  entropy_c0_i0:
+    container: dsce_frame
+    instanceType: entropy
+    variant: ssp0
+  entropy_c0_i1:
+    container: dsce_frame
+    instanceType: entropy
+    variant: ssp1
+  entropy_c0_i2:
+    container: dsce_frame
+    instanceType: entropy
+    variant: ssp2
+  entropy_c0_i3:
+    container: dsce_frame
+    instanceType: entropy
+    variant: ssp3
+  entropy_c1_i0:
+    container: dsce_frame
+    instanceType: entropy
+    variant: ssp0
+  entropy_c1_i1:
+    container: dsce_frame
+    instanceType: entropy
+    variant: ssp1
+  entropy_c1_i2:
+    container: dsce_frame
+    instanceType: entropy
+    variant: ssp2
+  entropy_c1_i3:
+    container: dsce_frame
+    instanceType: entropy
+    variant: ssp3
+  rate_control_c0_i0:
+    container: dsce_frame
+    instanceType: rate_control
+  rate_control_c1_i0:
+    container: dsce_frame
+    instanceType: rate_control
+  substream_mux_c0_i0:
+    container: dsce_frame
+    instanceType: substream_mux
+  substream_mux_c1_i0:
+    container: dsce_frame
+    instanceType: substream_mux
+  slice_output_c0_i0:
+    container: dsce_frame
+    instanceType: slice_output
+  slice_output_c1_i0:
+    container: dsce_frame
+    instanceType: slice_output
+  config__fanout_config_read_response:
+    container: dsce_frame
+    instanceType: config__fanout_config_read_response
+  frame_input__fanout_pixel:
+    container: dsce_frame
+    instanceType: frame_input__fanout_pixel
+  pqr_c0_i0__fanout_result:
+    container: dsce_frame
+    instanceType: pqr_c0_i0__fanout_result
+  substream_mux_c0_i0__fanout_chunk:
+    container: dsce_frame
+    instanceType: substream_mux_c0_i0__fanout_chunk
+  substream_mux_c0_i0__fanout_metadata:
+    container: dsce_frame
+    instanceType: substream_mux_c0_i0__fanout_metadata
+  pqr_c1_i0__fanout_result:
+    container: dsce_frame
+    instanceType: pqr_c1_i0__fanout_result
+  substream_mux_c1_i0__fanout_chunk:
+    container: dsce_frame
+    instanceType: substream_mux_c1_i0__fanout_chunk
+  substream_mux_c1_i0__fanout_metadata:
+    container: dsce_frame
+    instanceType: substream_mux_c1_i0__fanout_metadata
+  channel_001:
+    container: dsce_frame
+    instanceType: delay_config_word
+    variant: depth2
+  channel_003:
+    container: dsce_frame
+    instanceType: delay_pixel_sample
+    variant: depth4
+  channel_004:
+    container: dsce_frame
+    instanceType: delay_pqr_request
+    variant: depth2
+  channel_006:
+    container: dsce_frame
+    instanceType: delay_pqr_result
+    variant: depth2
+  channel_007:
+    container: dsce_frame
+    instanceType: delay_pqr_result
+    variant: depth2
+  channel_008:
+    container: dsce_frame
+    instanceType: delay_pqr_result
+    variant: depth2
+  channel_009:
+    container: dsce_frame
+    instanceType: delay_pqr_result
+    variant: depth2
+  channel_010:
+    container: dsce_frame
+    instanceType: delay_pqr_result
+    variant: depth2
+  channel_011:
+    container: dsce_frame
+    instanceType: delay_mode_commit
+    variant: depth4
+  channel_012:
+    container: dsce_frame
+    instanceType: delay_recon_sample
+    variant: depth16
+  channel_013:
+    container: dsce_frame
+    instanceType: delay_line_write
+    variant: depth4
+  channel_014:
+    container: dsce_frame
+    instanceType: delay_left_recon
+    variant: depth2
+  channel_015:
+    container: dsce_frame
+    instanceType: delay_pred_map
+    variant: depth2
+  channel_016:
+    container: dsce_frame
+    instanceType: delay_qp_broadcast
+    variant: depth2
+  channel_017:
+    container: dsce_frame
+    instanceType: delay_line_read_req
+    variant: depth2
+  channel_018:
+    container: dsce_frame
+    instanceType: delay_line_read_resp
+    variant: depth2
+  channel_019:
+    container: dsce_frame
+    instanceType: delay_line_read_req
+    variant: depth2
+  channel_020:
+    container: dsce_frame
+    instanceType: delay_line_read_resp
+    variant: depth2
+  channel_021:
+    container: dsce_frame
+    instanceType: delay_line_read_req
+    variant: depth2
+  channel_022:
+    container: dsce_frame
+    instanceType: delay_line_read_resp
+    variant: depth2
+  channel_023:
+    container: dsce_frame
+    instanceType: delay_line_read_req
+    variant: depth2
+  channel_024:
+    container: dsce_frame
+    instanceType: delay_line_read_resp
+    variant: depth2
+  channel_025:
+    container: dsce_frame
+    instanceType: delay_line_read_req
+    variant: depth2
+  channel_026:
+    container: dsce_frame
+    instanceType: delay_line_read_resp
+    variant: depth2
+  channel_027:
+    container: dsce_frame
+    instanceType: delay_line_read_req
+    variant: depth2
+  channel_028:
+    container: dsce_frame
+    instanceType: delay_line_read_resp
+    variant: depth2
+  channel_029:
+    container: dsce_frame
+    instanceType: delay_syntax_element
+    variant: depth4
+  channel_030:
+    container: dsce_frame
+    instanceType: delay_syntax_element
+    variant: depth4
+  channel_031:
+    container: dsce_frame
+    instanceType: delay_syntax_element
+    variant: depth4
+  channel_032:
+    container: dsce_frame
+    instanceType: delay_syntax_element
+    variant: depth4
+  channel_034:
+    container: dsce_frame
+    instanceType: delay_chunk
+    variant: depth4
+  channel_035:
+    container: dsce_frame
+    instanceType: delay_chunk
+    variant: depth16
+  channel_037:
+    container: dsce_frame
+    instanceType: delay_chunk_metadata
+    variant: depth2
+  channel_038:
+    container: dsce_frame
+    instanceType: delay_chunk_metadata
+    variant: depth4
+  channel_039:
+    container: dsce_frame
+    instanceType: delay_status
+    variant: depth2
+  channel_040:
+    container: dsce_frame
+    instanceType: delay_module_command
+    variant: depth2
+  channel_041:
+    container: dsce_frame
+    instanceType: delay_module_response
+    variant: depth2
+  channel_042:
+    container: dsce_frame
+    instanceType: delay_module_command
+    variant: depth2
+  channel_043:
+    container: dsce_frame
+    instanceType: delay_module_response
+    variant: depth2
+  channel_044:
+    container: dsce_frame
+    instanceType: delay_module_command
+    variant: depth2
+  channel_045:
+    container: dsce_frame
+    instanceType: delay_module_response
+    variant: depth2
+  channel_046:
+    container: dsce_frame
+    instanceType: delay_module_command
+    variant: depth2
+  channel_047:
+    container: dsce_frame
+    instanceType: delay_module_response
+    variant: depth2
+  channel_048:
+    container: dsce_frame
+    instanceType: delay_module_command
+    variant: depth2
+  channel_049:
+    container: dsce_frame
+    instanceType: delay_module_response
+    variant: depth2
+  channel_050:
+    container: dsce_frame
+    instanceType: delay_module_command
+    variant: depth2
+  channel_051:
+    container: dsce_frame
+    instanceType: delay_module_response
+    variant: depth2
+  channel_052:
+    container: dsce_frame
+    instanceType: delay_module_command
+    variant: depth2
+  channel_053:
+    container: dsce_frame
+    instanceType: delay_module_response
+    variant: depth2
+  channel_054:
+    container: dsce_frame
+    instanceType: delay_module_command
+    variant: depth2
+  channel_055:
+    container: dsce_frame
+    instanceType: delay_module_response
+    variant: depth2
+  channel_056:
+    container: dsce_frame
+    instanceType: delay_module_command
+    variant: depth2
+  channel_057:
+    container: dsce_frame
+    instanceType: delay_module_response
+    variant: depth2
+  channel_058:
+    container: dsce_frame
+    instanceType: delay_module_command
+    variant: depth2
+  channel_059:
+    container: dsce_frame
+    instanceType: delay_module_response
+    variant: depth2
+  channel_060:
+    container: dsce_frame
+    instanceType: delay_module_command
+    variant: depth2
+  channel_061:
+    container: dsce_frame
+    instanceType: delay_module_response
+    variant: depth2
+  channel_062:
+    container: dsce_frame
+    instanceType: delay_module_command
+    variant: depth2
+  channel_063:
+    container: dsce_frame
+    instanceType: delay_module_response
+    variant: depth2
+  channel_064:
+    container: dsce_frame
+    instanceType: delay_module_command
+    variant: depth2
+  channel_065:
+    container: dsce_frame
+    instanceType: delay_module_response
+    variant: depth2
+  channel_066:
+    container: dsce_frame
+    instanceType: delay_config_word
+    variant: depth2
+  channel_067:
+    container: dsce_frame
+    instanceType: delay_pixel_sample
+    variant: depth4
+  channel_068:
+    container: dsce_frame
+    instanceType: delay_pqr_request
+    variant: depth2
+  channel_070:
+    container: dsce_frame
+    instanceType: delay_pqr_result
+    variant: depth2
+  channel_071:
+    container: dsce_frame
+    instanceType: delay_pqr_result
+    variant: depth2
+  channel_072:
+    container: dsce_frame
+    instanceType: delay_pqr_result
+    variant: depth2
+  channel_073:
+    container: dsce_frame
+    instanceType: delay_pqr_result
+    variant: depth2
+  channel_074:
+    container: dsce_frame
+    instanceType: delay_pqr_result
+    variant: depth2
+  channel_075:
+    container: dsce_frame
+    instanceType: delay_mode_commit
+    variant: depth4
+  channel_076:
+    container: dsce_frame
+    instanceType: delay_recon_sample
+    variant: depth16
+  channel_077:
+    container: dsce_frame
+    instanceType: delay_line_write
+    variant: depth4
+  channel_078:
+    container: dsce_frame
+    instanceType: delay_left_recon
+    variant: depth2
+  channel_079:
+    container: dsce_frame
+    instanceType: delay_pred_map
+    variant: depth2
+  channel_080:
+    container: dsce_frame
+    instanceType: delay_qp_broadcast
+    variant: depth2
+  channel_081:
+    container: dsce_frame
+    instanceType: delay_line_read_req
+    variant: depth2
+  channel_082:
+    container: dsce_frame
+    instanceType: delay_line_read_resp
+    variant: depth2
+  channel_083:
+    container: dsce_frame
+    instanceType: delay_line_read_req
+    variant: depth2
+  channel_084:
+    container: dsce_frame
+    instanceType: delay_line_read_resp
+    variant: depth2
+  channel_085:
+    container: dsce_frame
+    instanceType: delay_line_read_req
+    variant: depth2
+  channel_086:
+    container: dsce_frame
+    instanceType: delay_line_read_resp
+    variant: depth2
+  channel_087:
+    container: dsce_frame
+    instanceType: delay_line_read_req
+    variant: depth2
+  channel_088:
+    container: dsce_frame
+    instanceType: delay_line_read_resp
+    variant: depth2
+  channel_089:
+    container: dsce_frame
+    instanceType: delay_line_read_req
+    variant: depth2
+  channel_090:
+    container: dsce_frame
+    instanceType: delay_line_read_resp
+    variant: depth2
+  channel_091:
+    container: dsce_frame
+    instanceType: delay_line_read_req
+    variant: depth2
+  channel_092:
+    container: dsce_frame
+    instanceType: delay_line_read_resp
+    variant: depth2
+  channel_093:
+    container: dsce_frame
+    instanceType: delay_syntax_element
+    variant: depth4
+  channel_094:
+    container: dsce_frame
+    instanceType: delay_syntax_element
+    variant: depth4
+  channel_095:
+    container: dsce_frame
+    instanceType: delay_syntax_element
+    variant: depth4
+  channel_096:
+    container: dsce_frame
+    instanceType: delay_syntax_element
+    variant: depth4
+  channel_098:
+    container: dsce_frame
+    instanceType: delay_chunk
+    variant: depth4
+  channel_099:
+    container: dsce_frame
+    instanceType: delay_chunk
+    variant: depth16
+  channel_101:
+    container: dsce_frame
+    instanceType: delay_chunk_metadata
+    variant: depth2
+  channel_102:
+    container: dsce_frame
+    instanceType: delay_chunk_metadata
+    variant: depth4
+  channel_103:
+    container: dsce_frame
+    instanceType: delay_status
+    variant: depth2
+  channel_104:
+    container: dsce_frame
+    instanceType: delay_module_command
+    variant: depth2
+  channel_105:
+    container: dsce_frame
+    instanceType: delay_module_response
+    variant: depth2
+  channel_106:
+    container: dsce_frame
+    instanceType: delay_module_command
+    variant: depth2
+  channel_107:
+    container: dsce_frame
+    instanceType: delay_module_response
+    variant: depth2
+  channel_108:
+    container: dsce_frame
+    instanceType: delay_module_command
+    variant: depth2
+  channel_109:
+    container: dsce_frame
+    instanceType: delay_module_response
+    variant: depth2
+  channel_110:
+    container: dsce_frame
+    instanceType: delay_module_command
+    variant: depth2
+  channel_111:
+    container: dsce_frame
+    instanceType: delay_module_response
+    variant: depth2
+  channel_112:
+    container: dsce_frame
+    instanceType: delay_module_command
+    variant: depth2
+  channel_113:
+    container: dsce_frame
+    instanceType: delay_module_response
+    variant: depth2
+  channel_114:
+    container: dsce_frame
+    instanceType: delay_module_command
+    variant: depth2
+  channel_115:
+    container: dsce_frame
+    instanceType: delay_module_response
+    variant: depth2
+  channel_116:
+    container: dsce_frame
+    instanceType: delay_module_command
+    variant: depth2
+  channel_117:
+    container: dsce_frame
+    instanceType: delay_module_response
+    variant: depth2
+  channel_118:
+    container: dsce_frame
+    instanceType: delay_module_command
+    variant: depth2
+  channel_119:
+    container: dsce_frame
+    instanceType: delay_module_response
+    variant: depth2
+  channel_120:
+    container: dsce_frame
+    instanceType: delay_module_command
+    variant: depth2
+  channel_121:
+    container: dsce_frame
+    instanceType: delay_module_response
+    variant: depth2
+  channel_122:
+    container: dsce_frame
+    instanceType: delay_module_command
+    variant: depth2
+  channel_123:
+    container: dsce_frame
+    instanceType: delay_module_response
+    variant: depth2
+  channel_124:
+    container: dsce_frame
+    instanceType: delay_module_command
+    variant: depth2
+  channel_125:
+    container: dsce_frame
+    instanceType: delay_module_response
+    variant: depth2
+  channel_126:
+    container: dsce_frame
+    instanceType: delay_module_command
+    variant: depth2
+  channel_127:
+    container: dsce_frame
+    instanceType: delay_module_response
+    variant: depth2
+  channel_128:
+    container: dsce_frame
+    instanceType: delay_module_command
+    variant: depth2
+  channel_129:
+    container: dsce_frame
+    instanceType: delay_module_response
+    variant: depth2
+  channel_130:
+    container: dsce_frame
+    instanceType: delay_config_word
+    variant: depth2
+  channel_131:
+    container: dsce_frame
+    instanceType: delay_config_word
+    variant: depth2
+  channel_slice_status_c0:
+    container: dsce_frame
+    instanceType: delay_status
+    variant: depth2
+  channel_slice_status_c1:
+    container: dsce_frame
+    instanceType: delay_status
+    variant: depth2
+  dsce_verif:
+    container: dsce_verif
+    instanceType: dsce_verif
+  dut:
+    container: dsce_verif
+    instanceType: dsce_frame
+    variant: stall0
+  host:
+    container: dsce_verif
+    instanceType: verif_host
+connections:
+- interface: config_word_if
+  src: config_i
+  srcport: config_read_response
+  dst: config__fanout_config_read_response
+  dstport: in
+  name: link_000_fanout_in
+- interface: config_word_if
+  src: config__fanout_config_read_response
+  srcport: out_0_config_word_if
+  dst: channel_001
+  dstport: in
+  name: out_0_config_word_if
+  interfaceName: out_0_config_word_if
+- interface: config_word_if
+  src: channel_001
+  srcport: out
+  dst: slice_ctrl_c0_i0
+  dstport: task_port
+  interfaceName: out_0_config_word_if__channel
+  name: out_0_config_word_if__channel
+- interface: pixel_sample_if
+  src: frame_input
+  srcport: pixel
+  dst: frame_input__fanout_pixel
+  dstport: in
+  name: link_001_fanout_in
+- interface: pixel_sample_if
+  src: frame_input__fanout_pixel
+  srcport: out_0_pixel_sample_if
+  dst: channel_003
+  dstport: in
+  name: out_0_pixel_sample_if
+  interfaceName: out_0_pixel_sample_if
+- interface: pixel_sample_if
+  src: channel_003
+  srcport: out
+  dst: pixel_frontend_c0_i0
+  dstport: pixel
+  interfaceName: out_0_pixel_sample_if__channel
+  name: out_0_pixel_sample_if__channel
+- interface: pqr_request_if
+  src: slice_ctrl_c0_i0
+  srcport: pqr_request
+  dst: channel_004
+  dstport: in
+  name: pqr_request_0
+  interfaceName: pqr_request_0
+- interface: pqr_request_if
+  src: channel_004
+  srcport: out
+  dst: pqr_c0_i0
+  dstport: request
+  interfaceName: pqr_request_0__channel
+  name: pqr_request_0__channel
+- interface: pqr_result_if
+  src: pqr_c0_i0
+  srcport: result
+  dst: pqr_c0_i0__fanout_result
+  dstport: in
+  name: link_003_fanout_in
+- interface: pqr_result_if
+  src: pqr_c0_i0__fanout_result
+  srcport: out_0_pqr_result_if
+  dst: channel_006
+  dstport: in
+  name: out_0_pqr_result_if_0
+  interfaceName: out_0_pqr_result_if_0
+- interface: pqr_result_if
+  src: channel_006
+  srcport: out
+  dst: mode_commit_c0_i0
+  dstport: pqr_result
+  interfaceName: out_0_pqr_result_if_0__channel
+  name: out_0_pqr_result_if_0__channel
+- interface: pqr_result_if
+  src: pqr_c0_i0__fanout_result
+  srcport: out_1_pqr_result_if
+  dst: channel_007
+  dstport: in
+  name: out_1_pqr_result_if_0
+  interfaceName: out_1_pqr_result_if_0
+- interface: pqr_result_if
+  src: channel_007
+  srcport: out
+  dst: entropy_c0_i0
+  dstport: pqr_result
+  interfaceName: out_1_pqr_result_if_0__channel
+  name: out_1_pqr_result_if_0__channel
+- interface: pqr_result_if
+  src: pqr_c0_i0__fanout_result
+  srcport: out_2_pqr_result_if
+  dst: channel_008
+  dstport: in
+  name: out_2_pqr_result_if_0
+  interfaceName: out_2_pqr_result_if_0
+- interface: pqr_result_if
+  src: channel_008
+  srcport: out
+  dst: entropy_c0_i1
+  dstport: pqr_result
+  interfaceName: out_2_pqr_result_if_0__channel
+  name: out_2_pqr_result_if_0__channel
+- interface: pqr_result_if
+  src: pqr_c0_i0__fanout_result
+  srcport: out_3_pqr_result_if
+  dst: channel_009
+  dstport: in
+  name: out_3_pqr_result_if_0
+  interfaceName: out_3_pqr_result_if_0
+- interface: pqr_result_if
+  src: channel_009
+  srcport: out
+  dst: entropy_c0_i2
+  dstport: pqr_result
+  interfaceName: out_3_pqr_result_if_0__channel
+  name: out_3_pqr_result_if_0__channel
+- interface: pqr_result_if
+  src: pqr_c0_i0__fanout_result
+  srcport: out_4_pqr_result_if
+  dst: channel_010
+  dstport: in
+  name: out_4_pqr_result_if_0
+  interfaceName: out_4_pqr_result_if_0
+- interface: pqr_result_if
+  src: channel_010
+  srcport: out
+  dst: entropy_c0_i3
+  dstport: pqr_result
+  interfaceName: out_4_pqr_result_if_0__channel
+  name: out_4_pqr_result_if_0__channel
+- interface: mode_commit_if
+  src: mode_commit_c0_i0
+  srcport: commit
+  dst: channel_011
+  dstport: in
+  name: commit_0
+  interfaceName: commit_0
+- interface: mode_commit_if
+  src: channel_011
+  srcport: out
+  dst: ich_c0_i0
+  dstport: commit
+  interfaceName: commit_0__channel
+  name: commit_0__channel
+- interface: recon_sample_if
+  src: mode_commit_c0_i0
+  srcport: recon
+  dst: channel_012
+  dstport: in
+  name: recon_0
+  interfaceName: recon_0
+- interface: recon_sample_if
+  src: channel_012
+  srcport: out
+  dst: slice_output_c0_i0
+  dstport: recon
+  interfaceName: recon_0__channel
+  name: recon_0__channel
+- interface: line_write_if
+  src: mode_commit_c0_i0
+  srcport: line_write
+  dst: channel_013
+  dstport: in
+  name: line_write_0
+  interfaceName: line_write_0
+- interface: line_write_if
+  src: channel_013
+  srcport: out
+  dst: line_store_c0_i0
+  dstport: write
+  interfaceName: line_write_0__channel
+  name: line_write_0__channel
+- interface: left_recon_if
+  src: mode_commit_c0_i0
+  srcport: left_recon
+  dst: channel_014
+  dstport: in
+  name: left_recon_0
+  interfaceName: left_recon_0
+- interface: left_recon_if
+  src: channel_014
+  srcport: out
+  dst: pqr_c0_i0
+  dstport: left_recon
+  interfaceName: left_recon_0__channel
+  name: left_recon_0__channel
+- interface: pred_map_if
+  src: block_prediction_c0_i0
+  srcport: pred_map
+  dst: channel_015
+  dstport: in
+  name: pred_map_0
+  interfaceName: pred_map_0
+- interface: pred_map_if
+  src: channel_015
+  srcport: out
+  dst: pqr_c0_i0
+  dstport: pred_map
+  interfaceName: pred_map_0__channel
+  name: pred_map_0__channel
+- interface: qp_broadcast_if
+  src: rate_control_c0_i0
+  srcport: qp
+  dst: channel_016
+  dstport: in
+  name: qp_0
+  interfaceName: qp_0
+- interface: qp_broadcast_if
+  src: channel_016
+  srcport: out
+  dst: flatness_c0_i0
+  dstport: qp
+  interfaceName: qp_0__channel
+  name: qp_0__channel
+- interface: line_read_req_if
+  src: pqr_c0_i0
+  srcport: line_req
+  dst: channel_017
+  dstport: in
+  name: line_req_0
+  interfaceName: line_req_0
+- interface: line_read_req_if
+  src: channel_017
+  srcport: out
+  dst: line_store_c0_i0
+  dstport: req_pqr
+  interfaceName: line_req_0__channel
+  name: line_req_0__channel
+- interface: line_read_resp_if
+  src: line_store_c0_i0
+  srcport: resp_pqr
+  dst: channel_018
+  dstport: in
+  name: resp_pqr_0
+  interfaceName: resp_pqr_0
+- interface: line_read_resp_if
+  src: channel_018
+  srcport: out
+  dst: pqr_c0_i0
+  dstport: line_resp
+  interfaceName: resp_pqr_0__channel
+  name: resp_pqr_0__channel
+- interface: line_read_req_if
+  src: ich_c0_i0
+  srcport: line_req
+  dst: channel_019
+  dstport: in
+  name: line_req_1
+  interfaceName: line_req_1
+- interface: line_read_req_if
+  src: channel_019
+  srcport: out
+  dst: line_store_c0_i0
+  dstport: req_ich
+  interfaceName: line_req_1__channel
+  name: line_req_1__channel
+- interface: line_read_resp_if
+  src: line_store_c0_i0
+  srcport: resp_ich
+  dst: channel_020
+  dstport: in
+  name: resp_ich_0
+  interfaceName: resp_ich_0
+- interface: line_read_resp_if
+  src: channel_020
+  srcport: out
+  dst: ich_c0_i0
+  dstport: line_resp
+  interfaceName: resp_ich_0__channel
+  name: resp_ich_0__channel
+- interface: line_read_req_if
+  src: block_prediction_c0_i0
+  srcport: line_req
+  dst: channel_021
+  dstport: in
+  name: line_req_2
+  interfaceName: line_req_2
+- interface: line_read_req_if
+  src: channel_021
+  srcport: out
+  dst: line_store_c0_i0
+  dstport: req_bp
+  interfaceName: line_req_2__channel
+  name: line_req_2__channel
+- interface: line_read_resp_if
+  src: line_store_c0_i0
+  srcport: resp_bp
+  dst: channel_022
+  dstport: in
+  name: resp_bp_0
+  interfaceName: resp_bp_0
+- interface: line_read_resp_if
+  src: channel_022
+  srcport: out
+  dst: block_prediction_c0_i0
+  dstport: line_resp
+  interfaceName: resp_bp_0__channel
+  name: resp_bp_0__channel
+- interface: line_read_req_if
+  src: pqr_c0_i0
+  srcport: orig_req
+  dst: channel_023
+  dstport: in
+  name: orig_req_0
+  interfaceName: orig_req_0
+- interface: line_read_req_if
+  src: channel_023
+  srcport: out
+  dst: pixel_frontend_c0_i0
+  dstport: orig_req_pqr
+  interfaceName: orig_req_0__channel
+  name: orig_req_0__channel
+- interface: line_read_resp_if
+  src: pixel_frontend_c0_i0
+  srcport: orig_resp_pqr
+  dst: channel_024
+  dstport: in
+  name: orig_resp_pqr_0
+  interfaceName: orig_resp_pqr_0
+- interface: line_read_resp_if
+  src: channel_024
+  srcport: out
+  dst: pqr_c0_i0
+  dstport: orig_resp
+  interfaceName: orig_resp_pqr_0__channel
+  name: orig_resp_pqr_0__channel
+- interface: line_read_req_if
+  src: ich_c0_i0
+  srcport: orig_req
+  dst: channel_025
+  dstport: in
+  name: orig_req_1
+  interfaceName: orig_req_1
+- interface: line_read_req_if
+  src: channel_025
+  srcport: out
+  dst: pixel_frontend_c0_i0
+  dstport: orig_req_ich
+  interfaceName: orig_req_1__channel
+  name: orig_req_1__channel
+- interface: line_read_resp_if
+  src: pixel_frontend_c0_i0
+  srcport: orig_resp_ich
+  dst: channel_026
+  dstport: in
+  name: orig_resp_ich_0
+  interfaceName: orig_resp_ich_0
+- interface: line_read_resp_if
+  src: channel_026
+  srcport: out
+  dst: ich_c0_i0
+  dstport: orig_resp
+  interfaceName: orig_resp_ich_0__channel
+  name: orig_resp_ich_0__channel
+- interface: line_read_req_if
+  src: flatness_c0_i0
+  srcport: orig_req
+  dst: channel_027
+  dstport: in
+  name: orig_req_2
+  interfaceName: orig_req_2
+- interface: line_read_req_if
+  src: channel_027
+  srcport: out
+  dst: pixel_frontend_c0_i0
+  dstport: orig_req_flat
+  interfaceName: orig_req_2__channel
+  name: orig_req_2__channel
+- interface: line_read_resp_if
+  src: pixel_frontend_c0_i0
+  srcport: orig_resp_flat
+  dst: channel_028
+  dstport: in
+  name: orig_resp_flat_0
+  interfaceName: orig_resp_flat_0
+- interface: line_read_resp_if
+  src: channel_028
+  srcport: out
+  dst: flatness_c0_i0
+  dstport: orig_resp
+  interfaceName: orig_resp_flat_0__channel
+  name: orig_resp_flat_0__channel
+- interface: syntax_element_if
+  src: entropy_c0_i0
+  srcport: syntax
+  dst: channel_029
+  dstport: in
+  name: syntax_0
+  interfaceName: syntax_0
+- interface: syntax_element_if
+  src: channel_029
+  srcport: out
+  dst: substream_mux_c0_i0
+  dstport: syntax0
+  interfaceName: syntax_0__channel
+  name: syntax_0__channel
+- interface: syntax_element_if
+  src: entropy_c0_i1
+  srcport: syntax
+  dst: channel_030
+  dstport: in
+  name: syntax_1
+  interfaceName: syntax_1
+- interface: syntax_element_if
+  src: channel_030
+  srcport: out
+  dst: substream_mux_c0_i0
+  dstport: syntax1
+  interfaceName: syntax_1__channel
+  name: syntax_1__channel
+- interface: syntax_element_if
+  src: entropy_c0_i2
+  srcport: syntax
+  dst: channel_031
+  dstport: in
+  name: syntax_2
+  interfaceName: syntax_2
+- interface: syntax_element_if
+  src: channel_031
+  srcport: out
+  dst: substream_mux_c0_i0
+  dstport: syntax2
+  interfaceName: syntax_2__channel
+  name: syntax_2__channel
+- interface: syntax_element_if
+  src: entropy_c0_i3
+  srcport: syntax
+  dst: channel_032
+  dstport: in
+  name: syntax_3
+  interfaceName: syntax_3
+- interface: syntax_element_if
+  src: channel_032
+  srcport: out
+  dst: substream_mux_c0_i0
+  dstport: syntax3
+  interfaceName: syntax_3__channel
+  name: syntax_3__channel
+- interface: chunk_if
+  src: substream_mux_c0_i0
+  srcport: chunk
+  dst: substream_mux_c0_i0__fanout_chunk
+  dstport: in
+  name: link_030_fanout_in
+- interface: chunk_if
+  src: substream_mux_c0_i0__fanout_chunk
+  srcport: out_0_chunk_if
+  dst: channel_034
+  dstport: in
+  name: out_0_chunk_if_0
+  interfaceName: out_0_chunk_if_0
+- interface: chunk_if
+  src: channel_034
+  srcport: out
+  dst: slice_output_c0_i0
+  dstport: chunk
+  interfaceName: out_0_chunk_if_0__channel
+  name: out_0_chunk_if_0__channel
+- interface: chunk_if
+  src: substream_mux_c0_i0__fanout_chunk
+  srcport: out_1_chunk_if
+  dst: channel_035
+  dstport: in
+  name: out_1_chunk_if_0
+  interfaceName: out_1_chunk_if_0
+- interface: chunk_if
+  src: channel_035
+  srcport: out
+  dst: frame_output
+  dstport: chunk_c0
+  interfaceName: out_1_chunk_if_0__channel
+  name: out_1_chunk_if_0__channel
+- interface: chunk_metadata_if
+  src: substream_mux_c0_i0
+  srcport: metadata
+  dst: substream_mux_c0_i0__fanout_metadata
+  dstport: in
+  name: link_032_fanout_in
+- interface: chunk_metadata_if
+  src: substream_mux_c0_i0__fanout_metadata
+  srcport: out_0_chunk_metadata_if
+  dst: channel_037
+  dstport: in
+  name: out_0_chunk_metadata_if_0
+  interfaceName: out_0_chunk_metadata_if_0
+- interface: chunk_metadata_if
+  src: channel_037
+  srcport: out
+  dst: slice_output_c0_i0
+  dstport: metadata
+  interfaceName: out_0_chunk_metadata_if_0__channel
+  name: out_0_chunk_metadata_if_0__channel
+- interface: chunk_metadata_if
+  src: substream_mux_c0_i0__fanout_metadata
+  srcport: out_1_chunk_metadata_if
+  dst: channel_038
+  dstport: in
+  name: out_1_chunk_metadata_if_0
+  interfaceName: out_1_chunk_metadata_if_0
+- interface: chunk_metadata_if
+  src: channel_038
+  srcport: out
+  dst: frame_output
+  dstport: metadata_c0
+  interfaceName: out_1_chunk_metadata_if_0__channel
+  name: out_1_chunk_metadata_if_0__channel
+- interface: status_if
+  src: slice_output_c0_i0
+  srcport: status
+  dst: channel_039
+  dstport: in
+  name: status_0
+  interfaceName: status_0
+- interface: status_if
+  src: channel_039
+  srcport: out
+  dst: frame_output
+  dstport: status_c0
+  interfaceName: status_0__channel
+  name: status_0__channel
+- interface: module_command_if
+  src: slice_ctrl_c0_i0
+  srcport: cmd_pixel_frontend
+  dst: channel_040
+  dstport: in
+  name: cmd_pixel_frontend_0
+  interfaceName: cmd_pixel_frontend_0
+- interface: module_command_if
+  src: channel_040
+  srcport: out
+  dst: pixel_frontend_c0_i0
+  dstport: cmd
+  interfaceName: cmd_pixel_frontend_0__channel
+  name: cmd_pixel_frontend_0__channel
+- interface: module_response_if
+  src: pixel_frontend_c0_i0
+  srcport: resp
+  dst: channel_041
+  dstport: in
+  name: resp_0__channel
+  interfaceName: resp_0__channel
+- interface: module_response_if
+  src: channel_041
+  srcport: out
+  dst: slice_ctrl_c0_i0
+  dstport: resp_pixel_frontend
+  interfaceName: resp_0
+  name: resp_0
+- interface: module_command_if
+  src: slice_ctrl_c0_i0
+  srcport: cmd_line_store
+  dst: channel_042
+  dstport: in
+  name: cmd_line_store_0
+  interfaceName: cmd_line_store_0
+- interface: module_command_if
+  src: channel_042
+  srcport: out
+  dst: line_store_c0_i0
+  dstport: cmd
+  interfaceName: cmd_line_store_0__channel
+  name: cmd_line_store_0__channel
+- interface: module_response_if
+  src: line_store_c0_i0
+  srcport: resp
+  dst: channel_043
+  dstport: in
+  name: resp_1__channel
+  interfaceName: resp_1__channel
+- interface: module_response_if
+  src: channel_043
+  srcport: out
+  dst: slice_ctrl_c0_i0
+  dstport: resp_line_store
+  interfaceName: resp_1
+  name: resp_1
+- interface: module_command_if
+  src: slice_ctrl_c0_i0
+  srcport: cmd_block_prediction
+  dst: channel_044
+  dstport: in
+  name: cmd_block_prediction_0
+  interfaceName: cmd_block_prediction_0
+- interface: module_command_if
+  src: channel_044
+  srcport: out
+  dst: block_prediction_c0_i0
+  dstport: cmd
+  interfaceName: cmd_block_prediction_0__channel
+  name: cmd_block_prediction_0__channel
+- interface: module_response_if
+  src: block_prediction_c0_i0
+  srcport: resp
+  dst: channel_045
+  dstport: in
+  name: resp_2__channel
+  interfaceName: resp_2__channel
+- interface: module_response_if
+  src: channel_045
+  srcport: out
+  dst: slice_ctrl_c0_i0
+  dstport: resp_block_prediction
+  interfaceName: resp_2
+  name: resp_2
+- interface: module_command_if
+  src: slice_ctrl_c0_i0
+  srcport: cmd_flatness
+  dst: channel_046
+  dstport: in
+  name: cmd_flatness_0
+  interfaceName: cmd_flatness_0
+- interface: module_command_if
+  src: channel_046
+  srcport: out
+  dst: flatness_c0_i0
+  dstport: cmd
+  interfaceName: cmd_flatness_0__channel
+  name: cmd_flatness_0__channel
+- interface: module_response_if
+  src: flatness_c0_i0
+  srcport: resp
+  dst: channel_047
+  dstport: in
+  name: resp_3__channel
+  interfaceName: resp_3__channel
+- interface: module_response_if
+  src: channel_047
+  srcport: out
+  dst: slice_ctrl_c0_i0
+  dstport: resp_flatness
+  interfaceName: resp_3
+  name: resp_3
+- interface: module_command_if
+  src: slice_ctrl_c0_i0
+  srcport: cmd_ich
+  dst: channel_048
+  dstport: in
+  name: cmd_ich_0
+  interfaceName: cmd_ich_0
+- interface: module_command_if
+  src: channel_048
+  srcport: out
+  dst: ich_c0_i0
+  dstport: cmd
+  interfaceName: cmd_ich_0__channel
+  name: cmd_ich_0__channel
+- interface: module_response_if
+  src: ich_c0_i0
+  srcport: resp
+  dst: channel_049
+  dstport: in
+  name: resp_4__channel
+  interfaceName: resp_4__channel
+- interface: module_response_if
+  src: channel_049
+  srcport: out
+  dst: slice_ctrl_c0_i0
+  dstport: resp_ich
+  interfaceName: resp_4
+  name: resp_4
+- interface: module_command_if
+  src: slice_ctrl_c0_i0
+  srcport: cmd_mode_commit
+  dst: channel_050
+  dstport: in
+  name: cmd_mode_commit_0
+  interfaceName: cmd_mode_commit_0
+- interface: module_command_if
+  src: channel_050
+  srcport: out
+  dst: mode_commit_c0_i0
+  dstport: cmd
+  interfaceName: cmd_mode_commit_0__channel
+  name: cmd_mode_commit_0__channel
+- interface: module_response_if
+  src: mode_commit_c0_i0
+  srcport: resp
+  dst: channel_051
+  dstport: in
+  name: resp_5__channel
+  interfaceName: resp_5__channel
+- interface: module_response_if
+  src: channel_051
+  srcport: out
+  dst: slice_ctrl_c0_i0
+  dstport: resp_mode_commit
+  interfaceName: resp_5
+  name: resp_5
+- interface: module_command_if
+  src: slice_ctrl_c0_i0
+  srcport: cmd_rate_control
+  dst: channel_052
+  dstport: in
+  name: cmd_rate_control_0
+  interfaceName: cmd_rate_control_0
+- interface: module_command_if
+  src: channel_052
+  srcport: out
+  dst: rate_control_c0_i0
+  dstport: cmd
+  interfaceName: cmd_rate_control_0__channel
+  name: cmd_rate_control_0__channel
+- interface: module_response_if
+  src: rate_control_c0_i0
+  srcport: resp
+  dst: channel_053
+  dstport: in
+  name: resp_6__channel
+  interfaceName: resp_6__channel
+- interface: module_response_if
+  src: channel_053
+  srcport: out
+  dst: slice_ctrl_c0_i0
+  dstport: resp_rate_control
+  interfaceName: resp_6
+  name: resp_6
+- interface: module_command_if
+  src: slice_ctrl_c0_i0
+  srcport: cmd_substream_mux
+  dst: channel_054
+  dstport: in
+  name: cmd_substream_mux_0
+  interfaceName: cmd_substream_mux_0
+- interface: module_command_if
+  src: channel_054
+  srcport: out
+  dst: substream_mux_c0_i0
+  dstport: cmd
+  interfaceName: cmd_substream_mux_0__channel
+  name: cmd_substream_mux_0__channel
+- interface: module_response_if
+  src: substream_mux_c0_i0
+  srcport: resp
+  dst: channel_055
+  dstport: in
+  name: resp_7__channel
+  interfaceName: resp_7__channel
+- interface: module_response_if
+  src: channel_055
+  srcport: out
+  dst: slice_ctrl_c0_i0
+  dstport: resp_substream_mux
+  interfaceName: resp_7
+  name: resp_7
+- interface: module_command_if
+  src: slice_ctrl_c0_i0
+  srcport: cmd_slice_output
+  dst: channel_056
+  dstport: in
+  name: cmd_slice_output_0
+  interfaceName: cmd_slice_output_0
+- interface: module_command_if
+  src: channel_056
+  srcport: out
+  dst: slice_output_c0_i0
+  dstport: cmd
+  interfaceName: cmd_slice_output_0__channel
+  name: cmd_slice_output_0__channel
+- interface: module_response_if
+  src: slice_output_c0_i0
+  srcport: resp
+  dst: channel_057
+  dstport: in
+  name: resp_8__channel
+  interfaceName: resp_8__channel
+- interface: module_response_if
+  src: channel_057
+  srcport: out
+  dst: slice_ctrl_c0_i0
+  dstport: resp_slice_output
+  interfaceName: resp_8
+  name: resp_8
+- interface: module_command_if
+  src: slice_ctrl_c0_i0
+  srcport: cmd_entropy0
+  dst: channel_058
+  dstport: in
+  name: cmd_entropy0_0
+  interfaceName: cmd_entropy0_0
+- interface: module_command_if
+  src: channel_058
+  srcport: out
+  dst: entropy_c0_i0
+  dstport: cmd
+  interfaceName: cmd_entropy0_0__channel
+  name: cmd_entropy0_0__channel
+- interface: module_response_if
+  src: entropy_c0_i0
+  srcport: resp
+  dst: channel_059
+  dstport: in
+  name: resp_9__channel
+  interfaceName: resp_9__channel
+- interface: module_response_if
+  src: channel_059
+  srcport: out
+  dst: slice_ctrl_c0_i0
+  dstport: resp_entropy0
+  interfaceName: resp_9
+  name: resp_9
+- interface: module_command_if
+  src: slice_ctrl_c0_i0
+  srcport: cmd_entropy1
+  dst: channel_060
+  dstport: in
+  name: cmd_entropy1_0
+  interfaceName: cmd_entropy1_0
+- interface: module_command_if
+  src: channel_060
+  srcport: out
+  dst: entropy_c0_i1
+  dstport: cmd
+  interfaceName: cmd_entropy1_0__channel
+  name: cmd_entropy1_0__channel
+- interface: module_response_if
+  src: entropy_c0_i1
+  srcport: resp
+  dst: channel_061
+  dstport: in
+  name: resp_10__channel
+  interfaceName: resp_10__channel
+- interface: module_response_if
+  src: channel_061
+  srcport: out
+  dst: slice_ctrl_c0_i0
+  dstport: resp_entropy1
+  interfaceName: resp_10
+  name: resp_10
+- interface: module_command_if
+  src: slice_ctrl_c0_i0
+  srcport: cmd_entropy2
+  dst: channel_062
+  dstport: in
+  name: cmd_entropy2_0
+  interfaceName: cmd_entropy2_0
+- interface: module_command_if
+  src: channel_062
+  srcport: out
+  dst: entropy_c0_i2
+  dstport: cmd
+  interfaceName: cmd_entropy2_0__channel
+  name: cmd_entropy2_0__channel
+- interface: module_response_if
+  src: entropy_c0_i2
+  srcport: resp
+  dst: channel_063
+  dstport: in
+  name: resp_11__channel
+  interfaceName: resp_11__channel
+- interface: module_response_if
+  src: channel_063
+  srcport: out
+  dst: slice_ctrl_c0_i0
+  dstport: resp_entropy2
+  interfaceName: resp_11
+  name: resp_11
+- interface: module_command_if
+  src: slice_ctrl_c0_i0
+  srcport: cmd_entropy3
+  dst: channel_064
+  dstport: in
+  name: cmd_entropy3_0
+  interfaceName: cmd_entropy3_0
+- interface: module_command_if
+  src: channel_064
+  srcport: out
+  dst: entropy_c0_i3
+  dstport: cmd
+  interfaceName: cmd_entropy3_0__channel
+  name: cmd_entropy3_0__channel
+- interface: module_response_if
+  src: entropy_c0_i3
+  srcport: resp
+  dst: channel_065
+  dstport: in
+  name: resp_12__channel
+  interfaceName: resp_12__channel
+- interface: module_response_if
+  src: channel_065
+  srcport: out
+  dst: slice_ctrl_c0_i0
+  dstport: resp_entropy3
+  interfaceName: resp_12
+  name: resp_12
+- interface: config_word_if
+  src: config__fanout_config_read_response
+  srcport: out_1_config_word_if
+  dst: channel_066
+  dstport: in
+  name: out_1_config_word_if
+  interfaceName: out_1_config_word_if
+- interface: config_word_if
+  src: channel_066
+  srcport: out
+  dst: slice_ctrl_c1_i0
+  dstport: task_port
+  interfaceName: out_1_config_word_if__channel
+  name: out_1_config_word_if__channel
+- interface: pixel_sample_if
+  src: frame_input__fanout_pixel
+  srcport: out_1_pixel_sample_if
+  dst: channel_067
+  dstport: in
+  name: out_1_pixel_sample_if
+  interfaceName: out_1_pixel_sample_if
+- interface: pixel_sample_if
+  src: channel_067
+  srcport: out
+  dst: pixel_frontend_c1_i0
+  dstport: pixel
+  interfaceName: out_1_pixel_sample_if__channel
+  name: out_1_pixel_sample_if__channel
+- interface: pqr_request_if
+  src: slice_ctrl_c1_i0
+  srcport: pqr_request
+  dst: channel_068
+  dstport: in
+  name: pqr_request_1
+  interfaceName: pqr_request_1
+- interface: pqr_request_if
+  src: channel_068
+  srcport: out
+  dst: pqr_c1_i0
+  dstport: request
+  interfaceName: pqr_request_1__channel
+  name: pqr_request_1__channel
+- interface: pqr_result_if
+  src: pqr_c1_i0
+  srcport: result
+  dst: pqr_c1_i0__fanout_result
+  dstport: in
+  name: link_064_fanout_in
+- interface: pqr_result_if
+  src: pqr_c1_i0__fanout_result
+  srcport: out_0_pqr_result_if
+  dst: channel_070
+  dstport: in
+  name: out_0_pqr_result_if_1
+  interfaceName: out_0_pqr_result_if_1
+- interface: pqr_result_if
+  src: channel_070
+  srcport: out
+  dst: mode_commit_c1_i0
+  dstport: pqr_result
+  interfaceName: out_0_pqr_result_if_1__channel
+  name: out_0_pqr_result_if_1__channel
+- interface: pqr_result_if
+  src: pqr_c1_i0__fanout_result
+  srcport: out_1_pqr_result_if
+  dst: channel_071
+  dstport: in
+  name: out_1_pqr_result_if_1
+  interfaceName: out_1_pqr_result_if_1
+- interface: pqr_result_if
+  src: channel_071
+  srcport: out
+  dst: entropy_c1_i0
+  dstport: pqr_result
+  interfaceName: out_1_pqr_result_if_1__channel
+  name: out_1_pqr_result_if_1__channel
+- interface: pqr_result_if
+  src: pqr_c1_i0__fanout_result
+  srcport: out_2_pqr_result_if
+  dst: channel_072
+  dstport: in
+  name: out_2_pqr_result_if_1
+  interfaceName: out_2_pqr_result_if_1
+- interface: pqr_result_if
+  src: channel_072
+  srcport: out
+  dst: entropy_c1_i1
+  dstport: pqr_result
+  interfaceName: out_2_pqr_result_if_1__channel
+  name: out_2_pqr_result_if_1__channel
+- interface: pqr_result_if
+  src: pqr_c1_i0__fanout_result
+  srcport: out_3_pqr_result_if
+  dst: channel_073
+  dstport: in
+  name: out_3_pqr_result_if_1
+  interfaceName: out_3_pqr_result_if_1
+- interface: pqr_result_if
+  src: channel_073
+  srcport: out
+  dst: entropy_c1_i2
+  dstport: pqr_result
+  interfaceName: out_3_pqr_result_if_1__channel
+  name: out_3_pqr_result_if_1__channel
+- interface: pqr_result_if
+  src: pqr_c1_i0__fanout_result
+  srcport: out_4_pqr_result_if
+  dst: channel_074
+  dstport: in
+  name: out_4_pqr_result_if_1
+  interfaceName: out_4_pqr_result_if_1
+- interface: pqr_result_if
+  src: channel_074
+  srcport: out
+  dst: entropy_c1_i3
+  dstport: pqr_result
+  interfaceName: out_4_pqr_result_if_1__channel
+  name: out_4_pqr_result_if_1__channel
+- interface: mode_commit_if
+  src: mode_commit_c1_i0
+  srcport: commit
+  dst: channel_075
+  dstport: in
+  name: commit_1
+  interfaceName: commit_1
+- interface: mode_commit_if
+  src: channel_075
+  srcport: out
+  dst: ich_c1_i0
+  dstport: commit
+  interfaceName: commit_1__channel
+  name: commit_1__channel
+- interface: recon_sample_if
+  src: mode_commit_c1_i0
+  srcport: recon
+  dst: channel_076
+  dstport: in
+  name: recon_1
+  interfaceName: recon_1
+- interface: recon_sample_if
+  src: channel_076
+  srcport: out
+  dst: slice_output_c1_i0
+  dstport: recon
+  interfaceName: recon_1__channel
+  name: recon_1__channel
+- interface: line_write_if
+  src: mode_commit_c1_i0
+  srcport: line_write
+  dst: channel_077
+  dstport: in
+  name: line_write_1
+  interfaceName: line_write_1
+- interface: line_write_if
+  src: channel_077
+  srcport: out
+  dst: line_store_c1_i0
+  dstport: write
+  interfaceName: line_write_1__channel
+  name: line_write_1__channel
+- interface: left_recon_if
+  src: mode_commit_c1_i0
+  srcport: left_recon
+  dst: channel_078
+  dstport: in
+  name: left_recon_1
+  interfaceName: left_recon_1
+- interface: left_recon_if
+  src: channel_078
+  srcport: out
+  dst: pqr_c1_i0
+  dstport: left_recon
+  interfaceName: left_recon_1__channel
+  name: left_recon_1__channel
+- interface: pred_map_if
+  src: block_prediction_c1_i0
+  srcport: pred_map
+  dst: channel_079
+  dstport: in
+  name: pred_map_1
+  interfaceName: pred_map_1
+- interface: pred_map_if
+  src: channel_079
+  srcport: out
+  dst: pqr_c1_i0
+  dstport: pred_map
+  interfaceName: pred_map_1__channel
+  name: pred_map_1__channel
+- interface: qp_broadcast_if
+  src: rate_control_c1_i0
+  srcport: qp
+  dst: channel_080
+  dstport: in
+  name: qp_1
+  interfaceName: qp_1
+- interface: qp_broadcast_if
+  src: channel_080
+  srcport: out
+  dst: flatness_c1_i0
+  dstport: qp
+  interfaceName: qp_1__channel
+  name: qp_1__channel
+- interface: line_read_req_if
+  src: pqr_c1_i0
+  srcport: line_req
+  dst: channel_081
+  dstport: in
+  name: line_req_3
+  interfaceName: line_req_3
+- interface: line_read_req_if
+  src: channel_081
+  srcport: out
+  dst: line_store_c1_i0
+  dstport: req_pqr
+  interfaceName: line_req_3__channel
+  name: line_req_3__channel
+- interface: line_read_resp_if
+  src: line_store_c1_i0
+  srcport: resp_pqr
+  dst: channel_082
+  dstport: in
+  name: resp_pqr_1
+  interfaceName: resp_pqr_1
+- interface: line_read_resp_if
+  src: channel_082
+  srcport: out
+  dst: pqr_c1_i0
+  dstport: line_resp
+  interfaceName: resp_pqr_1__channel
+  name: resp_pqr_1__channel
+- interface: line_read_req_if
+  src: ich_c1_i0
+  srcport: line_req
+  dst: channel_083
+  dstport: in
+  name: line_req_4
+  interfaceName: line_req_4
+- interface: line_read_req_if
+  src: channel_083
+  srcport: out
+  dst: line_store_c1_i0
+  dstport: req_ich
+  interfaceName: line_req_4__channel
+  name: line_req_4__channel
+- interface: line_read_resp_if
+  src: line_store_c1_i0
+  srcport: resp_ich
+  dst: channel_084
+  dstport: in
+  name: resp_ich_1
+  interfaceName: resp_ich_1
+- interface: line_read_resp_if
+  src: channel_084
+  srcport: out
+  dst: ich_c1_i0
+  dstport: line_resp
+  interfaceName: resp_ich_1__channel
+  name: resp_ich_1__channel
+- interface: line_read_req_if
+  src: block_prediction_c1_i0
+  srcport: line_req
+  dst: channel_085
+  dstport: in
+  name: line_req_5
+  interfaceName: line_req_5
+- interface: line_read_req_if
+  src: channel_085
+  srcport: out
+  dst: line_store_c1_i0
+  dstport: req_bp
+  interfaceName: line_req_5__channel
+  name: line_req_5__channel
+- interface: line_read_resp_if
+  src: line_store_c1_i0
+  srcport: resp_bp
+  dst: channel_086
+  dstport: in
+  name: resp_bp_1
+  interfaceName: resp_bp_1
+- interface: line_read_resp_if
+  src: channel_086
+  srcport: out
+  dst: block_prediction_c1_i0
+  dstport: line_resp
+  interfaceName: resp_bp_1__channel
+  name: resp_bp_1__channel
+- interface: line_read_req_if
+  src: pqr_c1_i0
+  srcport: orig_req
+  dst: channel_087
+  dstport: in
+  name: orig_req_3
+  interfaceName: orig_req_3
+- interface: line_read_req_if
+  src: channel_087
+  srcport: out
+  dst: pixel_frontend_c1_i0
+  dstport: orig_req_pqr
+  interfaceName: orig_req_3__channel
+  name: orig_req_3__channel
+- interface: line_read_resp_if
+  src: pixel_frontend_c1_i0
+  srcport: orig_resp_pqr
+  dst: channel_088
+  dstport: in
+  name: orig_resp_pqr_1
+  interfaceName: orig_resp_pqr_1
+- interface: line_read_resp_if
+  src: channel_088
+  srcport: out
+  dst: pqr_c1_i0
+  dstport: orig_resp
+  interfaceName: orig_resp_pqr_1__channel
+  name: orig_resp_pqr_1__channel
+- interface: line_read_req_if
+  src: ich_c1_i0
+  srcport: orig_req
+  dst: channel_089
+  dstport: in
+  name: orig_req_4
+  interfaceName: orig_req_4
+- interface: line_read_req_if
+  src: channel_089
+  srcport: out
+  dst: pixel_frontend_c1_i0
+  dstport: orig_req_ich
+  interfaceName: orig_req_4__channel
+  name: orig_req_4__channel
+- interface: line_read_resp_if
+  src: pixel_frontend_c1_i0
+  srcport: orig_resp_ich
+  dst: channel_090
+  dstport: in
+  name: orig_resp_ich_1
+  interfaceName: orig_resp_ich_1
+- interface: line_read_resp_if
+  src: channel_090
+  srcport: out
+  dst: ich_c1_i0
+  dstport: orig_resp
+  interfaceName: orig_resp_ich_1__channel
+  name: orig_resp_ich_1__channel
+- interface: line_read_req_if
+  src: flatness_c1_i0
+  srcport: orig_req
+  dst: channel_091
+  dstport: in
+  name: orig_req_5
+  interfaceName: orig_req_5
+- interface: line_read_req_if
+  src: channel_091
+  srcport: out
+  dst: pixel_frontend_c1_i0
+  dstport: orig_req_flat
+  interfaceName: orig_req_5__channel
+  name: orig_req_5__channel
+- interface: line_read_resp_if
+  src: pixel_frontend_c1_i0
+  srcport: orig_resp_flat
+  dst: channel_092
+  dstport: in
+  name: orig_resp_flat_1
+  interfaceName: orig_resp_flat_1
+- interface: line_read_resp_if
+  src: channel_092
+  srcport: out
+  dst: flatness_c1_i0
+  dstport: orig_resp
+  interfaceName: orig_resp_flat_1__channel
+  name: orig_resp_flat_1__channel
+- interface: syntax_element_if
+  src: entropy_c1_i0
+  srcport: syntax
+  dst: channel_093
+  dstport: in
+  name: syntax_4
+  interfaceName: syntax_4
+- interface: syntax_element_if
+  src: channel_093
+  srcport: out
+  dst: substream_mux_c1_i0
+  dstport: syntax0
+  interfaceName: syntax_4__channel
+  name: syntax_4__channel
+- interface: syntax_element_if
+  src: entropy_c1_i1
+  srcport: syntax
+  dst: channel_094
+  dstport: in
+  name: syntax_5
+  interfaceName: syntax_5
+- interface: syntax_element_if
+  src: channel_094
+  srcport: out
+  dst: substream_mux_c1_i0
+  dstport: syntax1
+  interfaceName: syntax_5__channel
+  name: syntax_5__channel
+- interface: syntax_element_if
+  src: entropy_c1_i2
+  srcport: syntax
+  dst: channel_095
+  dstport: in
+  name: syntax_6
+  interfaceName: syntax_6
+- interface: syntax_element_if
+  src: channel_095
+  srcport: out
+  dst: substream_mux_c1_i0
+  dstport: syntax2
+  interfaceName: syntax_6__channel
+  name: syntax_6__channel
+- interface: syntax_element_if
+  src: entropy_c1_i3
+  srcport: syntax
+  dst: channel_096
+  dstport: in
+  name: syntax_7
+  interfaceName: syntax_7
+- interface: syntax_element_if
+  src: channel_096
+  srcport: out
+  dst: substream_mux_c1_i0
+  dstport: syntax3
+  interfaceName: syntax_7__channel
+  name: syntax_7__channel
+- interface: chunk_if
+  src: substream_mux_c1_i0
+  srcport: chunk
+  dst: substream_mux_c1_i0__fanout_chunk
+  dstport: in
+  name: link_091_fanout_in
+- interface: chunk_if
+  src: substream_mux_c1_i0__fanout_chunk
+  srcport: out_0_chunk_if
+  dst: channel_098
+  dstport: in
+  name: out_0_chunk_if_1
+  interfaceName: out_0_chunk_if_1
+- interface: chunk_if
+  src: channel_098
+  srcport: out
+  dst: slice_output_c1_i0
+  dstport: chunk
+  interfaceName: out_0_chunk_if_1__channel
+  name: out_0_chunk_if_1__channel
+- interface: chunk_if
+  src: substream_mux_c1_i0__fanout_chunk
+  srcport: out_1_chunk_if
+  dst: channel_099
+  dstport: in
+  name: out_1_chunk_if_1
+  interfaceName: out_1_chunk_if_1
+- interface: chunk_if
+  src: channel_099
+  srcport: out
+  dst: frame_output
+  dstport: chunk_c1
+  interfaceName: out_1_chunk_if_1__channel
+  name: out_1_chunk_if_1__channel
+- interface: chunk_metadata_if
+  src: substream_mux_c1_i0
+  srcport: metadata
+  dst: substream_mux_c1_i0__fanout_metadata
+  dstport: in
+  name: link_093_fanout_in
+- interface: chunk_metadata_if
+  src: substream_mux_c1_i0__fanout_metadata
+  srcport: out_0_chunk_metadata_if
+  dst: channel_101
+  dstport: in
+  name: out_0_chunk_metadata_if_1
+  interfaceName: out_0_chunk_metadata_if_1
+- interface: chunk_metadata_if
+  src: channel_101
+  srcport: out
+  dst: slice_output_c1_i0
+  dstport: metadata
+  interfaceName: out_0_chunk_metadata_if_1__channel
+  name: out_0_chunk_metadata_if_1__channel
+- interface: chunk_metadata_if
+  src: substream_mux_c1_i0__fanout_metadata
+  srcport: out_1_chunk_metadata_if
+  dst: channel_102
+  dstport: in
+  name: out_1_chunk_metadata_if_1
+  interfaceName: out_1_chunk_metadata_if_1
+- interface: chunk_metadata_if
+  src: channel_102
+  srcport: out
+  dst: frame_output
+  dstport: metadata_c1
+  interfaceName: out_1_chunk_metadata_if_1__channel
+  name: out_1_chunk_metadata_if_1__channel
+- interface: status_if
+  src: slice_output_c1_i0
+  srcport: status
+  dst: channel_103
+  dstport: in
+  name: status_1
+  interfaceName: status_1
+- interface: status_if
+  src: channel_103
+  srcport: out
+  dst: frame_output
+  dstport: status_c1
+  interfaceName: status_1__channel
+  name: status_1__channel
+- interface: module_command_if
+  src: slice_ctrl_c1_i0
+  srcport: cmd_pixel_frontend
+  dst: channel_104
+  dstport: in
+  name: cmd_pixel_frontend_1
+  interfaceName: cmd_pixel_frontend_1
+- interface: module_command_if
+  src: channel_104
+  srcport: out
+  dst: pixel_frontend_c1_i0
+  dstport: cmd
+  interfaceName: cmd_pixel_frontend_1__channel
+  name: cmd_pixel_frontend_1__channel
+- interface: module_response_if
+  src: pixel_frontend_c1_i0
+  srcport: resp
+  dst: channel_105
+  dstport: in
+  name: resp_13__channel
+  interfaceName: resp_13__channel
+- interface: module_response_if
+  src: channel_105
+  srcport: out
+  dst: slice_ctrl_c1_i0
+  dstport: resp_pixel_frontend
+  interfaceName: resp_13
+  name: resp_13
+- interface: module_command_if
+  src: slice_ctrl_c1_i0
+  srcport: cmd_line_store
+  dst: channel_106
+  dstport: in
+  name: cmd_line_store_1
+  interfaceName: cmd_line_store_1
+- interface: module_command_if
+  src: channel_106
+  srcport: out
+  dst: line_store_c1_i0
+  dstport: cmd
+  interfaceName: cmd_line_store_1__channel
+  name: cmd_line_store_1__channel
+- interface: module_response_if
+  src: line_store_c1_i0
+  srcport: resp
+  dst: channel_107
+  dstport: in
+  name: resp_14__channel
+  interfaceName: resp_14__channel
+- interface: module_response_if
+  src: channel_107
+  srcport: out
+  dst: slice_ctrl_c1_i0
+  dstport: resp_line_store
+  interfaceName: resp_14
+  name: resp_14
+- interface: module_command_if
+  src: slice_ctrl_c1_i0
+  srcport: cmd_block_prediction
+  dst: channel_108
+  dstport: in
+  name: cmd_block_prediction_1
+  interfaceName: cmd_block_prediction_1
+- interface: module_command_if
+  src: channel_108
+  srcport: out
+  dst: block_prediction_c1_i0
+  dstport: cmd
+  interfaceName: cmd_block_prediction_1__channel
+  name: cmd_block_prediction_1__channel
+- interface: module_response_if
+  src: block_prediction_c1_i0
+  srcport: resp
+  dst: channel_109
+  dstport: in
+  name: resp_15__channel
+  interfaceName: resp_15__channel
+- interface: module_response_if
+  src: channel_109
+  srcport: out
+  dst: slice_ctrl_c1_i0
+  dstport: resp_block_prediction
+  interfaceName: resp_15
+  name: resp_15
+- interface: module_command_if
+  src: slice_ctrl_c1_i0
+  srcport: cmd_flatness
+  dst: channel_110
+  dstport: in
+  name: cmd_flatness_1
+  interfaceName: cmd_flatness_1
+- interface: module_command_if
+  src: channel_110
+  srcport: out
+  dst: flatness_c1_i0
+  dstport: cmd
+  interfaceName: cmd_flatness_1__channel
+  name: cmd_flatness_1__channel
+- interface: module_response_if
+  src: flatness_c1_i0
+  srcport: resp
+  dst: channel_111
+  dstport: in
+  name: resp_16__channel
+  interfaceName: resp_16__channel
+- interface: module_response_if
+  src: channel_111
+  srcport: out
+  dst: slice_ctrl_c1_i0
+  dstport: resp_flatness
+  interfaceName: resp_16
+  name: resp_16
+- interface: module_command_if
+  src: slice_ctrl_c1_i0
+  srcport: cmd_ich
+  dst: channel_112
+  dstport: in
+  name: cmd_ich_1
+  interfaceName: cmd_ich_1
+- interface: module_command_if
+  src: channel_112
+  srcport: out
+  dst: ich_c1_i0
+  dstport: cmd
+  interfaceName: cmd_ich_1__channel
+  name: cmd_ich_1__channel
+- interface: module_response_if
+  src: ich_c1_i0
+  srcport: resp
+  dst: channel_113
+  dstport: in
+  name: resp_17__channel
+  interfaceName: resp_17__channel
+- interface: module_response_if
+  src: channel_113
+  srcport: out
+  dst: slice_ctrl_c1_i0
+  dstport: resp_ich
+  interfaceName: resp_17
+  name: resp_17
+- interface: module_command_if
+  src: slice_ctrl_c1_i0
+  srcport: cmd_mode_commit
+  dst: channel_114
+  dstport: in
+  name: cmd_mode_commit_1
+  interfaceName: cmd_mode_commit_1
+- interface: module_command_if
+  src: channel_114
+  srcport: out
+  dst: mode_commit_c1_i0
+  dstport: cmd
+  interfaceName: cmd_mode_commit_1__channel
+  name: cmd_mode_commit_1__channel
+- interface: module_response_if
+  src: mode_commit_c1_i0
+  srcport: resp
+  dst: channel_115
+  dstport: in
+  name: resp_18__channel
+  interfaceName: resp_18__channel
+- interface: module_response_if
+  src: channel_115
+  srcport: out
+  dst: slice_ctrl_c1_i0
+  dstport: resp_mode_commit
+  interfaceName: resp_18
+  name: resp_18
+- interface: module_command_if
+  src: slice_ctrl_c1_i0
+  srcport: cmd_rate_control
+  dst: channel_116
+  dstport: in
+  name: cmd_rate_control_1
+  interfaceName: cmd_rate_control_1
+- interface: module_command_if
+  src: channel_116
+  srcport: out
+  dst: rate_control_c1_i0
+  dstport: cmd
+  interfaceName: cmd_rate_control_1__channel
+  name: cmd_rate_control_1__channel
+- interface: module_response_if
+  src: rate_control_c1_i0
+  srcport: resp
+  dst: channel_117
+  dstport: in
+  name: resp_19__channel
+  interfaceName: resp_19__channel
+- interface: module_response_if
+  src: channel_117
+  srcport: out
+  dst: slice_ctrl_c1_i0
+  dstport: resp_rate_control
+  interfaceName: resp_19
+  name: resp_19
+- interface: module_command_if
+  src: slice_ctrl_c1_i0
+  srcport: cmd_substream_mux
+  dst: channel_118
+  dstport: in
+  name: cmd_substream_mux_1
+  interfaceName: cmd_substream_mux_1
+- interface: module_command_if
+  src: channel_118
+  srcport: out
+  dst: substream_mux_c1_i0
+  dstport: cmd
+  interfaceName: cmd_substream_mux_1__channel
+  name: cmd_substream_mux_1__channel
+- interface: module_response_if
+  src: substream_mux_c1_i0
+  srcport: resp
+  dst: channel_119
+  dstport: in
+  name: resp_20__channel
+  interfaceName: resp_20__channel
+- interface: module_response_if
+  src: channel_119
+  srcport: out
+  dst: slice_ctrl_c1_i0
+  dstport: resp_substream_mux
+  interfaceName: resp_20
+  name: resp_20
+- interface: module_command_if
+  src: slice_ctrl_c1_i0
+  srcport: cmd_slice_output
+  dst: channel_120
+  dstport: in
+  name: cmd_slice_output_1
+  interfaceName: cmd_slice_output_1
+- interface: module_command_if
+  src: channel_120
+  srcport: out
+  dst: slice_output_c1_i0
+  dstport: cmd
+  interfaceName: cmd_slice_output_1__channel
+  name: cmd_slice_output_1__channel
+- interface: module_response_if
+  src: slice_output_c1_i0
+  srcport: resp
+  dst: channel_121
+  dstport: in
+  name: resp_21__channel
+  interfaceName: resp_21__channel
+- interface: module_response_if
+  src: channel_121
+  srcport: out
+  dst: slice_ctrl_c1_i0
+  dstport: resp_slice_output
+  interfaceName: resp_21
+  name: resp_21
+- interface: module_command_if
+  src: slice_ctrl_c1_i0
+  srcport: cmd_entropy0
+  dst: channel_122
+  dstport: in
+  name: cmd_entropy0_1
+  interfaceName: cmd_entropy0_1
+- interface: module_command_if
+  src: channel_122
+  srcport: out
+  dst: entropy_c1_i0
+  dstport: cmd
+  interfaceName: cmd_entropy0_1__channel
+  name: cmd_entropy0_1__channel
+- interface: module_response_if
+  src: entropy_c1_i0
+  srcport: resp
+  dst: channel_123
+  dstport: in
+  name: resp_22__channel
+  interfaceName: resp_22__channel
+- interface: module_response_if
+  src: channel_123
+  srcport: out
+  dst: slice_ctrl_c1_i0
+  dstport: resp_entropy0
+  interfaceName: resp_22
+  name: resp_22
+- interface: module_command_if
+  src: slice_ctrl_c1_i0
+  srcport: cmd_entropy1
+  dst: channel_124
+  dstport: in
+  name: cmd_entropy1_1
+  interfaceName: cmd_entropy1_1
+- interface: module_command_if
+  src: channel_124
+  srcport: out
+  dst: entropy_c1_i1
+  dstport: cmd
+  interfaceName: cmd_entropy1_1__channel
+  name: cmd_entropy1_1__channel
+- interface: module_response_if
+  src: entropy_c1_i1
+  srcport: resp
+  dst: channel_125
+  dstport: in
+  name: resp_23__channel
+  interfaceName: resp_23__channel
+- interface: module_response_if
+  src: channel_125
+  srcport: out
+  dst: slice_ctrl_c1_i0
+  dstport: resp_entropy1
+  interfaceName: resp_23
+  name: resp_23
+- interface: module_command_if
+  src: slice_ctrl_c1_i0
+  srcport: cmd_entropy2
+  dst: channel_126
+  dstport: in
+  name: cmd_entropy2_1
+  interfaceName: cmd_entropy2_1
+- interface: module_command_if
+  src: channel_126
+  srcport: out
+  dst: entropy_c1_i2
+  dstport: cmd
+  interfaceName: cmd_entropy2_1__channel
+  name: cmd_entropy2_1__channel
+- interface: module_response_if
+  src: entropy_c1_i2
+  srcport: resp
+  dst: channel_127
+  dstport: in
+  name: resp_24__channel
+  interfaceName: resp_24__channel
+- interface: module_response_if
+  src: channel_127
+  srcport: out
+  dst: slice_ctrl_c1_i0
+  dstport: resp_entropy2
+  interfaceName: resp_24
+  name: resp_24
+- interface: module_command_if
+  src: slice_ctrl_c1_i0
+  srcport: cmd_entropy3
+  dst: channel_128
+  dstport: in
+  name: cmd_entropy3_1
+  interfaceName: cmd_entropy3_1
+- interface: module_command_if
+  src: channel_128
+  srcport: out
+  dst: entropy_c1_i3
+  dstport: cmd
+  interfaceName: cmd_entropy3_1__channel
+  name: cmd_entropy3_1__channel
+- interface: module_response_if
+  src: entropy_c1_i3
+  srcport: resp
+  dst: channel_129
+  dstport: in
+  name: resp_25__channel
+  interfaceName: resp_25__channel
+- interface: module_response_if
+  src: channel_129
+  srcport: out
+  dst: slice_ctrl_c1_i0
+  dstport: resp_entropy3
+  interfaceName: resp_25
+  name: resp_25
+- interface: config_word_if
+  src: config__fanout_config_read_response
+  srcport: out_2_config_word_if
+  dst: channel_130
+  dstport: in
+  name: out_2_config_word_if
+  interfaceName: out_2_config_word_if
+- interface: config_word_if
+  src: channel_130
+  srcport: out
+  dst: frame_input
+  dstport: task_port
+  interfaceName: out_2_config_word_if__channel
+  name: out_2_config_word_if__channel
+- interface: config_word_if
+  src: config__fanout_config_read_response
+  srcport: out_3_config_word_if
+  dst: channel_131
+  dstport: in
+  name: out_3_config_word_if
+  interfaceName: out_3_config_word_if
+- interface: config_word_if
+  src: channel_131
+  srcport: out
+  dst: frame_output
+  dstport: task_port
+  interfaceName: out_3_config_word_if__channel
+  name: out_3_config_word_if__channel
+- interface: status_if
+  src: slice_ctrl_c0_i0
+  srcport: status
+  dst: channel_slice_status_c0
+  dstport: in
+  interfaceName: slice_status_c0__src
+  name: slice_status_c0__src
+- interface: status_if
+  src: slice_ctrl_c1_i0
+  srcport: status
+  dst: channel_slice_status_c1
+  dstport: in
+  interfaceName: slice_status_c1__src
+  name: slice_status_c1__src
+- interface: pixel_sample_if
+  src: host
+  srcport: pixel_in
+  dst: dut
+  dstport: pixel_in
+  name: verif_pixel_in
+- interface: config_word_if
+  src: host
+  srcport: config_write
+  dst: dut
+  dstport: config_write
+  name: verif_config_write
+- interface: chunk_if
+  src: dut
+  srcport: dsc_out
+  dst: host
+  dstport: dsc_out
+  name: verif_dsc_out
+- interface: status_if
+  src: dut
+  srcport: frame_status
+  dst: host
+  dstport: frame_status
+  name: verif_status
+- interface: status_if
+  src: dut
+  srcport: slice_status_c0
+  dst: host
+  dstport: slice_status_c0
+  name: verif_slice_status_c0
+- interface: status_if
+  src: dut
+  srcport: slice_status_c1
+  dst: host
+  dstport: slice_status_c1
+  name: verif_slice_status_c1
+connectionMaps:
+- interface: pixel_sample_if
+  block: dsce_frame
+  direction: dst
+  instance: frame_input
+  port: pixel_in
+  instancePort: pixel_in
+- interface: config_word_if
+  block: dsce_frame
+  direction: dst
+  instance: config_i
+  port: config_write
+  instancePort: config_write
+- interface: chunk_if
+  block: dsce_frame
+  direction: src
+  instance: frame_output
+  port: dsc_out
+  instancePort: dsc_out
+- interface: status_if
+  block: dsce_frame
+  direction: src
+  instance: frame_output
+  port: frame_status
+  instancePort: status
+- interface: status_if
+  block: dsce_frame
+  direction: src
+  instance: channel_slice_status_c0
+  port: slice_status_c0
+  instancePort: out
+- interface: status_if
+  block: dsce_frame
+  direction: src
+  instance: channel_slice_status_c1
+  port: slice_status_c1
+  instancePort: out
+parameters:
+  dsce_frame:
+    stall0:
+      STALL_MODULUS: 0
+      STALL_SEED: 0
+  slice_ctrl:
+    core0:
+      CORE_ID: 0
+    core1:
+      CORE_ID: 1
+  entropy:
+    ssp0:
+      SSP_ID: 0
+    ssp1:
+      SSP_ID: 1
+    ssp2:
+      SSP_ID: 2
+    ssp3:
+      SSP_ID: 3
+  frame_output:
+    stall0:
+      STALL_MODULUS:
+        containerParam: STALL_MODULUS
+      STALL_SEED:
+        containerParam: STALL_SEED
+  delay_config_word:
+    depth1:
+      CHANNEL_DEPTH: 1
+    depth2:
+      CHANNEL_DEPTH: 2
+    depth4:
+      CHANNEL_DEPTH: 4
+    depth16:
+      CHANNEL_DEPTH: 16
+  delay_pixel_sample:
+    depth1:
+      CHANNEL_DEPTH: 1
+    depth2:
+      CHANNEL_DEPTH: 2
+    depth4:
+      CHANNEL_DEPTH: 4
+    depth16:
+      CHANNEL_DEPTH: 16
+  delay_pqr_request:
+    depth1:
+      CHANNEL_DEPTH: 1
+    depth2:
+      CHANNEL_DEPTH: 2
+    depth4:
+      CHANNEL_DEPTH: 4
+    depth16:
+      CHANNEL_DEPTH: 16
+  delay_pqr_result:
+    depth1:
+      CHANNEL_DEPTH: 1
+    depth2:
+      CHANNEL_DEPTH: 2
+    depth4:
+      CHANNEL_DEPTH: 4
+    depth16:
+      CHANNEL_DEPTH: 16
+  delay_mode_commit:
+    depth1:
+      CHANNEL_DEPTH: 1
+    depth2:
+      CHANNEL_DEPTH: 2
+    depth4:
+      CHANNEL_DEPTH: 4
+    depth16:
+      CHANNEL_DEPTH: 16
+  delay_recon_sample:
+    depth1:
+      CHANNEL_DEPTH: 1
+    depth2:
+      CHANNEL_DEPTH: 2
+    depth4:
+      CHANNEL_DEPTH: 4
+    depth16:
+      CHANNEL_DEPTH: 16
+  delay_line_write:
+    depth1:
+      CHANNEL_DEPTH: 1
+    depth2:
+      CHANNEL_DEPTH: 2
+    depth4:
+      CHANNEL_DEPTH: 4
+    depth16:
+      CHANNEL_DEPTH: 16
+  delay_left_recon:
+    depth1:
+      CHANNEL_DEPTH: 1
+    depth2:
+      CHANNEL_DEPTH: 2
+    depth4:
+      CHANNEL_DEPTH: 4
+    depth16:
+      CHANNEL_DEPTH: 16
+  delay_pred_map:
+    depth1:
+      CHANNEL_DEPTH: 1
+    depth2:
+      CHANNEL_DEPTH: 2
+    depth4:
+      CHANNEL_DEPTH: 4
+    depth16:
+      CHANNEL_DEPTH: 16
+  delay_qp_broadcast:
+    depth1:
+      CHANNEL_DEPTH: 1
+    depth2:
+      CHANNEL_DEPTH: 2
+    depth4:
+      CHANNEL_DEPTH: 4
+    depth16:
+      CHANNEL_DEPTH: 16
+  delay_line_read_req:
+    depth1:
+      CHANNEL_DEPTH: 1
+    depth2:
+      CHANNEL_DEPTH: 2
+    depth4:
+      CHANNEL_DEPTH: 4
+    depth16:
+      CHANNEL_DEPTH: 16
+  delay_line_read_resp:
+    depth1:
+      CHANNEL_DEPTH: 1
+    depth2:
+      CHANNEL_DEPTH: 2
+    depth4:
+      CHANNEL_DEPTH: 4
+    depth16:
+      CHANNEL_DEPTH: 16
+  delay_syntax_element:
+    depth1:
+      CHANNEL_DEPTH: 1
+    depth2:
+      CHANNEL_DEPTH: 2
+    depth4:
+      CHANNEL_DEPTH: 4
+    depth16:
+      CHANNEL_DEPTH: 16
+  delay_chunk:
+    depth1:
+      CHANNEL_DEPTH: 1
+    depth2:
+      CHANNEL_DEPTH: 2
+    depth4:
+      CHANNEL_DEPTH: 4
+    depth16:
+      CHANNEL_DEPTH: 16
+  delay_chunk_metadata:
+    depth1:
+      CHANNEL_DEPTH: 1
+    depth2:
+      CHANNEL_DEPTH: 2
+    depth4:
+      CHANNEL_DEPTH: 4
+    depth16:
+      CHANNEL_DEPTH: 16
+  delay_status:
+    depth1:
+      CHANNEL_DEPTH: 1
+    depth2:
+      CHANNEL_DEPTH: 2
+    depth4:
+      CHANNEL_DEPTH: 4
+    depth16:
+      CHANNEL_DEPTH: 16
+  delay_module_command:
+    depth1:
+      CHANNEL_DEPTH: 1
+    depth2:
+      CHANNEL_DEPTH: 2
+    depth4:
+      CHANNEL_DEPTH: 4
+    depth16:
+      CHANNEL_DEPTH: 16
+  delay_module_response:
+    depth1:
+      CHANNEL_DEPTH: 1
+    depth2:
+      CHANNEL_DEPTH: 2
+    depth4:
+      CHANNEL_DEPTH: 4
+    depth16:
+      CHANNEL_DEPTH: 16

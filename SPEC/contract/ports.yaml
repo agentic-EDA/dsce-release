@@ -1,0 +1,1294 @@
+schema_version: 3
+status: APPROVED
+source: FM-Agent functional/cycle specs plus source review; revised for full 15-type/33-instance
+  instance-level connectivity
+design_freeze: Chronon implementation baseline
+supersedes: schema_version 2 32-channel freeze; see contract/connections-migration.md
+  for removed/repurposed ports and unresolved-decision resolutions
+verification:
+  status: NOT_RUN
+legacy_hardware_contract_used: false
+systemc_used: false
+clock: single clk; rising edge
+reset: rst_n; synchronous active-low; minimum two edges
+frozen_payloads_unchanged:
+- PqrRequest
+- PqrResult
+- PixelSample
+- Chunk
+- ChunkMetadata
+- Status
+- ConfigWord
+- LineWrite
+- ModeCommit
+- QpBroadcast
+- SyntaxElement
+- ReconSample
+payload_types:
+- name: ConfigWord
+  width_bits: 47
+  fields:
+  - {name: config_id, width: 8, signed: false}
+  - {name: field_index, width: 7, signed: false}
+  - {name: data, width: 32, signed: false}
+- name: PixelSample
+  width_bits: 66
+  fields:
+  - {name: slice_id, width: 16, signed: false}
+  - {name: x, width: 16, signed: false}
+  - {name: y, width: 16, signed: false}
+  - {name: component, width: 2, signed: false}
+  - {name: sample, width: 16, signed: false}
+- name: Chunk
+  width_bits: 126
+  fields:
+  - {name: slice_id, width: 16, signed: false}
+  - {name: band, width: 16, signed: false}
+  - {name: x, width: 12, signed: false}
+  - {name: y, width: 9, signed: false}
+  - {name: data, width: 64, signed: false}
+  - {name: byte_enable, width: 8, signed: false}
+  - {name: last, width: 1, signed: false}
+- name: ChunkMetadata
+  width_bits: 60
+  fields:
+  - {name: slice_id, width: 16, signed: false}
+  - {name: size, width: 16, signed: false}
+  - {name: post_mux_bits, width: 27, signed: false}
+  - {name: last, width: 1, signed: false}
+- name: Status
+  width_bits: 45
+  fields:
+  - {name: slice_id, width: 16, signed: false}
+  - {name: done, width: 1, signed: false}
+  - {name: error, width: 1, signed: false}
+  - {name: post_mux_bits, width: 27, signed: false}
+- name: LineWrite
+  width_bits: 50
+  fields:
+  - {name: slice_id, width: 16, signed: false}
+  - {name: component, width: 3, signed: false}
+  - {name: address, width: 13, signed: false}
+  - {name: sample, width: 17, signed: false}
+  - {name: last, width: 1, signed: false}
+- name: LineReadReq
+  width_bits: 36
+  note: tag added in schema_version 3 so one RAM can route responses per requester
+    class; tag is assigned by the requesting unit and echoed by line_store/pixel_frontend
+  fields:
+  - {name: slice_id, width: 16, signed: false}
+  - {name: component, width: 3, signed: false}
+  - {name: address, width: 13, signed: false}
+  - {name: tag, width: 4, signed: false}
+- name: LineReadResp
+  width_bits: 37
+  fields:
+  - {name: slice_id, width: 16, signed: false}
+  - {name: sample, width: 17, signed: false}
+  - {name: tag, width: 4, signed: false}
+- name: PqrRequest
+  width_bits: 113
+  note: frozen field order FROZEN_PQR_FIELD_ORDER (contract/pqr-cycle.yaml); original/predicted/midpoint
+    remain external-fallback fields, production mode computes them inside pqr from
+    line/orig read ports
+  fields:
+  - {name: slice, width: 16, signed: false}
+  - {name: hpos, width: 13, signed: false}
+  - {name: vpos, width: 9, signed: false}
+  - {name: sample, width: 4, signed: false}
+  - {name: unit, width: 3, signed: false}
+  - {name: qp, width: 5, signed: false}
+  - {name: qlevel, width: 5, signed: false}
+  - {name: component_depth, width: 5, signed: false}
+  - {name: original, width: 17, signed: false}
+  - {name: predicted, width: 18, signed: true}
+  - {name: midpoint, width: 18, signed: true}
+- name: PqrResult
+  width_bits: 137
+  note: frozen field order FROZEN_PQR_FIELD_ORDER
+  fields:
+  - {name: slice, width: 16, signed: false}
+  - {name: hpos, width: 13, signed: false}
+  - {name: vpos, width: 9, signed: false}
+  - {name: sample, width: 4, signed: false}
+  - {name: unit, width: 3, signed: false}
+  - {name: qp, width: 5, signed: false}
+  - {name: normal_residual, width: 18, signed: true}
+  - {name: midpoint_residual, width: 18, signed: true}
+  - {name: normal_recon, width: 17, signed: false}
+  - {name: midpoint_recon, width: 17, signed: false}
+  - {name: original, width: 17, signed: false}
+- name: ReconSample
+  width_bits: 67
+  fields:
+  - {name: slice_id, width: 16, signed: false}
+  - {name: x, width: 16, signed: false}
+  - {name: y, width: 16, signed: false}
+  - {name: component, width: 2, signed: false}
+  - {name: sample, width: 17, signed: false}
+- name: ModeCommit
+  width_bits: 62
+  fields:
+  - {name: slice_id, width: 16, signed: false}
+  - {name: group_id, width: 16, signed: false}
+  - {name: sample, width: 4, signed: false}
+  - {name: component, width: 3, signed: false}
+  - {name: mode, width: 5, signed: false}
+  - {name: recon, width: 17, signed: false}
+  - {name: last, width: 1, signed: false}
+- name: QpBroadcast
+  width_bits: 42
+  fields:
+  - {name: slice_id, width: 16, signed: false}
+  - {name: group_id, width: 16, signed: false}
+  - {name: qp, width: 5, signed: false}
+  - {name: prev_qp, width: 5, signed: false}
+- name: SyntaxElement
+  width_bits: 73
+  fields:
+  - {name: slice_id, width: 16, signed: false}
+  - {name: group_id, width: 16, signed: false}
+  - {name: ssp, width: 3, signed: false}
+  - {name: data, width: 32, signed: false}
+  - {name: nbits, width: 6, signed: false}
+- name: ModuleCommand
+  width_bits: 169
+  note: generic controller-to-slave command; slice_ctrl aggregates per-group material
+    (qp, decisions, ich lookup, flatness flags, coded sizes) into arg words instead
+    of hidden shared writable state; opcode namespace is per slave module
+  fields:
+  - {name: slice_id, width: 16, signed: false}
+  - {name: group_id, width: 16, signed: false}
+  - {name: opcode, width: 8, signed: false}
+  - {name: arg0, width: 32, signed: false}
+  - {name: arg1, width: 32, signed: false}
+  - {name: arg2, width: 32, signed: false}
+  - {name: arg3, width: 32, signed: false}
+  - {name: last, width: 1, signed: false}
+- name: ModuleResponse
+  width_bits: 140
+  note: generic slave-to-controller completion; value words return module-owned results
+    (ich lookup material, flatness flags, coded sizes, QP adjust requests) so the
+    controller can aggregate without owning slave state
+  fields:
+  - {name: slice_id, width: 16, signed: false}
+  - {name: group_id, width: 16, signed: false}
+  - {name: opcode, width: 8, signed: false}
+  - {name: status, width: 4, signed: false}
+  - {name: value0, width: 32, signed: false}
+  - {name: value1, width: 32, signed: false}
+  - {name: value2, width: 32, signed: false}
+- name: LeftRecon
+  width_bits: 52
+  note: mode_commit-owned leftRecon published to pqr for FindMidpoint (group_p02.c:148)
+  fields:
+  - {name: slice_id, width: 16, signed: false}
+  - {name: group_id, width: 16, signed: false}
+  - {name: component, width: 3, signed: false}
+  - {name: sample, width: 17, signed: false}
+- name: PredMap
+  width_bits: 31
+  note: block_prediction-owned prevLinePred entry published to pqr for pred2use (group_p02.c:174)
+  fields:
+  - {name: slice_id, width: 16, signed: false}
+  - {name: block_index, width: 11, signed: false}
+  - {name: pred_type, width: 4, signed: false}
+common_ports:
+- name: clk
+  width_bits: 1
+- name: rst_n
+  width_bits: 1
+channels:
+# ---------------- shared: config ----------------
+- owner: config
+  name: config_write
+  direction: input
+  type: ConfigWord
+  queue_depth: 4
+  delay: 1
+  handshake: valid && ready
+  stall_rule: valid/payload/last stable while not ready
+  role: external host configuration write
+- owner: config
+  name: config_read_response
+  direction: output
+  type: ConfigWord
+  queue_depth: 2
+  delay: 1
+  handshake: valid && ready
+  stall_rule: valid/payload/last stable while not ready
+  role: validated config/PPS distribution to slice_ctrl/frame_input/frame_output;
+    host readback is out of scope (see connections-migration.md U1)
+# ---------------- shared: frame_input ----------------
+- owner: frame_input
+  name: pixel_in
+  direction: input
+  type: PixelSample
+  queue_depth: 4
+  delay: 1
+  handshake: valid && ready
+  stall_rule: valid/payload/last stable while not ready
+  role: external pixel stream from host/memory (was missing in schema_version 2)
+- owner: frame_input
+  name: task
+  direction: input
+  type: ConfigWord
+  queue_depth: 2
+  delay: 1
+  handshake: valid && ready
+  stall_rule: valid/payload/last stable while not ready
+  role: geometry/PPS from config (band/slice coordinates owner)
+- owner: frame_input
+  name: pixel
+  direction: output
+  type: PixelSample
+  queue_depth: 4
+  delay: 1
+  handshake: valid && ready
+  stall_rule: valid/payload/last stable while not ready
+  role: per-slice pixel stream; steered to pixel_frontend_c0/c1 by slice_id (adjacent
+    xs pairing, timing.yaml dual_slice)
+# ---------------- shared: frame_output ----------------
+- owner: frame_output
+  name: task
+  direction: input
+  type: ConfigWord
+  queue_depth: 2
+  delay: 1
+  handshake: valid && ready
+  stall_rule: valid/payload/last stable while not ready
+  role: DSCF/VBR framing parameters from config
+- owner: frame_output
+  name: chunk_c0
+  direction: input
+  type: Chunk
+  queue_depth: 16
+  delay: 1
+  handshake: valid && ready
+  stall_rule: valid/payload/last stable while not ready
+  role: per-core chunk stream; frame_output arbitrates y-then-x within band across
+    chunk_c0/chunk_c1 (dual-core multi-producer resolved by dedicated ports)
+- owner: frame_output
+  name: chunk_c1
+  direction: input
+  type: Chunk
+  queue_depth: 16
+  delay: 1
+  handshake: valid && ready
+  stall_rule: valid/payload/last stable while not ready
+  role: per-core chunk stream; frame_output arbitrates y-then-x within band across
+    chunk_c0/chunk_c1 (dual-core multi-producer resolved by dedicated ports)
+- owner: frame_output
+  name: metadata_c0
+  direction: input
+  type: ChunkMetadata
+  queue_depth: 4
+  delay: 1
+  handshake: valid && ready
+  stall_rule: valid/payload/last stable while not ready
+  role: per-core chunk sizes/post_mux_bits for DSCF/VBR framing
+- owner: frame_output
+  name: metadata_c1
+  direction: input
+  type: ChunkMetadata
+  queue_depth: 4
+  delay: 1
+  handshake: valid && ready
+  stall_rule: valid/payload/last stable while not ready
+  role: per-core chunk sizes/post_mux_bits for DSCF/VBR framing
+- owner: frame_output
+  name: status_c0
+  direction: input
+  type: Status
+  queue_depth: 2
+  delay: 1
+  handshake: valid && ready
+  stall_rule: valid/payload/last stable while not ready
+  role: per-core slice completion/error aggregation (was missing in schema_version 2)
+- owner: frame_output
+  name: status_c1
+  direction: input
+  type: Status
+  queue_depth: 2
+  delay: 1
+  handshake: valid && ready
+  stall_rule: valid/payload/last stable while not ready
+  role: per-core slice completion/error aggregation (was missing in schema_version 2)
+- owner: frame_output
+  name: status
+  direction: output
+  type: Status
+  queue_depth: 1
+  delay: 1
+  handshake: valid && ready
+  stall_rule: valid/payload/last stable while not ready
+  role: external frame-level done/error/post_mux_bits
+- owner: frame_output
+  name: dsc_out
+  direction: output
+  type: Chunk
+  queue_depth: 16
+  delay: 1
+  handshake: valid && ready
+  stall_rule: valid/payload/last stable while not ready
+  role: external ordered DSC bitstream (write_dsc_data, support/codec_main.c:521);
+    was missing in schema_version 2
+# ---------------- per-core: slice_ctrl ----------------
+- owner: slice_ctrl
+  name: task
+  direction: input
+  type: ConfigWord
+  queue_depth: 2
+  delay: 1
+  handshake: valid && ready
+  stall_rule: valid/payload/last stable while not ready
+  role: validated config/task acceptance (transactions.yaml config_pps atomic visibility)
+- owner: slice_ctrl
+  name: pqr_request
+  direction: output
+  type: PqrRequest
+  queue_depth: 2
+  delay: 1
+  handshake: valid && ready
+  stall_rule: valid/payload/last stable while not ready
+  role: PREDICT stage issue; qp/qlevel/unit/coords from controller, original/predicted/midpoint
+    computed inside pqr from its read ports (pqr-cycle.yaml prediction.enabled)
+- owner: slice_ctrl
+  name: status
+  direction: output
+  type: Status
+  queue_depth: 2
+  delay: 1
+  handshake: valid && ready
+  stall_rule: valid/payload/last stable while not ready
+  role: external per-core control status incl. errorOccurred (group_p05.c:579-584)
+- owner: slice_ctrl
+  name: cmd_pixel_frontend
+  direction: output
+  type: ModuleCommand
+  queue_depth: 2
+  delay: 1
+  handshake: valid && ready
+  stall_rule: valid/payload/last stable while not ready
+  role: COLOR_IN/LINE_FETCH stage commands
+- owner: slice_ctrl
+  name: cmd_line_store
+  direction: output
+  type: ModuleCommand
+  queue_depth: 2
+  delay: 1
+  handshake: valid && ready
+  stall_rule: valid/payload/last stable while not ready
+  role: LINE_INIT/LINE_STORE stage commands (init, line transfer via SampToLineBuf)
+- owner: slice_ctrl
+  name: cmd_block_prediction
+  direction: output
+  type: ModuleCommand
+  queue_depth: 2
+  delay: 1
+  handshake: valid && ready
+  stall_rule: valid/payload/last stable while not ready
+  role: LINE_BP stage commands (mandatory barrier before next-line prediction)
+- owner: slice_ctrl
+  name: cmd_flatness
+  direction: output
+  type: ModuleCommand
+  queue_depth: 2
+  delay: 1
+  handshake: valid && ready
+  stall_rule: valid/payload/last stable while not ready
+  role: FLATNESS stage commands with group phase
+- owner: slice_ctrl
+  name: cmd_ich
+  direction: output
+  type: ModuleCommand
+  queue_depth: 2
+  delay: 1
+  handshake: valid && ready
+  stall_rule: valid/payload/last stable while not ready
+  role: GROUP_ICH_UPDATE/ICH_CANDIDATE stage commands
+- owner: slice_ctrl
+  name: cmd_mode_commit
+  direction: output
+  type: ModuleCommand
+  queue_depth: 2
+  delay: 1
+  handshake: valid && ready
+  stall_rule: valid/payload/last stable while not ready
+  role: MPP/ICH decision request and MPP_COMMIT/ICH_COMMIT stage commands
+- owner: slice_ctrl
+  name: cmd_rate_control
+  direction: output
+  type: ModuleCommand
+  queue_depth: 2
+  delay: 1
+  handshake: valid && ready
+  stall_rule: valid/payload/last stable while not ready
+  role: RC_OFFSET/RC_COMMIT group commit with aggregated coded_bits/group_size; VBR_CHUNK_PAD
+    RemoveBits commands
+- owner: slice_ctrl
+  name: cmd_substream_mux
+  direction: output
+  type: ModuleCommand
+  queue_depth: 2
+  delay: 1
+  handshake: valid && ready
+  stall_rule: valid/payload/last stable while not ready
+  role: DRAIN_MUX stage commands until seSizeFifo empty
+- owner: slice_ctrl
+  name: cmd_slice_output
+  direction: output
+  type: ModuleCommand
+  queue_depth: 2
+  delay: 1
+  handshake: valid && ready
+  stall_rule: valid/payload/last stable while not ready
+  role: LINE_OUTPUT/COLOR_OUT/VBR chunk settlement commands
+- owner: slice_ctrl
+  name: cmd_entropy0
+  direction: output
+  type: ModuleCommand
+  queue_depth: 2
+  delay: 1
+  handshake: valid && ready
+  stall_rule: valid/payload/last stable while not ready
+  role: GROUP_VLC unit commands for SSP 0 with aggregated decisions/lookup/flatness
+    material
+- owner: slice_ctrl
+  name: cmd_entropy1
+  direction: output
+  type: ModuleCommand
+  queue_depth: 2
+  delay: 1
+  handshake: valid && ready
+  stall_rule: valid/payload/last stable while not ready
+  role: GROUP_VLC unit commands for SSP 1 with aggregated decisions/lookup/flatness
+    material
+- owner: slice_ctrl
+  name: cmd_entropy2
+  direction: output
+  type: ModuleCommand
+  queue_depth: 2
+  delay: 1
+  handshake: valid && ready
+  stall_rule: valid/payload/last stable while not ready
+  role: GROUP_VLC unit commands for SSP 2 with aggregated decisions/lookup/flatness
+    material
+- owner: slice_ctrl
+  name: cmd_entropy3
+  direction: output
+  type: ModuleCommand
+  queue_depth: 2
+  delay: 1
+  handshake: valid && ready
+  stall_rule: valid/payload/last stable while not ready
+  role: GROUP_VLC unit commands for SSP 3 (native_422 only; idle for 3-SSP formats)
+- owner: slice_ctrl
+  name: resp_pixel_frontend
+  direction: input
+  type: ModuleResponse
+  queue_depth: 2
+  delay: 1
+  handshake: valid && ready
+  stall_rule: valid/payload/last stable while not ready
+  role: stage completion from pixel_frontend
+- owner: slice_ctrl
+  name: resp_line_store
+  direction: input
+  type: ModuleResponse
+  queue_depth: 2
+  delay: 1
+  handshake: valid && ready
+  stall_rule: valid/payload/last stable while not ready
+  role: stage completion from line_store
+- owner: slice_ctrl
+  name: resp_block_prediction
+  direction: input
+  type: ModuleResponse
+  queue_depth: 2
+  delay: 1
+  handshake: valid && ready
+  stall_rule: valid/payload/last stable while not ready
+  role: stage completion from block_prediction
+- owner: slice_ctrl
+  name: resp_flatness
+  direction: input
+  type: ModuleResponse
+  queue_depth: 2
+  delay: 1
+  handshake: valid && ready
+  stall_rule: valid/payload/last stable while not ready
+  role: stage completion incl. QP adjust request values (forwarded to rate_control;
+    stQp/prevQp stay rate_control-owned)
+- owner: slice_ctrl
+  name: resp_ich
+  direction: input
+  type: ModuleResponse
+  queue_depth: 2
+  delay: 1
+  handshake: valid && ready
+  stall_rule: valid/payload/last stable while not ready
+  role: stage completion incl. ichLookup/origWithinQerr material for entropy aggregation
+- owner: slice_ctrl
+  name: resp_mode_commit
+  direction: input
+  type: ModuleResponse
+  queue_depth: 2
+  delay: 1
+  handshake: valid && ready
+  stall_rule: valid/payload/last stable while not ready
+  role: stage completion incl. midpointSelected/ichSelected decisions for entropy
+    aggregation
+- owner: slice_ctrl
+  name: resp_rate_control
+  direction: input
+  type: ModuleResponse
+  queue_depth: 2
+  delay: 1
+  handshake: valid && ready
+  stall_rule: valid/payload/last stable while not ready
+  role: stage completion incl. committed stQp/prevQp for next-group requests
+- owner: slice_ctrl
+  name: resp_substream_mux
+  direction: input
+  type: ModuleResponse
+  queue_depth: 2
+  delay: 1
+  handshake: valid && ready
+  stall_rule: valid/payload/last stable while not ready
+  role: stage completion incl. codedGroupSize and postMuxNumBits values
+- owner: slice_ctrl
+  name: resp_slice_output
+  direction: input
+  type: ModuleResponse
+  queue_depth: 2
+  delay: 1
+  handshake: valid && ready
+  stall_rule: valid/payload/last stable while not ready
+  role: stage completion from slice_output
+- owner: slice_ctrl
+  name: resp_entropy0
+  direction: input
+  type: ModuleResponse
+  queue_depth: 2
+  delay: 1
+  handshake: valid && ready
+  stall_rule: valid/payload/last stable while not ready
+  role: GROUP_VLC completion incl. rcSizeUnit/predictedSize values from SSP 0
+- owner: slice_ctrl
+  name: resp_entropy1
+  direction: input
+  type: ModuleResponse
+  queue_depth: 2
+  delay: 1
+  handshake: valid && ready
+  stall_rule: valid/payload/last stable while not ready
+  role: GROUP_VLC completion incl. rcSizeUnit/predictedSize values from SSP 1
+- owner: slice_ctrl
+  name: resp_entropy2
+  direction: input
+  type: ModuleResponse
+  queue_depth: 2
+  delay: 1
+  handshake: valid && ready
+  stall_rule: valid/payload/last stable while not ready
+  role: GROUP_VLC completion incl. rcSizeUnit/predictedSize values from SSP 2
+- owner: slice_ctrl
+  name: resp_entropy3
+  direction: input
+  type: ModuleResponse
+  queue_depth: 2
+  delay: 1
+  handshake: valid && ready
+  stall_rule: valid/payload/last stable while not ready
+  role: GROUP_VLC completion incl. rcSizeUnit/predictedSize values from SSP 3
+# ---------------- per-core: pixel_frontend ----------------
+- owner: pixel_frontend
+  name: pixel
+  direction: input
+  type: PixelSample
+  queue_depth: 4
+  delay: 1
+  handshake: valid && ready
+  stall_rule: valid/payload/last stable while not ready
+  role: raw per-slice pixel stream
+- owner: pixel_frontend
+  name: cmd
+  direction: input
+  type: ModuleCommand
+  queue_depth: 2
+  delay: 1
+  handshake: valid && ready
+  stall_rule: valid/payload/last stable while not ready
+  role: line fetch / conversion stage commands
+- owner: pixel_frontend
+  name: orig_req_pqr
+  direction: input
+  type: LineReadReq
+  queue_depth: 2
+  delay: 1
+  handshake: valid && ready
+  stall_rule: valid/payload/last stable while not ready
+  role: origLine read request from pqr (original sample, group_p02.c:201)
+- owner: pixel_frontend
+  name: orig_req_ich
+  direction: input
+  type: LineReadReq
+  queue_depth: 2
+  delay: 1
+  handshake: valid && ready
+  stall_rule: valid/payload/last stable while not ready
+  role: origLine read request from ich (IsOrigWithinQerr/PickBestHistoryValue, group_p03.c:152)
+- owner: pixel_frontend
+  name: orig_req_flat
+  direction: input
+  type: LineReadReq
+  queue_depth: 2
+  delay: 1
+  handshake: valid && ready
+  stall_rule: valid/payload/last stable while not ready
+  role: origLine read request from flatness (IsOrigFlatHIndex windows, group_p03.c:613)
+- owner: pixel_frontend
+  name: orig_resp_pqr
+  direction: output
+  type: LineReadResp
+  queue_depth: 2
+  delay: 1
+  handshake: valid && ready
+  stall_rule: valid/payload/last stable while not ready
+  role: origLine read response to pqr; fixed priority pqr>ich>flat (documented arbitration,
+    FSM stages do not overlap)
+- owner: pixel_frontend
+  name: orig_resp_ich
+  direction: output
+  type: LineReadResp
+  queue_depth: 2
+  delay: 1
+  handshake: valid && ready
+  stall_rule: valid/payload/last stable while not ready
+  role: origLine read response to ich
+- owner: pixel_frontend
+  name: orig_resp_flat
+  direction: output
+  type: LineReadResp
+  queue_depth: 2
+  delay: 1
+  handshake: valid && ready
+  stall_rule: valid/payload/last stable while not ready
+  role: origLine read response to flatness
+- owner: pixel_frontend
+  name: resp
+  direction: output
+  type: ModuleResponse
+  queue_depth: 2
+  delay: 1
+  handshake: valid && ready
+  stall_rule: valid/payload/last stable while not ready
+  role: stage completion to slice_ctrl
+# ---------------- per-core: line_store ----------------
+- owner: line_store
+  name: write
+  direction: input
+  type: LineWrite
+  queue_depth: 4
+  delay: 1
+  handshake: valid && ready
+  stall_rule: valid/payload/last stable while not ready
+  role: final committed currLine writes from mode_commit only (single external writer;
+    prevLine line transfer and init are internal on cmd)
+- owner: line_store
+  name: req_pqr
+  direction: input
+  type: LineReadReq
+  queue_depth: 2
+  delay: 1
+  handshake: valid && ready
+  stall_rule: valid/payload/last stable while not ready
+  role: prediction neighborhood reads (MAP filt b/c/d/e + left, group_p02.c:85-95)
+- owner: line_store
+  name: req_ich
+  direction: input
+  type: LineReadReq
+  queue_depth: 2
+  delay: 1
+  handshake: valid && ready
+  stall_rule: valid/payload/last stable while not ready
+  role: upper-line history reads (HistoryLookup reserved entries, group_p03.c:71-101)
+- owner: line_store
+  name: req_bp
+  direction: input
+  type: LineReadReq
+  queue_depth: 2
+  delay: 1
+  handshake: valid && ready
+  stall_rule: valid/payload/last stable while not ready
+  role: BP search reads over bit-reduced prevLine (group_p05.c:556-559 passes prevLine)
+- owner: line_store
+  name: cmd
+  direction: input
+  type: ModuleCommand
+  queue_depth: 2
+  delay: 1
+  handshake: valid && ready
+  stall_rule: valid/payload/last stable while not ready
+  role: init/line-transfer commands; line transfer performs internal currLine->prevLine
+    SampToLineBuf with padding replication (group_p05.c:543-553)
+- owner: line_store
+  name: resp_pqr
+  direction: output
+  type: LineReadResp
+  queue_depth: 2
+  delay: 1
+  handshake: valid && ready
+  stall_rule: valid/payload/last stable while not ready
+  role: read response with echoed tag; fixed priority pqr>ich>bp, one grant per tick
+- owner: line_store
+  name: resp_ich
+  direction: output
+  type: LineReadResp
+  queue_depth: 2
+  delay: 1
+  handshake: valid && ready
+  stall_rule: valid/payload/last stable while not ready
+  role: read response with echoed tag
+- owner: line_store
+  name: resp_bp
+  direction: output
+  type: LineReadResp
+  queue_depth: 2
+  delay: 1
+  handshake: valid && ready
+  stall_rule: valid/payload/last stable while not ready
+  role: read response with echoed tag
+- owner: line_store
+  name: resp
+  direction: output
+  type: ModuleResponse
+  queue_depth: 2
+  delay: 1
+  handshake: valid && ready
+  stall_rule: valid/payload/last stable while not ready
+  role: stage completion to slice_ctrl
+# ---------------- per-core: block_prediction ----------------
+- owner: block_prediction
+  name: cmd
+  direction: input
+  type: ModuleCommand
+  queue_depth: 2
+  delay: 1
+  handshake: valid && ready
+  stall_rule: valid/payload/last stable while not ready
+  role: LINE_BP stage commands (per-component search at line end)
+- owner: block_prediction
+  name: line_resp
+  direction: input
+  type: LineReadResp
+  queue_depth: 2
+  delay: 1
+  handshake: valid && ready
+  stall_rule: valid/payload/last stable while not ready
+  role: prevLine read responses for SAD candidates
+- owner: block_prediction
+  name: line_req
+  direction: output
+  type: LineReadReq
+  queue_depth: 2
+  delay: 1
+  handshake: valid && ready
+  stall_rule: valid/payload/last stable while not ready
+  role: prevLine read requests (BP consumes prevLine, not currLine; schema_version
+    2 recon input removed)
+- owner: block_prediction
+  name: pred_map
+  direction: output
+  type: PredMap
+  queue_depth: 2
+  delay: 1
+  handshake: valid && ready
+  stall_rule: valid/payload/last stable while not ready
+  role: prevLinePred publication to pqr (group_p02.c:174 pred2use)
+- owner: block_prediction
+  name: resp
+  direction: output
+  type: ModuleResponse
+  queue_depth: 2
+  delay: 1
+  handshake: valid && ready
+  stall_rule: valid/payload/last stable while not ready
+  role: stage completion to slice_ctrl
+# ---------------- per-core: pqr ----------------
+- owner: pqr
+  name: request
+  direction: input
+  type: PqrRequest
+  queue_depth: 2
+  delay: 1
+  handshake: valid && ready
+  stall_rule: valid/payload/last stable while not ready
+  role: frozen PQR request (contract/pqr-cycle.yaml)
+- owner: pqr
+  name: line_resp
+  direction: input
+  type: LineReadResp
+  queue_depth: 2
+  delay: 1
+  handshake: valid && ready
+  stall_rule: valid/payload/last stable while not ready
+  role: prediction neighborhood data (pqr-cycle.yaml line_store block read response)
+- owner: pqr
+  name: orig_resp
+  direction: input
+  type: LineReadResp
+  queue_depth: 2
+  delay: 1
+  handshake: valid && ready
+  stall_rule: valid/payload/last stable while not ready
+  role: original sample data from pixel_frontend origLine
+- owner: pqr
+  name: pred_map
+  direction: input
+  type: PredMap
+  queue_depth: 2
+  delay: 1
+  handshake: valid && ready
+  stall_rule: valid/payload/last stable while not ready
+  role: prevLinePred from block_prediction
+- owner: pqr
+  name: left_recon
+  direction: input
+  type: LeftRecon
+  queue_depth: 2
+  delay: 1
+  handshake: valid && ready
+  stall_rule: valid/payload/last stable while not ready
+  role: leftRecon from mode_commit for FindMidpoint (group_p02.c:148)
+- owner: pqr
+  name: line_req
+  direction: output
+  type: LineReadReq
+  queue_depth: 2
+  delay: 1
+  handshake: valid && ready
+  stall_rule: valid/payload/last stable while not ready
+  role: line_store read requests with pqr tag
+- owner: pqr
+  name: orig_req
+  direction: output
+  type: LineReadReq
+  queue_depth: 2
+  delay: 1
+  handshake: valid && ready
+  stall_rule: valid/payload/last stable while not ready
+  role: origLine read requests with pqr tag
+- owner: pqr
+  name: result
+  direction: output
+  type: PqrResult
+  queue_depth: 1
+  delay: 1
+  handshake: valid && ready
+  stall_rule: valid/payload/last stable while not ready
+  role: frozen PQR result; fans to mode_commit and per-SSP entropy (payload.unit selects
+    active SSP via unitSspMap, group_p01.c:99)
+# ---------------- per-core: flatness ----------------
+- owner: flatness
+  name: qp
+  direction: input
+  type: QpBroadcast
+  queue_depth: 2
+  delay: 1
+  handshake: valid && ready
+  stall_rule: valid/payload/last stable while not ready
+  role: current RC QP from rate_control (FlatnessAdjustment, group_p04.c:649)
+- owner: flatness
+  name: cmd
+  direction: input
+  type: ModuleCommand
+  queue_depth: 2
+  delay: 1
+  handshake: valid && ready
+  stall_rule: valid/payload/last stable while not ready
+  role: FLATNESS stage commands with supergroup phase
+- owner: flatness
+  name: orig_resp
+  direction: input
+  type: LineReadResp
+  queue_depth: 2
+  delay: 1
+  handshake: valid && ready
+  stall_rule: valid/payload/last stable while not ready
+  role: origLine window data (flatness detects on originals, not recon; schema_version
+    2 recon input removed)
+- owner: flatness
+  name: orig_req
+  direction: output
+  type: LineReadReq
+  queue_depth: 2
+  delay: 1
+  handshake: valid && ready
+  stall_rule: valid/payload/last stable while not ready
+  role: origLine read requests with flatness tag
+- owner: flatness
+  name: resp
+  direction: output
+  type: ModuleResponse
+  queue_depth: 2
+  delay: 1
+  handshake: valid && ready
+  stall_rule: valid/payload/last stable while not ready
+  role: stage completion incl. firstFlat/flatnessType SE material and stQp/prevQp
+    adjust request (applied by rate_control, single writer)
+# ---------------- per-core: ich ----------------
+- owner: ich
+  name: commit
+  direction: input
+  type: ModeCommit
+  queue_depth: 4
+  delay: 1
+  handshake: valid && ready
+  stall_rule: valid/payload/last stable while not ready
+  role: final committed recon of left group for UpdateICHistory (group_p03.c:268)
+- owner: ich
+  name: cmd
+  direction: input
+  type: ModuleCommand
+  queue_depth: 2
+  delay: 1
+  handshake: valid && ready
+  stall_rule: valid/payload/last stable while not ready
+  role: GROUP_ICH_UPDATE/ICH_CANDIDATE stage commands
+- owner: ich
+  name: orig_resp
+  direction: input
+  type: LineReadResp
+  queue_depth: 2
+  delay: 1
+  handshake: valid && ready
+  stall_rule: valid/payload/last stable while not ready
+  role: origLine data for qerr/SAD checks
+- owner: ich
+  name: line_resp
+  direction: input
+  type: LineReadResp
+  queue_depth: 2
+  delay: 1
+  handshake: valid && ready
+  stall_rule: valid/payload/last stable while not ready
+  role: prevLine upper-entry data for HistoryLookup
+- owner: ich
+  name: orig_req
+  direction: output
+  type: LineReadReq
+  queue_depth: 2
+  delay: 1
+  handshake: valid && ready
+  stall_rule: valid/payload/last stable while not ready
+  role: origLine read requests with ich tag
+- owner: ich
+  name: line_req
+  direction: output
+  type: LineReadReq
+  queue_depth: 2
+  delay: 1
+  handshake: valid && ready
+  stall_rule: valid/payload/last stable while not ready
+  role: line_store read requests with ich tag
+- owner: ich
+  name: resp
+  direction: output
+  type: ModuleResponse
+  queue_depth: 2
+  delay: 1
+  handshake: valid && ready
+  stall_rule: valid/payload/last stable while not ready
+  role: stage completion incl. ichLookup/origWithinQerr/maxIchError material
+# ---------------- per-core: mode_commit ----------------
+- owner: mode_commit
+  name: pqr_result
+  direction: input
+  type: PqrResult
+  queue_depth: 2
+  delay: 1
+  handshake: valid && ready
+  stall_rule: valid/payload/last stable while not ready
+  role: PQR candidates for MPP/ICH decision and final commit
+- owner: mode_commit
+  name: cmd
+  direction: input
+  type: ModuleCommand
+  queue_depth: 2
+  delay: 1
+  handshake: valid && ready
+  stall_rule: valid/payload/last stable while not ready
+  role: decision request and MPP_COMMIT/ICH_COMMIT stage commands
+- owner: mode_commit
+  name: commit
+  direction: output
+  type: ModeCommit
+  queue_depth: 2
+  delay: 1
+  handshake: valid && ready
+  stall_rule: valid/payload/last stable while not ready
+  role: final per-sample commit stream to ich history update
+- owner: mode_commit
+  name: recon
+  direction: output
+  type: ReconSample
+  queue_depth: 16
+  delay: 1
+  handshake: valid && ready
+  stall_rule: valid/payload/last stable while not ready
+  role: final reconstruction stream to slice_output (LINE_OUTPUT/COLOR_OUT)
+- owner: mode_commit
+  name: line_write
+  direction: output
+  type: LineWrite
+  queue_depth: 4
+  delay: 1
+  handshake: valid && ready
+  stall_rule: valid/payload/last stable while not ready
+  role: final currLine writes to line_store (single external writer; MPP/ICH overrides
+    included, group_p04.c:603,641)
+- owner: mode_commit
+  name: left_recon
+  direction: output
+  type: LeftRecon
+  queue_depth: 2
+  delay: 1
+  handshake: valid && ready
+  stall_rule: valid/payload/last stable while not ready
+  role: committed leftRecon publication to pqr (RC_OFFSET order, algorithm-fsm.yaml)
+- owner: mode_commit
+  name: resp
+  direction: output
+  type: ModuleResponse
+  queue_depth: 2
+  delay: 1
+  handshake: valid && ready
+  stall_rule: valid/payload/last stable while not ready
+  role: stage completion incl. midpointSelected/ichSelected decisions
+# ---------------- per-core: entropy ----------------
+- owner: entropy
+  name: pqr_result
+  direction: input
+  type: PqrResult
+  queue_depth: 2
+  delay: 1
+  handshake: valid && ready
+  stall_rule: valid/payload/last stable while not ready
+  role: residuals for VLC; instance filters by payload.unit via unitSspMap
+- owner: entropy
+  name: cmd
+  direction: input
+  type: ModuleCommand
+  queue_depth: 2
+  delay: 1
+  handshake: valid && ready
+  stall_rule: valid/payload/last stable while not ready
+  role: GROUP_VLC unit commands with controller-aggregated qp/decisions/ich/flatness
+    material (no shared writable state)
+- owner: entropy
+  name: syntax
+  direction: output
+  type: SyntaxElement
+  queue_depth: 2
+  delay: 1
+  handshake: valid && ready
+  stall_rule: valid/payload/last stable while not ready
+  role: per-SSP syntax elements to dedicated substream_mux.syntaxN port
+- owner: entropy
+  name: resp
+  direction: output
+  type: ModuleResponse
+  queue_depth: 2
+  delay: 1
+  handshake: valid && ready
+  stall_rule: valid/payload/last stable while not ready
+  role: GROUP_VLC completion incl. rcSizeUnit/predictedSize values
+# ---------------- per-core: rate_control ----------------
+- owner: rate_control
+  name: cmd
+  direction: input
+  type: ModuleCommand
+  queue_depth: 2
+  delay: 1
+  handshake: valid && ready
+  stall_rule: valid/payload/last stable while not ready
+  role: RC group commit (coded_bits/group_size aggregated by controller; scale/offset/bufferFullness
+    computed internally per CalcFullnessOffset; schema_version 2 RcCommit port removed)
+- owner: rate_control
+  name: qp
+  direction: output
+  type: QpBroadcast
+  queue_depth: 2
+  delay: 1
+  handshake: valid && ready
+  stall_rule: valid/payload/last stable while not ready
+  role: committed QP broadcast to flatness; slice_ctrl obtains stQp/prevQp via resp
+- owner: rate_control
+  name: resp
+  direction: output
+  type: ModuleResponse
+  queue_depth: 2
+  delay: 1
+  handshake: valid && ready
+  stall_rule: valid/payload/last stable while not ready
+  role: RC completion incl. committed stQp/prevQp and buffer status/error
+# ---------------- per-core: substream_mux ----------------
+- owner: substream_mux
+  name: syntax0
+  direction: input
+  type: SyntaxElement
+  queue_depth: 4
+  delay: 1
+  handshake: valid && ready
+  stall_rule: valid/payload/last stable while not ready
+  role: SSP0 syntax from entropy_cN_i0; per-SSP ports resolve multi-producer arbitration
+    (mux order = ssp ascending, group_p04.c:316-329)
+- owner: substream_mux
+  name: syntax1
+  direction: input
+  type: SyntaxElement
+  queue_depth: 4
+  delay: 1
+  handshake: valid && ready
+  stall_rule: valid/payload/last stable while not ready
+  role: SSP1 syntax from entropy_cN_i1
+- owner: substream_mux
+  name: syntax2
+  direction: input
+  type: SyntaxElement
+  queue_depth: 4
+  delay: 1
+  handshake: valid && ready
+  stall_rule: valid/payload/last stable while not ready
+  role: SSP2 syntax from entropy_cN_i2
+- owner: substream_mux
+  name: syntax3
+  direction: input
+  type: SyntaxElement
+  queue_depth: 4
+  delay: 1
+  handshake: valid && ready
+  stall_rule: valid/payload/last stable while not ready
+  role: SSP3 syntax from entropy_cN_i3 (native_422 only)
+- owner: substream_mux
+  name: cmd
+  direction: input
+  type: ModuleCommand
+  queue_depth: 2
+  delay: 1
+  handshake: valid && ready
+  stall_rule: valid/payload/last stable while not ready
+  role: DRAIN_MUX commands until seSizeFifo empty (group_p05.c:596-598)
+- owner: substream_mux
+  name: chunk
+  direction: output
+  type: Chunk
+  queue_depth: 4
+  delay: 1
+  handshake: valid && ready
+  stall_rule: valid/payload/last stable while not ready
+  role: muxed chunk data; fans to slice_output (accounting) and frame_output.chunk_cN
+    (ordered output)
+- owner: substream_mux
+  name: metadata
+  direction: output
+  type: ChunkMetadata
+  queue_depth: 2
+  delay: 1
+  handshake: valid && ready
+  stall_rule: valid/payload/last stable while not ready
+  role: chunk sizes/post_mux_bits; fans to slice_output and frame_output.metadata_cN
+- owner: substream_mux
+  name: resp
+  direction: output
+  type: ModuleResponse
+  queue_depth: 2
+  delay: 1
+  handshake: valid && ready
+  stall_rule: valid/payload/last stable while not ready
+  role: drain completion incl. codedGroupSize/postMuxNumBits values
+# ---------------- per-core: slice_output ----------------
+- owner: slice_output
+  name: chunk
+  direction: input
+  type: Chunk
+  queue_depth: 4
+  delay: 1
+  handshake: valid && ready
+  stall_rule: valid/payload/last stable while not ready
+  role: chunk tap for slice/chunk buffer accounting and VBR settlement
+- owner: slice_output
+  name: metadata
+  direction: input
+  type: ChunkMetadata
+  queue_depth: 2
+  delay: 1
+  handshake: valid && ready
+  stall_rule: valid/payload/last stable while not ready
+  role: chunk size metadata for settlement
+- owner: slice_output
+  name: recon
+  direction: input
+  type: ReconSample
+  queue_depth: 16
+  delay: 1
+  handshake: valid && ready
+  stall_rule: valid/payload/last stable while not ready
+  role: final reconstruction stream for ycocg2rgb/yuv_422_444_region output
+- owner: slice_output
+  name: cmd
+  direction: input
+  type: ModuleCommand
+  queue_depth: 2
+  delay: 1
+  handshake: valid && ready
+  stall_rule: valid/payload/last stable while not ready
+  role: LINE_OUTPUT/COLOR_OUT/VBR settlement commands
+- owner: slice_output
+  name: status
+  direction: output
+  type: Status
+  queue_depth: 2
+  delay: 1
+  handshake: valid && ready
+  stall_rule: valid/payload/last stable while not ready
+  role: per-slice completion to frame_output.status_cN
+- owner: slice_output
+  name: resp
+  direction: output
+  type: ModuleResponse
+  queue_depth: 2
+  delay: 1
+  handshake: valid && ready
+  stall_rule: valid/payload/last stable while not ready
+  role: stage completion to slice_ctrl
+channel_count: 114
+arbitration:
+- point: line_store read ports (req_pqr/req_ich/req_bp)
+  rule: fixed priority pqr > ich > bp, one grant per tick, tag echoed in response;
+    FSM stages do not overlap so priority is a safety net, not a throughput mechanism
+- point: pixel_frontend orig read ports (orig_req_pqr/orig_req_ich/orig_req_flat)
+  rule: fixed priority pqr > ich > flat, one grant per tick
+- point: substream_mux syntax0..3
+  rule: drain in ascending ssp order matching per-SSP encBalanceFifo structure (group_p04.c:316-329);
+    no cross-SSP reordering
+- point: frame_output chunk_c0/chunk_c1 + metadata_c0/metadata_c1
+  rule: y-major then x within each band; completion order is not output order (transactions.yaml
+    frame_output rule, timing.yaml dual_slice)
+pqr:
+  status: LIMITED
+  in:
+    type: PqrRequest
+    queue_depth: 2
+    connection_delay: 1
+  out:
+    type: PqrResult
+    send_rate: 1
+    connection_delay: 1
+  delay_zero_channels: []
+  bit_packing: FROZEN_PQR_FIELD_ORDER
+  note: schema_version 3 adds integration read/decision ports (line/orig/pred_map/left_recon)
+    around the frozen request/result pair; the approved PQR cycle contract covers
+    only request->result behavior

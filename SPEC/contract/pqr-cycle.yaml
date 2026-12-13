@@ -1,0 +1,78 @@
+schema_version: 1
+status: PASS
+scope: PqrUnit arithmetic and backpressure only
+source: /tmp/dsce-v2/G3/fm-pqr-sample-predict/project/fm_agent/extracted_functions/chronon/pqr_unit-hpp/dsce_v2::PqrUnit::tick_cycle_spec.md
+source_sha256: 7e6cde651f08ecbd108bcb37e2b1d5993fa5c5dd4213b3086176a788e7f57da2
+tick:
+  states:
+  - Idle
+  - ClampMidpoint
+  - Output
+  Idle: consume at most one request; compute normal result and initial midpoint residual;
+    commit ClampMidpoint
+  ClampMidpoint: at most one residual adjustment toward zero per tick; commit Output
+    when size is legal
+  Output: send the same pending result; return to Idle only after successful send
+  same_state_traversal_per_tick: false
+  fixed_latency: unknown; data-dependent clamp iterations plus backpressure
+prediction:
+  status: PASS
+  function: dsce_v2::samplePredict
+  modes:
+  - PT_MAP
+  - PT_LEFT
+  - PT_BLOCK+offset
+  inputs: explicit previous/current neighborhood, two same-group residuals and line_store
+    block read response
+  block_address: max(hPos+PADDING_LEFT-1-bp_offset,0)
+  note: predicted is computed by the model when prediction.enabled; external fallback
+    exists for directed arithmetic tests
+ports:
+  in:
+    type: PqrRequest
+    queue_depth: 2
+    connection_delay: 1
+  out:
+    type: PqrResult
+    send_rate: 1
+    connection_delay: 1
+  delay_zero_channels: []
+  bit_packing: FROZEN_PQR_FIELD_ORDER
+reset:
+  initial_call: PqrUnit::reset() before each simulation
+  state: Idle; request/result/counters cleared
+  input_queue_flush: NOT_APPLICABLE_INITIAL_ONLY
+  mid_frame_reset: NOT_SUPPORTED
+  restart: NOT_SUPPORTED
+  verification:
+    mid_frame_reset: NOT_RUN
+    restart: NOT_RUN
+backpressure:
+  payload_preserved: true
+  state_preserved: true
+  no_duplicate_completion: true
+  bounded_last_result_cycle: 49548
+  stalled_last_result_cycle: 49549
+  functional_output_unchanged: true
+dynamic:
+  status: PASS
+  scope: PQR arithmetic and backpressure only
+  case_count: 3
+  transactions_per_case: 18
+  p0_full_frame_status: NOT_RUN
+  p1_full_matrix_status: NOT_RUN
+  p2_reset_status: NOT_RUN
+  backpressure:
+    status: PASS
+    bounded_last_result_cycle: 49548
+    stalled_last_result_cycle: 49549
+    functional_output_unchanged: true
+    clamp_iterations_unchanged: true
+  source_result: /home/zys/devdisk/dsce-v2/reports/G3-pqr-smoke.json
+  source_result_sha256: baec6596758f55b94cd1d0bb4bb9b50c1c423bfb038f24417ef2d20e5a0f726f
+  rtl_dynamic_channel: NOT_RUN
+  note: 真实 C/Chronon 差分；不是整机或 C++↔RTL 周期证明。
+p0_full_frame_status: NOT_RUN
+p1_full_matrix_status: NOT_RUN
+p2_reset_status: NOT_RUN
+rtl_dynamic_channel: NOT_RUN

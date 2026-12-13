@@ -1,0 +1,144 @@
+schema_version: 1
+status: APPROVED
+purpose: New Chronon slice FSM design baseline derived from original C DSC_Algorithm
+legacy_chronon_cpp_read: false
+verification:
+  status: NOT_RUN
+  note: 这是主循环拆分的设计基线，不是实现完成或动态通过。
+source:
+  file: reproduction_inputs/reference_model/source/dsc_codec.c
+  sha256: fd429b2e5b733d554b837d94b8dd9893d8313f00615add7c5d67ed4ee434d092
+
+forbidden_whole_calls:
+  - DSC_Encode
+  - DSC_Algorithm
+  - PopulateOrigLine
+  - rgb2ycocg
+  - ycocg2rgb
+  - ErrorHandler
+
+states:
+  - name: INIT
+    source_lines: [1987, 2109, 2583, 2592]
+    action: 标量配置、QP表、unit/SSP映射和状态初值；不遍历行存储。
+    next: LINE_INIT
+  - name: LINE_INIT
+    source_lines: [2600, 2616]
+    action: 按分量/地址初始化 currLine、prevLine、origLine、ICH pixels 和 prevLinePred。
+    rule: 每拍一个分量地址；不能一次调用完成全部 RAM 初始化。
+    next: COLOR_IN
+  - name: COLOR_IN
+    source_lines: [2554, 2568]
+    action: 按像素执行 RGB/YCoCg 和 native/simple 输入区域转换；不调用整幅转换函数。
+    next: LINE_FETCH
+  - name: LINE_FETCH
+    source_lines: [2225, 2282, 2643, 2924]
+    action: 每拍一个分量/地址填充 origLine，保留下边界与 native422 钳位。
+    rule: 整行 fetch 完成后才进入该行首个 PREDICT。
+    next: GROUP_ICH_UPDATE
+  - name: GROUP_ICH_UPDATE
+    source_lines: [2646, 2658, 718, 756]
+    action: 在组首处理左侧历史组；清空本组误差统计。
+    rule: ICH 32 项扫描/移位必须并行有界实现或继续拆成子拍。
+    next: PREDICT
+  - name: PREDICT
+    source_lines: [2292, 2433, 2660]
+    action: 逐 unit 执行预测、普通/中点量化、基础重建和误差累计。
+    rule: midpoint 残差收敛为显式数据相关子状态，不得整体调用 PredictionLoop。
+    next: FLATNESS
+  - name: FLATNESS
+    source_lines: [2441, 2514, 2663, 2666]
+    action: supergroup 和平坦度 QP 调整。
+    rule: 最多4个窗口，每个窗口的分量/样本循环有界展开或拆拍。
+    next: ICH_CANDIDATE
+  - name: ICH_CANDIDATE
+    source_lines: [2668, 2713]
+    action: 依次执行 qerr 检查、最佳历史选择、像素读取和 maxIchError 更新。
+    rule: 32 项扫描使用明确的有界并行比较或逐项子状态。
+    next: GROUP_VLC
+  - name: GROUP_VLC
+    source_lines: [2716, 2733, 1641, 1730]
+    action: 逐 unit 产生 SE，更新 ichSelected/midpointSelected/predictedSize/coded bits 和 FIFO。
+    rule: IchDecision/EstimateBitsForGroup 单独分拍；完成本组语法后才进入 MPP 提交。
+    next: MPP_COMMIT
+  - name: MPP_COMMIT
+    source_lines: [2734, 806, 830]
+    action: 用 midpointRecon 覆盖选中的 currLine 样本。
+    next: ICH_COMMIT
+  - name: ICH_COMMIT
+    source_lines: [2737, 2738, 763, 798]
+    action: 用 ichPixels 覆盖选中的 currLine 样本。
+    next: RC_OFFSET
+  - name: RC_OFFSET
+    source_lines: [2740, 2747, 2119, 2217]
+    action: 先提交最终 leftRecon，再执行 CalcFullnessOffset 和 group_count 递增。
+    next: RC_COMMIT
+  - name: RC_COMMIT
+    source_lines: [2752, 2768, 1173, 1400]
+    action: RateControl、逐样本位数消费、range/QP 提交和错误检查。
+    rule: 新 QP 只供后续组使用；range 保持原 C 的一组功能延迟。
+    next: ADVANCE_GROUP
+  - name: ADVANCE_GROUP
+    source_lines: [2769, 2775, 2836, 2842]
+    action: 清残差/中点选择并推进 hPos；组内与组末路径只能按契约转移。
+    next: LINE_OUTPUT
+  - name: LINE_OUTPUT
+    source_lines: [2847, 2894]
+    action: 每拍输出一个最终重建样本，处理右/下边界和 native 坐标。
+    next: LINE_STORE
+  - name: LINE_STORE
+    source_lines: [2896, 2907, 1967, 1980]
+    action: 逐样本执行 SampToLineBuf 并写 prevLine，420 色度按行奇偶选存储行。
+    next: LINE_BP
+  - name: LINE_BP
+    source_lines: [2909, 2914]
+    action: 逐分量/样本执行 BlockPredSearch，写下一行 prevLinePred。
+    rule: LINE_BP 是下一行预测前的强制屏障。
+    next: LINE_FETCH 或 TAIL_PAD
+  - name: TAIL_PAD
+    source_lines: [2941, 2946]
+    action: 补齐尾组残差并走完整 GROUP_VLC 子路径。
+    next: DRAIN_MUX
+  - name: DRAIN_MUX
+    source_lines: [2950, 2951]
+    action: 每拍最多执行一次有界 ProcessGroupEnc 子步骤，直到 seSizeFifo 为空。
+    next: VBR_CHUNK_PAD
+  - name: VBR_CHUNK_PAD
+    source_lines: [2954, 2974]
+    action: 每拍最多执行一次 RemoveBitsEncoderBuffer，随后结算 chunkSizes。
+    next: COLOR_OUT
+  - name: COLOR_OUT
+    source_lines: [2976, 2984]
+    action: 逐像素执行 native/YCbCr/RGB 输出恢复；不得调用整幅转换函数。
+    next: DONE
+  - name: ERROR_FILL
+    source_lines: [102, 144, 2933, 2938]
+    action: 每拍填充一个错误区域样本，保留 errorOccurred，完成后上报错误。
+    next: DONE
+  - name: DONE
+    source_lines: [2986, 3018]
+    action: 上报 postMuxNumBits 和错误状态，终止缓冲生命周期；复用前重新执行 INIT/LINE_INIT。
+
+group_commit_order:
+  - GROUP_VLC
+  - MPP_COMMIT
+  - ICH_COMMIT
+  - leftRecon
+  - RC_OFFSET
+  - RC_COMMIT
+  - ADVANCE_GROUP
+
+line_end_order:
+  - LINE_OUTPUT
+  - LINE_STORE
+  - LINE_BP
+  - next LINE_FETCH
+
+slice_end_order:
+  - TAIL_PAD
+  - DRAIN_MUX
+  - VBR_CHUNK_PAD
+  - COLOR_OUT
+  - DONE
+
+error_rule: 原 C exit(1) 不作为正常模型返回；映射为 errorOccurred 和 ERROR_FILL/DONE 状态，并保留首个错误。

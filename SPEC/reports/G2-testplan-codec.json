@@ -1,0 +1,477 @@
+{
+  "status": "PASS",
+  "mode": "append-only-test-plan",
+  "source_set": "codec",
+  "run_dir": "/tmp/dsce-v2/G2/testplan-codec",
+  "spec_count": 38,
+  "case_count": 280,
+  "aggregate_case_count": 280,
+  "aggregate_status": "PASS",
+  "plan_execution_status": "NOT_RUN",
+  "audit": {
+    "call_count": 45,
+    "exit_codes": [
+      0
+    ],
+    "usage_status": {
+      "PASS": 45
+    },
+    "canonical_totals": {
+      "input_tokens": 362787,
+      "output_tokens": 289323,
+      "cache_creation_input_tokens": 0,
+      "cache_read_input_tokens": 2030701
+    },
+    "canonical_source": "modelUsage",
+    "json_result_usage_totals": {
+      "input_tokens": 229754,
+      "output_tokens": 282371,
+      "cache_creation_input_tokens": 0,
+      "cache_read_input_tokens": 1964665
+    },
+    "per_model": {
+      "kimi-k3.1-pro[1m]": {
+        "input_tokens": 362787,
+        "output_tokens": 289323,
+        "cache_creation_input_tokens": 0,
+        "cache_read_input_tokens": 2030701
+      }
+    },
+    "audit_dir_pattern": "/tmp/dsce-v2/G2/testplan-codec/audit/<unit>/calls/*.json",
+    "cost_usd": null,
+    "note": "逐调用 usage 汇总，不等同于账单金额；优先 modelUsage，JSON result 仅交叉核对，同一调用只计一次。"
+  },
+  "modules": [
+    {
+      "module": "配置投影、状态初始化与QP/尺寸基础",
+      "function_entries": 7,
+      "unique_units": 7,
+      "case_count": 45,
+      "units": [
+        "FindResidualSize",
+        "GetQpAdjPredSize",
+        "InitializeDSCState",
+        "IsFlatnessInfoSent",
+        "MapQpToQlevel",
+        "MaxResidualSize",
+        "PredictSize"
+      ]
+    },
+    {
+      "module": "PQR事务：预测、量化与基础重建",
+      "function_entries": 4,
+      "unique_units": 4,
+      "case_count": 29,
+      "units": [
+        "FindMidpoint",
+        "PredictionLoop",
+        "QuantizeResidual",
+        "SamplePredict"
+      ]
+    },
+    {
+      "module": "ICH、平坦度与跨行块预测决策",
+      "function_entries": 10,
+      "unique_units": 10,
+      "case_count": 79,
+      "units": [
+        "BlockPredSearch",
+        "EstimateBitsForGroup",
+        "HistoryLookup",
+        "IchDecision",
+        "IsOrigFlatHIndex",
+        "IsOrigWithinQerr",
+        "PickBestHistoryValue",
+        "UpdateHistoryElement",
+        "UpdateICHistory",
+        "UsingMidpoint"
+      ]
+    },
+    {
+      "module": "组熵语法、模式提交与速率控制",
+      "function_entries": 11,
+      "unique_units": 11,
+      "case_count": 83,
+      "units": [
+        "CalcFullnessOffset",
+        "EscapeCodeSize",
+        "FlatnessAdjustment",
+        "RateControl",
+        "RemoveBitsEncoderBuffer",
+        "UpdateMidpoint",
+        "UseICHistory",
+        "VLCGroup",
+        "VLCUnit",
+        "VLDGroup",
+        "VLDUnit"
+      ]
+    },
+    {
+      "module": "Slice编排、行存储、图像区域输出与API",
+      "function_entries": 6,
+      "unique_units": 6,
+      "case_count": 44,
+      "units": [
+        "DSC_Algorithm",
+        "DSC_Decode",
+        "DSC_Encode",
+        "ErrorHandler",
+        "PopulateOrigLine",
+        "SampToLineBuf"
+      ]
+    },
+    {
+      "module": "辅助软件（非硬件）",
+      "function_entries": 0,
+      "unique_units": 0,
+      "case_count": 0,
+      "units": []
+    }
+  ],
+  "problems": [],
+  "units": [
+    {
+      "unit": "BlockPredSearch",
+      "case_count": 7,
+      "attempts": 1,
+      "status": "PASS",
+      "old_sha256": "7d689398e73fede94ac57900c450fc7992879f8f91a4ad16ff97daa71802b13c",
+      "new_sha256": "fa3106917157f1b84ef2a3c25844d1b6bbf2e6a5451b60cdf71d0e2c30deb2f9",
+      "plan_sha256": "6430d948062cc252d2f13b5ca04bc0b8c09ed12f0b99031d3bf84ba4033ba761"
+    },
+    {
+      "unit": "CalcFullnessOffset",
+      "case_count": 8,
+      "attempts": 1,
+      "status": "PASS",
+      "old_sha256": "3cd350fde4f609b9ca0346f515d2fc2c38251c1f2b7d91c4267cd9e44fb4c859",
+      "new_sha256": "66a9cc7b96e4593a02834aedd709d888c7483a3c7757029d962c20cebd1979cb",
+      "plan_sha256": "dee724c67bc85b46a95db7333190d28797b080663593140bf41333b05624176d"
+    },
+    {
+      "unit": "DSC_Algorithm",
+      "case_count": 8,
+      "attempts": 1,
+      "status": "PASS",
+      "old_sha256": "c4bec673aa9c12e108512b9703765fe62a91637670c72539a3faf8d36684f018",
+      "new_sha256": "82d4a1b4d6c186d88f05af764c2cdca855fa834e680bd1f535f013504b26be06",
+      "plan_sha256": "cd30da292eada20f5546fff1fc46a43a1ca226b948a686a22999d42a3b9e4cd2"
+    },
+    {
+      "unit": "DSC_Decode",
+      "case_count": 8,
+      "attempts": 1,
+      "status": "PASS",
+      "old_sha256": "2318cfd7b734d3442cc158d5f3ff743e2268b2e1f3d9fa9a5ff2f1ba36e846d3",
+      "new_sha256": "9d14843883ad6879fbf75fe14a6bc73a2d3f9fc7a2500adf8561621c2f7b1c6c",
+      "plan_sha256": "71b98e20d971480a9c8c42efdd15228d47d7087a8a93d1b119d64fcd0e8ff8b6"
+    },
+    {
+      "unit": "DSC_Encode",
+      "case_count": 8,
+      "attempts": 2,
+      "status": "PASS",
+      "old_sha256": "46053a0fb69af5842f0596191b415848eb9cf37986623e56d7639830dec60d56",
+      "new_sha256": "0782ebb8c31f7d9f750ebe1fe541f7bf598aeef8317e2c42b0efb15edbc860b1",
+      "plan_sha256": "f0709b07fffef66a0cce35fc8e609013fd128b39d3f78e6fd7835d2d28f1629e"
+    },
+    {
+      "unit": "ErrorHandler",
+      "case_count": 7,
+      "attempts": 2,
+      "status": "PASS",
+      "old_sha256": "3a1c89e86de1cee67f941dcd75aa2a804f6b0c0d95cb841075e07aa22a3e5786",
+      "new_sha256": "47a349c84f75dbde66c536070fb397382cdc148115adcf9702dc0b1cb75a3ada",
+      "plan_sha256": "17066db5905c94dc5e7225f75ea6ba789891bf40686904a4b5ef2f497cda5ee8"
+    },
+    {
+      "unit": "EscapeCodeSize",
+      "case_count": 7,
+      "attempts": 1,
+      "status": "PASS",
+      "old_sha256": "3e27ae1b5b5a3b2a2da0573b13f14138253915fd2d688eb54d29df9a46ccffa5",
+      "new_sha256": "c488a9e3ce691c456ec11de10e6c5f00a508f791991636f857a76195f101c027",
+      "plan_sha256": "201fac5a21c78361f4ad8ceb78602fbde379564fa13a0eacd47dd37356744891"
+    },
+    {
+      "unit": "EstimateBitsForGroup",
+      "case_count": 8,
+      "attempts": 1,
+      "status": "PASS",
+      "old_sha256": "c96d05e6303fc7fc8d6519e08ec9b62646f732ac5e1af6687c87cc99e9766f89",
+      "new_sha256": "120f9dae96c5b493857a8c0504d1dafadeff1908fd481d0ecab6e3a27f0f45e9",
+      "plan_sha256": "f7fde846661dcc9b81f63bdc3bac299a54e0156eeb70675f50980998bebccfe3"
+    },
+    {
+      "unit": "FindMidpoint",
+      "case_count": 6,
+      "attempts": 1,
+      "status": "PASS",
+      "old_sha256": "ab0e8bdb069f8b800a82a6e0dee68621990e83e232b508f1b4df603f92535148",
+      "new_sha256": "4abced09753c06c4ebeab4a27230b9f25836cbf587e5e0eda88cfe8a809a95db",
+      "plan_sha256": "5eb0e6ab0e8fae84c20167487532d94b8d21100f2984b7d0dc8284c72ad15688"
+    },
+    {
+      "unit": "FindResidualSize",
+      "case_count": 5,
+      "attempts": 1,
+      "status": "PASS",
+      "old_sha256": "473188f4b6ea4be26bc989d69801ca4c2241ec779548ad6578986d2f2b949cd8",
+      "new_sha256": "482da6287aec215d543d4787d7f943e12f37a678a051e5d8b2ff5939a03b5023",
+      "plan_sha256": "41b74e6920870f16713b153e9cf194d80688db3f92235e705210b3a0bcd41267"
+    },
+    {
+      "unit": "FlatnessAdjustment",
+      "case_count": 8,
+      "attempts": 1,
+      "status": "PASS",
+      "old_sha256": "6ad1d85c03776d8b576e029668cd76f2419c0212523d084a4d19b15571ff7fca",
+      "new_sha256": "4dfe647ce32cc23fd9501b5b76fca6078c17869c8d891ef4890e3497d4b2362a",
+      "plan_sha256": "46aea50b249c5e8f955e87e6d040522962d85386d709f16a1ad9965207aa8d87"
+    },
+    {
+      "unit": "GetQpAdjPredSize",
+      "case_count": 8,
+      "attempts": 1,
+      "status": "PASS",
+      "old_sha256": "7a1ebdb705e89f2573b8b5309f151ea54659cba43b4816d03f69fb49c2b1da28",
+      "new_sha256": "f0001cebe7147480e68b708f85dedfbfceaede8acffa300d342e9c8d8512d64d",
+      "plan_sha256": "b86ef31e36130e22fbb039ba448460a14f7c4a22910c51d3139eaac016fdb796"
+    },
+    {
+      "unit": "HistoryLookup",
+      "case_count": 8,
+      "attempts": 1,
+      "status": "PASS",
+      "old_sha256": "ccf8766c8e66cc1bf5d0e30b62a213dad0e7aca131f99aa304954f9f787450b6",
+      "new_sha256": "73920466eb327dfb26f1bc27b4b456f8022f24bfb256ec9b978d0d2d8b8d4e2f",
+      "plan_sha256": "61296dcf5b665319fc8781c372c3c27714748b3a44a5084bfd4bbeeea057053e"
+    },
+    {
+      "unit": "IchDecision",
+      "case_count": 8,
+      "attempts": 1,
+      "status": "PASS",
+      "old_sha256": "4cb296b7ec1a9b2ab8395a9d6e69dd1619e453436e014cc326e4a3e045189088",
+      "new_sha256": "66a417c98ac461fe0a5469c148bf1f29f7624763327cef114a4d97736a266c58",
+      "plan_sha256": "552883a09fea9994fc99e4008997533a58bbeed3437d2b69eaa8acd8c9d1d68e"
+    },
+    {
+      "unit": "InitializeDSCState",
+      "case_count": 7,
+      "attempts": 2,
+      "status": "PASS",
+      "old_sha256": "66fd44dc99287e87babc6a79a25b140fa6628e36b949c940d1f8d5dd546c63f8",
+      "new_sha256": "6eed4a6b8e84c0ad44dbc34b29f68fe4cc148bbef954cf4675e7871271343015",
+      "plan_sha256": "c94a224db88532bce2b90b7a017ef9b3710b89f40b268b6a133b6320b106434e"
+    },
+    {
+      "unit": "IsFlatnessInfoSent",
+      "case_count": 4,
+      "attempts": 1,
+      "status": "PASS",
+      "old_sha256": "006cfaccdbe24df96de8dc9ffd3e45ad8bff98f8ef95bb01c3c25ed2ce15278a",
+      "new_sha256": "f78249db60dc99484f18c23bc44e99d9ab47d8056b233abcf9349868da17258a",
+      "plan_sha256": "475070d41ab00bbac665d6722cde9548e9b4dabead70e9b0475558cc14ee6a64"
+    },
+    {
+      "unit": "IsOrigFlatHIndex",
+      "case_count": 8,
+      "attempts": 1,
+      "status": "PASS",
+      "old_sha256": "5bd83f90c0282198177a8153e4abba27606c2bf6657c55695f6988f7ca82d14c",
+      "new_sha256": "2a54d7b270a2a5a862ac4a7a3a7b7272d5899e9287641babe83dae9234163012",
+      "plan_sha256": "b6360d0abbe5990254f5801f371c0de18744407cdf2c90a952383b99d916ed10"
+    },
+    {
+      "unit": "IsOrigWithinQerr",
+      "case_count": 8,
+      "attempts": 2,
+      "status": "PASS",
+      "old_sha256": "cb2baadd6f3465754af3a303cdd5e0f726b44764061e87b4c8721905c3b7afd8",
+      "new_sha256": "88e6a38cbb07acf1825cea8a8ccca38ea192220324d60c87816bb42146156f5f",
+      "plan_sha256": "9786076c027aac1a2da5599d273dc27012b142da226b60a4e6565b0165cb4687"
+    },
+    {
+      "unit": "MapQpToQlevel",
+      "case_count": 7,
+      "attempts": 1,
+      "status": "PASS",
+      "old_sha256": "f724d6e37296131be9750e553c9f3a24d3018eb1c58edc77ce45b01c3cc7c460",
+      "new_sha256": "4e4a7f775a62793e5ed2af69304884b18da51048eefe17d1fd4ca541d3907e37",
+      "plan_sha256": "61319677f4aa8940f17674abfdfc98a9b50f7fa3ae5bc42c23b7f9434afe3853"
+    },
+    {
+      "unit": "MaxResidualSize",
+      "case_count": 8,
+      "attempts": 1,
+      "status": "PASS",
+      "old_sha256": "fb3e4304663f2ebee4915e36acd4bdabf7e9a8a75b4673b9f4d04daefdc64566",
+      "new_sha256": "1cd390908a25c7b5ab886849887e7c5ac7b0ccadfc67b7b49f417469c9c67695",
+      "plan_sha256": "e141f123017acf919175ece1bf4d0d41051620bb5b071c52813ae929d963e56e"
+    },
+    {
+      "unit": "PickBestHistoryValue",
+      "case_count": 8,
+      "attempts": 2,
+      "status": "PASS",
+      "old_sha256": "24b4d7e612aa3464bf624dc96406eee9f71dafbd887c9fbbe91532c66aa1755a",
+      "new_sha256": "bcc101fd7ad4de021ead957a29f128575c37bfc14c2f7adf20ec04c5681e95c3",
+      "plan_sha256": "4f3a9d907863075f0f925d1c8731dd08aa752641f84b9ed0062622f85d7c2820"
+    },
+    {
+      "unit": "PopulateOrigLine",
+      "case_count": 7,
+      "attempts": 1,
+      "status": "PASS",
+      "old_sha256": "b8e903fadba297af2352dd6aee192d763642cd6d022e5d60237f44f26615aa03",
+      "new_sha256": "1cde3aed8a7f7d5bebdf97f85c17e5f9326898724fea0e196db8c5ce60ca2929",
+      "plan_sha256": "222a3f72b7029475a2a3681aa62b9233b36a9e855885928096fcf65ed01886cc"
+    },
+    {
+      "unit": "PredictSize",
+      "case_count": 6,
+      "attempts": 1,
+      "status": "PASS",
+      "old_sha256": "f15a41166f52b4ad4357210cbb5b361174ad508a73ed72b577bd43cf8c59eed5",
+      "new_sha256": "67fa956a2d2dbc444e6d8dec9ec2b984b616e4a18f6a94a9263f60a6459f4094",
+      "plan_sha256": "8647788b04a4251a9da10fd960838b2ebc972ac9e5154bdd34aaf10eeb46b91c"
+    },
+    {
+      "unit": "PredictionLoop",
+      "case_count": 8,
+      "attempts": 2,
+      "status": "PASS",
+      "old_sha256": "2445179267cec3e16256c97a6e7fdc94620fc8b199c76924e5e100cb52890c8d",
+      "new_sha256": "00a81b8c4ef874a2dad7e4a81b79b61a97a838f2984dbb920459fb9c9cecfc4f",
+      "plan_sha256": "e942dfdd06c0f9f4da680d17442889492e4c4140f16fe0b9160e0f5b7bad8447"
+    },
+    {
+      "unit": "QuantizeResidual",
+      "case_count": 8,
+      "attempts": 1,
+      "status": "PASS",
+      "old_sha256": "53bc68e70d2761fe84e01491ccec7411e1cbdb891120f6c2e61a9bfdc347762c",
+      "new_sha256": "2b2a4468a6f84dfdd846cfd9c3bc9d9e220852334095b708fbe8b30e86ecc937",
+      "plan_sha256": "f726fad2a520cdd76d0e48c74af7c1785b40fc8d5de25d8e6b80fc43e89bf8b7"
+    },
+    {
+      "unit": "RateControl",
+      "case_count": 8,
+      "attempts": 1,
+      "status": "PASS",
+      "old_sha256": "c95f3dbf8984c8a9c54ac7f0f254cd5f41471bb0e96dd92b3682ad8df597e76d",
+      "new_sha256": "03cc698a9a1f364c97f7180c19858e6730d58630ed0e7a7eb5ef6e5b126c6076",
+      "plan_sha256": "2cbfd130e122cb41f6b896fbb4d02d133d210b3713b7cee7b8728e8f887271ca"
+    },
+    {
+      "unit": "RemoveBitsEncoderBuffer",
+      "case_count": 7,
+      "attempts": 1,
+      "status": "PASS",
+      "old_sha256": "97c44d4d4612a55624c030b8659d89ab223e3461da26f04b87a15c915a2548af",
+      "new_sha256": "35b91c03bad8a6881bea8edf2a0d77f1b056ae7b60aeb069ef44658dfa71e815",
+      "plan_sha256": "def81d78bd9ac0f46bf71fcbf8476d067bd1d77169486ad1f40f21be129bd699"
+    },
+    {
+      "unit": "SampToLineBuf",
+      "case_count": 6,
+      "attempts": 1,
+      "status": "PASS",
+      "old_sha256": "1150c2fe8608f6f138a9134353aebb30de972e5eefc6c7dfc6e1dc9568e8c05e",
+      "new_sha256": "e3b510185c44778766a28e5cd7d4c41cafe0bd29436c47f0cbf54198b392484a",
+      "plan_sha256": "a07f856110fd4cf5c013d0ec086f7a6fb4db7693ea9fca1d59dac74f14615e86"
+    },
+    {
+      "unit": "SamplePredict",
+      "case_count": 7,
+      "attempts": 1,
+      "status": "PASS",
+      "old_sha256": "3320d65801d88377990b683857502131e1f2587fe2b5527ad689e1eeccdd3ada",
+      "new_sha256": "884813dd9ab41d7b84d0dfea13ef3e2777c79c35b335a4cc40a08168826c0354",
+      "plan_sha256": "abca7069338d3242b5408fc00e6022660c9b9d8509e4b8397d03dad4828498ca"
+    },
+    {
+      "unit": "UpdateHistoryElement",
+      "case_count": 8,
+      "attempts": 1,
+      "status": "PASS",
+      "old_sha256": "ab5221b8158b81af162f9d3b732a9ef0e75a65cf7d9ef447db3e60f06946a3e6",
+      "new_sha256": "8286ae3df1917296763635764cbcd1a16eb422c7847078d2334febfd9340aa92",
+      "plan_sha256": "7b9187d5c1988745223fb1b2b8f10c303859015fdde0df49d46aed32e58ab843"
+    },
+    {
+      "unit": "UpdateICHistory",
+      "case_count": 8,
+      "attempts": 1,
+      "status": "PASS",
+      "old_sha256": "f2d2ab5ef115401f77c004349ed8d9c98aad8b401b904b153d7ac85944b7d358",
+      "new_sha256": "b3968778fe1c3db8cc1829e82f8b17836fd4468dbc451b42f71dccbca2586088",
+      "plan_sha256": "8a19a63e778b6fc3a0162362d6c5f6a61831175a7d763de64ee7609ef8f073a6"
+    },
+    {
+      "unit": "UpdateMidpoint",
+      "case_count": 7,
+      "attempts": 1,
+      "status": "PASS",
+      "old_sha256": "0e19a91cac370086ee99db92479f34d20036f0c4d94412c877c20aa34fc7a796",
+      "new_sha256": "2da3a124b8fab3feb6bd07819477cd9b13b6b4177fbbdc20c4e824428796c98f",
+      "plan_sha256": "75dce6c68b07c251705811dd924d3b665ea7eb1569899738044bd7ffd5847993"
+    },
+    {
+      "unit": "UseICHistory",
+      "case_count": 7,
+      "attempts": 1,
+      "status": "PASS",
+      "old_sha256": "cc4f320750f553a907cf0249c5b9e35101cc4fff08c95b0e07e165fe747f2d4e",
+      "new_sha256": "db3806578edb297be239f99492fb970a9aa506ea6b0af6bdc6eb9ffc619c4648",
+      "plan_sha256": "85a140f7934217757554c015a5456edf5abd19ada2f5953ab08905f7af6c23a8"
+    },
+    {
+      "unit": "UsingMidpoint",
+      "case_count": 8,
+      "attempts": 1,
+      "status": "PASS",
+      "old_sha256": "3b4829562a4f4ff15e93cffc6ae2e058011dfc3eee50d9b1e04c5ff401fd0490",
+      "new_sha256": "0e8747fcc946b3bfc4de9dc68fa29cf5987e1b53a5f8f8fa7ed1c2e20ae28f7e",
+      "plan_sha256": "7284ff497f6ef7b21435ddf6fa7aad30b6187d9dfbff0ade0e9edf3ac64663ea"
+    },
+    {
+      "unit": "VLCGroup",
+      "case_count": 8,
+      "attempts": 2,
+      "status": "PASS",
+      "old_sha256": "dcdb19d26630ccf7394e3454f7fa55ee179984ffa97fdb0147d84b896a48d014",
+      "new_sha256": "25965a8385864ce5c033fd482c76f076b6affe59ba1b4653f0b7887016d115cc",
+      "plan_sha256": "1ec1db02e776d35d404e96d73f772adf09b26e4c24dd082c661190b8b8e9bb1d"
+    },
+    {
+      "unit": "VLCUnit",
+      "case_count": 7,
+      "attempts": 1,
+      "status": "PASS",
+      "old_sha256": "8b79e549b9be826ce09cb597a74089eeb50819da627ceb1c8442c2e0424724ef",
+      "new_sha256": "94302cfaa0b0bfe760cdc1ee34631520695fad56006f0c1342ff85d3e4ccd3e7",
+      "plan_sha256": "8a91843d904e514499632f14a4dfba22d3273e0b49bbed10df01fdc5d488eebe"
+    },
+    {
+      "unit": "VLDGroup",
+      "case_count": 8,
+      "attempts": 1,
+      "status": "PASS",
+      "old_sha256": "6b559e97cecd42326dba43948f4755927f8026d977e0c6d50fedcc602ceb89ef",
+      "new_sha256": "97e21c75952552674841ba0c78f72c228b5334706e681898cb88d10c88dc702e",
+      "plan_sha256": "d2c385248fbecf774c4349697c53dde04d4e35199ce6bd354fb714a889bcde7c"
+    },
+    {
+      "unit": "VLDUnit",
+      "case_count": 8,
+      "attempts": 1,
+      "status": "PASS",
+      "old_sha256": "e11f77997880a8fee5fe9264e22f8241c39bdf5e5af7ae34002c56e64c697d1a",
+      "new_sha256": "f92460ad99f6ec012d0a2e1da2335ad9cc9a12a70b40b06332b5d031a57c2957",
+      "plan_sha256": "9201e2195bf083654931b656d6cd5308f9f5175072ae4ccc51c9fc6ee75be527"
+    }
+  ],
+  "note": "测试计划均为 PLANNED，execution_status=NOT_RUN；生成计划不等于动态通过。"
+}

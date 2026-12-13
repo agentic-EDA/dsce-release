@@ -1,0 +1,2796 @@
+{
+  "schema_version": 1,
+  "generator": "chronon-generator-v1",
+  "status": "GENERATED",
+  "implementation_status": "SKELETON",
+  "build_status": "NOT_RUN",
+  "subc_compile_requested": false,
+  "subc_compile_default": false,
+  "subc_enabled_sources": [
+    "subc/config.c",
+    "subc/frame_input.c",
+    "subc/frame_output.c",
+    "subc/slice_ctrl.c",
+    "subc/pixel_frontend.c",
+    "subc/line_store.c",
+    "subc/block_prediction.c",
+    "subc/pqr.c",
+    "subc/flatness.c",
+    "subc/ich.c",
+    "subc/mode_commit.c",
+    "subc/entropy.c",
+    "subc/rate_control.c",
+    "subc/substream_mux.c",
+    "subc/slice_output.c",
+    "subc/shared/subc_leaf.c",
+    "subc/shared/subc_tables.c"
+  ],
+  "subc_build_status": "NOT_RUN",
+  "yaml_runtime_status": "NOT_RUN",
+  "verification_status": "NOT_RUN",
+  "project": "dsce_v2_frontend",
+  "namespace": "dsce_v2_generated",
+  "source_root": "/tmp/dsce-v2/release/chronon-run/input",
+  "source_encoding": "cp1252",
+  "config": {
+    "path": "frontend.yaml",
+    "sha256": "eee7af1496b5a708bf60ed76969c5afe574db6e590d184ee67f9d3d4c86c89fd",
+    "size": 54708
+  },
+  "source_files": [
+    {
+      "path": "subc/block_prediction.c",
+      "sha256": "bd508d8c07bae2354018b43eddd6ba1506cd91764b51fb99e628d2f5cb66bcd4",
+      "size": 5798
+    },
+    {
+      "path": "subc/config.c",
+      "sha256": "6f658c3c94ef8a2e783b37637056dd71bbba832eeb785b4ffe31de7531b38fa0",
+      "size": 77382
+    },
+    {
+      "path": "subc/entropy.c",
+      "sha256": "2f91593ec0c2fda660fd7936ffb2cf4892f7dda650380388b8c7da324ad20516",
+      "size": 14821
+    },
+    {
+      "path": "subc/flatness.c",
+      "sha256": "d8e872ce09e8291f28911a454bfc3adf992f3aaba321ca0829da56eb65f27459",
+      "size": 7754
+    },
+    {
+      "path": "subc/frame_input.c",
+      "sha256": "1434a4deb7aa7983ab59aac8a3023c896ee1760508752a186cc29230f511ff2e",
+      "size": 7500
+    },
+    {
+      "path": "subc/frame_output.c",
+      "sha256": "03244e209890d04c5ce2c279df4120931b400f956e6199253599c29d83f1b0fd",
+      "size": 9864
+    },
+    {
+      "path": "subc/ich.c",
+      "sha256": "a2dd4922bb1c01398cf567bd49e10f5436fec220317e52ac1e47f9d7f112eed9",
+      "size": 12009
+    },
+    {
+      "path": "subc/mode_commit.c",
+      "sha256": "538a9ef69c22951d051c46dfbcc630548a498799fb8757ebbd977de27ecc664f",
+      "size": 15399
+    },
+    {
+      "path": "subc/pixel_frontend.c",
+      "sha256": "c4de1ce7891cadf05b0cf66981969720bb7deef13f240848e141434d253cee49",
+      "size": 24724
+    },
+    {
+      "path": "subc/rate_control.c",
+      "sha256": "b7a3da1a6a62816dd4e035895b626af28d11cdc0696fbc260af68aa65b2a192f",
+      "size": 18017
+    },
+    {
+      "path": "subc/slice_ctrl.c",
+      "sha256": "ead006e30ff2e3112902500bdbdbeca0c1196afcef139582ed65090007bdfc31",
+      "size": 17040
+    },
+    {
+      "path": "subc/slice_output.c",
+      "sha256": "ff23a3a6c8d78fad1147fdd6d889873f1c4dbd661075c2c94449a15f3c480d6b",
+      "size": 4589
+    },
+    {
+      "path": "subc/subc_line_store.c",
+      "sha256": "c942cd83d5a79d897d88b79f0c192a9162936d482a2950fe67c04bd704ff0c66",
+      "size": 4386
+    },
+    {
+      "path": "subc/subc_pqr.c",
+      "sha256": "72491066683a489ad56a4dc8c4a59fb10e282558415b513caa3a328fe89d37ea",
+      "size": 3075
+    },
+    {
+      "path": "subc/substream_mux.c",
+      "sha256": "4e1a6f09b4f33a0e95166cc2bc85df3f329d3f2762bafd41621991ce4978b10f",
+      "size": 11643
+    }
+  ],
+  "shared_source_files": [
+    {
+      "path": "subc/subc_leaf.c",
+      "sha256": "7cb3f3a4136bb6b5b2231040868c479993b0f85fe1e04434d532baa248f06344",
+      "size": 7598
+    },
+    {
+      "path": "subc/subc_tables.c",
+      "sha256": "d23e443a4c5d533ce64bbe78273f5341b74204f117e435cf78159c49152fcdb8",
+      "size": 2316
+    }
+  ],
+  "header_files": [
+    {
+      "path": "functional_c/support/cmd_parse.h",
+      "sha256": "783c66fb9685bac4c1132fbaa5534fca8e08c37f685b6858a314c268304758ea",
+      "size": 7357
+    },
+    {
+      "path": "functional_c/support/dpx.h",
+      "sha256": "52770467f510bb6eb8c3e41e58b21ca9986dd048e016f9eeb3b4aed29098e85f",
+      "size": 4631
+    },
+    {
+      "path": "functional_c/support/dsc_codec.h",
+      "sha256": "561770f192aa494ca033a367b467574acde1299a37a395697ca6afe27a01c4e7",
+      "size": 2808
+    },
+    {
+      "path": "functional_c/support/dsc_types.h",
+      "sha256": "ccff4ca7e3d8a043a07525fb140a16a417230ffb9852ef86058b912ccab758f8",
+      "size": 15818
+    },
+    {
+      "path": "functional_c/support/dsc_utils.h",
+      "sha256": "22ce915ae2aac1c438c2a0c8de5ce07778a1a9c2e1fa3b7b02af1aa35d7aed3f",
+      "size": 3315
+    },
+    {
+      "path": "functional_c/support/fifo.h",
+      "sha256": "e5e206ab84b589bced8578b8502233551a3ba725a7874e2aaaa856dfd1f85ad6",
+      "size": 2418
+    },
+    {
+      "path": "functional_c/support/hdr_dpx.h",
+      "sha256": "c8b7a370296ca27f3e5da2941d708254ec0b80a482e766beef1ffffe2a861730",
+      "size": 12176
+    },
+    {
+      "path": "functional_c/support/logging.h",
+      "sha256": "ffe542165809e9c5c77b8c879ef7d53a7df4654f1e3d2b55a5188dba53617043",
+      "size": 3370
+    },
+    {
+      "path": "functional_c/support/multiplex.h",
+      "sha256": "41a198aa3eaf7bfd38e6591e1a88d5f24b32fce8ba87ccd3f3cd61bbdc313863",
+      "size": 3057
+    },
+    {
+      "path": "functional_c/support/psnr.h",
+      "sha256": "68731ffa4e873c2a2ebc0d9cd1f2001ce569ae4afed4cdc4107372bf1b252858",
+      "size": 2583
+    },
+    {
+      "path": "functional_c/support/rc_tables.h",
+      "sha256": "0b961ff181330df3a4e92faa8f7b38e63643055be370dfee0c32b8a182076097",
+      "size": 26122
+    },
+    {
+      "path": "functional_c/support/utl.h",
+      "sha256": "15e0c59828db41f2a306fc2d5962f661794a8fa6b2d9d10937d72b50d4ee2f8b",
+      "size": 2921
+    },
+    {
+      "path": "functional_c/support/vdo.h",
+      "sha256": "e48d318a5c2d8512d25230cafb74835a135bf8dc89232d1c6ccefcb5ef28ebbc",
+      "size": 5056
+    },
+    {
+      "path": "subc/block_prediction.h",
+      "sha256": "f841ffee5e2433735b0a1af0c3665e5de27054811a792dcccd22567eb530dc30",
+      "size": 3250
+    },
+    {
+      "path": "subc/config.h",
+      "sha256": "ee833a80ea371f19b896a5526c8f468856712c5185ed54e37b49476000b1b3e9",
+      "size": 8158
+    },
+    {
+      "path": "subc/entropy.h",
+      "sha256": "407407dd92f3928c5883e3f2aed84239e381e696ce7fef080d40eac690ab5e6e",
+      "size": 8667
+    },
+    {
+      "path": "subc/flatness.h",
+      "sha256": "061668d06bcb30173471e01d166325f4421faa6faf96b39a3052d3ee52478a6f",
+      "size": 4860
+    },
+    {
+      "path": "subc/frame_input.h",
+      "sha256": "21cc7f7cd683516ad9db9a913b9cf09e63dd0944e847089819fe033bb33183dd",
+      "size": 4390
+    },
+    {
+      "path": "subc/frame_io.h",
+      "sha256": "d9b8185376d2afba889ab57029c3b2d4bd1cb1a1e68f037b0cae465e72db36c7",
+      "size": 2314
+    },
+    {
+      "path": "subc/frame_output.h",
+      "sha256": "ff5a486cf1bd3a0ba18102df58d4c4c61675be87f116303f7b2031e5a1bdb03c",
+      "size": 4852
+    },
+    {
+      "path": "subc/ich.h",
+      "sha256": "87f945f4ca3a56a75dc8d048ef9795f2197797a1de33ea1b007539f3a81960ea",
+      "size": 6066
+    },
+    {
+      "path": "subc/mode_commit.h",
+      "sha256": "f108b3f961a9195aa9945f6575c9ebbcef6ffb2d56fcfdf7ae6c0382c717805e",
+      "size": 5880
+    },
+    {
+      "path": "subc/pixel_frontend.h",
+      "sha256": "aeab29cd5f64c23058e7aef31423abd0922d3d018b5940829b1dcee8058477f7",
+      "size": 7741
+    },
+    {
+      "path": "subc/rate_control.h",
+      "sha256": "d01459ed8c76fe72ee9c64becb9cf592cffd55d73b99301b07ba24ffdca3bd95",
+      "size": 7225
+    },
+    {
+      "path": "subc/slice_ctrl.h",
+      "sha256": "d69d3dfaeba32de6636caa75bb9e1a43f9226926c0f9d28b8113b8aea9afe863",
+      "size": 4194
+    },
+    {
+      "path": "subc/slice_output.h",
+      "sha256": "e3e78bca458b57e6baa5e674ab3788d6124178af8a3c94ab4ffd49aab713ee18",
+      "size": 3443
+    },
+    {
+      "path": "subc/subc_common.h",
+      "sha256": "5850bf51786c09a91d9fc90c4b7ac7093f7efedb4820fc2e963a1a50a4d8ccb7",
+      "size": 2098
+    },
+    {
+      "path": "subc/subc_leaf.h",
+      "sha256": "3ad26101f2c88046aba8f7674d249a1badc4dd62d252d9eca5459d47d8cdb329",
+      "size": 3515
+    },
+    {
+      "path": "subc/subc_line_store.h",
+      "sha256": "0430499725258559898c5cadaf2164f609ba4415eafe4b00c276f0f3d2a9f312",
+      "size": 3787
+    },
+    {
+      "path": "subc/subc_pqr.h",
+      "sha256": "73a67dc7cb664d32434328ab016a7df5bf4ccda32b2a95067e042ebdecbe53e5",
+      "size": 3721
+    },
+    {
+      "path": "subc/subc_tables.h",
+      "sha256": "e73d7f91eb867a7099dd91e76ce5653f29bef21d5c82add46e7b82260f592119",
+      "size": 1335
+    },
+    {
+      "path": "subc/substream_mux.h",
+      "sha256": "2bf4b639260593ffbcbab59c0cd94f9d560378ca58ffb0dff5e1291878e421be",
+      "size": 5804
+    },
+    {
+      "path": "functional_c/dsc_algorithm_internal.h",
+      "sha256": "af4dc621279f6f0cea075c49f727906e15fb794bdb4b1bfbce284c5b076eeaab",
+      "size": 6930
+    }
+  ],
+  "module_type_count": 15,
+  "module_instance_count": 33,
+  "driver_instance_count": 0,
+  "connection_count": 124,
+  "port_count": 114,
+  "instance_port_count": 238,
+  "structure_smoke": true,
+  "modules": [
+    {
+      "name": "config",
+      "type": "ConfigUnit",
+      "instances": [
+        "config"
+      ],
+      "behavior": "skeleton",
+      "ports": [
+        {
+          "name": "config_write",
+          "direction": "input",
+          "payload": "ConfigWord",
+          "queue_depth": 4
+        },
+        {
+          "name": "config_read_response",
+          "direction": "output",
+          "payload": "ConfigWord",
+          "send_rate": 1
+        }
+      ],
+      "subc_source": "subc/config.c",
+      "source_mode": "explicit",
+      "source_encoding": "utf-8",
+      "subc_compile_enabled": true,
+      "subc_status": "COMPILE_ENABLED"
+    },
+    {
+      "name": "frame_input",
+      "type": "FrameInputUnit",
+      "instances": [
+        "frame_input"
+      ],
+      "behavior": "skeleton",
+      "ports": [
+        {
+          "name": "pixel_in",
+          "direction": "input",
+          "payload": "PixelSample",
+          "queue_depth": 4
+        },
+        {
+          "name": "task",
+          "direction": "input",
+          "payload": "ConfigWord",
+          "queue_depth": 2
+        },
+        {
+          "name": "pixel",
+          "direction": "output",
+          "payload": "PixelSample",
+          "send_rate": 1
+        }
+      ],
+      "subc_source": "subc/frame_input.c",
+      "source_mode": "explicit",
+      "source_encoding": "utf-8",
+      "subc_compile_enabled": true,
+      "subc_status": "COMPILE_ENABLED"
+    },
+    {
+      "name": "frame_output",
+      "type": "FrameOutputUnit",
+      "instances": [
+        "frame_output"
+      ],
+      "behavior": "skeleton",
+      "ports": [
+        {
+          "name": "task",
+          "direction": "input",
+          "payload": "ConfigWord",
+          "queue_depth": 2
+        },
+        {
+          "name": "chunk_c0",
+          "direction": "input",
+          "payload": "Chunk",
+          "queue_depth": 16
+        },
+        {
+          "name": "chunk_c1",
+          "direction": "input",
+          "payload": "Chunk",
+          "queue_depth": 16
+        },
+        {
+          "name": "metadata_c0",
+          "direction": "input",
+          "payload": "ChunkMetadata",
+          "queue_depth": 4
+        },
+        {
+          "name": "metadata_c1",
+          "direction": "input",
+          "payload": "ChunkMetadata",
+          "queue_depth": 4
+        },
+        {
+          "name": "status_c0",
+          "direction": "input",
+          "payload": "Status",
+          "queue_depth": 2
+        },
+        {
+          "name": "status_c1",
+          "direction": "input",
+          "payload": "Status",
+          "queue_depth": 2
+        },
+        {
+          "name": "status",
+          "direction": "output",
+          "payload": "Status",
+          "send_rate": 1
+        },
+        {
+          "name": "dsc_out",
+          "direction": "output",
+          "payload": "Chunk",
+          "send_rate": 1
+        }
+      ],
+      "subc_source": "subc/frame_output.c",
+      "source_mode": "explicit",
+      "source_encoding": "utf-8",
+      "subc_compile_enabled": true,
+      "subc_status": "COMPILE_ENABLED"
+    },
+    {
+      "name": "slice_ctrl",
+      "type": "SliceCtrlUnit",
+      "instances": [
+        "slice_ctrl_c0_i0",
+        "slice_ctrl_c1_i0"
+      ],
+      "behavior": "skeleton",
+      "ports": [
+        {
+          "name": "task",
+          "direction": "input",
+          "payload": "ConfigWord",
+          "queue_depth": 2
+        },
+        {
+          "name": "pqr_request",
+          "direction": "output",
+          "payload": "PqrRequest",
+          "send_rate": 1
+        },
+        {
+          "name": "status",
+          "direction": "output",
+          "payload": "Status",
+          "send_rate": 1
+        },
+        {
+          "name": "cmd_pixel_frontend",
+          "direction": "output",
+          "payload": "ModuleCommand",
+          "send_rate": 1
+        },
+        {
+          "name": "cmd_line_store",
+          "direction": "output",
+          "payload": "ModuleCommand",
+          "send_rate": 1
+        },
+        {
+          "name": "cmd_block_prediction",
+          "direction": "output",
+          "payload": "ModuleCommand",
+          "send_rate": 1
+        },
+        {
+          "name": "cmd_flatness",
+          "direction": "output",
+          "payload": "ModuleCommand",
+          "send_rate": 1
+        },
+        {
+          "name": "cmd_ich",
+          "direction": "output",
+          "payload": "ModuleCommand",
+          "send_rate": 1
+        },
+        {
+          "name": "cmd_mode_commit",
+          "direction": "output",
+          "payload": "ModuleCommand",
+          "send_rate": 1
+        },
+        {
+          "name": "cmd_rate_control",
+          "direction": "output",
+          "payload": "ModuleCommand",
+          "send_rate": 1
+        },
+        {
+          "name": "cmd_substream_mux",
+          "direction": "output",
+          "payload": "ModuleCommand",
+          "send_rate": 1
+        },
+        {
+          "name": "cmd_slice_output",
+          "direction": "output",
+          "payload": "ModuleCommand",
+          "send_rate": 1
+        },
+        {
+          "name": "cmd_entropy0",
+          "direction": "output",
+          "payload": "ModuleCommand",
+          "send_rate": 1
+        },
+        {
+          "name": "cmd_entropy1",
+          "direction": "output",
+          "payload": "ModuleCommand",
+          "send_rate": 1
+        },
+        {
+          "name": "cmd_entropy2",
+          "direction": "output",
+          "payload": "ModuleCommand",
+          "send_rate": 1
+        },
+        {
+          "name": "cmd_entropy3",
+          "direction": "output",
+          "payload": "ModuleCommand",
+          "send_rate": 1
+        },
+        {
+          "name": "resp_pixel_frontend",
+          "direction": "input",
+          "payload": "ModuleResponse",
+          "queue_depth": 2
+        },
+        {
+          "name": "resp_line_store",
+          "direction": "input",
+          "payload": "ModuleResponse",
+          "queue_depth": 2
+        },
+        {
+          "name": "resp_block_prediction",
+          "direction": "input",
+          "payload": "ModuleResponse",
+          "queue_depth": 2
+        },
+        {
+          "name": "resp_flatness",
+          "direction": "input",
+          "payload": "ModuleResponse",
+          "queue_depth": 2
+        },
+        {
+          "name": "resp_ich",
+          "direction": "input",
+          "payload": "ModuleResponse",
+          "queue_depth": 2
+        },
+        {
+          "name": "resp_mode_commit",
+          "direction": "input",
+          "payload": "ModuleResponse",
+          "queue_depth": 2
+        },
+        {
+          "name": "resp_rate_control",
+          "direction": "input",
+          "payload": "ModuleResponse",
+          "queue_depth": 2
+        },
+        {
+          "name": "resp_substream_mux",
+          "direction": "input",
+          "payload": "ModuleResponse",
+          "queue_depth": 2
+        },
+        {
+          "name": "resp_slice_output",
+          "direction": "input",
+          "payload": "ModuleResponse",
+          "queue_depth": 2
+        },
+        {
+          "name": "resp_entropy0",
+          "direction": "input",
+          "payload": "ModuleResponse",
+          "queue_depth": 2
+        },
+        {
+          "name": "resp_entropy1",
+          "direction": "input",
+          "payload": "ModuleResponse",
+          "queue_depth": 2
+        },
+        {
+          "name": "resp_entropy2",
+          "direction": "input",
+          "payload": "ModuleResponse",
+          "queue_depth": 2
+        },
+        {
+          "name": "resp_entropy3",
+          "direction": "input",
+          "payload": "ModuleResponse",
+          "queue_depth": 2
+        }
+      ],
+      "subc_source": "subc/slice_ctrl.c",
+      "source_mode": "explicit",
+      "source_encoding": "utf-8",
+      "subc_compile_enabled": true,
+      "subc_status": "COMPILE_ENABLED"
+    },
+    {
+      "name": "pixel_frontend",
+      "type": "PixelFrontendUnit",
+      "instances": [
+        "pixel_frontend_c0_i0",
+        "pixel_frontend_c1_i0"
+      ],
+      "behavior": "skeleton",
+      "ports": [
+        {
+          "name": "pixel",
+          "direction": "input",
+          "payload": "PixelSample",
+          "queue_depth": 4
+        },
+        {
+          "name": "cmd",
+          "direction": "input",
+          "payload": "ModuleCommand",
+          "queue_depth": 2
+        },
+        {
+          "name": "orig_req_pqr",
+          "direction": "input",
+          "payload": "LineReadReq",
+          "queue_depth": 2
+        },
+        {
+          "name": "orig_req_ich",
+          "direction": "input",
+          "payload": "LineReadReq",
+          "queue_depth": 2
+        },
+        {
+          "name": "orig_req_flat",
+          "direction": "input",
+          "payload": "LineReadReq",
+          "queue_depth": 2
+        },
+        {
+          "name": "orig_resp_pqr",
+          "direction": "output",
+          "payload": "LineReadResp",
+          "send_rate": 1
+        },
+        {
+          "name": "orig_resp_ich",
+          "direction": "output",
+          "payload": "LineReadResp",
+          "send_rate": 1
+        },
+        {
+          "name": "orig_resp_flat",
+          "direction": "output",
+          "payload": "LineReadResp",
+          "send_rate": 1
+        },
+        {
+          "name": "resp",
+          "direction": "output",
+          "payload": "ModuleResponse",
+          "send_rate": 1
+        }
+      ],
+      "subc_source": "subc/pixel_frontend.c",
+      "source_mode": "explicit",
+      "source_encoding": "utf-8",
+      "subc_compile_enabled": true,
+      "subc_status": "COMPILE_ENABLED"
+    },
+    {
+      "name": "line_store",
+      "type": "LineStoreUnit",
+      "instances": [
+        "line_store_c0_i0",
+        "line_store_c1_i0"
+      ],
+      "behavior": "skeleton",
+      "ports": [
+        {
+          "name": "write",
+          "direction": "input",
+          "payload": "LineWrite",
+          "queue_depth": 4
+        },
+        {
+          "name": "req_pqr",
+          "direction": "input",
+          "payload": "LineReadReq",
+          "queue_depth": 2
+        },
+        {
+          "name": "req_ich",
+          "direction": "input",
+          "payload": "LineReadReq",
+          "queue_depth": 2
+        },
+        {
+          "name": "req_bp",
+          "direction": "input",
+          "payload": "LineReadReq",
+          "queue_depth": 2
+        },
+        {
+          "name": "cmd",
+          "direction": "input",
+          "payload": "ModuleCommand",
+          "queue_depth": 2
+        },
+        {
+          "name": "resp_pqr",
+          "direction": "output",
+          "payload": "LineReadResp",
+          "send_rate": 1
+        },
+        {
+          "name": "resp_ich",
+          "direction": "output",
+          "payload": "LineReadResp",
+          "send_rate": 1
+        },
+        {
+          "name": "resp_bp",
+          "direction": "output",
+          "payload": "LineReadResp",
+          "send_rate": 1
+        },
+        {
+          "name": "resp",
+          "direction": "output",
+          "payload": "ModuleResponse",
+          "send_rate": 1
+        }
+      ],
+      "subc_source": "subc/line_store.c",
+      "source_mode": "explicit",
+      "source_encoding": "utf-8",
+      "subc_compile_enabled": true,
+      "subc_status": "COMPILE_ENABLED"
+    },
+    {
+      "name": "block_prediction",
+      "type": "BlockPredictionUnit",
+      "instances": [
+        "block_prediction_c0_i0",
+        "block_prediction_c1_i0"
+      ],
+      "behavior": "skeleton",
+      "ports": [
+        {
+          "name": "cmd",
+          "direction": "input",
+          "payload": "ModuleCommand",
+          "queue_depth": 2
+        },
+        {
+          "name": "line_resp",
+          "direction": "input",
+          "payload": "LineReadResp",
+          "queue_depth": 2
+        },
+        {
+          "name": "line_req",
+          "direction": "output",
+          "payload": "LineReadReq",
+          "send_rate": 1
+        },
+        {
+          "name": "pred_map",
+          "direction": "output",
+          "payload": "PredMap",
+          "send_rate": 1
+        },
+        {
+          "name": "resp",
+          "direction": "output",
+          "payload": "ModuleResponse",
+          "send_rate": 1
+        }
+      ],
+      "subc_source": "subc/block_prediction.c",
+      "source_mode": "explicit",
+      "source_encoding": "utf-8",
+      "subc_compile_enabled": true,
+      "subc_status": "COMPILE_ENABLED"
+    },
+    {
+      "name": "pqr",
+      "type": "PqrUnit",
+      "instances": [
+        "pqr_c0_i0",
+        "pqr_c1_i0"
+      ],
+      "behavior": "skeleton",
+      "ports": [
+        {
+          "name": "request",
+          "direction": "input",
+          "payload": "PqrRequest",
+          "queue_depth": 2
+        },
+        {
+          "name": "line_resp",
+          "direction": "input",
+          "payload": "LineReadResp",
+          "queue_depth": 2
+        },
+        {
+          "name": "orig_resp",
+          "direction": "input",
+          "payload": "LineReadResp",
+          "queue_depth": 2
+        },
+        {
+          "name": "pred_map",
+          "direction": "input",
+          "payload": "PredMap",
+          "queue_depth": 2
+        },
+        {
+          "name": "left_recon",
+          "direction": "input",
+          "payload": "LeftRecon",
+          "queue_depth": 2
+        },
+        {
+          "name": "line_req",
+          "direction": "output",
+          "payload": "LineReadReq",
+          "send_rate": 1
+        },
+        {
+          "name": "orig_req",
+          "direction": "output",
+          "payload": "LineReadReq",
+          "send_rate": 1
+        },
+        {
+          "name": "result",
+          "direction": "output",
+          "payload": "PqrResult",
+          "send_rate": 1
+        }
+      ],
+      "subc_source": "subc/pqr.c",
+      "source_mode": "explicit",
+      "source_encoding": "utf-8",
+      "subc_compile_enabled": true,
+      "subc_status": "COMPILE_ENABLED"
+    },
+    {
+      "name": "flatness",
+      "type": "FlatnessUnit",
+      "instances": [
+        "flatness_c0_i0",
+        "flatness_c1_i0"
+      ],
+      "behavior": "skeleton",
+      "ports": [
+        {
+          "name": "qp",
+          "direction": "input",
+          "payload": "QpBroadcast",
+          "queue_depth": 2
+        },
+        {
+          "name": "cmd",
+          "direction": "input",
+          "payload": "ModuleCommand",
+          "queue_depth": 2
+        },
+        {
+          "name": "orig_resp",
+          "direction": "input",
+          "payload": "LineReadResp",
+          "queue_depth": 2
+        },
+        {
+          "name": "orig_req",
+          "direction": "output",
+          "payload": "LineReadReq",
+          "send_rate": 1
+        },
+        {
+          "name": "resp",
+          "direction": "output",
+          "payload": "ModuleResponse",
+          "send_rate": 1
+        }
+      ],
+      "subc_source": "subc/flatness.c",
+      "source_mode": "explicit",
+      "source_encoding": "utf-8",
+      "subc_compile_enabled": true,
+      "subc_status": "COMPILE_ENABLED"
+    },
+    {
+      "name": "ich",
+      "type": "IchUnit",
+      "instances": [
+        "ich_c0_i0",
+        "ich_c1_i0"
+      ],
+      "behavior": "skeleton",
+      "ports": [
+        {
+          "name": "commit",
+          "direction": "input",
+          "payload": "ModeCommit",
+          "queue_depth": 4
+        },
+        {
+          "name": "cmd",
+          "direction": "input",
+          "payload": "ModuleCommand",
+          "queue_depth": 2
+        },
+        {
+          "name": "orig_resp",
+          "direction": "input",
+          "payload": "LineReadResp",
+          "queue_depth": 2
+        },
+        {
+          "name": "line_resp",
+          "direction": "input",
+          "payload": "LineReadResp",
+          "queue_depth": 2
+        },
+        {
+          "name": "orig_req",
+          "direction": "output",
+          "payload": "LineReadReq",
+          "send_rate": 1
+        },
+        {
+          "name": "line_req",
+          "direction": "output",
+          "payload": "LineReadReq",
+          "send_rate": 1
+        },
+        {
+          "name": "resp",
+          "direction": "output",
+          "payload": "ModuleResponse",
+          "send_rate": 1
+        }
+      ],
+      "subc_source": "subc/ich.c",
+      "source_mode": "explicit",
+      "source_encoding": "utf-8",
+      "subc_compile_enabled": true,
+      "subc_status": "COMPILE_ENABLED"
+    },
+    {
+      "name": "mode_commit",
+      "type": "ModeCommitUnit",
+      "instances": [
+        "mode_commit_c0_i0",
+        "mode_commit_c1_i0"
+      ],
+      "behavior": "skeleton",
+      "ports": [
+        {
+          "name": "pqr_result",
+          "direction": "input",
+          "payload": "PqrResult",
+          "queue_depth": 2
+        },
+        {
+          "name": "cmd",
+          "direction": "input",
+          "payload": "ModuleCommand",
+          "queue_depth": 2
+        },
+        {
+          "name": "commit",
+          "direction": "output",
+          "payload": "ModeCommit",
+          "send_rate": 1
+        },
+        {
+          "name": "recon",
+          "direction": "output",
+          "payload": "ReconSample",
+          "send_rate": 1
+        },
+        {
+          "name": "line_write",
+          "direction": "output",
+          "payload": "LineWrite",
+          "send_rate": 1
+        },
+        {
+          "name": "left_recon",
+          "direction": "output",
+          "payload": "LeftRecon",
+          "send_rate": 1
+        },
+        {
+          "name": "resp",
+          "direction": "output",
+          "payload": "ModuleResponse",
+          "send_rate": 1
+        }
+      ],
+      "subc_source": "subc/mode_commit.c",
+      "source_mode": "explicit",
+      "source_encoding": "utf-8",
+      "subc_compile_enabled": true,
+      "subc_status": "COMPILE_ENABLED"
+    },
+    {
+      "name": "entropy",
+      "type": "EntropyUnit",
+      "instances": [
+        "entropy_c0_i0",
+        "entropy_c0_i1",
+        "entropy_c0_i2",
+        "entropy_c0_i3",
+        "entropy_c1_i0",
+        "entropy_c1_i1",
+        "entropy_c1_i2",
+        "entropy_c1_i3"
+      ],
+      "behavior": "skeleton",
+      "ports": [
+        {
+          "name": "pqr_result",
+          "direction": "input",
+          "payload": "PqrResult",
+          "queue_depth": 2
+        },
+        {
+          "name": "cmd",
+          "direction": "input",
+          "payload": "ModuleCommand",
+          "queue_depth": 2
+        },
+        {
+          "name": "syntax",
+          "direction": "output",
+          "payload": "SyntaxElement",
+          "send_rate": 1
+        },
+        {
+          "name": "resp",
+          "direction": "output",
+          "payload": "ModuleResponse",
+          "send_rate": 1
+        }
+      ],
+      "subc_source": "subc/entropy.c",
+      "source_mode": "explicit",
+      "source_encoding": "utf-8",
+      "subc_compile_enabled": true,
+      "subc_status": "COMPILE_ENABLED"
+    },
+    {
+      "name": "rate_control",
+      "type": "RateControlUnit",
+      "instances": [
+        "rate_control_c0_i0",
+        "rate_control_c1_i0"
+      ],
+      "behavior": "skeleton",
+      "ports": [
+        {
+          "name": "cmd",
+          "direction": "input",
+          "payload": "ModuleCommand",
+          "queue_depth": 2
+        },
+        {
+          "name": "qp",
+          "direction": "output",
+          "payload": "QpBroadcast",
+          "send_rate": 1
+        },
+        {
+          "name": "resp",
+          "direction": "output",
+          "payload": "ModuleResponse",
+          "send_rate": 1
+        }
+      ],
+      "subc_source": "subc/rate_control.c",
+      "source_mode": "explicit",
+      "source_encoding": "utf-8",
+      "subc_compile_enabled": true,
+      "subc_status": "COMPILE_ENABLED"
+    },
+    {
+      "name": "substream_mux",
+      "type": "SubstreamMuxUnit",
+      "instances": [
+        "substream_mux_c0_i0",
+        "substream_mux_c1_i0"
+      ],
+      "behavior": "skeleton",
+      "ports": [
+        {
+          "name": "syntax0",
+          "direction": "input",
+          "payload": "SyntaxElement",
+          "queue_depth": 4
+        },
+        {
+          "name": "syntax1",
+          "direction": "input",
+          "payload": "SyntaxElement",
+          "queue_depth": 4
+        },
+        {
+          "name": "syntax2",
+          "direction": "input",
+          "payload": "SyntaxElement",
+          "queue_depth": 4
+        },
+        {
+          "name": "syntax3",
+          "direction": "input",
+          "payload": "SyntaxElement",
+          "queue_depth": 4
+        },
+        {
+          "name": "cmd",
+          "direction": "input",
+          "payload": "ModuleCommand",
+          "queue_depth": 2
+        },
+        {
+          "name": "chunk",
+          "direction": "output",
+          "payload": "Chunk",
+          "send_rate": 1
+        },
+        {
+          "name": "metadata",
+          "direction": "output",
+          "payload": "ChunkMetadata",
+          "send_rate": 1
+        },
+        {
+          "name": "resp",
+          "direction": "output",
+          "payload": "ModuleResponse",
+          "send_rate": 1
+        }
+      ],
+      "subc_source": "subc/substream_mux.c",
+      "source_mode": "explicit",
+      "source_encoding": "utf-8",
+      "subc_compile_enabled": true,
+      "subc_status": "COMPILE_ENABLED"
+    },
+    {
+      "name": "slice_output",
+      "type": "SliceOutputUnit",
+      "instances": [
+        "slice_output_c0_i0",
+        "slice_output_c1_i0"
+      ],
+      "behavior": "skeleton",
+      "ports": [
+        {
+          "name": "chunk",
+          "direction": "input",
+          "payload": "Chunk",
+          "queue_depth": 4
+        },
+        {
+          "name": "metadata",
+          "direction": "input",
+          "payload": "ChunkMetadata",
+          "queue_depth": 2
+        },
+        {
+          "name": "recon",
+          "direction": "input",
+          "payload": "ReconSample",
+          "queue_depth": 16
+        },
+        {
+          "name": "cmd",
+          "direction": "input",
+          "payload": "ModuleCommand",
+          "queue_depth": 2
+        },
+        {
+          "name": "status",
+          "direction": "output",
+          "payload": "Status",
+          "send_rate": 1
+        },
+        {
+          "name": "resp",
+          "direction": "output",
+          "payload": "ModuleResponse",
+          "send_rate": 1
+        }
+      ],
+      "subc_source": "subc/slice_output.c",
+      "source_mode": "explicit",
+      "source_encoding": "utf-8",
+      "subc_compile_enabled": true,
+      "subc_status": "COMPILE_ENABLED"
+    }
+  ],
+  "connections": [
+    {
+      "from": "config.config_read_response",
+      "to": "slice_ctrl_c0_i0.task",
+      "payload": "ConfigWord",
+      "delay": 1,
+      "evidence": [
+        "transactions.yaml config_pps: validated stable config atomically visible before task acceptance"
+      ]
+    },
+    {
+      "from": "frame_input.pixel",
+      "to": "pixel_frontend_c0_i0.pixel",
+      "payload": "PixelSample",
+      "delay": 1,
+      "evidence": [
+        "frame_input owns frame/band/slice coordinates (state.yaml); dual-slice adjacent-xs pairing (timing.yaml)"
+      ]
+    },
+    {
+      "from": "slice_ctrl_c0_i0.pqr_request",
+      "to": "pqr_c0_i0.request",
+      "payload": "PqrRequest",
+      "delay": 1,
+      "evidence": [
+        "algorithm-fsm.yaml PREDICT stage; PqrRequest frozen (contract/pqr-cycle.yaml)"
+      ]
+    },
+    {
+      "from": "pqr_c0_i0.result",
+      "to": "mode_commit_c0_i0.pqr_result",
+      "payload": "PqrResult",
+      "delay": 1,
+      "evidence": [
+        "mode_commit owns final reconstruction commit (hardware-architecture.yaml); PredictionLoop candidates (group_p02.c)"
+      ]
+    },
+    {
+      "from": "pqr_c0_i0.result",
+      "to": "entropy_c0_i0.pqr_result",
+      "payload": "PqrResult",
+      "delay": 1,
+      "evidence": [
+        "VLCUnit consumes quantizedResidual/Mid per unit (group_p04.c:61); payload.unit selects SSP via unitSspMap (group_p01.c:99)",
+        "instance entropy_c0_i0 active only when unitSspMap routes a unit to SSP 0"
+      ]
+    },
+    {
+      "from": "pqr_c0_i0.result",
+      "to": "entropy_c0_i1.pqr_result",
+      "payload": "PqrResult",
+      "delay": 1,
+      "evidence": [
+        "VLCUnit consumes quantizedResidual/Mid per unit (group_p04.c:61); payload.unit selects SSP via unitSspMap (group_p01.c:99)",
+        "instance entropy_c0_i1 active only when unitSspMap routes a unit to SSP 1"
+      ]
+    },
+    {
+      "from": "pqr_c0_i0.result",
+      "to": "entropy_c0_i2.pqr_result",
+      "payload": "PqrResult",
+      "delay": 1,
+      "evidence": [
+        "VLCUnit consumes quantizedResidual/Mid per unit (group_p04.c:61); payload.unit selects SSP via unitSspMap (group_p01.c:99)",
+        "instance entropy_c0_i2 active only when unitSspMap routes a unit to SSP 2"
+      ]
+    },
+    {
+      "from": "pqr_c0_i0.result",
+      "to": "entropy_c0_i3.pqr_result",
+      "payload": "PqrResult",
+      "delay": 1,
+      "evidence": [
+        "VLCUnit consumes quantizedResidual/Mid per unit (group_p04.c:61); payload.unit selects SSP via unitSspMap (group_p01.c:99)",
+        "instance entropy_c0_i3 active only when unitSspMap routes a unit to SSP 3"
+      ]
+    },
+    {
+      "from": "mode_commit_c0_i0.commit",
+      "to": "ich_c0_i0.commit",
+      "payload": "ModeCommit",
+      "delay": 1,
+      "evidence": [
+        "UpdateICHistory consumes final recon of left group (group_p03.c:268; group_p05.c:294-303)"
+      ]
+    },
+    {
+      "from": "mode_commit_c0_i0.recon",
+      "to": "slice_output_c0_i0.recon",
+      "payload": "ReconSample",
+      "delay": 1,
+      "evidence": [
+        "LINE_OUTPUT/COLOR_OUT emit final recon per sample (group_p05.c:489-540; algorithm-fsm.yaml)"
+      ]
+    },
+    {
+      "from": "mode_commit_c0_i0.line_write",
+      "to": "line_store_c0_i0.write",
+      "payload": "LineWrite",
+      "delay": 1,
+      "evidence": [
+        "line_store is sole physical writer of curr/prevLine (hardware-architecture.yaml); MPP/ICH overrides (group_p04.c:603,641)"
+      ]
+    },
+    {
+      "from": "mode_commit_c0_i0.left_recon",
+      "to": "pqr_c0_i0.left_recon",
+      "payload": "LeftRecon",
+      "delay": 1,
+      "evidence": [
+        "FindMidpoint consumes leftRecon (group_p02.c:148); leftRecon owned by mode_commit (state.yaml)"
+      ]
+    },
+    {
+      "from": "block_prediction_c0_i0.pred_map",
+      "to": "pqr_c0_i0.pred_map",
+      "payload": "PredMap",
+      "delay": 1,
+      "evidence": [
+        "PredictionLoop selects pred2use from prevLinePred (group_p02.c:174); prevLinePred owned by block_prediction (memory.yaml)"
+      ]
+    },
+    {
+      "from": "rate_control_c0_i0.qp",
+      "to": "flatness_c0_i0.qp",
+      "payload": "QpBroadcast",
+      "delay": 1,
+      "evidence": [
+        "FlatnessAdjustment consumes current qp (group_p04.c:649); stQp/prevQp owned by rate_control (state.yaml)"
+      ]
+    },
+    {
+      "from": "pqr_c0_i0.line_req",
+      "to": "line_store_c0_i0.req_pqr",
+      "payload": "LineReadReq",
+      "delay": 1,
+      "evidence": [
+        "SamplePredict MAP taps prevLine b/c/d/e + currLine left (group_p02.c:85-95); pqr-cycle.yaml line_store block read response"
+      ]
+    },
+    {
+      "from": "line_store_c0_i0.resp_pqr",
+      "to": "pqr_c0_i0.line_resp",
+      "payload": "LineReadResp",
+      "delay": 1,
+      "evidence": [
+        "SamplePredict MAP taps prevLine b/c/d/e + currLine left (group_p02.c:85-95); pqr-cycle.yaml line_store block read response",
+        "tag echoed; priority pqr>ich>bp"
+      ]
+    },
+    {
+      "from": "ich_c0_i0.line_req",
+      "to": "line_store_c0_i0.req_ich",
+      "payload": "LineReadReq",
+      "delay": 1,
+      "evidence": [
+        "HistoryLookup reserved entries read prevLine upper-line samples (group_p03.c:71-101)"
+      ]
+    },
+    {
+      "from": "line_store_c0_i0.resp_ich",
+      "to": "ich_c0_i0.line_resp",
+      "payload": "LineReadResp",
+      "delay": 1,
+      "evidence": [
+        "HistoryLookup reserved entries read prevLine upper-line samples (group_p03.c:71-101)",
+        "tag echoed"
+      ]
+    },
+    {
+      "from": "block_prediction_c0_i0.line_req",
+      "to": "line_store_c0_i0.req_bp",
+      "payload": "LineReadReq",
+      "delay": 1,
+      "evidence": [
+        "BlockPredSearch runs on bit-reduced prevLine at line end (group_p05.c:550-559)"
+      ]
+    },
+    {
+      "from": "line_store_c0_i0.resp_bp",
+      "to": "block_prediction_c0_i0.line_resp",
+      "payload": "LineReadResp",
+      "delay": 1,
+      "evidence": [
+        "BlockPredSearch runs on bit-reduced prevLine at line end (group_p05.c:550-559)",
+        "tag echoed"
+      ]
+    },
+    {
+      "from": "pqr_c0_i0.orig_req",
+      "to": "pixel_frontend_c0_i0.orig_req_pqr",
+      "payload": "LineReadReq",
+      "delay": 1,
+      "evidence": [
+        "PredictionLoop reads origLine for actual_x (group_p02.c:201); origLine owned by pixel_frontend (memory.yaml)"
+      ]
+    },
+    {
+      "from": "pixel_frontend_c0_i0.orig_resp_pqr",
+      "to": "pqr_c0_i0.orig_resp",
+      "payload": "LineReadResp",
+      "delay": 1,
+      "evidence": [
+        "PredictionLoop reads origLine for actual_x (group_p02.c:201); origLine owned by pixel_frontend (memory.yaml)",
+        "tag echoed; priority pqr>ich>flat"
+      ]
+    },
+    {
+      "from": "ich_c0_i0.orig_req",
+      "to": "pixel_frontend_c0_i0.orig_req_ich",
+      "payload": "LineReadReq",
+      "delay": 1,
+      "evidence": [
+        "IsOrigWithinQerr/PickBestHistoryValue read origLine (group_p03.c:152,244)"
+      ]
+    },
+    {
+      "from": "pixel_frontend_c0_i0.orig_resp_ich",
+      "to": "ich_c0_i0.orig_resp",
+      "payload": "LineReadResp",
+      "delay": 1,
+      "evidence": [
+        "IsOrigWithinQerr/PickBestHistoryValue read origLine (group_p03.c:152,244)",
+        "tag echoed"
+      ]
+    },
+    {
+      "from": "flatness_c0_i0.orig_req",
+      "to": "pixel_frontend_c0_i0.orig_req_flat",
+      "payload": "LineReadReq",
+      "delay": 1,
+      "evidence": [
+        "IsOrigFlatHIndex reads origLine windows, not recon (group_p03.c:613,640)"
+      ]
+    },
+    {
+      "from": "pixel_frontend_c0_i0.orig_resp_flat",
+      "to": "flatness_c0_i0.orig_resp",
+      "payload": "LineReadResp",
+      "delay": 1,
+      "evidence": [
+        "IsOrigFlatHIndex reads origLine windows, not recon (group_p03.c:613,640)",
+        "tag echoed"
+      ]
+    },
+    {
+      "from": "entropy_c0_i0.syntax",
+      "to": "substream_mux_c0_i0.syntax0",
+      "payload": "SyntaxElement",
+      "delay": 1,
+      "evidence": [
+        "WriteEntryToBitstream/AddBits per SSP (group_p04.c:61-270); per-SSP encBalanceFifo drain order (group_p04.c:316-329)",
+        "SSP 0 dedicated port resolves multi-producer arbitration"
+      ]
+    },
+    {
+      "from": "entropy_c0_i1.syntax",
+      "to": "substream_mux_c0_i0.syntax1",
+      "payload": "SyntaxElement",
+      "delay": 1,
+      "evidence": [
+        "WriteEntryToBitstream/AddBits per SSP (group_p04.c:61-270); per-SSP encBalanceFifo drain order (group_p04.c:316-329)",
+        "SSP 1 dedicated port resolves multi-producer arbitration"
+      ]
+    },
+    {
+      "from": "entropy_c0_i2.syntax",
+      "to": "substream_mux_c0_i0.syntax2",
+      "payload": "SyntaxElement",
+      "delay": 1,
+      "evidence": [
+        "WriteEntryToBitstream/AddBits per SSP (group_p04.c:61-270); per-SSP encBalanceFifo drain order (group_p04.c:316-329)",
+        "SSP 2 dedicated port resolves multi-producer arbitration"
+      ]
+    },
+    {
+      "from": "entropy_c0_i3.syntax",
+      "to": "substream_mux_c0_i0.syntax3",
+      "payload": "SyntaxElement",
+      "delay": 1,
+      "evidence": [
+        "WriteEntryToBitstream/AddBits per SSP (group_p04.c:61-270); per-SSP encBalanceFifo drain order (group_p04.c:316-329)",
+        "SSP 3 dedicated port resolves multi-producer arbitration"
+      ]
+    },
+    {
+      "from": "substream_mux_c0_i0.chunk",
+      "to": "slice_output_c0_i0.chunk",
+      "payload": "Chunk",
+      "delay": 1,
+      "evidence": [
+        "slice_output owns slice/chunk buffers and sizes (hardware-architecture.yaml)"
+      ]
+    },
+    {
+      "from": "substream_mux_c0_i0.chunk",
+      "to": "frame_output.chunk_c0",
+      "payload": "Chunk",
+      "delay": 1,
+      "evidence": [
+        "write_dsc_data y-major then x within band (support/codec_main.c:521-551; transactions.yaml frame_output rule)",
+        "frame_output arbitrates chunk_c0/chunk_c1 y-then-x within band"
+      ]
+    },
+    {
+      "from": "substream_mux_c0_i0.metadata",
+      "to": "slice_output_c0_i0.metadata",
+      "payload": "ChunkMetadata",
+      "delay": 1,
+      "evidence": [
+        "slice_output owns slice/chunk buffers and sizes (hardware-architecture.yaml)"
+      ]
+    },
+    {
+      "from": "substream_mux_c0_i0.metadata",
+      "to": "frame_output.metadata_c0",
+      "payload": "ChunkMetadata",
+      "delay": 1,
+      "evidence": [
+        "write_dsc_data y-major then x within band (support/codec_main.c:521-551; transactions.yaml frame_output rule)"
+      ]
+    },
+    {
+      "from": "slice_output_c0_i0.status",
+      "to": "frame_output.status_c0",
+      "payload": "Status",
+      "delay": 1,
+      "evidence": [
+        "frame_output aggregates per-slice done/error; errorOccurred source (group_p05.c:579-584)"
+      ]
+    },
+    {
+      "from": "slice_ctrl_c0_i0.cmd_pixel_frontend",
+      "to": "pixel_frontend_c0_i0.cmd",
+      "payload": "ModuleCommand",
+      "delay": 1,
+      "evidence": [
+        "algorithm-fsm.yaml stage sequencing; controller aggregates module-owned results via ModuleCommand/ModuleResponse, no shared writable state",
+        "stage commands for pixel_frontend per algorithm-fsm.yaml"
+      ]
+    },
+    {
+      "from": "pixel_frontend_c0_i0.resp",
+      "to": "slice_ctrl_c0_i0.resp_pixel_frontend",
+      "payload": "ModuleResponse",
+      "delay": 1,
+      "evidence": [
+        "algorithm-fsm.yaml stage sequencing; controller aggregates module-owned results via ModuleCommand/ModuleResponse, no shared writable state",
+        "pixel_frontend completion and module-owned result values"
+      ]
+    },
+    {
+      "from": "slice_ctrl_c0_i0.cmd_line_store",
+      "to": "line_store_c0_i0.cmd",
+      "payload": "ModuleCommand",
+      "delay": 1,
+      "evidence": [
+        "algorithm-fsm.yaml stage sequencing; controller aggregates module-owned results via ModuleCommand/ModuleResponse, no shared writable state",
+        "stage commands for line_store per algorithm-fsm.yaml"
+      ]
+    },
+    {
+      "from": "line_store_c0_i0.resp",
+      "to": "slice_ctrl_c0_i0.resp_line_store",
+      "payload": "ModuleResponse",
+      "delay": 1,
+      "evidence": [
+        "algorithm-fsm.yaml stage sequencing; controller aggregates module-owned results via ModuleCommand/ModuleResponse, no shared writable state",
+        "line_store completion and module-owned result values"
+      ]
+    },
+    {
+      "from": "slice_ctrl_c0_i0.cmd_block_prediction",
+      "to": "block_prediction_c0_i0.cmd",
+      "payload": "ModuleCommand",
+      "delay": 1,
+      "evidence": [
+        "algorithm-fsm.yaml stage sequencing; controller aggregates module-owned results via ModuleCommand/ModuleResponse, no shared writable state",
+        "stage commands for block_prediction per algorithm-fsm.yaml"
+      ]
+    },
+    {
+      "from": "block_prediction_c0_i0.resp",
+      "to": "slice_ctrl_c0_i0.resp_block_prediction",
+      "payload": "ModuleResponse",
+      "delay": 1,
+      "evidence": [
+        "algorithm-fsm.yaml stage sequencing; controller aggregates module-owned results via ModuleCommand/ModuleResponse, no shared writable state",
+        "block_prediction completion and module-owned result values"
+      ]
+    },
+    {
+      "from": "slice_ctrl_c0_i0.cmd_flatness",
+      "to": "flatness_c0_i0.cmd",
+      "payload": "ModuleCommand",
+      "delay": 1,
+      "evidence": [
+        "algorithm-fsm.yaml stage sequencing; controller aggregates module-owned results via ModuleCommand/ModuleResponse, no shared writable state",
+        "stage commands for flatness per algorithm-fsm.yaml"
+      ]
+    },
+    {
+      "from": "flatness_c0_i0.resp",
+      "to": "slice_ctrl_c0_i0.resp_flatness",
+      "payload": "ModuleResponse",
+      "delay": 1,
+      "evidence": [
+        "algorithm-fsm.yaml stage sequencing; controller aggregates module-owned results via ModuleCommand/ModuleResponse, no shared writable state",
+        "flatness completion and module-owned result values"
+      ]
+    },
+    {
+      "from": "slice_ctrl_c0_i0.cmd_ich",
+      "to": "ich_c0_i0.cmd",
+      "payload": "ModuleCommand",
+      "delay": 1,
+      "evidence": [
+        "algorithm-fsm.yaml stage sequencing; controller aggregates module-owned results via ModuleCommand/ModuleResponse, no shared writable state",
+        "stage commands for ich per algorithm-fsm.yaml"
+      ]
+    },
+    {
+      "from": "ich_c0_i0.resp",
+      "to": "slice_ctrl_c0_i0.resp_ich",
+      "payload": "ModuleResponse",
+      "delay": 1,
+      "evidence": [
+        "algorithm-fsm.yaml stage sequencing; controller aggregates module-owned results via ModuleCommand/ModuleResponse, no shared writable state",
+        "ich completion and module-owned result values"
+      ]
+    },
+    {
+      "from": "slice_ctrl_c0_i0.cmd_mode_commit",
+      "to": "mode_commit_c0_i0.cmd",
+      "payload": "ModuleCommand",
+      "delay": 1,
+      "evidence": [
+        "algorithm-fsm.yaml stage sequencing; controller aggregates module-owned results via ModuleCommand/ModuleResponse, no shared writable state",
+        "stage commands for mode_commit per algorithm-fsm.yaml"
+      ]
+    },
+    {
+      "from": "mode_commit_c0_i0.resp",
+      "to": "slice_ctrl_c0_i0.resp_mode_commit",
+      "payload": "ModuleResponse",
+      "delay": 1,
+      "evidence": [
+        "algorithm-fsm.yaml stage sequencing; controller aggregates module-owned results via ModuleCommand/ModuleResponse, no shared writable state",
+        "mode_commit completion and module-owned result values"
+      ]
+    },
+    {
+      "from": "slice_ctrl_c0_i0.cmd_rate_control",
+      "to": "rate_control_c0_i0.cmd",
+      "payload": "ModuleCommand",
+      "delay": 1,
+      "evidence": [
+        "algorithm-fsm.yaml stage sequencing; controller aggregates module-owned results via ModuleCommand/ModuleResponse, no shared writable state",
+        "stage commands for rate_control per algorithm-fsm.yaml"
+      ]
+    },
+    {
+      "from": "rate_control_c0_i0.resp",
+      "to": "slice_ctrl_c0_i0.resp_rate_control",
+      "payload": "ModuleResponse",
+      "delay": 1,
+      "evidence": [
+        "algorithm-fsm.yaml stage sequencing; controller aggregates module-owned results via ModuleCommand/ModuleResponse, no shared writable state",
+        "rate_control completion and module-owned result values"
+      ]
+    },
+    {
+      "from": "slice_ctrl_c0_i0.cmd_substream_mux",
+      "to": "substream_mux_c0_i0.cmd",
+      "payload": "ModuleCommand",
+      "delay": 1,
+      "evidence": [
+        "algorithm-fsm.yaml stage sequencing; controller aggregates module-owned results via ModuleCommand/ModuleResponse, no shared writable state",
+        "stage commands for substream_mux per algorithm-fsm.yaml"
+      ]
+    },
+    {
+      "from": "substream_mux_c0_i0.resp",
+      "to": "slice_ctrl_c0_i0.resp_substream_mux",
+      "payload": "ModuleResponse",
+      "delay": 1,
+      "evidence": [
+        "algorithm-fsm.yaml stage sequencing; controller aggregates module-owned results via ModuleCommand/ModuleResponse, no shared writable state",
+        "substream_mux completion and module-owned result values"
+      ]
+    },
+    {
+      "from": "slice_ctrl_c0_i0.cmd_slice_output",
+      "to": "slice_output_c0_i0.cmd",
+      "payload": "ModuleCommand",
+      "delay": 1,
+      "evidence": [
+        "algorithm-fsm.yaml stage sequencing; controller aggregates module-owned results via ModuleCommand/ModuleResponse, no shared writable state",
+        "stage commands for slice_output per algorithm-fsm.yaml"
+      ]
+    },
+    {
+      "from": "slice_output_c0_i0.resp",
+      "to": "slice_ctrl_c0_i0.resp_slice_output",
+      "payload": "ModuleResponse",
+      "delay": 1,
+      "evidence": [
+        "algorithm-fsm.yaml stage sequencing; controller aggregates module-owned results via ModuleCommand/ModuleResponse, no shared writable state",
+        "slice_output completion and module-owned result values"
+      ]
+    },
+    {
+      "from": "slice_ctrl_c0_i0.cmd_entropy0",
+      "to": "entropy_c0_i0.cmd",
+      "payload": "ModuleCommand",
+      "delay": 1,
+      "evidence": [
+        "algorithm-fsm.yaml stage sequencing; controller aggregates module-owned results via ModuleCommand/ModuleResponse, no shared writable state",
+        "GROUP_VLC unit commands for SSP 0 with aggregated qp/decisions/ich/flatness material"
+      ]
+    },
+    {
+      "from": "entropy_c0_i0.resp",
+      "to": "slice_ctrl_c0_i0.resp_entropy0",
+      "payload": "ModuleResponse",
+      "delay": 1,
+      "evidence": [
+        "algorithm-fsm.yaml stage sequencing; controller aggregates module-owned results via ModuleCommand/ModuleResponse, no shared writable state",
+        "SSP 0 completion incl. rcSizeUnit/predictedSize values"
+      ]
+    },
+    {
+      "from": "slice_ctrl_c0_i0.cmd_entropy1",
+      "to": "entropy_c0_i1.cmd",
+      "payload": "ModuleCommand",
+      "delay": 1,
+      "evidence": [
+        "algorithm-fsm.yaml stage sequencing; controller aggregates module-owned results via ModuleCommand/ModuleResponse, no shared writable state",
+        "GROUP_VLC unit commands for SSP 1 with aggregated qp/decisions/ich/flatness material"
+      ]
+    },
+    {
+      "from": "entropy_c0_i1.resp",
+      "to": "slice_ctrl_c0_i0.resp_entropy1",
+      "payload": "ModuleResponse",
+      "delay": 1,
+      "evidence": [
+        "algorithm-fsm.yaml stage sequencing; controller aggregates module-owned results via ModuleCommand/ModuleResponse, no shared writable state",
+        "SSP 1 completion incl. rcSizeUnit/predictedSize values"
+      ]
+    },
+    {
+      "from": "slice_ctrl_c0_i0.cmd_entropy2",
+      "to": "entropy_c0_i2.cmd",
+      "payload": "ModuleCommand",
+      "delay": 1,
+      "evidence": [
+        "algorithm-fsm.yaml stage sequencing; controller aggregates module-owned results via ModuleCommand/ModuleResponse, no shared writable state",
+        "GROUP_VLC unit commands for SSP 2 with aggregated qp/decisions/ich/flatness material"
+      ]
+    },
+    {
+      "from": "entropy_c0_i2.resp",
+      "to": "slice_ctrl_c0_i0.resp_entropy2",
+      "payload": "ModuleResponse",
+      "delay": 1,
+      "evidence": [
+        "algorithm-fsm.yaml stage sequencing; controller aggregates module-owned results via ModuleCommand/ModuleResponse, no shared writable state",
+        "SSP 2 completion incl. rcSizeUnit/predictedSize values"
+      ]
+    },
+    {
+      "from": "slice_ctrl_c0_i0.cmd_entropy3",
+      "to": "entropy_c0_i3.cmd",
+      "payload": "ModuleCommand",
+      "delay": 1,
+      "evidence": [
+        "algorithm-fsm.yaml stage sequencing; controller aggregates module-owned results via ModuleCommand/ModuleResponse, no shared writable state",
+        "GROUP_VLC unit commands for SSP 3 with aggregated qp/decisions/ich/flatness material"
+      ]
+    },
+    {
+      "from": "entropy_c0_i3.resp",
+      "to": "slice_ctrl_c0_i0.resp_entropy3",
+      "payload": "ModuleResponse",
+      "delay": 1,
+      "evidence": [
+        "algorithm-fsm.yaml stage sequencing; controller aggregates module-owned results via ModuleCommand/ModuleResponse, no shared writable state",
+        "SSP 3 completion incl. rcSizeUnit/predictedSize values"
+      ]
+    },
+    {
+      "from": "config.config_read_response",
+      "to": "slice_ctrl_c1_i0.task",
+      "payload": "ConfigWord",
+      "delay": 1,
+      "evidence": [
+        "transactions.yaml config_pps: validated stable config atomically visible before task acceptance"
+      ]
+    },
+    {
+      "from": "frame_input.pixel",
+      "to": "pixel_frontend_c1_i0.pixel",
+      "payload": "PixelSample",
+      "delay": 1,
+      "evidence": [
+        "frame_input owns frame/band/slice coordinates (state.yaml); dual-slice adjacent-xs pairing (timing.yaml)"
+      ]
+    },
+    {
+      "from": "slice_ctrl_c1_i0.pqr_request",
+      "to": "pqr_c1_i0.request",
+      "payload": "PqrRequest",
+      "delay": 1,
+      "evidence": [
+        "algorithm-fsm.yaml PREDICT stage; PqrRequest frozen (contract/pqr-cycle.yaml)"
+      ]
+    },
+    {
+      "from": "pqr_c1_i0.result",
+      "to": "mode_commit_c1_i0.pqr_result",
+      "payload": "PqrResult",
+      "delay": 1,
+      "evidence": [
+        "mode_commit owns final reconstruction commit (hardware-architecture.yaml); PredictionLoop candidates (group_p02.c)"
+      ]
+    },
+    {
+      "from": "pqr_c1_i0.result",
+      "to": "entropy_c1_i0.pqr_result",
+      "payload": "PqrResult",
+      "delay": 1,
+      "evidence": [
+        "VLCUnit consumes quantizedResidual/Mid per unit (group_p04.c:61); payload.unit selects SSP via unitSspMap (group_p01.c:99)",
+        "instance entropy_c1_i0 active only when unitSspMap routes a unit to SSP 0"
+      ]
+    },
+    {
+      "from": "pqr_c1_i0.result",
+      "to": "entropy_c1_i1.pqr_result",
+      "payload": "PqrResult",
+      "delay": 1,
+      "evidence": [
+        "VLCUnit consumes quantizedResidual/Mid per unit (group_p04.c:61); payload.unit selects SSP via unitSspMap (group_p01.c:99)",
+        "instance entropy_c1_i1 active only when unitSspMap routes a unit to SSP 1"
+      ]
+    },
+    {
+      "from": "pqr_c1_i0.result",
+      "to": "entropy_c1_i2.pqr_result",
+      "payload": "PqrResult",
+      "delay": 1,
+      "evidence": [
+        "VLCUnit consumes quantizedResidual/Mid per unit (group_p04.c:61); payload.unit selects SSP via unitSspMap (group_p01.c:99)",
+        "instance entropy_c1_i2 active only when unitSspMap routes a unit to SSP 2"
+      ]
+    },
+    {
+      "from": "pqr_c1_i0.result",
+      "to": "entropy_c1_i3.pqr_result",
+      "payload": "PqrResult",
+      "delay": 1,
+      "evidence": [
+        "VLCUnit consumes quantizedResidual/Mid per unit (group_p04.c:61); payload.unit selects SSP via unitSspMap (group_p01.c:99)",
+        "instance entropy_c1_i3 active only when unitSspMap routes a unit to SSP 3"
+      ]
+    },
+    {
+      "from": "mode_commit_c1_i0.commit",
+      "to": "ich_c1_i0.commit",
+      "payload": "ModeCommit",
+      "delay": 1,
+      "evidence": [
+        "UpdateICHistory consumes final recon of left group (group_p03.c:268; group_p05.c:294-303)"
+      ]
+    },
+    {
+      "from": "mode_commit_c1_i0.recon",
+      "to": "slice_output_c1_i0.recon",
+      "payload": "ReconSample",
+      "delay": 1,
+      "evidence": [
+        "LINE_OUTPUT/COLOR_OUT emit final recon per sample (group_p05.c:489-540; algorithm-fsm.yaml)"
+      ]
+    },
+    {
+      "from": "mode_commit_c1_i0.line_write",
+      "to": "line_store_c1_i0.write",
+      "payload": "LineWrite",
+      "delay": 1,
+      "evidence": [
+        "line_store is sole physical writer of curr/prevLine (hardware-architecture.yaml); MPP/ICH overrides (group_p04.c:603,641)"
+      ]
+    },
+    {
+      "from": "mode_commit_c1_i0.left_recon",
+      "to": "pqr_c1_i0.left_recon",
+      "payload": "LeftRecon",
+      "delay": 1,
+      "evidence": [
+        "FindMidpoint consumes leftRecon (group_p02.c:148); leftRecon owned by mode_commit (state.yaml)"
+      ]
+    },
+    {
+      "from": "block_prediction_c1_i0.pred_map",
+      "to": "pqr_c1_i0.pred_map",
+      "payload": "PredMap",
+      "delay": 1,
+      "evidence": [
+        "PredictionLoop selects pred2use from prevLinePred (group_p02.c:174); prevLinePred owned by block_prediction (memory.yaml)"
+      ]
+    },
+    {
+      "from": "rate_control_c1_i0.qp",
+      "to": "flatness_c1_i0.qp",
+      "payload": "QpBroadcast",
+      "delay": 1,
+      "evidence": [
+        "FlatnessAdjustment consumes current qp (group_p04.c:649); stQp/prevQp owned by rate_control (state.yaml)"
+      ]
+    },
+    {
+      "from": "pqr_c1_i0.line_req",
+      "to": "line_store_c1_i0.req_pqr",
+      "payload": "LineReadReq",
+      "delay": 1,
+      "evidence": [
+        "SamplePredict MAP taps prevLine b/c/d/e + currLine left (group_p02.c:85-95); pqr-cycle.yaml line_store block read response"
+      ]
+    },
+    {
+      "from": "line_store_c1_i0.resp_pqr",
+      "to": "pqr_c1_i0.line_resp",
+      "payload": "LineReadResp",
+      "delay": 1,
+      "evidence": [
+        "SamplePredict MAP taps prevLine b/c/d/e + currLine left (group_p02.c:85-95); pqr-cycle.yaml line_store block read response",
+        "tag echoed; priority pqr>ich>bp"
+      ]
+    },
+    {
+      "from": "ich_c1_i0.line_req",
+      "to": "line_store_c1_i0.req_ich",
+      "payload": "LineReadReq",
+      "delay": 1,
+      "evidence": [
+        "HistoryLookup reserved entries read prevLine upper-line samples (group_p03.c:71-101)"
+      ]
+    },
+    {
+      "from": "line_store_c1_i0.resp_ich",
+      "to": "ich_c1_i0.line_resp",
+      "payload": "LineReadResp",
+      "delay": 1,
+      "evidence": [
+        "HistoryLookup reserved entries read prevLine upper-line samples (group_p03.c:71-101)",
+        "tag echoed"
+      ]
+    },
+    {
+      "from": "block_prediction_c1_i0.line_req",
+      "to": "line_store_c1_i0.req_bp",
+      "payload": "LineReadReq",
+      "delay": 1,
+      "evidence": [
+        "BlockPredSearch runs on bit-reduced prevLine at line end (group_p05.c:550-559)"
+      ]
+    },
+    {
+      "from": "line_store_c1_i0.resp_bp",
+      "to": "block_prediction_c1_i0.line_resp",
+      "payload": "LineReadResp",
+      "delay": 1,
+      "evidence": [
+        "BlockPredSearch runs on bit-reduced prevLine at line end (group_p05.c:550-559)",
+        "tag echoed"
+      ]
+    },
+    {
+      "from": "pqr_c1_i0.orig_req",
+      "to": "pixel_frontend_c1_i0.orig_req_pqr",
+      "payload": "LineReadReq",
+      "delay": 1,
+      "evidence": [
+        "PredictionLoop reads origLine for actual_x (group_p02.c:201); origLine owned by pixel_frontend (memory.yaml)"
+      ]
+    },
+    {
+      "from": "pixel_frontend_c1_i0.orig_resp_pqr",
+      "to": "pqr_c1_i0.orig_resp",
+      "payload": "LineReadResp",
+      "delay": 1,
+      "evidence": [
+        "PredictionLoop reads origLine for actual_x (group_p02.c:201); origLine owned by pixel_frontend (memory.yaml)",
+        "tag echoed; priority pqr>ich>flat"
+      ]
+    },
+    {
+      "from": "ich_c1_i0.orig_req",
+      "to": "pixel_frontend_c1_i0.orig_req_ich",
+      "payload": "LineReadReq",
+      "delay": 1,
+      "evidence": [
+        "IsOrigWithinQerr/PickBestHistoryValue read origLine (group_p03.c:152,244)"
+      ]
+    },
+    {
+      "from": "pixel_frontend_c1_i0.orig_resp_ich",
+      "to": "ich_c1_i0.orig_resp",
+      "payload": "LineReadResp",
+      "delay": 1,
+      "evidence": [
+        "IsOrigWithinQerr/PickBestHistoryValue read origLine (group_p03.c:152,244)",
+        "tag echoed"
+      ]
+    },
+    {
+      "from": "flatness_c1_i0.orig_req",
+      "to": "pixel_frontend_c1_i0.orig_req_flat",
+      "payload": "LineReadReq",
+      "delay": 1,
+      "evidence": [
+        "IsOrigFlatHIndex reads origLine windows, not recon (group_p03.c:613,640)"
+      ]
+    },
+    {
+      "from": "pixel_frontend_c1_i0.orig_resp_flat",
+      "to": "flatness_c1_i0.orig_resp",
+      "payload": "LineReadResp",
+      "delay": 1,
+      "evidence": [
+        "IsOrigFlatHIndex reads origLine windows, not recon (group_p03.c:613,640)",
+        "tag echoed"
+      ]
+    },
+    {
+      "from": "entropy_c1_i0.syntax",
+      "to": "substream_mux_c1_i0.syntax0",
+      "payload": "SyntaxElement",
+      "delay": 1,
+      "evidence": [
+        "WriteEntryToBitstream/AddBits per SSP (group_p04.c:61-270); per-SSP encBalanceFifo drain order (group_p04.c:316-329)",
+        "SSP 0 dedicated port resolves multi-producer arbitration"
+      ]
+    },
+    {
+      "from": "entropy_c1_i1.syntax",
+      "to": "substream_mux_c1_i0.syntax1",
+      "payload": "SyntaxElement",
+      "delay": 1,
+      "evidence": [
+        "WriteEntryToBitstream/AddBits per SSP (group_p04.c:61-270); per-SSP encBalanceFifo drain order (group_p04.c:316-329)",
+        "SSP 1 dedicated port resolves multi-producer arbitration"
+      ]
+    },
+    {
+      "from": "entropy_c1_i2.syntax",
+      "to": "substream_mux_c1_i0.syntax2",
+      "payload": "SyntaxElement",
+      "delay": 1,
+      "evidence": [
+        "WriteEntryToBitstream/AddBits per SSP (group_p04.c:61-270); per-SSP encBalanceFifo drain order (group_p04.c:316-329)",
+        "SSP 2 dedicated port resolves multi-producer arbitration"
+      ]
+    },
+    {
+      "from": "entropy_c1_i3.syntax",
+      "to": "substream_mux_c1_i0.syntax3",
+      "payload": "SyntaxElement",
+      "delay": 1,
+      "evidence": [
+        "WriteEntryToBitstream/AddBits per SSP (group_p04.c:61-270); per-SSP encBalanceFifo drain order (group_p04.c:316-329)",
+        "SSP 3 dedicated port resolves multi-producer arbitration"
+      ]
+    },
+    {
+      "from": "substream_mux_c1_i0.chunk",
+      "to": "slice_output_c1_i0.chunk",
+      "payload": "Chunk",
+      "delay": 1,
+      "evidence": [
+        "slice_output owns slice/chunk buffers and sizes (hardware-architecture.yaml)"
+      ]
+    },
+    {
+      "from": "substream_mux_c1_i0.chunk",
+      "to": "frame_output.chunk_c1",
+      "payload": "Chunk",
+      "delay": 1,
+      "evidence": [
+        "write_dsc_data y-major then x within band (support/codec_main.c:521-551; transactions.yaml frame_output rule)",
+        "frame_output arbitrates chunk_c0/chunk_c1 y-then-x within band"
+      ]
+    },
+    {
+      "from": "substream_mux_c1_i0.metadata",
+      "to": "slice_output_c1_i0.metadata",
+      "payload": "ChunkMetadata",
+      "delay": 1,
+      "evidence": [
+        "slice_output owns slice/chunk buffers and sizes (hardware-architecture.yaml)"
+      ]
+    },
+    {
+      "from": "substream_mux_c1_i0.metadata",
+      "to": "frame_output.metadata_c1",
+      "payload": "ChunkMetadata",
+      "delay": 1,
+      "evidence": [
+        "write_dsc_data y-major then x within band (support/codec_main.c:521-551; transactions.yaml frame_output rule)"
+      ]
+    },
+    {
+      "from": "slice_output_c1_i0.status",
+      "to": "frame_output.status_c1",
+      "payload": "Status",
+      "delay": 1,
+      "evidence": [
+        "frame_output aggregates per-slice done/error; errorOccurred source (group_p05.c:579-584)"
+      ]
+    },
+    {
+      "from": "slice_ctrl_c1_i0.cmd_pixel_frontend",
+      "to": "pixel_frontend_c1_i0.cmd",
+      "payload": "ModuleCommand",
+      "delay": 1,
+      "evidence": [
+        "algorithm-fsm.yaml stage sequencing; controller aggregates module-owned results via ModuleCommand/ModuleResponse, no shared writable state",
+        "stage commands for pixel_frontend per algorithm-fsm.yaml"
+      ]
+    },
+    {
+      "from": "pixel_frontend_c1_i0.resp",
+      "to": "slice_ctrl_c1_i0.resp_pixel_frontend",
+      "payload": "ModuleResponse",
+      "delay": 1,
+      "evidence": [
+        "algorithm-fsm.yaml stage sequencing; controller aggregates module-owned results via ModuleCommand/ModuleResponse, no shared writable state",
+        "pixel_frontend completion and module-owned result values"
+      ]
+    },
+    {
+      "from": "slice_ctrl_c1_i0.cmd_line_store",
+      "to": "line_store_c1_i0.cmd",
+      "payload": "ModuleCommand",
+      "delay": 1,
+      "evidence": [
+        "algorithm-fsm.yaml stage sequencing; controller aggregates module-owned results via ModuleCommand/ModuleResponse, no shared writable state",
+        "stage commands for line_store per algorithm-fsm.yaml"
+      ]
+    },
+    {
+      "from": "line_store_c1_i0.resp",
+      "to": "slice_ctrl_c1_i0.resp_line_store",
+      "payload": "ModuleResponse",
+      "delay": 1,
+      "evidence": [
+        "algorithm-fsm.yaml stage sequencing; controller aggregates module-owned results via ModuleCommand/ModuleResponse, no shared writable state",
+        "line_store completion and module-owned result values"
+      ]
+    },
+    {
+      "from": "slice_ctrl_c1_i0.cmd_block_prediction",
+      "to": "block_prediction_c1_i0.cmd",
+      "payload": "ModuleCommand",
+      "delay": 1,
+      "evidence": [
+        "algorithm-fsm.yaml stage sequencing; controller aggregates module-owned results via ModuleCommand/ModuleResponse, no shared writable state",
+        "stage commands for block_prediction per algorithm-fsm.yaml"
+      ]
+    },
+    {
+      "from": "block_prediction_c1_i0.resp",
+      "to": "slice_ctrl_c1_i0.resp_block_prediction",
+      "payload": "ModuleResponse",
+      "delay": 1,
+      "evidence": [
+        "algorithm-fsm.yaml stage sequencing; controller aggregates module-owned results via ModuleCommand/ModuleResponse, no shared writable state",
+        "block_prediction completion and module-owned result values"
+      ]
+    },
+    {
+      "from": "slice_ctrl_c1_i0.cmd_flatness",
+      "to": "flatness_c1_i0.cmd",
+      "payload": "ModuleCommand",
+      "delay": 1,
+      "evidence": [
+        "algorithm-fsm.yaml stage sequencing; controller aggregates module-owned results via ModuleCommand/ModuleResponse, no shared writable state",
+        "stage commands for flatness per algorithm-fsm.yaml"
+      ]
+    },
+    {
+      "from": "flatness_c1_i0.resp",
+      "to": "slice_ctrl_c1_i0.resp_flatness",
+      "payload": "ModuleResponse",
+      "delay": 1,
+      "evidence": [
+        "algorithm-fsm.yaml stage sequencing; controller aggregates module-owned results via ModuleCommand/ModuleResponse, no shared writable state",
+        "flatness completion and module-owned result values"
+      ]
+    },
+    {
+      "from": "slice_ctrl_c1_i0.cmd_ich",
+      "to": "ich_c1_i0.cmd",
+      "payload": "ModuleCommand",
+      "delay": 1,
+      "evidence": [
+        "algorithm-fsm.yaml stage sequencing; controller aggregates module-owned results via ModuleCommand/ModuleResponse, no shared writable state",
+        "stage commands for ich per algorithm-fsm.yaml"
+      ]
+    },
+    {
+      "from": "ich_c1_i0.resp",
+      "to": "slice_ctrl_c1_i0.resp_ich",
+      "payload": "ModuleResponse",
+      "delay": 1,
+      "evidence": [
+        "algorithm-fsm.yaml stage sequencing; controller aggregates module-owned results via ModuleCommand/ModuleResponse, no shared writable state",
+        "ich completion and module-owned result values"
+      ]
+    },
+    {
+      "from": "slice_ctrl_c1_i0.cmd_mode_commit",
+      "to": "mode_commit_c1_i0.cmd",
+      "payload": "ModuleCommand",
+      "delay": 1,
+      "evidence": [
+        "algorithm-fsm.yaml stage sequencing; controller aggregates module-owned results via ModuleCommand/ModuleResponse, no shared writable state",
+        "stage commands for mode_commit per algorithm-fsm.yaml"
+      ]
+    },
+    {
+      "from": "mode_commit_c1_i0.resp",
+      "to": "slice_ctrl_c1_i0.resp_mode_commit",
+      "payload": "ModuleResponse",
+      "delay": 1,
+      "evidence": [
+        "algorithm-fsm.yaml stage sequencing; controller aggregates module-owned results via ModuleCommand/ModuleResponse, no shared writable state",
+        "mode_commit completion and module-owned result values"
+      ]
+    },
+    {
+      "from": "slice_ctrl_c1_i0.cmd_rate_control",
+      "to": "rate_control_c1_i0.cmd",
+      "payload": "ModuleCommand",
+      "delay": 1,
+      "evidence": [
+        "algorithm-fsm.yaml stage sequencing; controller aggregates module-owned results via ModuleCommand/ModuleResponse, no shared writable state",
+        "stage commands for rate_control per algorithm-fsm.yaml"
+      ]
+    },
+    {
+      "from": "rate_control_c1_i0.resp",
+      "to": "slice_ctrl_c1_i0.resp_rate_control",
+      "payload": "ModuleResponse",
+      "delay": 1,
+      "evidence": [
+        "algorithm-fsm.yaml stage sequencing; controller aggregates module-owned results via ModuleCommand/ModuleResponse, no shared writable state",
+        "rate_control completion and module-owned result values"
+      ]
+    },
+    {
+      "from": "slice_ctrl_c1_i0.cmd_substream_mux",
+      "to": "substream_mux_c1_i0.cmd",
+      "payload": "ModuleCommand",
+      "delay": 1,
+      "evidence": [
+        "algorithm-fsm.yaml stage sequencing; controller aggregates module-owned results via ModuleCommand/ModuleResponse, no shared writable state",
+        "stage commands for substream_mux per algorithm-fsm.yaml"
+      ]
+    },
+    {
+      "from": "substream_mux_c1_i0.resp",
+      "to": "slice_ctrl_c1_i0.resp_substream_mux",
+      "payload": "ModuleResponse",
+      "delay": 1,
+      "evidence": [
+        "algorithm-fsm.yaml stage sequencing; controller aggregates module-owned results via ModuleCommand/ModuleResponse, no shared writable state",
+        "substream_mux completion and module-owned result values"
+      ]
+    },
+    {
+      "from": "slice_ctrl_c1_i0.cmd_slice_output",
+      "to": "slice_output_c1_i0.cmd",
+      "payload": "ModuleCommand",
+      "delay": 1,
+      "evidence": [
+        "algorithm-fsm.yaml stage sequencing; controller aggregates module-owned results via ModuleCommand/ModuleResponse, no shared writable state",
+        "stage commands for slice_output per algorithm-fsm.yaml"
+      ]
+    },
+    {
+      "from": "slice_output_c1_i0.resp",
+      "to": "slice_ctrl_c1_i0.resp_slice_output",
+      "payload": "ModuleResponse",
+      "delay": 1,
+      "evidence": [
+        "algorithm-fsm.yaml stage sequencing; controller aggregates module-owned results via ModuleCommand/ModuleResponse, no shared writable state",
+        "slice_output completion and module-owned result values"
+      ]
+    },
+    {
+      "from": "slice_ctrl_c1_i0.cmd_entropy0",
+      "to": "entropy_c1_i0.cmd",
+      "payload": "ModuleCommand",
+      "delay": 1,
+      "evidence": [
+        "algorithm-fsm.yaml stage sequencing; controller aggregates module-owned results via ModuleCommand/ModuleResponse, no shared writable state",
+        "GROUP_VLC unit commands for SSP 0 with aggregated qp/decisions/ich/flatness material"
+      ]
+    },
+    {
+      "from": "entropy_c1_i0.resp",
+      "to": "slice_ctrl_c1_i0.resp_entropy0",
+      "payload": "ModuleResponse",
+      "delay": 1,
+      "evidence": [
+        "algorithm-fsm.yaml stage sequencing; controller aggregates module-owned results via ModuleCommand/ModuleResponse, no shared writable state",
+        "SSP 0 completion incl. rcSizeUnit/predictedSize values"
+      ]
+    },
+    {
+      "from": "slice_ctrl_c1_i0.cmd_entropy1",
+      "to": "entropy_c1_i1.cmd",
+      "payload": "ModuleCommand",
+      "delay": 1,
+      "evidence": [
+        "algorithm-fsm.yaml stage sequencing; controller aggregates module-owned results via ModuleCommand/ModuleResponse, no shared writable state",
+        "GROUP_VLC unit commands for SSP 1 with aggregated qp/decisions/ich/flatness material"
+      ]
+    },
+    {
+      "from": "entropy_c1_i1.resp",
+      "to": "slice_ctrl_c1_i0.resp_entropy1",
+      "payload": "ModuleResponse",
+      "delay": 1,
+      "evidence": [
+        "algorithm-fsm.yaml stage sequencing; controller aggregates module-owned results via ModuleCommand/ModuleResponse, no shared writable state",
+        "SSP 1 completion incl. rcSizeUnit/predictedSize values"
+      ]
+    },
+    {
+      "from": "slice_ctrl_c1_i0.cmd_entropy2",
+      "to": "entropy_c1_i2.cmd",
+      "payload": "ModuleCommand",
+      "delay": 1,
+      "evidence": [
+        "algorithm-fsm.yaml stage sequencing; controller aggregates module-owned results via ModuleCommand/ModuleResponse, no shared writable state",
+        "GROUP_VLC unit commands for SSP 2 with aggregated qp/decisions/ich/flatness material"
+      ]
+    },
+    {
+      "from": "entropy_c1_i2.resp",
+      "to": "slice_ctrl_c1_i0.resp_entropy2",
+      "payload": "ModuleResponse",
+      "delay": 1,
+      "evidence": [
+        "algorithm-fsm.yaml stage sequencing; controller aggregates module-owned results via ModuleCommand/ModuleResponse, no shared writable state",
+        "SSP 2 completion incl. rcSizeUnit/predictedSize values"
+      ]
+    },
+    {
+      "from": "slice_ctrl_c1_i0.cmd_entropy3",
+      "to": "entropy_c1_i3.cmd",
+      "payload": "ModuleCommand",
+      "delay": 1,
+      "evidence": [
+        "algorithm-fsm.yaml stage sequencing; controller aggregates module-owned results via ModuleCommand/ModuleResponse, no shared writable state",
+        "GROUP_VLC unit commands for SSP 3 with aggregated qp/decisions/ich/flatness material"
+      ]
+    },
+    {
+      "from": "entropy_c1_i3.resp",
+      "to": "slice_ctrl_c1_i0.resp_entropy3",
+      "payload": "ModuleResponse",
+      "delay": 1,
+      "evidence": [
+        "algorithm-fsm.yaml stage sequencing; controller aggregates module-owned results via ModuleCommand/ModuleResponse, no shared writable state",
+        "SSP 3 completion incl. rcSizeUnit/predictedSize values"
+      ]
+    },
+    {
+      "from": "config.config_read_response",
+      "to": "frame_input.task",
+      "payload": "ConfigWord",
+      "delay": 1,
+      "evidence": [
+        "transactions.yaml config_pps: validated stable config atomically visible before task acceptance",
+        "geometry/PPS for band/slice coordinate walk"
+      ]
+    },
+    {
+      "from": "config.config_read_response",
+      "to": "frame_output.task",
+      "payload": "ConfigWord",
+      "delay": 1,
+      "evidence": [
+        "transactions.yaml config_pps: validated stable config atomically visible before task acceptance",
+        "DSCF/VBR framing parameters"
+      ]
+    }
+  ],
+  "function_provenance": [],
+  "outputs": [
+    {
+      "path": "subc/include/model_abi.h",
+      "sha256": "00fa36598e69fcc74b7545bb660ac8cd318fe3a32379d29e72146fad4199722e",
+      "size": 2795
+    },
+    {
+      "path": "subc/include/cmd_parse.h",
+      "sha256": "783c66fb9685bac4c1132fbaa5534fca8e08c37f685b6858a314c268304758ea",
+      "size": 7357
+    },
+    {
+      "path": "subc/include/dpx.h",
+      "sha256": "52770467f510bb6eb8c3e41e58b21ca9986dd048e016f9eeb3b4aed29098e85f",
+      "size": 4631
+    },
+    {
+      "path": "subc/include/dsc_codec.h",
+      "sha256": "561770f192aa494ca033a367b467574acde1299a37a395697ca6afe27a01c4e7",
+      "size": 2808
+    },
+    {
+      "path": "subc/include/dsc_types.h",
+      "sha256": "ccff4ca7e3d8a043a07525fb140a16a417230ffb9852ef86058b912ccab758f8",
+      "size": 15818
+    },
+    {
+      "path": "subc/include/dsc_utils.h",
+      "sha256": "22ce915ae2aac1c438c2a0c8de5ce07778a1a9c2e1fa3b7b02af1aa35d7aed3f",
+      "size": 3315
+    },
+    {
+      "path": "subc/include/fifo.h",
+      "sha256": "e5e206ab84b589bced8578b8502233551a3ba725a7874e2aaaa856dfd1f85ad6",
+      "size": 2418
+    },
+    {
+      "path": "subc/include/hdr_dpx.h",
+      "sha256": "c8b7a370296ca27f3e5da2941d708254ec0b80a482e766beef1ffffe2a861730",
+      "size": 12176
+    },
+    {
+      "path": "subc/include/logging.h",
+      "sha256": "ffe542165809e9c5c77b8c879ef7d53a7df4654f1e3d2b55a5188dba53617043",
+      "size": 3370
+    },
+    {
+      "path": "subc/include/multiplex.h",
+      "sha256": "41a198aa3eaf7bfd38e6591e1a88d5f24b32fce8ba87ccd3f3cd61bbdc313863",
+      "size": 3057
+    },
+    {
+      "path": "subc/include/psnr.h",
+      "sha256": "68731ffa4e873c2a2ebc0d9cd1f2001ce569ae4afed4cdc4107372bf1b252858",
+      "size": 2583
+    },
+    {
+      "path": "subc/include/rc_tables.h",
+      "sha256": "0b961ff181330df3a4e92faa8f7b38e63643055be370dfee0c32b8a182076097",
+      "size": 26122
+    },
+    {
+      "path": "subc/include/utl.h",
+      "sha256": "15e0c59828db41f2a306fc2d5962f661794a8fa6b2d9d10937d72b50d4ee2f8b",
+      "size": 2921
+    },
+    {
+      "path": "subc/include/vdo.h",
+      "sha256": "e48d318a5c2d8512d25230cafb74835a135bf8dc89232d1c6ccefcb5ef28ebbc",
+      "size": 5056
+    },
+    {
+      "path": "subc/include/block_prediction.h",
+      "sha256": "f841ffee5e2433735b0a1af0c3665e5de27054811a792dcccd22567eb530dc30",
+      "size": 3250
+    },
+    {
+      "path": "subc/include/config.h",
+      "sha256": "ee833a80ea371f19b896a5526c8f468856712c5185ed54e37b49476000b1b3e9",
+      "size": 8158
+    },
+    {
+      "path": "subc/include/entropy.h",
+      "sha256": "407407dd92f3928c5883e3f2aed84239e381e696ce7fef080d40eac690ab5e6e",
+      "size": 8667
+    },
+    {
+      "path": "subc/include/flatness.h",
+      "sha256": "061668d06bcb30173471e01d166325f4421faa6faf96b39a3052d3ee52478a6f",
+      "size": 4860
+    },
+    {
+      "path": "subc/include/frame_input.h",
+      "sha256": "21cc7f7cd683516ad9db9a913b9cf09e63dd0944e847089819fe033bb33183dd",
+      "size": 4390
+    },
+    {
+      "path": "subc/include/frame_io.h",
+      "sha256": "d9b8185376d2afba889ab57029c3b2d4bd1cb1a1e68f037b0cae465e72db36c7",
+      "size": 2314
+    },
+    {
+      "path": "subc/include/frame_output.h",
+      "sha256": "ff5a486cf1bd3a0ba18102df58d4c4c61675be87f116303f7b2031e5a1bdb03c",
+      "size": 4852
+    },
+    {
+      "path": "subc/include/ich.h",
+      "sha256": "87f945f4ca3a56a75dc8d048ef9795f2197797a1de33ea1b007539f3a81960ea",
+      "size": 6066
+    },
+    {
+      "path": "subc/include/mode_commit.h",
+      "sha256": "f108b3f961a9195aa9945f6575c9ebbcef6ffb2d56fcfdf7ae6c0382c717805e",
+      "size": 5880
+    },
+    {
+      "path": "subc/include/pixel_frontend.h",
+      "sha256": "aeab29cd5f64c23058e7aef31423abd0922d3d018b5940829b1dcee8058477f7",
+      "size": 7741
+    },
+    {
+      "path": "subc/include/rate_control.h",
+      "sha256": "d01459ed8c76fe72ee9c64becb9cf592cffd55d73b99301b07ba24ffdca3bd95",
+      "size": 7225
+    },
+    {
+      "path": "subc/include/slice_ctrl.h",
+      "sha256": "d69d3dfaeba32de6636caa75bb9e1a43f9226926c0f9d28b8113b8aea9afe863",
+      "size": 4194
+    },
+    {
+      "path": "subc/include/slice_output.h",
+      "sha256": "e3e78bca458b57e6baa5e674ab3788d6124178af8a3c94ab4ffd49aab713ee18",
+      "size": 3443
+    },
+    {
+      "path": "subc/include/subc_common.h",
+      "sha256": "5850bf51786c09a91d9fc90c4b7ac7093f7efedb4820fc2e963a1a50a4d8ccb7",
+      "size": 2098
+    },
+    {
+      "path": "subc/include/subc_leaf.h",
+      "sha256": "3ad26101f2c88046aba8f7674d249a1badc4dd62d252d9eca5459d47d8cdb329",
+      "size": 3515
+    },
+    {
+      "path": "subc/include/subc_line_store.h",
+      "sha256": "0430499725258559898c5cadaf2164f609ba4415eafe4b00c276f0f3d2a9f312",
+      "size": 3787
+    },
+    {
+      "path": "subc/include/subc_pqr.h",
+      "sha256": "73a67dc7cb664d32434328ab016a7df5bf4ccda32b2a95067e042ebdecbe53e5",
+      "size": 3721
+    },
+    {
+      "path": "subc/include/subc_tables.h",
+      "sha256": "e73d7f91eb867a7099dd91e76ce5653f29bef21d5c82add46e7b82260f592119",
+      "size": 1335
+    },
+    {
+      "path": "subc/include/substream_mux.h",
+      "sha256": "2bf4b639260593ffbcbab59c0cd94f9d560378ca58ffb0dff5e1291878e421be",
+      "size": 5804
+    },
+    {
+      "path": "subc/include/dsc_algorithm_internal.h",
+      "sha256": "af4dc621279f6f0cea075c49f727906e15fb794bdb4b1bfbce284c5b076eeaab",
+      "size": 6930
+    },
+    {
+      "path": "subc/shared/subc_leaf.c",
+      "sha256": "7cb3f3a4136bb6b5b2231040868c479993b0f85fe1e04434d532baa248f06344",
+      "size": 7598
+    },
+    {
+      "path": "subc/shared/subc_tables.c",
+      "sha256": "d23e443a4c5d533ce64bbe78273f5341b74204f117e435cf78159c49152fcdb8",
+      "size": 2316
+    },
+    {
+      "path": "subc/config.c",
+      "sha256": "2c352a6e9b4d7666d537ba97783cc3dd364222606500a62a590fb297d5bf1aa6",
+      "size": 77459
+    },
+    {
+      "path": "chronon/include/dsce_v2_generated/config_unit.hpp",
+      "sha256": "1b08b93b8fe060a6e29a18950e29f05e75b4b4737b840d8653625962877d7162",
+      "size": 1180
+    },
+    {
+      "path": "subc/frame_input.c",
+      "sha256": "aa41720697db5f5e4dadaf5a7a838a553f7904d4a5d20b73fa35342e132d5518",
+      "size": 7582
+    },
+    {
+      "path": "chronon/include/dsce_v2_generated/frame_input_unit.hpp",
+      "sha256": "2e4f91c9a9176519755eb3723b10c993acd1947e53c153442ffd0af891430519",
+      "size": 1228
+    },
+    {
+      "path": "subc/frame_output.c",
+      "sha256": "36d75613c6a1c2e1647e8384b3ca1ae32ffb2a5a84aa155520124d014060da86",
+      "size": 9947
+    },
+    {
+      "path": "chronon/include/dsce_v2_generated/frame_output_unit.hpp",
+      "sha256": "513629106a90f29902b860d695f889cc1bfaf8d80b4716ffa691a1d470d773ee",
+      "size": 1624
+    },
+    {
+      "path": "subc/slice_ctrl.c",
+      "sha256": "97c495fd5cbd09e5093df2f20e5cd49e1fac6a96e0d360a5cb4deaaed58bc055",
+      "size": 17121
+    },
+    {
+      "path": "chronon/include/dsce_v2_generated/slice_ctrl_unit.hpp",
+      "sha256": "9e29b56e04f87887496a3c3ad41d5be737657dbe233e947bb0bc0775a4d41bb6",
+      "size": 3359
+    },
+    {
+      "path": "subc/pixel_frontend.c",
+      "sha256": "9e6379a3f2246f899c3d8f0623272985fff9465ea80256832cedb03dadbab270",
+      "size": 24809
+    },
+    {
+      "path": "chronon/include/dsce_v2_generated/pixel_frontend_unit.hpp",
+      "sha256": "056fe058b2a081595db0dd16648167639093432866c72b45d926d408aabefdd7",
+      "size": 1702
+    },
+    {
+      "path": "subc/line_store.c",
+      "sha256": "b85569d079b8a68199ad1a773283dd3a4b8bf776d32b05a09b38410e911265e2",
+      "size": 4472
+    },
+    {
+      "path": "chronon/include/dsce_v2_generated/line_store_unit.hpp",
+      "sha256": "09530c1705944d74bb3f481477e969daa1c16741daa7eae290ac0c02db5e1e65",
+      "size": 1608
+    },
+    {
+      "path": "subc/block_prediction.c",
+      "sha256": "71f83803b0514620b7b87ba5e0b8f6e9000d080c04bdc90b038148fd9def1f9f",
+      "size": 5885
+    },
+    {
+      "path": "chronon/include/dsce_v2_generated/block_prediction_unit.hpp",
+      "sha256": "6789ddac70a2f16f4bc11c69fff14a9e5557e387222ff329c95f064c057e89fe",
+      "size": 1391
+    },
+    {
+      "path": "subc/pqr.c",
+      "sha256": "f73d5ed01b01e35dd1af020fbc16d411ad2574ca88bbc8ac90a46a009ba77345",
+      "size": 3154
+    },
+    {
+      "path": "chronon/include/dsce_v2_generated/pqr_unit.hpp",
+      "sha256": "e50c1b7f59c8671e74141ef4f897bad7a648225b3fff2267087f0322c49f4842",
+      "size": 1527
+    },
+    {
+      "path": "subc/flatness.c",
+      "sha256": "89683f3dd230582bc0ec3e6a829316d04bc3dea4b5920cf3ebbbad56a2611ef9",
+      "size": 7833
+    },
+    {
+      "path": "chronon/include/dsce_v2_generated/flatness_unit.hpp",
+      "sha256": "3ba10c09884ef4e65b736718f42746bdd8b18b9d0d520fa6e2c08e601f381dd5",
+      "size": 1340
+    },
+    {
+      "path": "subc/ich.c",
+      "sha256": "4d226936ddb7d8b1dd16accc5370b35ab8077fa3eac6ff7daf807ea2b6a92249",
+      "size": 12083
+    },
+    {
+      "path": "chronon/include/dsce_v2_generated/ich_unit.hpp",
+      "sha256": "54e2f95e33157772c01f24cf54d86e0da025bcf1db66ba7c134294c70f3ae580",
+      "size": 1453
+    },
+    {
+      "path": "subc/mode_commit.c",
+      "sha256": "308233a87ae80537a19407689e641764d3564553e28e8f1ad6d156265d7a1622",
+      "size": 15481
+    },
+    {
+      "path": "chronon/include/dsce_v2_generated/mode_commit_unit.hpp",
+      "sha256": "fb5de959ff349ab4dcfa855f21ae12a63f933b9debada76efa10c4ab02985bd2",
+      "size": 1489
+    },
+    {
+      "path": "subc/entropy.c",
+      "sha256": "245059e4b6afcd160a3e2f92523ed6d3b0ac89fd8b54a12c1178ea0e0603b049",
+      "size": 14899
+    },
+    {
+      "path": "chronon/include/dsce_v2_generated/entropy_unit.hpp",
+      "sha256": "87346ad5408823a30991cd8948400d4211399992f3e16db35c1378d300b1f716",
+      "size": 1276
+    },
+    {
+      "path": "subc/rate_control.c",
+      "sha256": "b360ff9f040a49ced7a96686a2c3f12c4c6090c993d761d5f079ba92c104eebe",
+      "size": 18100
+    },
+    {
+      "path": "chronon/include/dsce_v2_generated/rate_control_unit.hpp",
+      "sha256": "0a9a097a9224f4e93b0688e9bee994c3f7f83fcad49b542cb15cd52fa4cba869",
+      "size": 1223
+    },
+    {
+      "path": "subc/substream_mux.c",
+      "sha256": "2ebd0d64e300056895a7358fb5e6817a441e9a95209ad65f69a3082e8c67d731",
+      "size": 11727
+    },
+    {
+      "path": "chronon/include/dsce_v2_generated/substream_mux_unit.hpp",
+      "sha256": "a5cd3145645d1aed84990aade44c40a6f1c5875ae0808a54f94cee1a08ad4e2b",
+      "size": 1565
+    },
+    {
+      "path": "subc/slice_output.c",
+      "sha256": "1dace1e7137478911aa0843bd137faa223f923b449179b3205a8f450a5957273",
+      "size": 4672
+    },
+    {
+      "path": "chronon/include/dsce_v2_generated/slice_output_unit.hpp",
+      "sha256": "aa2190fdd74b097b301526c0413cf4f8472bff2214822d1115ad79b09a53acd4",
+      "size": 1412
+    },
+    {
+      "path": "chronon/src/model.cpp",
+      "sha256": "e8305c4c40e500621f2e9d0de3220df15ee2ac9f117530f77a6b68349c8d4928",
+      "size": 808
+    },
+    {
+      "path": "chronon/src/structure_main.cpp",
+      "sha256": "b025fef01cad21c56d984f74ca7b2ddf9a69d206a5db31bc10f6ee59f8a8b237",
+      "size": 25213
+    },
+    {
+      "path": "chronon/yaml/model.yaml",
+      "sha256": "ee3295481b088dd6ad2baf8de386fa2063ada7291edf9cd8d0c274b241597d0b",
+      "size": 11336
+    },
+    {
+      "path": "CMakeLists.txt",
+      "sha256": "9e04e5918a389c5b67b83f56747ed2f7c07216093b54e3b35f6e5c27e910bf94",
+      "size": 1530
+    }
+  ],
+  "notes": [
+    "Generated structure is not functional or cycle correctness evidence.",
+    "Transaction C++ commits next_state only after the output send succeeds.",
+    "Transaction behavior requires its module sub-C to be compile-enabled; the generator rejects unresolved C entries.",
+    "Module-level compile_subc overrides the project default; disabled sub-C files are kept for review but not compiled or linked.",
+    "Skeleton tick/reset bodies require explicit project implementation.",
+    "No RTL, Slang AST, SystemC or arch2code input is used."
+  ],
+  "reproduce": "python3 -m generator /tmp/dsce-v2/release/chronon-run/input/frontend.yaml /tmp/dsce-v2/release/chronon-run/generated"
+}

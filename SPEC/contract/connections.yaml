@@ -1,0 +1,970 @@
+schema_version: 1
+status: APPROVED
+source: instance-level derivation from functional C dataflow, algorithm-fsm.yaml and
+  ports.yaml schema_version 3; payload-name matching alone was not used as evidence
+approval_boundary: design connectivity baseline for Chronon/RTL implementation; not
+  a dynamic correctness proof
+topology:
+  module_type_count: 15
+  instance_count: 33
+  shared_instances:
+  - config
+  - frame_input
+  - frame_output
+  per_core: 11 module types x 2 cores + entropy 4 per core (SSP3 idle for 3-SSP formats)
+connections:
+- from: config.config_read_response
+  to: slice_ctrl_c0_i0.task
+  payload: ConfigWord
+  delay: 1
+  evidence:
+  - 'transactions.yaml config_pps: validated stable config atomically visible before
+    task acceptance'
+- from: frame_input.pixel
+  to: pixel_frontend_c0_i0.pixel
+  payload: PixelSample
+  delay: 1
+  evidence:
+  - frame_input owns frame/band/slice coordinates (state.yaml); dual-slice adjacent-xs
+    pairing (timing.yaml)
+- from: slice_ctrl_c0_i0.pqr_request
+  to: pqr_c0_i0.request
+  payload: PqrRequest
+  delay: 1
+  evidence:
+  - algorithm-fsm.yaml PREDICT stage; PqrRequest frozen (contract/pqr-cycle.yaml)
+- from: pqr_c0_i0.result
+  to: mode_commit_c0_i0.pqr_result
+  payload: PqrResult
+  delay: 1
+  evidence:
+  - mode_commit owns final reconstruction commit (hardware-architecture.yaml); PredictionLoop
+    candidates (group_p02.c)
+- from: pqr_c0_i0.result
+  to: entropy_c0_i0.pqr_result
+  payload: PqrResult
+  delay: 1
+  evidence:
+  - VLCUnit consumes quantizedResidual/Mid per unit (group_p04.c:61); payload.unit
+    selects SSP via unitSspMap (group_p01.c:99)
+  - instance entropy_c0_i0 active only when unitSspMap routes a unit to SSP 0
+- from: pqr_c0_i0.result
+  to: entropy_c0_i1.pqr_result
+  payload: PqrResult
+  delay: 1
+  evidence:
+  - VLCUnit consumes quantizedResidual/Mid per unit (group_p04.c:61); payload.unit
+    selects SSP via unitSspMap (group_p01.c:99)
+  - instance entropy_c0_i1 active only when unitSspMap routes a unit to SSP 1
+- from: pqr_c0_i0.result
+  to: entropy_c0_i2.pqr_result
+  payload: PqrResult
+  delay: 1
+  evidence:
+  - VLCUnit consumes quantizedResidual/Mid per unit (group_p04.c:61); payload.unit
+    selects SSP via unitSspMap (group_p01.c:99)
+  - instance entropy_c0_i2 active only when unitSspMap routes a unit to SSP 2
+- from: pqr_c0_i0.result
+  to: entropy_c0_i3.pqr_result
+  payload: PqrResult
+  delay: 1
+  evidence:
+  - VLCUnit consumes quantizedResidual/Mid per unit (group_p04.c:61); payload.unit
+    selects SSP via unitSspMap (group_p01.c:99)
+  - instance entropy_c0_i3 active only when unitSspMap routes a unit to SSP 3
+- from: mode_commit_c0_i0.commit
+  to: ich_c0_i0.commit
+  payload: ModeCommit
+  delay: 1
+  evidence:
+  - UpdateICHistory consumes final recon of left group (group_p03.c:268; group_p05.c:294-303)
+- from: mode_commit_c0_i0.recon
+  to: slice_output_c0_i0.recon
+  payload: ReconSample
+  delay: 1
+  evidence:
+  - LINE_OUTPUT/COLOR_OUT emit final recon per sample (group_p05.c:489-540; algorithm-fsm.yaml)
+- from: mode_commit_c0_i0.line_write
+  to: line_store_c0_i0.write
+  payload: LineWrite
+  delay: 1
+  evidence:
+  - line_store is sole physical writer of curr/prevLine (hardware-architecture.yaml);
+    MPP/ICH overrides (group_p04.c:603,641)
+- from: mode_commit_c0_i0.left_recon
+  to: pqr_c0_i0.left_recon
+  payload: LeftRecon
+  delay: 1
+  evidence:
+  - FindMidpoint consumes leftRecon (group_p02.c:148); leftRecon owned by mode_commit
+    (state.yaml)
+- from: block_prediction_c0_i0.pred_map
+  to: pqr_c0_i0.pred_map
+  payload: PredMap
+  delay: 1
+  evidence:
+  - PredictionLoop selects pred2use from prevLinePred (group_p02.c:174); prevLinePred
+    owned by block_prediction (memory.yaml)
+- from: rate_control_c0_i0.qp
+  to: flatness_c0_i0.qp
+  payload: QpBroadcast
+  delay: 1
+  evidence:
+  - FlatnessAdjustment consumes current qp (group_p04.c:649); stQp/prevQp owned by
+    rate_control (state.yaml)
+- from: pqr_c0_i0.line_req
+  to: line_store_c0_i0.req_pqr
+  payload: LineReadReq
+  delay: 1
+  evidence:
+  - SamplePredict MAP taps prevLine b/c/d/e + currLine left (group_p02.c:85-95); pqr-cycle.yaml
+    line_store block read response
+- from: line_store_c0_i0.resp_pqr
+  to: pqr_c0_i0.line_resp
+  payload: LineReadResp
+  delay: 1
+  evidence:
+  - SamplePredict MAP taps prevLine b/c/d/e + currLine left (group_p02.c:85-95); pqr-cycle.yaml
+    line_store block read response
+  - tag echoed; priority pqr>ich>bp
+- from: ich_c0_i0.line_req
+  to: line_store_c0_i0.req_ich
+  payload: LineReadReq
+  delay: 1
+  evidence:
+  - HistoryLookup reserved entries read prevLine upper-line samples (group_p03.c:71-101)
+- from: line_store_c0_i0.resp_ich
+  to: ich_c0_i0.line_resp
+  payload: LineReadResp
+  delay: 1
+  evidence:
+  - HistoryLookup reserved entries read prevLine upper-line samples (group_p03.c:71-101)
+  - tag echoed
+- from: block_prediction_c0_i0.line_req
+  to: line_store_c0_i0.req_bp
+  payload: LineReadReq
+  delay: 1
+  evidence:
+  - BlockPredSearch runs on bit-reduced prevLine at line end (group_p05.c:550-559)
+- from: line_store_c0_i0.resp_bp
+  to: block_prediction_c0_i0.line_resp
+  payload: LineReadResp
+  delay: 1
+  evidence:
+  - BlockPredSearch runs on bit-reduced prevLine at line end (group_p05.c:550-559)
+  - tag echoed
+- from: pqr_c0_i0.orig_req
+  to: pixel_frontend_c0_i0.orig_req_pqr
+  payload: LineReadReq
+  delay: 1
+  evidence:
+  - PredictionLoop reads origLine for actual_x (group_p02.c:201); origLine owned by
+    pixel_frontend (memory.yaml)
+- from: pixel_frontend_c0_i0.orig_resp_pqr
+  to: pqr_c0_i0.orig_resp
+  payload: LineReadResp
+  delay: 1
+  evidence:
+  - PredictionLoop reads origLine for actual_x (group_p02.c:201); origLine owned by
+    pixel_frontend (memory.yaml)
+  - tag echoed; priority pqr>ich>flat
+- from: ich_c0_i0.orig_req
+  to: pixel_frontend_c0_i0.orig_req_ich
+  payload: LineReadReq
+  delay: 1
+  evidence:
+  - IsOrigWithinQerr/PickBestHistoryValue read origLine (group_p03.c:152,244)
+- from: pixel_frontend_c0_i0.orig_resp_ich
+  to: ich_c0_i0.orig_resp
+  payload: LineReadResp
+  delay: 1
+  evidence:
+  - IsOrigWithinQerr/PickBestHistoryValue read origLine (group_p03.c:152,244)
+  - tag echoed
+- from: flatness_c0_i0.orig_req
+  to: pixel_frontend_c0_i0.orig_req_flat
+  payload: LineReadReq
+  delay: 1
+  evidence:
+  - IsOrigFlatHIndex reads origLine windows, not recon (group_p03.c:613,640)
+- from: pixel_frontend_c0_i0.orig_resp_flat
+  to: flatness_c0_i0.orig_resp
+  payload: LineReadResp
+  delay: 1
+  evidence:
+  - IsOrigFlatHIndex reads origLine windows, not recon (group_p03.c:613,640)
+  - tag echoed
+- from: entropy_c0_i0.syntax
+  to: substream_mux_c0_i0.syntax0
+  payload: SyntaxElement
+  delay: 1
+  evidence:
+  - WriteEntryToBitstream/AddBits per SSP (group_p04.c:61-270); per-SSP encBalanceFifo
+    drain order (group_p04.c:316-329)
+  - SSP 0 dedicated port resolves multi-producer arbitration
+- from: entropy_c0_i1.syntax
+  to: substream_mux_c0_i0.syntax1
+  payload: SyntaxElement
+  delay: 1
+  evidence:
+  - WriteEntryToBitstream/AddBits per SSP (group_p04.c:61-270); per-SSP encBalanceFifo
+    drain order (group_p04.c:316-329)
+  - SSP 1 dedicated port resolves multi-producer arbitration
+- from: entropy_c0_i2.syntax
+  to: substream_mux_c0_i0.syntax2
+  payload: SyntaxElement
+  delay: 1
+  evidence:
+  - WriteEntryToBitstream/AddBits per SSP (group_p04.c:61-270); per-SSP encBalanceFifo
+    drain order (group_p04.c:316-329)
+  - SSP 2 dedicated port resolves multi-producer arbitration
+- from: entropy_c0_i3.syntax
+  to: substream_mux_c0_i0.syntax3
+  payload: SyntaxElement
+  delay: 1
+  evidence:
+  - WriteEntryToBitstream/AddBits per SSP (group_p04.c:61-270); per-SSP encBalanceFifo
+    drain order (group_p04.c:316-329)
+  - SSP 3 dedicated port resolves multi-producer arbitration
+- from: substream_mux_c0_i0.chunk
+  to: slice_output_c0_i0.chunk
+  payload: Chunk
+  delay: 1
+  evidence:
+  - slice_output owns slice/chunk buffers and sizes (hardware-architecture.yaml)
+- from: substream_mux_c0_i0.chunk
+  to: frame_output.chunk_c0
+  payload: Chunk
+  delay: 1
+  evidence:
+  - write_dsc_data y-major then x within band (support/codec_main.c:521-551; transactions.yaml
+    frame_output rule)
+  - frame_output arbitrates chunk_c0/chunk_c1 y-then-x within band
+- from: substream_mux_c0_i0.metadata
+  to: slice_output_c0_i0.metadata
+  payload: ChunkMetadata
+  delay: 1
+  evidence:
+  - slice_output owns slice/chunk buffers and sizes (hardware-architecture.yaml)
+- from: substream_mux_c0_i0.metadata
+  to: frame_output.metadata_c0
+  payload: ChunkMetadata
+  delay: 1
+  evidence:
+  - write_dsc_data y-major then x within band (support/codec_main.c:521-551; transactions.yaml
+    frame_output rule)
+- from: slice_output_c0_i0.status
+  to: frame_output.status_c0
+  payload: Status
+  delay: 1
+  evidence:
+  - frame_output aggregates per-slice done/error; errorOccurred source (group_p05.c:579-584)
+- from: slice_ctrl_c0_i0.cmd_pixel_frontend
+  to: pixel_frontend_c0_i0.cmd
+  payload: ModuleCommand
+  delay: 1
+  evidence:
+  - algorithm-fsm.yaml stage sequencing; controller aggregates module-owned results
+    via ModuleCommand/ModuleResponse, no shared writable state
+  - stage commands for pixel_frontend per algorithm-fsm.yaml
+- from: pixel_frontend_c0_i0.resp
+  to: slice_ctrl_c0_i0.resp_pixel_frontend
+  payload: ModuleResponse
+  delay: 1
+  evidence:
+  - algorithm-fsm.yaml stage sequencing; controller aggregates module-owned results
+    via ModuleCommand/ModuleResponse, no shared writable state
+  - pixel_frontend completion and module-owned result values
+- from: slice_ctrl_c0_i0.cmd_line_store
+  to: line_store_c0_i0.cmd
+  payload: ModuleCommand
+  delay: 1
+  evidence:
+  - algorithm-fsm.yaml stage sequencing; controller aggregates module-owned results
+    via ModuleCommand/ModuleResponse, no shared writable state
+  - stage commands for line_store per algorithm-fsm.yaml
+- from: line_store_c0_i0.resp
+  to: slice_ctrl_c0_i0.resp_line_store
+  payload: ModuleResponse
+  delay: 1
+  evidence:
+  - algorithm-fsm.yaml stage sequencing; controller aggregates module-owned results
+    via ModuleCommand/ModuleResponse, no shared writable state
+  - line_store completion and module-owned result values
+- from: slice_ctrl_c0_i0.cmd_block_prediction
+  to: block_prediction_c0_i0.cmd
+  payload: ModuleCommand
+  delay: 1
+  evidence:
+  - algorithm-fsm.yaml stage sequencing; controller aggregates module-owned results
+    via ModuleCommand/ModuleResponse, no shared writable state
+  - stage commands for block_prediction per algorithm-fsm.yaml
+- from: block_prediction_c0_i0.resp
+  to: slice_ctrl_c0_i0.resp_block_prediction
+  payload: ModuleResponse
+  delay: 1
+  evidence:
+  - algorithm-fsm.yaml stage sequencing; controller aggregates module-owned results
+    via ModuleCommand/ModuleResponse, no shared writable state
+  - block_prediction completion and module-owned result values
+- from: slice_ctrl_c0_i0.cmd_flatness
+  to: flatness_c0_i0.cmd
+  payload: ModuleCommand
+  delay: 1
+  evidence:
+  - algorithm-fsm.yaml stage sequencing; controller aggregates module-owned results
+    via ModuleCommand/ModuleResponse, no shared writable state
+  - stage commands for flatness per algorithm-fsm.yaml
+- from: flatness_c0_i0.resp
+  to: slice_ctrl_c0_i0.resp_flatness
+  payload: ModuleResponse
+  delay: 1
+  evidence:
+  - algorithm-fsm.yaml stage sequencing; controller aggregates module-owned results
+    via ModuleCommand/ModuleResponse, no shared writable state
+  - flatness completion and module-owned result values
+- from: slice_ctrl_c0_i0.cmd_ich
+  to: ich_c0_i0.cmd
+  payload: ModuleCommand
+  delay: 1
+  evidence:
+  - algorithm-fsm.yaml stage sequencing; controller aggregates module-owned results
+    via ModuleCommand/ModuleResponse, no shared writable state
+  - stage commands for ich per algorithm-fsm.yaml
+- from: ich_c0_i0.resp
+  to: slice_ctrl_c0_i0.resp_ich
+  payload: ModuleResponse
+  delay: 1
+  evidence:
+  - algorithm-fsm.yaml stage sequencing; controller aggregates module-owned results
+    via ModuleCommand/ModuleResponse, no shared writable state
+  - ich completion and module-owned result values
+- from: slice_ctrl_c0_i0.cmd_mode_commit
+  to: mode_commit_c0_i0.cmd
+  payload: ModuleCommand
+  delay: 1
+  evidence:
+  - algorithm-fsm.yaml stage sequencing; controller aggregates module-owned results
+    via ModuleCommand/ModuleResponse, no shared writable state
+  - stage commands for mode_commit per algorithm-fsm.yaml
+- from: mode_commit_c0_i0.resp
+  to: slice_ctrl_c0_i0.resp_mode_commit
+  payload: ModuleResponse
+  delay: 1
+  evidence:
+  - algorithm-fsm.yaml stage sequencing; controller aggregates module-owned results
+    via ModuleCommand/ModuleResponse, no shared writable state
+  - mode_commit completion and module-owned result values
+- from: slice_ctrl_c0_i0.cmd_rate_control
+  to: rate_control_c0_i0.cmd
+  payload: ModuleCommand
+  delay: 1
+  evidence:
+  - algorithm-fsm.yaml stage sequencing; controller aggregates module-owned results
+    via ModuleCommand/ModuleResponse, no shared writable state
+  - stage commands for rate_control per algorithm-fsm.yaml
+- from: rate_control_c0_i0.resp
+  to: slice_ctrl_c0_i0.resp_rate_control
+  payload: ModuleResponse
+  delay: 1
+  evidence:
+  - algorithm-fsm.yaml stage sequencing; controller aggregates module-owned results
+    via ModuleCommand/ModuleResponse, no shared writable state
+  - rate_control completion and module-owned result values
+- from: slice_ctrl_c0_i0.cmd_substream_mux
+  to: substream_mux_c0_i0.cmd
+  payload: ModuleCommand
+  delay: 1
+  evidence:
+  - algorithm-fsm.yaml stage sequencing; controller aggregates module-owned results
+    via ModuleCommand/ModuleResponse, no shared writable state
+  - stage commands for substream_mux per algorithm-fsm.yaml
+- from: substream_mux_c0_i0.resp
+  to: slice_ctrl_c0_i0.resp_substream_mux
+  payload: ModuleResponse
+  delay: 1
+  evidence:
+  - algorithm-fsm.yaml stage sequencing; controller aggregates module-owned results
+    via ModuleCommand/ModuleResponse, no shared writable state
+  - substream_mux completion and module-owned result values
+- from: slice_ctrl_c0_i0.cmd_slice_output
+  to: slice_output_c0_i0.cmd
+  payload: ModuleCommand
+  delay: 1
+  evidence:
+  - algorithm-fsm.yaml stage sequencing; controller aggregates module-owned results
+    via ModuleCommand/ModuleResponse, no shared writable state
+  - stage commands for slice_output per algorithm-fsm.yaml
+- from: slice_output_c0_i0.resp
+  to: slice_ctrl_c0_i0.resp_slice_output
+  payload: ModuleResponse
+  delay: 1
+  evidence:
+  - algorithm-fsm.yaml stage sequencing; controller aggregates module-owned results
+    via ModuleCommand/ModuleResponse, no shared writable state
+  - slice_output completion and module-owned result values
+- from: slice_ctrl_c0_i0.cmd_entropy0
+  to: entropy_c0_i0.cmd
+  payload: ModuleCommand
+  delay: 1
+  evidence:
+  - algorithm-fsm.yaml stage sequencing; controller aggregates module-owned results
+    via ModuleCommand/ModuleResponse, no shared writable state
+  - GROUP_VLC unit commands for SSP 0 with aggregated qp/decisions/ich/flatness material
+- from: entropy_c0_i0.resp
+  to: slice_ctrl_c0_i0.resp_entropy0
+  payload: ModuleResponse
+  delay: 1
+  evidence:
+  - algorithm-fsm.yaml stage sequencing; controller aggregates module-owned results
+    via ModuleCommand/ModuleResponse, no shared writable state
+  - SSP 0 completion incl. rcSizeUnit/predictedSize values
+- from: slice_ctrl_c0_i0.cmd_entropy1
+  to: entropy_c0_i1.cmd
+  payload: ModuleCommand
+  delay: 1
+  evidence:
+  - algorithm-fsm.yaml stage sequencing; controller aggregates module-owned results
+    via ModuleCommand/ModuleResponse, no shared writable state
+  - GROUP_VLC unit commands for SSP 1 with aggregated qp/decisions/ich/flatness material
+- from: entropy_c0_i1.resp
+  to: slice_ctrl_c0_i0.resp_entropy1
+  payload: ModuleResponse
+  delay: 1
+  evidence:
+  - algorithm-fsm.yaml stage sequencing; controller aggregates module-owned results
+    via ModuleCommand/ModuleResponse, no shared writable state
+  - SSP 1 completion incl. rcSizeUnit/predictedSize values
+- from: slice_ctrl_c0_i0.cmd_entropy2
+  to: entropy_c0_i2.cmd
+  payload: ModuleCommand
+  delay: 1
+  evidence:
+  - algorithm-fsm.yaml stage sequencing; controller aggregates module-owned results
+    via ModuleCommand/ModuleResponse, no shared writable state
+  - GROUP_VLC unit commands for SSP 2 with aggregated qp/decisions/ich/flatness material
+- from: entropy_c0_i2.resp
+  to: slice_ctrl_c0_i0.resp_entropy2
+  payload: ModuleResponse
+  delay: 1
+  evidence:
+  - algorithm-fsm.yaml stage sequencing; controller aggregates module-owned results
+    via ModuleCommand/ModuleResponse, no shared writable state
+  - SSP 2 completion incl. rcSizeUnit/predictedSize values
+- from: slice_ctrl_c0_i0.cmd_entropy3
+  to: entropy_c0_i3.cmd
+  payload: ModuleCommand
+  delay: 1
+  evidence:
+  - algorithm-fsm.yaml stage sequencing; controller aggregates module-owned results
+    via ModuleCommand/ModuleResponse, no shared writable state
+  - GROUP_VLC unit commands for SSP 3 with aggregated qp/decisions/ich/flatness material
+- from: entropy_c0_i3.resp
+  to: slice_ctrl_c0_i0.resp_entropy3
+  payload: ModuleResponse
+  delay: 1
+  evidence:
+  - algorithm-fsm.yaml stage sequencing; controller aggregates module-owned results
+    via ModuleCommand/ModuleResponse, no shared writable state
+  - SSP 3 completion incl. rcSizeUnit/predictedSize values
+- from: config.config_read_response
+  to: slice_ctrl_c1_i0.task
+  payload: ConfigWord
+  delay: 1
+  evidence:
+  - 'transactions.yaml config_pps: validated stable config atomically visible before
+    task acceptance'
+- from: frame_input.pixel
+  to: pixel_frontend_c1_i0.pixel
+  payload: PixelSample
+  delay: 1
+  evidence:
+  - frame_input owns frame/band/slice coordinates (state.yaml); dual-slice adjacent-xs
+    pairing (timing.yaml)
+- from: slice_ctrl_c1_i0.pqr_request
+  to: pqr_c1_i0.request
+  payload: PqrRequest
+  delay: 1
+  evidence:
+  - algorithm-fsm.yaml PREDICT stage; PqrRequest frozen (contract/pqr-cycle.yaml)
+- from: pqr_c1_i0.result
+  to: mode_commit_c1_i0.pqr_result
+  payload: PqrResult
+  delay: 1
+  evidence:
+  - mode_commit owns final reconstruction commit (hardware-architecture.yaml); PredictionLoop
+    candidates (group_p02.c)
+- from: pqr_c1_i0.result
+  to: entropy_c1_i0.pqr_result
+  payload: PqrResult
+  delay: 1
+  evidence:
+  - VLCUnit consumes quantizedResidual/Mid per unit (group_p04.c:61); payload.unit
+    selects SSP via unitSspMap (group_p01.c:99)
+  - instance entropy_c1_i0 active only when unitSspMap routes a unit to SSP 0
+- from: pqr_c1_i0.result
+  to: entropy_c1_i1.pqr_result
+  payload: PqrResult
+  delay: 1
+  evidence:
+  - VLCUnit consumes quantizedResidual/Mid per unit (group_p04.c:61); payload.unit
+    selects SSP via unitSspMap (group_p01.c:99)
+  - instance entropy_c1_i1 active only when unitSspMap routes a unit to SSP 1
+- from: pqr_c1_i0.result
+  to: entropy_c1_i2.pqr_result
+  payload: PqrResult
+  delay: 1
+  evidence:
+  - VLCUnit consumes quantizedResidual/Mid per unit (group_p04.c:61); payload.unit
+    selects SSP via unitSspMap (group_p01.c:99)
+  - instance entropy_c1_i2 active only when unitSspMap routes a unit to SSP 2
+- from: pqr_c1_i0.result
+  to: entropy_c1_i3.pqr_result
+  payload: PqrResult
+  delay: 1
+  evidence:
+  - VLCUnit consumes quantizedResidual/Mid per unit (group_p04.c:61); payload.unit
+    selects SSP via unitSspMap (group_p01.c:99)
+  - instance entropy_c1_i3 active only when unitSspMap routes a unit to SSP 3
+- from: mode_commit_c1_i0.commit
+  to: ich_c1_i0.commit
+  payload: ModeCommit
+  delay: 1
+  evidence:
+  - UpdateICHistory consumes final recon of left group (group_p03.c:268; group_p05.c:294-303)
+- from: mode_commit_c1_i0.recon
+  to: slice_output_c1_i0.recon
+  payload: ReconSample
+  delay: 1
+  evidence:
+  - LINE_OUTPUT/COLOR_OUT emit final recon per sample (group_p05.c:489-540; algorithm-fsm.yaml)
+- from: mode_commit_c1_i0.line_write
+  to: line_store_c1_i0.write
+  payload: LineWrite
+  delay: 1
+  evidence:
+  - line_store is sole physical writer of curr/prevLine (hardware-architecture.yaml);
+    MPP/ICH overrides (group_p04.c:603,641)
+- from: mode_commit_c1_i0.left_recon
+  to: pqr_c1_i0.left_recon
+  payload: LeftRecon
+  delay: 1
+  evidence:
+  - FindMidpoint consumes leftRecon (group_p02.c:148); leftRecon owned by mode_commit
+    (state.yaml)
+- from: block_prediction_c1_i0.pred_map
+  to: pqr_c1_i0.pred_map
+  payload: PredMap
+  delay: 1
+  evidence:
+  - PredictionLoop selects pred2use from prevLinePred (group_p02.c:174); prevLinePred
+    owned by block_prediction (memory.yaml)
+- from: rate_control_c1_i0.qp
+  to: flatness_c1_i0.qp
+  payload: QpBroadcast
+  delay: 1
+  evidence:
+  - FlatnessAdjustment consumes current qp (group_p04.c:649); stQp/prevQp owned by
+    rate_control (state.yaml)
+- from: pqr_c1_i0.line_req
+  to: line_store_c1_i0.req_pqr
+  payload: LineReadReq
+  delay: 1
+  evidence:
+  - SamplePredict MAP taps prevLine b/c/d/e + currLine left (group_p02.c:85-95); pqr-cycle.yaml
+    line_store block read response
+- from: line_store_c1_i0.resp_pqr
+  to: pqr_c1_i0.line_resp
+  payload: LineReadResp
+  delay: 1
+  evidence:
+  - SamplePredict MAP taps prevLine b/c/d/e + currLine left (group_p02.c:85-95); pqr-cycle.yaml
+    line_store block read response
+  - tag echoed; priority pqr>ich>bp
+- from: ich_c1_i0.line_req
+  to: line_store_c1_i0.req_ich
+  payload: LineReadReq
+  delay: 1
+  evidence:
+  - HistoryLookup reserved entries read prevLine upper-line samples (group_p03.c:71-101)
+- from: line_store_c1_i0.resp_ich
+  to: ich_c1_i0.line_resp
+  payload: LineReadResp
+  delay: 1
+  evidence:
+  - HistoryLookup reserved entries read prevLine upper-line samples (group_p03.c:71-101)
+  - tag echoed
+- from: block_prediction_c1_i0.line_req
+  to: line_store_c1_i0.req_bp
+  payload: LineReadReq
+  delay: 1
+  evidence:
+  - BlockPredSearch runs on bit-reduced prevLine at line end (group_p05.c:550-559)
+- from: line_store_c1_i0.resp_bp
+  to: block_prediction_c1_i0.line_resp
+  payload: LineReadResp
+  delay: 1
+  evidence:
+  - BlockPredSearch runs on bit-reduced prevLine at line end (group_p05.c:550-559)
+  - tag echoed
+- from: pqr_c1_i0.orig_req
+  to: pixel_frontend_c1_i0.orig_req_pqr
+  payload: LineReadReq
+  delay: 1
+  evidence:
+  - PredictionLoop reads origLine for actual_x (group_p02.c:201); origLine owned by
+    pixel_frontend (memory.yaml)
+- from: pixel_frontend_c1_i0.orig_resp_pqr
+  to: pqr_c1_i0.orig_resp
+  payload: LineReadResp
+  delay: 1
+  evidence:
+  - PredictionLoop reads origLine for actual_x (group_p02.c:201); origLine owned by
+    pixel_frontend (memory.yaml)
+  - tag echoed; priority pqr>ich>flat
+- from: ich_c1_i0.orig_req
+  to: pixel_frontend_c1_i0.orig_req_ich
+  payload: LineReadReq
+  delay: 1
+  evidence:
+  - IsOrigWithinQerr/PickBestHistoryValue read origLine (group_p03.c:152,244)
+- from: pixel_frontend_c1_i0.orig_resp_ich
+  to: ich_c1_i0.orig_resp
+  payload: LineReadResp
+  delay: 1
+  evidence:
+  - IsOrigWithinQerr/PickBestHistoryValue read origLine (group_p03.c:152,244)
+  - tag echoed
+- from: flatness_c1_i0.orig_req
+  to: pixel_frontend_c1_i0.orig_req_flat
+  payload: LineReadReq
+  delay: 1
+  evidence:
+  - IsOrigFlatHIndex reads origLine windows, not recon (group_p03.c:613,640)
+- from: pixel_frontend_c1_i0.orig_resp_flat
+  to: flatness_c1_i0.orig_resp
+  payload: LineReadResp
+  delay: 1
+  evidence:
+  - IsOrigFlatHIndex reads origLine windows, not recon (group_p03.c:613,640)
+  - tag echoed
+- from: entropy_c1_i0.syntax
+  to: substream_mux_c1_i0.syntax0
+  payload: SyntaxElement
+  delay: 1
+  evidence:
+  - WriteEntryToBitstream/AddBits per SSP (group_p04.c:61-270); per-SSP encBalanceFifo
+    drain order (group_p04.c:316-329)
+  - SSP 0 dedicated port resolves multi-producer arbitration
+- from: entropy_c1_i1.syntax
+  to: substream_mux_c1_i0.syntax1
+  payload: SyntaxElement
+  delay: 1
+  evidence:
+  - WriteEntryToBitstream/AddBits per SSP (group_p04.c:61-270); per-SSP encBalanceFifo
+    drain order (group_p04.c:316-329)
+  - SSP 1 dedicated port resolves multi-producer arbitration
+- from: entropy_c1_i2.syntax
+  to: substream_mux_c1_i0.syntax2
+  payload: SyntaxElement
+  delay: 1
+  evidence:
+  - WriteEntryToBitstream/AddBits per SSP (group_p04.c:61-270); per-SSP encBalanceFifo
+    drain order (group_p04.c:316-329)
+  - SSP 2 dedicated port resolves multi-producer arbitration
+- from: entropy_c1_i3.syntax
+  to: substream_mux_c1_i0.syntax3
+  payload: SyntaxElement
+  delay: 1
+  evidence:
+  - WriteEntryToBitstream/AddBits per SSP (group_p04.c:61-270); per-SSP encBalanceFifo
+    drain order (group_p04.c:316-329)
+  - SSP 3 dedicated port resolves multi-producer arbitration
+- from: substream_mux_c1_i0.chunk
+  to: slice_output_c1_i0.chunk
+  payload: Chunk
+  delay: 1
+  evidence:
+  - slice_output owns slice/chunk buffers and sizes (hardware-architecture.yaml)
+- from: substream_mux_c1_i0.chunk
+  to: frame_output.chunk_c1
+  payload: Chunk
+  delay: 1
+  evidence:
+  - write_dsc_data y-major then x within band (support/codec_main.c:521-551; transactions.yaml
+    frame_output rule)
+  - frame_output arbitrates chunk_c0/chunk_c1 y-then-x within band
+- from: substream_mux_c1_i0.metadata
+  to: slice_output_c1_i0.metadata
+  payload: ChunkMetadata
+  delay: 1
+  evidence:
+  - slice_output owns slice/chunk buffers and sizes (hardware-architecture.yaml)
+- from: substream_mux_c1_i0.metadata
+  to: frame_output.metadata_c1
+  payload: ChunkMetadata
+  delay: 1
+  evidence:
+  - write_dsc_data y-major then x within band (support/codec_main.c:521-551; transactions.yaml
+    frame_output rule)
+- from: slice_output_c1_i0.status
+  to: frame_output.status_c1
+  payload: Status
+  delay: 1
+  evidence:
+  - frame_output aggregates per-slice done/error; errorOccurred source (group_p05.c:579-584)
+- from: slice_ctrl_c1_i0.cmd_pixel_frontend
+  to: pixel_frontend_c1_i0.cmd
+  payload: ModuleCommand
+  delay: 1
+  evidence:
+  - algorithm-fsm.yaml stage sequencing; controller aggregates module-owned results
+    via ModuleCommand/ModuleResponse, no shared writable state
+  - stage commands for pixel_frontend per algorithm-fsm.yaml
+- from: pixel_frontend_c1_i0.resp
+  to: slice_ctrl_c1_i0.resp_pixel_frontend
+  payload: ModuleResponse
+  delay: 1
+  evidence:
+  - algorithm-fsm.yaml stage sequencing; controller aggregates module-owned results
+    via ModuleCommand/ModuleResponse, no shared writable state
+  - pixel_frontend completion and module-owned result values
+- from: slice_ctrl_c1_i0.cmd_line_store
+  to: line_store_c1_i0.cmd
+  payload: ModuleCommand
+  delay: 1
+  evidence:
+  - algorithm-fsm.yaml stage sequencing; controller aggregates module-owned results
+    via ModuleCommand/ModuleResponse, no shared writable state
+  - stage commands for line_store per algorithm-fsm.yaml
+- from: line_store_c1_i0.resp
+  to: slice_ctrl_c1_i0.resp_line_store
+  payload: ModuleResponse
+  delay: 1
+  evidence:
+  - algorithm-fsm.yaml stage sequencing; controller aggregates module-owned results
+    via ModuleCommand/ModuleResponse, no shared writable state
+  - line_store completion and module-owned result values
+- from: slice_ctrl_c1_i0.cmd_block_prediction
+  to: block_prediction_c1_i0.cmd
+  payload: ModuleCommand
+  delay: 1
+  evidence:
+  - algorithm-fsm.yaml stage sequencing; controller aggregates module-owned results
+    via ModuleCommand/ModuleResponse, no shared writable state
+  - stage commands for block_prediction per algorithm-fsm.yaml
+- from: block_prediction_c1_i0.resp
+  to: slice_ctrl_c1_i0.resp_block_prediction
+  payload: ModuleResponse
+  delay: 1
+  evidence:
+  - algorithm-fsm.yaml stage sequencing; controller aggregates module-owned results
+    via ModuleCommand/ModuleResponse, no shared writable state
+  - block_prediction completion and module-owned result values
+- from: slice_ctrl_c1_i0.cmd_flatness
+  to: flatness_c1_i0.cmd
+  payload: ModuleCommand
+  delay: 1
+  evidence:
+  - algorithm-fsm.yaml stage sequencing; controller aggregates module-owned results
+    via ModuleCommand/ModuleResponse, no shared writable state
+  - stage commands for flatness per algorithm-fsm.yaml
+- from: flatness_c1_i0.resp
+  to: slice_ctrl_c1_i0.resp_flatness
+  payload: ModuleResponse
+  delay: 1
+  evidence:
+  - algorithm-fsm.yaml stage sequencing; controller aggregates module-owned results
+    via ModuleCommand/ModuleResponse, no shared writable state
+  - flatness completion and module-owned result values
+- from: slice_ctrl_c1_i0.cmd_ich
+  to: ich_c1_i0.cmd
+  payload: ModuleCommand
+  delay: 1
+  evidence:
+  - algorithm-fsm.yaml stage sequencing; controller aggregates module-owned results
+    via ModuleCommand/ModuleResponse, no shared writable state
+  - stage commands for ich per algorithm-fsm.yaml
+- from: ich_c1_i0.resp
+  to: slice_ctrl_c1_i0.resp_ich
+  payload: ModuleResponse
+  delay: 1
+  evidence:
+  - algorithm-fsm.yaml stage sequencing; controller aggregates module-owned results
+    via ModuleCommand/ModuleResponse, no shared writable state
+  - ich completion and module-owned result values
+- from: slice_ctrl_c1_i0.cmd_mode_commit
+  to: mode_commit_c1_i0.cmd
+  payload: ModuleCommand
+  delay: 1
+  evidence:
+  - algorithm-fsm.yaml stage sequencing; controller aggregates module-owned results
+    via ModuleCommand/ModuleResponse, no shared writable state
+  - stage commands for mode_commit per algorithm-fsm.yaml
+- from: mode_commit_c1_i0.resp
+  to: slice_ctrl_c1_i0.resp_mode_commit
+  payload: ModuleResponse
+  delay: 1
+  evidence:
+  - algorithm-fsm.yaml stage sequencing; controller aggregates module-owned results
+    via ModuleCommand/ModuleResponse, no shared writable state
+  - mode_commit completion and module-owned result values
+- from: slice_ctrl_c1_i0.cmd_rate_control
+  to: rate_control_c1_i0.cmd
+  payload: ModuleCommand
+  delay: 1
+  evidence:
+  - algorithm-fsm.yaml stage sequencing; controller aggregates module-owned results
+    via ModuleCommand/ModuleResponse, no shared writable state
+  - stage commands for rate_control per algorithm-fsm.yaml
+- from: rate_control_c1_i0.resp
+  to: slice_ctrl_c1_i0.resp_rate_control
+  payload: ModuleResponse
+  delay: 1
+  evidence:
+  - algorithm-fsm.yaml stage sequencing; controller aggregates module-owned results
+    via ModuleCommand/ModuleResponse, no shared writable state
+  - rate_control completion and module-owned result values
+- from: slice_ctrl_c1_i0.cmd_substream_mux
+  to: substream_mux_c1_i0.cmd
+  payload: ModuleCommand
+  delay: 1
+  evidence:
+  - algorithm-fsm.yaml stage sequencing; controller aggregates module-owned results
+    via ModuleCommand/ModuleResponse, no shared writable state
+  - stage commands for substream_mux per algorithm-fsm.yaml
+- from: substream_mux_c1_i0.resp
+  to: slice_ctrl_c1_i0.resp_substream_mux
+  payload: ModuleResponse
+  delay: 1
+  evidence:
+  - algorithm-fsm.yaml stage sequencing; controller aggregates module-owned results
+    via ModuleCommand/ModuleResponse, no shared writable state
+  - substream_mux completion and module-owned result values
+- from: slice_ctrl_c1_i0.cmd_slice_output
+  to: slice_output_c1_i0.cmd
+  payload: ModuleCommand
+  delay: 1
+  evidence:
+  - algorithm-fsm.yaml stage sequencing; controller aggregates module-owned results
+    via ModuleCommand/ModuleResponse, no shared writable state
+  - stage commands for slice_output per algorithm-fsm.yaml
+- from: slice_output_c1_i0.resp
+  to: slice_ctrl_c1_i0.resp_slice_output
+  payload: ModuleResponse
+  delay: 1
+  evidence:
+  - algorithm-fsm.yaml stage sequencing; controller aggregates module-owned results
+    via ModuleCommand/ModuleResponse, no shared writable state
+  - slice_output completion and module-owned result values
+- from: slice_ctrl_c1_i0.cmd_entropy0
+  to: entropy_c1_i0.cmd
+  payload: ModuleCommand
+  delay: 1
+  evidence:
+  - algorithm-fsm.yaml stage sequencing; controller aggregates module-owned results
+    via ModuleCommand/ModuleResponse, no shared writable state
+  - GROUP_VLC unit commands for SSP 0 with aggregated qp/decisions/ich/flatness material
+- from: entropy_c1_i0.resp
+  to: slice_ctrl_c1_i0.resp_entropy0
+  payload: ModuleResponse
+  delay: 1
+  evidence:
+  - algorithm-fsm.yaml stage sequencing; controller aggregates module-owned results
+    via ModuleCommand/ModuleResponse, no shared writable state
+  - SSP 0 completion incl. rcSizeUnit/predictedSize values
+- from: slice_ctrl_c1_i0.cmd_entropy1
+  to: entropy_c1_i1.cmd
+  payload: ModuleCommand
+  delay: 1
+  evidence:
+  - algorithm-fsm.yaml stage sequencing; controller aggregates module-owned results
+    via ModuleCommand/ModuleResponse, no shared writable state
+  - GROUP_VLC unit commands for SSP 1 with aggregated qp/decisions/ich/flatness material
+- from: entropy_c1_i1.resp
+  to: slice_ctrl_c1_i0.resp_entropy1
+  payload: ModuleResponse
+  delay: 1
+  evidence:
+  - algorithm-fsm.yaml stage sequencing; controller aggregates module-owned results
+    via ModuleCommand/ModuleResponse, no shared writable state
+  - SSP 1 completion incl. rcSizeUnit/predictedSize values
+- from: slice_ctrl_c1_i0.cmd_entropy2
+  to: entropy_c1_i2.cmd
+  payload: ModuleCommand
+  delay: 1
+  evidence:
+  - algorithm-fsm.yaml stage sequencing; controller aggregates module-owned results
+    via ModuleCommand/ModuleResponse, no shared writable state
+  - GROUP_VLC unit commands for SSP 2 with aggregated qp/decisions/ich/flatness material
+- from: entropy_c1_i2.resp
+  to: slice_ctrl_c1_i0.resp_entropy2
+  payload: ModuleResponse
+  delay: 1
+  evidence:
+  - algorithm-fsm.yaml stage sequencing; controller aggregates module-owned results
+    via ModuleCommand/ModuleResponse, no shared writable state
+  - SSP 2 completion incl. rcSizeUnit/predictedSize values
+- from: slice_ctrl_c1_i0.cmd_entropy3
+  to: entropy_c1_i3.cmd
+  payload: ModuleCommand
+  delay: 1
+  evidence:
+  - algorithm-fsm.yaml stage sequencing; controller aggregates module-owned results
+    via ModuleCommand/ModuleResponse, no shared writable state
+  - GROUP_VLC unit commands for SSP 3 with aggregated qp/decisions/ich/flatness material
+- from: entropy_c1_i3.resp
+  to: slice_ctrl_c1_i0.resp_entropy3
+  payload: ModuleResponse
+  delay: 1
+  evidence:
+  - algorithm-fsm.yaml stage sequencing; controller aggregates module-owned results
+    via ModuleCommand/ModuleResponse, no shared writable state
+  - SSP 3 completion incl. rcSizeUnit/predictedSize values
+- from: config.config_read_response
+  to: frame_input.task
+  payload: ConfigWord
+  delay: 1
+  evidence:
+  - 'transactions.yaml config_pps: validated stable config atomically visible before
+    task acceptance'
+  - geometry/PPS for band/slice coordinate walk
+- from: config.config_read_response
+  to: frame_output.task
+  payload: ConfigWord
+  delay: 1
+  evidence:
+  - 'transactions.yaml config_pps: validated stable config atomically visible before
+    task acceptance'
+  - DSCF/VBR framing parameters
+external_inputs:
+- endpoint: config.config_write
+  payload: ConfigWord
+  evidence:
+  - host writes immutable validated configuration (populate_pps/write_pps owner)
+- endpoint: frame_input.pixel_in
+  payload: PixelSample
+  evidence:
+  - raw pixel stream from host/memory; missing in schema_version 2 (see connections-migration.md)
+external_outputs:
+- endpoint: frame_output.status
+  payload: Status
+  evidence:
+  - host observes frame done/error/post_mux_bits
+- endpoint: frame_output.dsc_out
+  payload: Chunk
+  evidence:
+  - ordered DSC bitstream (write_dsc_data, support/codec_main.c:521); missing in schema_version
+    2
+- endpoint: slice_ctrl_c0_i0.status
+  payload: Status
+  evidence:
+  - per-core control status incl. errorOccurred (group_p05.c:579-584)
+- endpoint: slice_ctrl_c1_i0.status
+  payload: Status
+  evidence:
+  - per-core control status incl. errorOccurred (group_p05.c:579-584)
+unused_outputs: []
+verification:
+  status: NOT_RUN
+  note: connectivity audit only; no dynamic evidence

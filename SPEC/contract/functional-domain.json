@@ -1,0 +1,34 @@
+{
+  "schema_version": 1,
+  "name": "dsce-v2-full-functional-58",
+  "generator_version": "dsce-v2-full-casegen-v1",
+  "base": {
+    "formats": ["RGB444", "YUV444", "SIMPLE422", "NATIVE422", "NATIVE420"],
+    "bpc": [8, 10, 12, 14, 16],
+    "vbr": [0, 1],
+    "width": 96,
+    "height": 64,
+    "slice_height": 32,
+    "pattern": "mixed",
+    "block_pred": 1,
+    "full_ich_err_precision": 0
+  },
+  "directed": [
+    {"name": "flat_rgb444_8bpc_vbr", "format": "RGB444", "bpc": 8, "vbr": 1, "pattern": "flat"},
+    {"name": "checker_yuv444_12bpc_cbr", "format": "YUV444", "bpc": 12, "vbr": 0, "pattern": "checker"},
+    {"name": "residual_simple422_10bpc_vbr", "format": "SIMPLE422", "bpc": 10, "vbr": 1, "pattern": "ramp", "width": 97, "height": 50},
+    {"name": "repeat_native422_8bpc_vbr", "format": "NATIVE422", "bpc": 8, "vbr": 1, "pattern": "repeat"},
+    {"name": "random_yuv444_16bpc_cbr", "format": "YUV444", "bpc": 16, "vbr": 0, "pattern": "random"},
+    {"name": "edge_native420_10bpc_cbr", "format": "NATIVE420", "bpc": 10, "vbr": 0, "pattern": "edge", "width": 100, "height": 50},
+    {"name": "fullprecision_yuv444_14bpc_vbr", "format": "YUV444", "bpc": 14, "vbr": 1, "pattern": "mixed", "full_ich_err_precision": 1},
+    {"name": "bpoff_rgb444_16bpc_vbr", "format": "RGB444", "bpc": 16, "vbr": 1, "pattern": "mixed", "block_pred": 0}
+  ],
+  "directed_defaults": {
+    "width": 96,
+    "height": 64,
+    "slice_height": 32,
+    "block_pred": 1,
+    "full_ich_err_precision": 0
+  },
+  "coverage_note": "50 个基础组合和 8 个新定向组合；不含旧 case 清单。所有配置先由原始 populate_pps 验证。"
+}

@@ -1,0 +1,15 @@
+# 构建与运行产物
+build/
+obj_dir/
+case-output/
+.gen/
+*.log
+*.dsc
+*.yuv
+*.bin
+*.vcd
+*.fst
+
+# Python 缓存
+__pycache__/
+*.py[cod]

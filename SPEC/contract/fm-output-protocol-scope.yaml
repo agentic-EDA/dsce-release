@@ -1,0 +1,63 @@
+schema_version: 1
+kind: chronon-completion-protocol
+protocol_id: slice-frame-completion
+test_plan_owner: SliceCtrlUnit
+source_files:
+  - chronon/full/include/slice_ctrl_unit.hpp
+  - chronon/full/include/output_units.hpp
+  - chronon/full/include/core_units.hpp
+units:
+  - name: SliceCtrlUnit
+    role: controller
+    contract_method: tick
+    methods: [reset, tick, issue, step, accept, prepare_chunks]
+  - name: SliceOutputUnit
+    role: slice_finalizer
+    contract_method: tick
+    methods: [reset, tick, handle, write_slice_files]
+  - name: FrameOutputUnit
+    role: frame_aggregator
+    contract_method: tick
+    methods: [reset, tick, receive_chunk, receive_metadata, receive_status, finalize_frame]
+required_invariants:
+  - status 1 means retry only where the command contract defines retry; success and error remain distinct.
+  - A response is correlated by target, slice, group and opcode before it can advance control state.
+  - A pending response or completion Status remains byte-for-byte stable until send succeeds.
+  - Slice completion requires all compressed bytes and all chunk metadata, including zero-length VBR chunks.
+  - Frame completion requires one valid completion per slice and the corresponding data/metadata readiness barrier.
+  - Reset cancels unfinished work and prevents late completion from the cancelled attempt.
+cases:
+  - id: slice-finalize-before-data
+    kind: slice-finalize-before-data
+    inputs: {slice_height: 2, vbr: true}
+  - id: slice-data-before-finalize
+    kind: slice-data-before-finalize
+    inputs: {slice_height: 2, vbr: true}
+  - id: slice-zero-length-metadata
+    kind: slice-zero-length-metadata
+    inputs: {slice_height: 2, vbr: true, sizes: [1, 0]}
+  - id: slice-response-backpressure
+    kind: slice-response-backpressure
+    inputs: {stall_cycles: 3}
+  - id: slice-status-backpressure-reinit
+    kind: slice-status-backpressure-reinit
+    inputs: {stall_cycles: 3}
+  - id: frame-duplicate-status
+    kind: frame-duplicate-status
+    inputs: {status_count: 2}
+  - id: frame-missing-data
+    kind: frame-missing-data
+    inputs: {send_metadata: false}
+  - id: frame-dual-core-out-of-order
+    kind: frame-dual-core-out-of-order
+    inputs: {reverse_completion: true}
+  - id: protocol-reset-while-waiting
+    kind: protocol-reset-while-waiting
+    inputs: {reset_before_data: true}
+  - id: ctrl-response-correlation
+    kind: ctrl-response-correlation
+    inputs: {wrong_slice: true, wrong_group: true, wrong_opcode: true}
+  - id: ctrl-nonretry-error
+    kind: ctrl-nonretry-error
+    inputs: {status: 2}
+max_cycles_per_case: 4096

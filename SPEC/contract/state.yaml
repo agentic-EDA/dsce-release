@@ -1,0 +1,315 @@
+schema_version: 2
+status: APPROVED
+source: FM-Agent functional/cycle specs plus source review
+design_freeze: Chronon implementation baseline
+verification:
+  status: NOT_RUN
+legacy_hardware_contract_used: false
+systemc_used: false
+states:
+- module: config
+  object: config_id
+  writer: config
+  initial_value: RESET/CONFIG as defined by the owning FSM
+  commit: old state + accepted inputs; commit once at tick end
+  reset: clear valid/pending/FSM/pointers; RAM contents need not be cleared unless
+    consumed before initialization
+- module: config
+  object: validated_config
+  writer: config
+  initial_value: RESET/CONFIG as defined by the owning FSM
+  commit: old state + accepted inputs; commit once at tick end
+  reset: clear valid/pending/FSM/pointers; RAM contents need not be cleared unless
+    consumed before initialization
+- module: config
+  object: pps_store
+  writer: config
+  initial_value: RESET/CONFIG as defined by the owning FSM
+  commit: old state + accepted inputs; commit once at tick end
+  reset: clear valid/pending/FSM/pointers; RAM contents need not be cleared unless
+    consumed before initialization
+- module: frame_input
+  object: frame/band/slice input coordinates
+  writer: frame_input
+  initial_value: RESET/CONFIG as defined by the owning FSM
+  commit: old state + accepted inputs; commit once at tick end
+  reset: clear valid/pending/FSM/pointers; RAM contents need not be cleared unless
+    consumed before initialization
+- module: frame_input
+  object: native/simple input packing
+  writer: frame_input
+  initial_value: RESET/CONFIG as defined by the owning FSM
+  commit: old state + accepted inputs; commit once at tick end
+  reset: clear valid/pending/FSM/pointers; RAM contents need not be cleared unless
+    consumed before initialization
+- module: frame_output
+  object: band/y/x output order
+  writer: frame_output
+  initial_value: RESET/CONFIG as defined by the owning FSM
+  commit: old state + accepted inputs; commit once at tick end
+  reset: clear valid/pending/FSM/pointers; RAM contents need not be cleared unless
+    consumed before initialization
+- module: frame_output
+  object: DSCF/VBR framing
+  writer: frame_output
+  initial_value: RESET/CONFIG as defined by the owning FSM
+  commit: old state + accepted inputs; commit once at tick end
+  reset: clear valid/pending/FSM/pointers; RAM contents need not be cleared unless
+    consumed before initialization
+- module: slice_ctrl
+  object: task lifecycle
+  writer: slice_ctrl
+  initial_value: RESET/CONFIG as defined by the owning FSM
+  commit: old state + accepted inputs; commit once at tick end
+  reset: clear valid/pending/FSM/pointers; RAM contents need not be cleared unless
+    consumed before initialization
+- module: slice_ctrl
+  object: hPos/vPos/groupCount
+  writer: slice_ctrl
+  initial_value: RESET/CONFIG as defined by the owning FSM
+  commit: old state + accepted inputs; commit once at tick end
+  reset: clear valid/pending/FSM/pointers; RAM contents need not be cleared unless
+    consumed before initialization
+- module: slice_ctrl
+  object: primaryQp/prevPrimaryQp
+  writer: slice_ctrl
+  initial_value: RESET/CONFIG as defined by the owning FSM
+  commit: old state + accepted inputs; commit once at tick end
+  reset: clear valid/pending/FSM/pointers; RAM contents need not be cleared unless
+    consumed before initialization
+- module: slice_ctrl
+  object: unit/component maps
+  writer: slice_ctrl
+  initial_value: RESET/CONFIG as defined by the owning FSM
+  commit: old state + accepted inputs; commit once at tick end
+  reset: clear valid/pending/FSM/pointers; RAM contents need not be cleared unless
+    consumed before initialization
+- module: pixel_frontend
+  object: origLine
+  writer: pixel_frontend
+  initial_value: RESET/CONFIG as defined by the owning FSM
+  commit: old state + accepted inputs; commit once at tick end
+  reset: clear valid/pending/FSM/pointers; RAM contents need not be cleared unless
+    consumed before initialization
+- module: pixel_frontend
+  object: input conversion pipeline
+  writer: pixel_frontend
+  initial_value: RESET/CONFIG as defined by the owning FSM
+  commit: old state + accepted inputs; commit once at tick end
+  reset: clear valid/pending/FSM/pointers; RAM contents need not be cleared unless
+    consumed before initialization
+- module: line_store
+  object: currLine/prevLine physical writes
+  writer: line_store
+  initial_value: RESET/CONFIG as defined by the owning FSM
+  commit: old state + accepted inputs; commit once at tick end
+  reset: clear valid/pending/FSM/pointers; RAM contents need not be cleared unless
+    consumed before initialization
+- module: line_store
+  object: line-buffer representation
+  writer: line_store
+  initial_value: RESET/CONFIG as defined by the owning FSM
+  commit: old state + accepted inputs; commit once at tick end
+  reset: clear valid/pending/FSM/pointers; RAM contents need not be cleared unless
+    consumed before initialization
+- module: block_prediction
+  object: predErr/lastErr/prevLinePred
+  writer: block_prediction
+  initial_value: RESET/CONFIG as defined by the owning FSM
+  commit: old state + accepted inputs; commit once at tick end
+  reset: clear valid/pending/FSM/pointers; RAM contents need not be cleared unless
+    consumed before initialization
+- module: block_prediction
+  object: bpCount/lastEdgeCount/edgeDetected
+  writer: block_prediction
+  initial_value: RESET/CONFIG as defined by the owning FSM
+  commit: old state + accepted inputs; commit once at tick end
+  reset: clear valid/pending/FSM/pointers; RAM contents need not be cleared unless
+    consumed before initialization
+- module: pqr
+  object: quantizedResidual/quantizedResidualMid
+  writer: pqr
+  initial_value: RESET/CONFIG as defined by the owning FSM
+  commit: old state + accepted inputs; commit once at tick end
+  reset: clear valid/pending/FSM/pointers; RAM contents need not be cleared unless
+    consumed before initialization
+- module: pqr
+  object: midpointRecon
+  writer: pqr
+  initial_value: RESET/CONFIG as defined by the owning FSM
+  commit: old state + accepted inputs; commit once at tick end
+  reset: clear valid/pending/FSM/pointers; RAM contents need not be cleared unless
+    consumed before initialization
+- module: pqr
+  object: maxError/maxMidError
+  writer: pqr
+  initial_value: RESET/CONFIG as defined by the owning FSM
+  commit: old state + accepted inputs; commit once at tick end
+  reset: clear valid/pending/FSM/pointers; RAM contents need not be cleared unless
+    consumed before initialization
+- module: flatness
+  object: firstFlat/prevFirstFlat
+  writer: flatness
+  initial_value: RESET/CONFIG as defined by the owning FSM
+  commit: old state + accepted inputs; commit once at tick end
+  reset: clear valid/pending/FSM/pointers; RAM contents need not be cleared unless
+    consumed before initialization
+- module: flatness
+  object: prevIsFlat/flatnessType
+  writer: flatness
+  initial_value: RESET/CONFIG as defined by the owning FSM
+  commit: old state + accepted inputs; commit once at tick end
+  reset: clear valid/pending/FSM/pointers; RAM contents need not be cleared unless
+    consumed before initialization
+- module: flatness
+  object: origIsFlat
+  writer: flatness
+  initial_value: RESET/CONFIG as defined by the owning FSM
+  commit: old state + accepted inputs; commit once at tick end
+  reset: clear valid/pending/FSM/pointers; RAM contents need not be cleared unless
+    consumed before initialization
+- module: ich
+  object: history pixels/valid
+  writer: ich
+  initial_value: RESET/CONFIG as defined by the owning FSM
+  commit: old state + accepted inputs; commit once at tick end
+  reset: clear valid/pending/FSM/pointers; RAM contents need not be cleared unless
+    consumed before initialization
+- module: ich
+  object: ichLookup/ichPixels
+  writer: ich
+  initial_value: RESET/CONFIG as defined by the owning FSM
+  commit: old state + accepted inputs; commit once at tick end
+  reset: clear valid/pending/FSM/pointers; RAM contents need not be cleared unless
+    consumed before initialization
+- module: ich
+  object: maxIchError/origWithinQerr
+  writer: ich
+  initial_value: RESET/CONFIG as defined by the owning FSM
+  commit: old state + accepted inputs; commit once at tick end
+  reset: clear valid/pending/FSM/pointers; RAM contents need not be cleared unless
+    consumed before initialization
+- module: mode_commit
+  object: midpointSelected/useMidpoint
+  writer: mode_commit
+  initial_value: RESET/CONFIG as defined by the owning FSM
+  commit: old state + accepted inputs; commit once at tick end
+  reset: clear valid/pending/FSM/pointers; RAM contents need not be cleared unless
+    consumed before initialization
+- module: mode_commit
+  object: ichSelected
+  writer: mode_commit
+  initial_value: RESET/CONFIG as defined by the owning FSM
+  commit: old state + accepted inputs; commit once at tick end
+  reset: clear valid/pending/FSM/pointers; RAM contents need not be cleared unless
+    consumed before initialization
+- module: mode_commit
+  object: leftRecon
+  writer: mode_commit
+  initial_value: RESET/CONFIG as defined by the owning FSM
+  commit: old state + accepted inputs; commit once at tick end
+  reset: clear valid/pending/FSM/pointers; RAM contents need not be cleared unless
+    consumed before initialization
+- module: mode_commit
+  object: final reconstruction commit
+  writer: mode_commit
+  initial_value: RESET/CONFIG as defined by the owning FSM
+  commit: old state + accepted inputs; commit once at tick end
+  reset: clear valid/pending/FSM/pointers; RAM contents need not be cleared unless
+    consumed before initialization
+- module: entropy
+  object: predictedSize/rcSizeUnit
+  writer: entropy
+  initial_value: RESET/CONFIG as defined by the owning FSM
+  commit: old state + accepted inputs; commit once at tick end
+  reset: clear valid/pending/FSM/pointers; RAM contents need not be cleared unless
+    consumed before initialization
+- module: entropy
+  object: SE prefix/size
+  writer: entropy
+  initial_value: RESET/CONFIG as defined by the owning FSM
+  commit: old state + accepted inputs; commit once at tick end
+  reset: clear valid/pending/FSM/pointers; RAM contents need not be cleared unless
+    consumed before initialization
+- module: entropy
+  object: codedGroupSize
+  writer: entropy
+  initial_value: RESET/CONFIG as defined by the owning FSM
+  commit: old state + accepted inputs; commit once at tick end
+  reset: clear valid/pending/FSM/pointers; RAM contents need not be cleared unless
+    consumed before initialization
+- module: rate_control
+  object: stQp/prevQp/prevRange
+  writer: rate_control
+  initial_value: RESET/CONFIG as defined by the owning FSM
+  commit: old state + accepted inputs; commit once at tick end
+  reset: clear valid/pending/FSM/pointers; RAM contents need not be cleared unless
+    consumed before initialization
+- module: rate_control
+  object: bufferFullness/RC offsets
+  writer: rate_control
+  initial_value: RESET/CONFIG as defined by the owning FSM
+  commit: old state + accepted inputs; commit once at tick end
+  reset: clear valid/pending/FSM/pointers; RAM contents need not be cleared unless
+    consumed before initialization
+- module: rate_control
+  object: bitSaveMode/mppState
+  writer: rate_control
+  initial_value: RESET/CONFIG as defined by the owning FSM
+  commit: old state + accepted inputs; commit once at tick end
+  reset: clear valid/pending/FSM/pointers; RAM contents need not be cleared unless
+    consumed before initialization
+- module: substream_mux
+  object: encBalanceFifo/seSizeFifo/shifter
+  writer: substream_mux
+  initial_value: RESET/CONFIG as defined by the owning FSM
+  commit: old state + accepted inputs; commit once at tick end
+  reset: clear valid/pending/FSM/pointers; RAM contents need not be cleared unless
+    consumed before initialization
+- module: substream_mux
+  object: postMuxNumBits
+  writer: substream_mux
+  initial_value: RESET/CONFIG as defined by the owning FSM
+  commit: old state + accepted inputs; commit once at tick end
+  reset: clear valid/pending/FSM/pointers; RAM contents need not be cleared unless
+    consumed before initialization
+- module: slice_output
+  object: slice/chunk buffers and sizes
+  writer: slice_output
+  initial_value: RESET/CONFIG as defined by the owning FSM
+  commit: old state + accepted inputs; commit once at tick end
+  reset: clear valid/pending/FSM/pointers; RAM contents need not be cleared unless
+    consumed before initialization
+- module: slice_output
+  object: reconstruction output queue
+  writer: slice_output
+  initial_value: RESET/CONFIG as defined by the owning FSM
+  commit: old state + accepted inputs; commit once at tick end
+  reset: clear valid/pending/FSM/pointers; RAM contents need not be cleared unless
+    consumed before initialization
+unique_hardware_owner_established: true
+pqr:
+  owner: dsce_v2::PqrUnit
+  initial_state: Idle
+  states:
+    states:
+    - Idle
+    - ClampMidpoint
+    - Output
+    Idle: consume at most one request; compute normal result and initial midpoint
+      residual; commit ClampMidpoint
+    ClampMidpoint: at most one residual adjustment toward zero per tick; commit Output
+      when size is legal
+    Output: send the same pending result; return to Idle only after successful send
+    same_state_traversal_per_tick: false
+    fixed_latency: unknown; data-dependent clamp iterations plus backpressure
+  reset:
+    initial_call: PqrUnit::reset() before each simulation
+    state: Idle; request/result/counters cleared
+    input_queue_flush: NOT_APPLICABLE_INITIAL_ONLY
+    mid_frame_reset: NOT_SUPPORTED
+    restart: NOT_SUPPORTED
+    verification:
+      mid_frame_reset: NOT_RUN
+      restart: NOT_RUN
+  scope: PqrUnit only

@@ -1,17 +1,15 @@
 # DSCE v2 发布快照
 
-来源：`dsce-v2` 仓库分支 `ich-m6-status-contract`，提交 `0738dbb`。
-本目录是独立 git 仓库，只包含 SPEC、可编译的 Chronon C++ 模型和 RTL 工程；
-主仓库的脚本、工具和运行目录不在本发布中。
+这份快照取自 `dsce-v2` 的 `ich-m6-status-contract` 分支（`0738dbb`）。可以直接构建 Chronon 模型和 RTL 测试台。下文两组命令都从仓库根目录开始执行。
 
 ## 内容
 
 | 目录 | 内容 |
 |---|---|
-| `SPEC/` | 实施总纲 `PLAN.md`；`contract/` 冻结契约（端口、连接、状态、存储、时序、子 C ABI、映射） |
+| `SPEC/` | 实施总纲 `PLAN.md`；`contract/` 设计契约（端口、连接、状态、存储、时序、子 C ABI、映射） |
 | `chronon/` | 完整 DSCE Chronon C++ 模型：15 类型 / 33 实例 / 114 通道 / 124 连接的 YAML、周期单元、子 C 实现和 CMake 工程 |
-| `rtl/` | arch2code RTL 工程（生成的模块、手写 `user/` 实现、Testbench）、有界直接 RTL 叶子 `direct_leaves.sv`、本地 `rdy_vld_if.sv` 和示例 case 配置包 |
-| `token-usage.json` | 会话记录 token 审计原始数据，方法见下文 |
+| `rtl/` | arch2code RTL 工程（生成的模块、手写 `user/` 实现、Testbench）、手写的算术模块 `direct_leaves.sv`、本地 `rdy_vld_if.sv` 和示例 case 配置包 |
+| `token-usage.json` | 按会话汇总的 token 用量，方法见下文 |
 
 ## 构建
 
@@ -26,9 +24,9 @@ cmake --build build --parallel 4
 ./build/dsce_v2_full chronon/yaml/baseline.yaml
 ```
 
-`chronon/yaml/baseline.yaml` 已带一个 96×64 示例 case（`example-case/`，
-`run_cycles` 上限 2000 万，约 5 秒完成），输出写到当前目录的 `out.dsc`。
-参数使用相对路径，命令需在 `chronon/` 目录执行；换 case 时更新 YAML 中的
+`chronon/yaml/baseline.yaml` 使用 96×64 示例（`example-case/`，
+`run_cycles` 上限 2000 万），输出写到当前目录的 `out.dsc`。
+参数使用相对路径，命令需在 `chronon/` 目录执行；更换输入 时更新 YAML 中的
 `example-case/...` 路径和 `run_cycles`。
 
 RTL 工程依赖 Verilator；`rdy_vld_if.sv` 已随仓库提供：
@@ -41,20 +39,15 @@ cmake --build build --parallel 4        # 生成 dsce_frame_rtl
 cmake --build build --target rtl-lint   # 仅 lint
 ```
 
-`example-config/` 是示例 case 导出的配置包，仅用于构建和 lint；替换
-`CASE_PACKAGE` 可编译其他 case。
+`example-config/` 是示例导出的配置包，仅用于构建和 lint；替换
+`CASE_PACKAGE` 可编译其他用例。
 
-本发布在 2026-12-13 独立验证过：Chronon 工程在发布副本上 cmake
-configure/build 退出 0（38 个构建步骤）；示例 case 运行 `dsce_v2_full`
-退出 0 并产生 `out.dsc`（96×64，2000 万周期上限，约 5.4 秒）。RTL 工程在
-本地化接口和 `example-config/` 下 Verilator lint 与完整 CMake/Verilated
-Testbench 构建均退出 0（293 个构建步骤；lint 有少量 `WIDTHTRUNC`/`BLKSEQ`
-warning，与 `-Wno-fatal` 一致）。这些只证明发布副本可构建、可执行；示例运行
-不构成整机 P0/P1/P2 或逐拍差分结论。
+## 示例运行记录
 
-本发布只提供契约与工程源码，不携带阶段验证证据；接收方需依据 `SPEC/` 与
-`contract/` 自行构建、验证并划定覆盖范围。上述构建与示例运行记录只说明发布
-副本可构建、可执行，不构成任何阶段通过结论。
+2026-12-13，Chronon 模型构建成功，用 `dsce_v2_full` 运行 96×64 示例，用时约 5.4 秒，生成了 `out.dsc`。
+RTL 测试台也构建成功。Verilator lint 使用 `-Wno-fatal`，检查通过，报告了少量 `WIDTHTRUNC` 和 `BLKSEQ` 警告。
+
+要检查输出和逐拍行为，请按 [实施计划](SPEC/PLAN.md) 中的 G3 和 G5 步骤，参照 [接口和时序契约](SPEC/contract/) 做差分测试。计划中的脚本、工具和报告路径指向主仓库。
 
 ## Token 使用情况
 
@@ -78,9 +71,6 @@ warning，与 `-Wno-fatal` 一致）。这些只证明发布副本可构建、�
 | `kimi-for-coding` | 188,147 | 48,260 | 14,135,839 |
 | `deepseek-v4-pro` | 290,759 | 1,427 | 290,688 |
 
-方法：每条 JSONL 的 `message.usage` 按 `(message.id, requestId)` 去重并仅保留
-最后一份，四类 token 相加；`<synthetic>` 记录为零。`observed total` 包含在
-多次请求中重复覆盖同一上下文的 cache read，不是独立新 token，也不是账单金额。
-会话记录未提供 cache write（字段为 0），因此状态为 **LIMITED**；金额字段为
-`null`，没有可用计费规则。历史 `chronon_dsce` 项目会话不计入。当前会话仍在
-运行，数字会随后续调用变化。原始数据见 `token-usage.json`。
+同一对 `(message.id, requestId)` 只取最后一条 `message.usage`。`<synthetic>` 记录的用量为零。表中 `observed total` 为四类 token 之和。
+同一段上下文每次从缓存读取都会计入 `cache read`。会话记录缺少缓存写入量，表中的 0 表示缺失，统计状态为 `LIMITED`。
+费用字段为 `null`。统计不含旧项目 `chronon_dsce` 的会话。详见 [统计数据](token-usage.json)。

@@ -47,9 +47,10 @@ cmake --build build --target rtl-lint   # 仅 lint
 本发布在 2026-12-13 独立验证过：Chronon 工程在发布副本上 cmake
 configure/build 退出 0（38 个构建步骤）；示例 case 运行 `dsce_v2_full`
 退出 0 并产生 `out.dsc`（96×64，2000 万周期上限，约 5.4 秒）。RTL 工程在
-本地化接口和 `example-config/` 下 Verilator lint 退出 0（少量
-`WIDTHTRUNC`/`BLKSEQ` warning，与 `-Wno-fatal` 一致）。这些只证明发布副本
-可构建、可执行；示例运行不构成整机 P0/P1/P2 或逐拍差分结论。
+本地化接口和 `example-config/` 下 Verilator lint 与完整 CMake/Verilated
+Testbench 构建均退出 0（293 个构建步骤；lint 有少量 `WIDTHTRUNC`/`BLKSEQ`
+warning，与 `-Wno-fatal` 一致）。这些只证明发布副本可构建、可执行；示例运行
+不构成整机 P0/P1/P2 或逐拍差分结论。
 
 ## 状态边界
 

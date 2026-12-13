@@ -8,7 +8,7 @@
 
 | 目录 | 内容 |
 |---|---|
-| `SPEC/` | 实施总纲 `CLAUDE.md`；`contract/` 冻结契约（端口、连接、状态、存储、时序、子 C ABI、映射） |
+| `SPEC/` | 实施总纲 `PLAN.md`；`contract/` 冻结契约（端口、连接、状态、存储、时序、子 C ABI、映射） |
 | `chronon/` | 完整 DSCE Chronon C++ 模型：15 类型 / 33 实例 / 114 通道 / 124 连接的 YAML、周期单元、子 C 实现和 CMake 工程 |
 | `rtl/` | arch2code RTL 工程（生成的模块、手写 `user/` 实现、Testbench）、有界直接 RTL 叶子 `direct_leaves.sv`、本地 `rdy_vld_if.sv` 和示例 case 配置包 |
 | `token-usage.json` | 会话记录 token 审计原始数据，方法见下文 |

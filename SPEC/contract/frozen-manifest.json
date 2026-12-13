@@ -29,7 +29,7 @@
     },
     {
       "path": "mapping.yaml",
-      "sha256": "925b5c3f5a7c3bef778827818eaa57ac81547381af9aedd30b3b90f243a1447f"
+      "sha256": "d6ac42ee6ab1ff737d480824a72db2503417f77874235dfbd92e74adee005cef"
     },
     {
       "path": "timing.yaml",
@@ -37,7 +37,7 @@
     },
     {
       "path": "pqr-cycle.yaml",
-      "sha256": "9ba9c1dc1e4a9e5a03791597e608a2ebe57156828ae2954023a792f0eecad157"
+      "sha256": "aafc0655432532da619c7ea58cb0ecfaa42a514a3c21fde548cd41db3e2044b8"
     }
   ],
   "revision_note": "PqrUnit now includes SamplePredict; 12/12 cycle specs, Clang 12/12, 1/1 TU; dynamic PQR 18 transactions per run."

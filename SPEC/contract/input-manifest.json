@@ -4,7 +4,7 @@
   "status": "PASS",
   "reference": {
     "root_variable": "DSCE_ROOT",
-    "resolved_root": "/home/zys/devdisk/chronon_dsce",
+    "resolved_root": "${DSCE_ROOT}",
     "relative_root": "reproduction_inputs/reference_model",
     "git_commit": "f2fbdc4be80a1116c87362cfb447917b1b383691",
     "tracked_tree_clean": true,
@@ -771,24 +771,24 @@
       "-Wextra",
       "-D_FILE_OFFSET_BITS=64",
       "-fno-strict-aliasing",
-      "-I/home/zys/devdisk/chronon_dsce/reproduction_inputs/reference_model/source",
-      "/home/zys/devdisk/chronon_dsce/reproduction_inputs/reference_model/source/cmd_parse.c",
-      "/home/zys/devdisk/chronon_dsce/reproduction_inputs/reference_model/source/codec_main.c",
-      "/home/zys/devdisk/chronon_dsce/reproduction_inputs/reference_model/source/dpx.c",
-      "/home/zys/devdisk/chronon_dsce/reproduction_inputs/reference_model/source/dsc_codec.c",
-      "/home/zys/devdisk/chronon_dsce/reproduction_inputs/reference_model/source/dsc_utils.c",
-      "/home/zys/devdisk/chronon_dsce/reproduction_inputs/reference_model/source/fifo.c",
-      "/home/zys/devdisk/chronon_dsce/reproduction_inputs/reference_model/source/hdr_dpx.c",
-      "/home/zys/devdisk/chronon_dsce/reproduction_inputs/reference_model/source/logging.c",
-      "/home/zys/devdisk/chronon_dsce/reproduction_inputs/reference_model/source/multiplex.c",
-      "/home/zys/devdisk/chronon_dsce/reproduction_inputs/reference_model/source/psnr.c",
-      "/home/zys/devdisk/chronon_dsce/reproduction_inputs/reference_model/source/utl.c",
+      "-I${DSCE_ROOT}/reproduction_inputs/reference_model/source",
+      "${DSCE_ROOT}/reproduction_inputs/reference_model/source/cmd_parse.c",
+      "${DSCE_ROOT}/reproduction_inputs/reference_model/source/codec_main.c",
+      "${DSCE_ROOT}/reproduction_inputs/reference_model/source/dpx.c",
+      "${DSCE_ROOT}/reproduction_inputs/reference_model/source/dsc_codec.c",
+      "${DSCE_ROOT}/reproduction_inputs/reference_model/source/dsc_utils.c",
+      "${DSCE_ROOT}/reproduction_inputs/reference_model/source/fifo.c",
+      "${DSCE_ROOT}/reproduction_inputs/reference_model/source/hdr_dpx.c",
+      "${DSCE_ROOT}/reproduction_inputs/reference_model/source/logging.c",
+      "${DSCE_ROOT}/reproduction_inputs/reference_model/source/multiplex.c",
+      "${DSCE_ROOT}/reproduction_inputs/reference_model/source/psnr.c",
+      "${DSCE_ROOT}/reproduction_inputs/reference_model/source/utl.c",
       "-lm",
       "-o",
-      "/tmp/dsce-v2/G0/bootstrap/build/dsc_reference_g0"
+      "${RUN_ROOT}/G0/bootstrap/build/dsc_reference_g0"
     ],
-    "cwd": "/tmp/dsce-v2/G0/bootstrap",
-    "log": "/tmp/dsce-v2/G0/bootstrap/logs/build-reference.log",
+    "cwd": "${RUN_ROOT}/G0/bootstrap",
+    "log": "${RUN_ROOT}/G0/bootstrap/logs/build-reference.log",
     "exit_code": 0,
     "expected_exit_codes": [
       0
@@ -800,12 +800,12 @@
   "populate_pps_probes": [
     {
       "command": [
-        "/tmp/dsce-v2/G0/bootstrap/build/dsc_reference_g0",
+        "${RUN_ROOT}/G0/bootstrap/build/dsc_reference_g0",
         "-F",
-        "/tmp/dsce-v2/G0/bootstrap/inputs/valid-rgb444-cbr/case.cfg"
+        "${RUN_ROOT}/G0/bootstrap/inputs/valid-rgb444-cbr/case.cfg"
       ],
-      "cwd": "/tmp/dsce-v2/G0/bootstrap/inputs/valid-rgb444-cbr",
-      "log": "/tmp/dsce-v2/G0/bootstrap/logs/valid-rgb444-cbr.log",
+      "cwd": "${RUN_ROOT}/G0/bootstrap/inputs/valid-rgb444-cbr",
+      "log": "${RUN_ROOT}/G0/bootstrap/logs/valid-rgb444-cbr.log",
       "exit_code": 0,
       "expected_exit_codes": [
         0
@@ -816,7 +816,7 @@
       "name": "valid-rgb444-cbr",
       "kind": "valid",
       "overrides": {},
-      "config": "/tmp/dsce-v2/G0/bootstrap/inputs/valid-rgb444-cbr/case.cfg",
+      "config": "${RUN_ROOT}/G0/bootstrap/inputs/valid-rgb444-cbr/case.cfg",
       "config_sha256": "9afa03edaff080847f551448b04e097ee0643b070b06d7a4183f252db1d2b2c1",
       "pps_fields": {
         "dsc_version_minor": 2,
@@ -830,12 +830,12 @@
     },
     {
       "command": [
-        "/tmp/dsce-v2/G0/bootstrap/build/dsc_reference_g0",
+        "${RUN_ROOT}/G0/bootstrap/build/dsc_reference_g0",
         "-F",
-        "/tmp/dsce-v2/G0/bootstrap/inputs/valid-rgb444-vbr-bp0/case.cfg"
+        "${RUN_ROOT}/G0/bootstrap/inputs/valid-rgb444-vbr-bp0/case.cfg"
       ],
-      "cwd": "/tmp/dsce-v2/G0/bootstrap/inputs/valid-rgb444-vbr-bp0",
-      "log": "/tmp/dsce-v2/G0/bootstrap/logs/valid-rgb444-vbr-bp0.log",
+      "cwd": "${RUN_ROOT}/G0/bootstrap/inputs/valid-rgb444-vbr-bp0",
+      "log": "${RUN_ROOT}/G0/bootstrap/logs/valid-rgb444-vbr-bp0.log",
       "exit_code": 0,
       "expected_exit_codes": [
         0
@@ -849,7 +849,7 @@
         "VBR_ENABLE": 1,
         "BLOCK_PRED_ENABLE": 0
       },
-      "config": "/tmp/dsce-v2/G0/bootstrap/inputs/valid-rgb444-vbr-bp0/case.cfg",
+      "config": "${RUN_ROOT}/G0/bootstrap/inputs/valid-rgb444-vbr-bp0/case.cfg",
       "config_sha256": "db035520990675f5cbaa9ac28195488090976f0517beb2723f075d58dcd089f4",
       "pps_fields": {
         "dsc_version_minor": 2,
@@ -863,12 +863,12 @@
     },
     {
       "command": [
-        "/tmp/dsce-v2/G0/bootstrap/build/dsc_reference_g0",
+        "${RUN_ROOT}/G0/bootstrap/build/dsc_reference_g0",
         "-F",
-        "/tmp/dsce-v2/G0/bootstrap/inputs/invalid-bpc-9/case.cfg"
+        "${RUN_ROOT}/G0/bootstrap/inputs/invalid-bpc-9/case.cfg"
       ],
-      "cwd": "/tmp/dsce-v2/G0/bootstrap/inputs/invalid-bpc-9",
-      "log": "/tmp/dsce-v2/G0/bootstrap/logs/invalid-bpc-9.log",
+      "cwd": "${RUN_ROOT}/G0/bootstrap/inputs/invalid-bpc-9",
+      "log": "${RUN_ROOT}/G0/bootstrap/logs/invalid-bpc-9.log",
       "exit_code": 2,
       "expected_exit_codes": [
         1,
@@ -1135,18 +1135,18 @@
       "overrides": {
         "BITS_PER_COMPONENT": 9
       },
-      "config": "/tmp/dsce-v2/G0/bootstrap/inputs/invalid-bpc-9/case.cfg",
+      "config": "${RUN_ROOT}/G0/bootstrap/inputs/invalid-bpc-9/case.cfg",
       "config_sha256": "4e43b9515ccd45926b043754afa0a2e5f1abe9ee1f0e82c2ed6fb7fc51292dd9",
       "pps_fields": {}
     },
     {
       "command": [
-        "/tmp/dsce-v2/G0/bootstrap/build/dsc_reference_g0",
+        "${RUN_ROOT}/G0/bootstrap/build/dsc_reference_g0",
         "-F",
-        "/tmp/dsce-v2/G0/bootstrap/inputs/invalid-width-0/case.cfg"
+        "${RUN_ROOT}/G0/bootstrap/inputs/invalid-width-0/case.cfg"
       ],
-      "cwd": "/tmp/dsce-v2/G0/bootstrap/inputs/invalid-width-0",
-      "log": "/tmp/dsce-v2/G0/bootstrap/logs/invalid-width-0.log",
+      "cwd": "${RUN_ROOT}/G0/bootstrap/inputs/invalid-width-0",
+      "log": "${RUN_ROOT}/G0/bootstrap/logs/invalid-width-0.log",
       "exit_code": 2,
       "expected_exit_codes": [
         1,
@@ -1413,18 +1413,18 @@
       "overrides": {
         "PIC_WIDTH": 0
       },
-      "config": "/tmp/dsce-v2/G0/bootstrap/inputs/invalid-width-0/case.cfg",
+      "config": "${RUN_ROOT}/G0/bootstrap/inputs/invalid-width-0/case.cfg",
       "config_sha256": "61ca5f35f895898cb679e874da2ce59b79c0d3bc8b0bcf5bb1eeddd34d1316c5",
       "pps_fields": {}
     },
     {
       "command": [
-        "/tmp/dsce-v2/G0/bootstrap/build/dsc_reference_g0",
+        "${RUN_ROOT}/G0/bootstrap/build/dsc_reference_g0",
         "-F",
-        "/tmp/dsce-v2/G0/bootstrap/inputs/invalid-bpp-4/case.cfg"
+        "${RUN_ROOT}/G0/bootstrap/inputs/invalid-bpp-4/case.cfg"
       ],
-      "cwd": "/tmp/dsce-v2/G0/bootstrap/inputs/invalid-bpp-4",
-      "log": "/tmp/dsce-v2/G0/bootstrap/logs/invalid-bpp-4.log",
+      "cwd": "${RUN_ROOT}/G0/bootstrap/inputs/invalid-bpp-4",
+      "log": "${RUN_ROOT}/G0/bootstrap/logs/invalid-bpp-4.log",
       "exit_code": 2,
       "expected_exit_codes": [
         1,
@@ -1691,18 +1691,18 @@
       "overrides": {
         "BITS_PER_PIXEL": 4
       },
-      "config": "/tmp/dsce-v2/G0/bootstrap/inputs/invalid-bpp-4/case.cfg",
+      "config": "${RUN_ROOT}/G0/bootstrap/inputs/invalid-bpp-4/case.cfg",
       "config_sha256": "074edbd0573615ffbeab6d39c7263db73319b913ff652431ae0fbdd7647d95ee",
       "pps_fields": {}
     },
     {
       "command": [
-        "/tmp/dsce-v2/G0/bootstrap/build/dsc_reference_g0",
+        "${RUN_ROOT}/G0/bootstrap/build/dsc_reference_g0",
         "-F",
-        "/tmp/dsce-v2/G0/bootstrap/inputs/invalid-dual-chroma-mode/case.cfg"
+        "${RUN_ROOT}/G0/bootstrap/inputs/invalid-dual-chroma-mode/case.cfg"
       ],
-      "cwd": "/tmp/dsce-v2/G0/bootstrap/inputs/invalid-dual-chroma-mode",
-      "log": "/tmp/dsce-v2/G0/bootstrap/logs/invalid-dual-chroma-mode.log",
+      "cwd": "${RUN_ROOT}/G0/bootstrap/inputs/invalid-dual-chroma-mode",
+      "log": "${RUN_ROOT}/G0/bootstrap/logs/invalid-dual-chroma-mode.log",
       "exit_code": 2,
       "expected_exit_codes": [
         1,
@@ -1971,7 +1971,7 @@
         "NATIVE_420": 1,
         "NATIVE_422": 1
       },
-      "config": "/tmp/dsce-v2/G0/bootstrap/inputs/invalid-dual-chroma-mode/case.cfg",
+      "config": "${RUN_ROOT}/G0/bootstrap/inputs/invalid-dual-chroma-mode/case.cfg",
       "config_sha256": "f061364e03925633a65eaf7af7cce10bf8a2c5e65b4b207046450f23fbd24b87",
       "pps_fields": {}
     }
@@ -1983,5 +1983,5 @@
     "non-32-pixel slice geometries",
     "automatic RC parameter generation"
   ],
-  "evidence_run_dir": "/tmp/dsce-v2/G0/bootstrap"
+  "evidence_run_dir": "${RUN_ROOT}/G0/bootstrap"
 }

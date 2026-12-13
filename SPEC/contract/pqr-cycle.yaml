@@ -1,7 +1,7 @@
 schema_version: 1
 status: PASS
 scope: PqrUnit arithmetic and backpressure only
-source: /tmp/dsce-v2/G3/fm-pqr-sample-predict/project/fm_agent/extracted_functions/chronon/pqr_unit-hpp/dsce_v2::PqrUnit::tick_cycle_spec.md
+source: ${RUN_ROOT}/G3/fm-pqr-sample-predict/project/fm_agent/extracted_functions/chronon/pqr_unit-hpp/dsce_v2::PqrUnit::tick_cycle_spec.md
 source_sha256: 7e6cde651f08ecbd108bcb37e2b1d5993fa5c5dd4213b3086176a788e7f57da2
 tick:
   states:
@@ -68,7 +68,7 @@ dynamic:
     stalled_last_result_cycle: 49549
     functional_output_unchanged: true
     clamp_iterations_unchanged: true
-  source_result: /home/zys/devdisk/dsce-v2/reports/G3-pqr-smoke.json
+  source_result: ${DSCE_V2}/reports/G3-pqr-smoke.json
   source_result_sha256: baec6596758f55b94cd1d0bb4bb9b50c1c423bfb038f24417ef2d20e5a0f726f
   rtl_dynamic_channel: NOT_RUN
   note: 真实 C/Chronon 差分；不是整机或 C++↔RTL 周期证明。

@@ -6,8 +6,8 @@ systemc_used: false
 provenance:
   functional_groups_sha256: 69df20ed4acc27b0c59b149129a25b9afba0d428ff7c3880853d80b62014b501
   support_phases_sha256: 67d213596c48db0f9c406abd81e9fea9247da306c2205a7761e469bdad62c82b
-  codec_project: /tmp/dsce-v2/G2/functional-discovery/project
-  support_project: /tmp/dsce-v2/G2/support-discovery/project
+  codec_project: ${RUN_ROOT}/G2/functional-discovery/project
+  support_project: ${RUN_ROOT}/G2/support-discovery/project
   hardware_architecture_sha256: e7e1ccd7c1e27c8de72f5f3c55ec2f7dbf56506b55b6e9ee41f0614fb1b25889
 c_functions:
 - c_function: InitializeDSCState

@@ -104,20 +104,22 @@ ${RUN_ROOT}/<stage>/<run-id>/
 
 不得在 `chronon_dsce` 内生成新构建物、覆盖历史证据或修改参考源码。
 
-### 2.2 工具锚点
+### 2.2 项目和工具路径
 
-```bash
-# 以下默认值仅用于当前开发机；复用时先用环境变量覆盖。
-export DSCE_ROOT=${DSCE_ROOT:-$HOME/devdisk/chronon_dsce}
-export DSCE_V2=${DSCE_V2:-$HOME/devdisk/dsce-v2}
-export RUN_ROOT=${RUN_ROOT:-/tmp/dsce-v2}
-export CHRONON_PREFIX=${CHRONON_PREFIX:-$HOME/.local}
-export FM_AGENT_ROOT=${FM_AGENT_ROOT:-$HOME/.local/opt/fm-agent/src}
-export XLS_DIR=${XLS_DIR:-$HOME/.local/opt/eda-tools/xls/v0.0.0-11111-g6158e366d}
-export PPA_ROOT=${PPA_ROOT:-$HOME/.local/opt/eda-tools/ppa}
-export CHRONON_FM_ROOT=${CHRONON_FM_ROOT:-$HOME/devdisk/chronon-fm}
-export VERILATOR_BIN=${VERILATOR_BIN:-verilator}
-```
+契约和输入清单用 `${变量名}` 表示路径。JSON 和 YAML 读取器会保留这些占位符，使用路径前请按本机环境展开。
+
+| 变量 | 指向 |
+|---|---|
+| `DSCE_ROOT` | 包含 `reproduction_inputs/` 的原始参考工程根目录 |
+| `DSCE_V2` | 包含 `scripts/` 和 `reports/` 的 DSCE v2 主仓库根目录 |
+| `RUN_ROOT` | 存放 G0、G1 等阶段运行结果的目录 |
+| `CHRONON_PREFIX` | Chronon 安装前缀 |
+| `FM_AGENT_ROOT` | FM-Agent 源码目录 |
+| `CHRONON_FM_ROOT` | chronon-fm 项目根目录 |
+| `XLS_DIR` | XLS 工具目录（原版本 `v0.0.0-11111-g6158e366d`） |
+| `PPA_ROOT` | 综合和物理设计工具目录 |
+| `VERILATOR_BIN` | Verilator 可执行文件，默认使用 PATH 中的 `verilator` |
+| `CLAUDE_SETTINGS` | Claude Code 的 settings.json 文件 |
 
 要求：
 
@@ -625,7 +627,7 @@ checkpoint 归档放 `evidence/`，manifest 和重放命令进入 `reports/`。�
 
 ### Token 与模型花费审计
 
-本项目所有 FM-Agent 契约推导必须固定使用 `~/.claude/settings.json` 中的 `kimi-k3.1-pro[1m]`，不得继承其他会话的模型覆盖。启动记录只保存 settings 路径、backend、模型名、命令、run-id、开始/结束时间、工作目录、实际退出码及可发现的 Claude Code session/transcript 标识；**不得把 API key、token、Authorization 或其他凭据写入仓库、日志和报告**。
+本项目所有 FM-Agent 契约推导必须固定使用 `${CLAUDE_SETTINGS}` 中的 `kimi-k3.1-pro[1m]`，不得继承其他会话的模型覆盖。启动记录只保存 settings 路径、backend、模型名、命令、run-id、开始/结束时间、工作目录、实际退出码及可发现的 Claude Code session/transcript 标识；**不得把 API key、token、Authorization 或其他凭据写入仓库、日志和报告**。
 
 每次模型调用完成后以及每个 G 阶段结束时，必须联合审计：
 

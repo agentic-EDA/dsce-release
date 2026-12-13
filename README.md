@@ -8,7 +8,7 @@
 
 | 目录 | 内容 |
 |---|---|
-| `SPEC/` | 实施总纲 `CLAUDE.md`；`contract/` 冻结契约（端口、连接、状态、存储、时序、子 C ABI、映射）；`reports/` 阶段规格与证据边界报告 |
+| `SPEC/` | 实施总纲 `CLAUDE.md`；`contract/` 冻结契约（端口、连接、状态、存储、时序、子 C ABI、映射） |
 | `chronon/` | 完整 DSCE Chronon C++ 模型：15 类型 / 33 实例 / 114 通道 / 124 连接的 YAML、周期单元、子 C 实现和 CMake 工程 |
 | `rtl/` | arch2code RTL 工程（生成的模块、手写 `user/` 实现、Testbench）、有界直接 RTL 叶子 `direct_leaves.sv`、本地 `rdy_vld_if.sv` 和示例 case 配置包 |
 | `token-usage.json` | 会话记录 token 审计原始数据，方法见下文 |
@@ -52,13 +52,9 @@ Testbench 构建均退出 0（293 个构建步骤；lint 有少量 `WIDTHTRUNC`/
 warning，与 `-Wno-fatal` 一致）。这些只证明发布副本可构建、可执行；示例运行
 不构成整机 P0/P1/P2 或逐拍差分结论。
 
-## 状态边界
-
-- G5（arch2code RTL + Verilator）在声明域内 **PASS**：83 项功能/背压/复位运行；
-- G6 综合/STA 为 **LIMITED**，G7 物理设计为 **NOT_RUN**；
-- SIMPLE422 色度越界与旧 seed 语义为已接受的 `LIMITED`；1080p 等大图
-  `NOT_RUN`；
-- 详细证据与限制见 `SPEC/reports/`，不得把本发布当作全链完成声明。
+本发布只提供契约与工程源码，不携带阶段验证证据；接收方需依据 `SPEC/` 与
+`contract/` 自行构建、验证并划定覆盖范围。上述构建与示例运行记录只说明发布
+副本可构建、可执行，不构成任何阶段通过结论。
 
 ## Token 使用情况
 

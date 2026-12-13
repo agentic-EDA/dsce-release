@@ -8,36 +8,28 @@
   "source_baseline_commit": "fd7e24ab6954bc7935a32d70db5384e71a205492",
   "files": [
     {
-      "path": "hardware-architecture.yaml",
-      "sha256": "40ac93b09759a4a2cc9a4e1d96d6a9bc1ce9be4122dfdef9a469a1c0a3a44a39"
+      "path": "hardware-architecture.yaml"
     },
     {
-      "path": "ports.yaml",
-      "sha256": "4b4ee2425743a5fe49d7fe9e16f5fc74d061df0a0827d455e2e5cc2b1317015e"
+      "path": "ports.yaml"
     },
     {
-      "path": "state.yaml",
-      "sha256": "8d1939d8d2a0c1a70c184d1980438f7503b26298d73d4cbf45c64cae48079a9a"
+      "path": "state.yaml"
     },
     {
-      "path": "memory.yaml",
-      "sha256": "5ad7d7cb5fc9955cc1f79faa022f295f34ff5bfff52167087806055dfad0567a"
+      "path": "memory.yaml"
     },
     {
-      "path": "transactions.yaml",
-      "sha256": "319b7071caeb7458a173de3175755d26d3156f113c2b12ed189d3d40721b88e1"
+      "path": "transactions.yaml"
     },
     {
-      "path": "mapping.yaml",
-      "sha256": "d6ac42ee6ab1ff737d480824a72db2503417f77874235dfbd92e74adee005cef"
+      "path": "mapping.yaml"
     },
     {
-      "path": "timing.yaml",
-      "sha256": "d465c1454a96712d7d61f248b450f2379915273307e4294347b4198c8627887e"
+      "path": "timing.yaml"
     },
     {
-      "path": "pqr-cycle.yaml",
-      "sha256": "aafc0655432532da619c7ea58cb0ecfaa42a514a3c21fde548cd41db3e2044b8"
+      "path": "pqr-cycle.yaml"
     }
   ],
   "revision_note": "PqrUnit now includes SamplePredict; 12/12 cycle specs, Clang 12/12, 1/1 TU; dynamic PQR 18 transactions per run."

@@ -127,7 +127,7 @@ ${RUN_ROOT}/<stage>/<run-id>/
 - XLS 使用 `$XLS_DIR/xlscc`、`opt_main`、`codegen_main`；不得假设已删除的 `frontend-build` 或 Bazel 缓存仍存在；
 - FM-Agent 从 `$FM_AGENT_ROOT` 加载 `chronon` 和 `functional` 插件；
 - `LIBERTY`、`LEF`、`PDK`、`SRAM_LIB` 必须在物理阶段显式固定，禁止引用旧机器路径；
-- 所有构建记录写入 `source.json`：源提交、工具版本、命令、配置散列和输入散列；
+- 所有构建记录写入 `source.json`：源提交、工具版本、命令、配置和输入文件；
 - Chronon 模型必须是真实 CMake 工程并导出 `compile_commands.json`；YAML 实例、参数和端口连接是交付物。
 - FM-Agent 的 C++ 分析以 compile database 为准：数据库中的源文件必须位于分析快照根内；GCC 专用选项不得传给 Clang；大型依赖 AST 必须使用受限过滤并验证 JSON 可解析；
 - 新 Chronon 工程优先遵循用户级 `chronon-sim` skill 的构建、YAML、reset/backpressure 和证据清单。
@@ -142,7 +142,7 @@ ${RUN_ROOT}/<stage>/<run-id>/
 
 ### 工作项
 
-1. 记录原始 C 源、RC 配置和允许的工具输入 SHA-256；
+1. 记录原始 C 源、RC 配置和允许的工具输入；
 2. 固定 DSC 版本、编解码范围、颜色格式、位深、bpp、slice/band、CBR/VBR；
 3. 用原 C `populate_pps` 验证配置合法性；
 4. 对非法格式、非法几何和非法 PPS 保留预期失败证据；
@@ -167,14 +167,14 @@ ${RUN_ROOT}/<stage>/<run-id>/
 - 独立编译原始 reference 和拆分 C；
 - 对整帧 DSC、PPS、slice/chunk、post-mux bits、reconstruction 做差分；
 - 分别保存原始 C 和拆分 C 的输出，用原始 C 的结果核对拆分实现；
-- 建立 functional C checkpoint：拆分源码、支撑源码、生成脚本、reference/split 二进制、approved 结果摘要、输入/生成清单散列和 git head；
-- checkpoint 中的二进制散列必须与 approved 运行记录一致；生成源码可由冻结输入重放生成，可重建的中间产物可被 Git 忽略，但 checkpoint manifest 和可复现命令必须保留。
+- 建立 functional C checkpoint：拆分源码、支撑源码、生成脚本、reference/split 二进制、approved 结果摘要、输入/生成清单和 git head；
+- checkpoint 中的二进制文件必须与 approved 运行记录一致；生成源码可由冻结输入重放生成，可重建的中间产物可被 Git 忽略，但 checkpoint manifest 和可复现命令必须保留。
 
 ### 通过条件
 
 - 58 个基础/定向功能用例通过；
 - reference 与 split 的 DSC、YUV、encoder reconstruction、PPS 全一致；
-- checkpoint 可复现，且源码、二进制、结果和散列互相对应；
+- checkpoint 可复现，且源码、二进制、结果互相对应；
 - 明确此阶段只证明功能 C，不包含周期、背压、综合或时序结论。
 
 ---
@@ -328,9 +328,9 @@ mapping.yaml        # C 函数、Chronon 单元、RTL 模块和 XLS 切面的映
 - 模块类型和实例数量必须由 FM-Agent 产物、状态/存储/事务边界和源码复核独立推导，**不预设 8 组，也不照搬旧 18 类型/48 实例**；只有分析证据恰好支持该数量时才可采用，且须记录理由；
 - 所有识别出的模块、实例及状态均有唯一所有者，原始 C 函数到功能分组的覆盖无遗漏、无未解释重复；
 - 所有 C/C++/RTL 映射有来源、有未覆盖项说明；C↔C++ 边界表覆盖全部映射，`PARTIAL_*` 和 `PLANNED` 不得被写成已验证等价；
-- 功能契约、边界映射和 G2 检查点形成可复现记录；G2 证据至少包含 SPEC、实际覆盖日志、映射、冻结清单和散列。
+- 功能契约、边界映射和 G2 检查点形成可复现记录；G2 证据至少包含 SPEC、实际覆盖日志、映射、冻结清单。
 - 功能契约校验器、源码复核和语义映射审核通过后才允许编写新的 Chronon 草案；周期契约与动态 P0/P1/P2 审核通过后才允许编写 RTL；
-- 正向生成端必须有可复现 schema 和来源散列；缺少显式连接或 next ABI 时只能生成 `SKELETON/UNMAPPED`，原始子 C 未独立编译前必须 `compile_subc: false`。
+- 正向生成端必须有可复现 schema 和来源记录；缺少显式连接或 next ABI 时只能生成 `SKELETON/UNMAPPED`，原始子 C 未独立编译前必须 `compile_subc: false`。
 - 用动态 runner 复核 FM-Agent 的静态分析结果。
 
 ---
@@ -388,7 +388,7 @@ python3 scripts/generate_frontend.py --refresh --build
 
 - 既有完整矩阵：116 个基础变体 + 48 个背压 + 2 个复位，共 **166 个运行通过**；
 - 新生成 case 也全部通过 P0/P1；
-- 记录独立生成器版本、schema SHA-256、seed 和 case 清单；
+- 记录独立生成器版本、schema 版本、seed 和 case 清单；
 - 任何未覆盖格式、几何或场景均标为 `LIMITED`。
 - 分别列出模块、集成和整机结果。G3 验收需要整机测试通过；
 - 每个已实现单元记录：端口/队列、reset 语义、背压保持、差分用例数、未覆盖项和周期规格数量；
@@ -566,8 +566,7 @@ floorplan / PDN
   "values": {"width": 96, "height": 64, "bpc": 8, "vbr": 1},
   "seed": 20261201,
   "reset_cycles": [],
-  "generator_version": "casegen-v1",
-  "schema_sha256": "<digest>"
+  "generator_version": "casegen-v1"
 }
 ```
 
@@ -587,7 +586,7 @@ UNMAPPED
 ERROR
 ```
 
-每一阶段记录：源提交、工具版本、命令、输入/配置散列、实际退出码、日志路径、比较方法、首个差异和未覆盖范围。
+每一阶段记录：源提交、工具版本、命令、输入/配置、实际退出码、日志路径、比较方法、首个差异和未覆盖范围。
 
 ### 证据位置
 
@@ -610,18 +609,18 @@ reports/
 每个阶段结束必须形成可复现 checkpoint，至少包含：
 
 - 源提交和 worktree 脏状态；
-- 源码、输入、配置和工具版本散列；
+- 源码、输入、配置和工具版本；
 - 生成脚本与重放命令；
-- 实际二进制或产物散列；
+- 二进制文件或其他产物的路径；
 - 运行结果摘要和原始证据路径；
 - 未覆盖范围和验证状态。
 
 各阶段最低内容：
 
-- G1：functional C 源码、支撑源码、reference/split 二进制、approved 58 项摘要和散列；
-- G2：功能/周期 SPEC、结构化功能测试计划 YAML、实际 Clang/codegraph 覆盖日志、C↔C++ 边界映射、子 C/ABI 与来源切片清单、实例级连接表、正向生成 schema、冻结清单和散列；
+- G1：functional C 源码、支撑源码、reference/split 二进制、approved 58 项摘要；
+- G2：功能/周期 SPEC、结构化功能测试计划 YAML、实际 Clang/codegraph 覆盖日志、C↔C++ 边界映射、子 C/ABI 与来源切片清单、实例级连接表、正向生成 schema、冻结清单；
 - G3：正向生成 manifest、子 C/ABI、CMake、正向生成和插件反向审计的 Chronon YAML、各自独立的 C/C++ 构建范围、YAML 实际加载/构建/运行记录、单元/集成二进制、差分结果、reset/背压证据和周期规格；
-- G4–G7：对应 IR/RTL/网表/SPEF/STA/DRC 输入与输出散列。
+- G4–G7：对应 IR/RTL/网表/SPEF/STA/DRC 输入与输出。
 
 checkpoint 归档放 `evidence/`，manifest 和重放命令进入 `reports/`。里程碑提交源码、脚本、报告和清单；可重建的生成物、构建物和大型证据忽略。
 

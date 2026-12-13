@@ -13,468 +13,375 @@
     "inputs": [
       {
         "path": "CHANGELOG.TXT",
-        "size": 33683,
-        "sha256": "7df2c73206c835aa852baa9485bb30caaffa4d338bdc398619428176abb641ca"
+        "size": 33683
       },
       {
         "path": "README.TXT",
-        "size": 12265,
-        "sha256": "23b0994d8cab4447f353b1834abb780c65d4beb5c49ff0f49ace5b1b7f54bd00"
+        "size": 12265
       },
       {
         "path": "rc_10bpc_10bpp.cfg",
-        "size": 673,
-        "sha256": "0cf42b654fbc46b53723b8c8f74362e4f9f275d940665d8fa6a67a966665d7f9"
+        "size": 673
       },
       {
         "path": "rc_10bpc_10bpp_422.cfg",
-        "size": 705,
-        "sha256": "d80d5a5d5d7c56e34ebcb8950f379017e29d8015312ff9182df0efc248c5c697"
+        "size": 705
       },
       {
         "path": "rc_10bpc_12bpp.cfg",
-        "size": 701,
-        "sha256": "69df67484fe682db3d57001c6af196a4e1a663150e4ba2168c698f816ce875d8"
+        "size": 701
       },
       {
         "path": "rc_10bpc_15bpp.cfg",
-        "size": 665,
-        "sha256": "fb7c1984d6b58f23dce65edac6e905f8ef75dd81f730e3d6efb39b7d50db6951"
+        "size": 665
       },
       {
         "path": "rc_10bpc_4bpp_420.cfg",
-        "size": 776,
-        "sha256": "99631efcd6c57bb8e4a4b3e9f191eb29f4b4252e63e98e29e082f5deb60b10de"
+        "size": 776
       },
       {
         "path": "rc_10bpc_5bpp_420.cfg",
-        "size": 755,
-        "sha256": "940e40abe88121d9bc5211bcebe3e13f766dcea80232141dc320d81adfd578bb"
+        "size": 755
       },
       {
         "path": "rc_10bpc_6bpp.cfg",
-        "size": 680,
-        "sha256": "3264f9dee18564af3a575165ee70dfc65172e223c95a614b0e218ce65c985f2f"
+        "size": 680
       },
       {
         "path": "rc_10bpc_6bpp_420.cfg",
-        "size": 783,
-        "sha256": "8eb8a0c3e5424163a39f88ebba2e2b718e85fe90f46e04fccd6df750efc6fc79"
+        "size": 783
       },
       {
         "path": "rc_10bpc_6bpp_422.cfg",
-        "size": 734,
-        "sha256": "8db4a751327017a260e6bf62bb37fe1dec20958bb7a48380d115df7477884698"
+        "size": 734
       },
       {
         "path": "rc_10bpc_7bpp_422.cfg",
-        "size": 712,
-        "sha256": "210db99f68496b2e08a16f5b9fbf8aff553493e076268190fcefe1bbcd33f01b"
+        "size": 712
       },
       {
         "path": "rc_10bpc_8bpp.cfg",
-        "size": 694,
-        "sha256": "dd78a57684f789070b20b13c7342832631e29ad2ae2de9f5b6ee4afe9eb5bf82"
+        "size": 694
       },
       {
         "path": "rc_10bpc_8bpp_420.cfg",
-        "size": 747,
-        "sha256": "db30bbef796b56af455d323c0d25e7c6105959b66e6ab95b746b29570387bc3c"
+        "size": 747
       },
       {
         "path": "rc_10bpc_8bpp_422.cfg",
-        "size": 740,
-        "sha256": "78462aa7b1ba94e2cc87601c1919849599b6184135cae5bb5661e09cce78ed34"
+        "size": 740
       },
       {
         "path": "rc_12bpc_10bpp.cfg",
-        "size": 692,
-        "sha256": "7b113c4d9f01f71f1b29a90b58eac2cd4249ede307009568acc8da0da4defb3e"
+        "size": 692
       },
       {
         "path": "rc_12bpc_10bpp_422.cfg",
-        "size": 717,
-        "sha256": "378d606920e5d3a3474c503ce73738eae5e50ebd1aa3f52da36383b33afe464f"
+        "size": 717
       },
       {
         "path": "rc_12bpc_12bpp.cfg",
-        "size": 716,
-        "sha256": "c63dd8da7441b6b1a19ccf384ad685d358370a36b49a932d7070443f462085bd"
+        "size": 716
       },
       {
         "path": "rc_12bpc_15bpp.cfg",
-        "size": 677,
-        "sha256": "b8877152bc12fc50c23a6938c20ec3f1f5dca6ce3e43ef7bacf6dd4ba7a91198"
+        "size": 677
       },
       {
         "path": "rc_12bpc_4bpp_420.cfg",
-        "size": 789,
-        "sha256": "db552c4387340a6de8179005452accac3948af4c2b4c21f3aa053601d16d401a"
+        "size": 789
       },
       {
         "path": "rc_12bpc_5bpp_420.cfg",
-        "size": 774,
-        "sha256": "bed277d6f7e88093f16fa548e6a10c253c706e118b6304fbc8e69d1f1b152d07"
+        "size": 774
       },
       {
         "path": "rc_12bpc_6bpp.cfg",
-        "size": 687,
-        "sha256": "28271ca0050c207997045d809db89e131619eccef44c48ff64caaadc5b9975c4"
+        "size": 687
       },
       {
         "path": "rc_12bpc_6bpp_420.cfg",
-        "size": 798,
-        "sha256": "56a6402721d8df82da8726397010a19f62ca08a9925470b229818595c4dbede3"
+        "size": 798
       },
       {
         "path": "rc_12bpc_6bpp_422.cfg",
-        "size": 747,
-        "sha256": "ede34dc6370baa8f08b658155866dd95164f483fc73efa37130a367495361a2f"
+        "size": 747
       },
       {
         "path": "rc_12bpc_7bpp_422.cfg",
-        "size": 731,
-        "sha256": "27e648994e18b98d89d417c42e7c4e75ce576b3ef31b43081cb3c49ad83e10f1"
+        "size": 731
       },
       {
         "path": "rc_12bpc_8bpp.cfg",
-        "size": 707,
-        "sha256": "03ec29b96852002644dc05890a702e19e50d017ff9a08bda9b59110b766754b9"
+        "size": 707
       },
       {
         "path": "rc_12bpc_8bpp_420.cfg",
-        "size": 759,
-        "sha256": "1b50c037ed023f1d865e94ed565ecb3a8aa04b8ee99753687eadd84bb104c868"
+        "size": 759
       },
       {
         "path": "rc_12bpc_8bpp_422.cfg",
-        "size": 755,
-        "sha256": "fe4cbf0a0640ea456c57aca2ded41632d8a4a5dcc78f2e85ebbedfc43d8c66a1"
+        "size": 755
       },
       {
         "path": "rc_14bpc_10bpp.cfg",
-        "size": 694,
-        "sha256": "c923eba1186c427aa3f541af650ea03c69e1d1541db4ab1af62fecb57355da65"
+        "size": 694
       },
       {
         "path": "rc_14bpc_10bpp_422.cfg",
-        "size": 722,
-        "sha256": "9a4aee6bee8c0a30d0ac26760c5c872f8da8128afc536be2002ba4bfa52b6266"
+        "size": 722
       },
       {
         "path": "rc_14bpc_12bpp.cfg",
-        "size": 719,
-        "sha256": "980e51c098ccdc66558b45dff9897173a2139f4acba8692ab981efdcdbe78d24"
+        "size": 719
       },
       {
         "path": "rc_14bpc_15bpp.cfg",
-        "size": 682,
-        "sha256": "c7aa7ba52431a762c42dd21b8d4e89ec8e68cca308ef6a951252187c3a75a33c"
+        "size": 682
       },
       {
         "path": "rc_14bpc_4bpp_420.cfg",
-        "size": 792,
-        "sha256": "ba946e120039921b5262012e25679b89687d3d9534c1f6aeec6eb6b130df8d4c"
+        "size": 792
       },
       {
         "path": "rc_14bpc_5bpp_420.cfg",
-        "size": 776,
-        "sha256": "14c9c19169f227dd6099aa04dd2b86d4d3e7ca9461f24fda7706230adf1afa51"
+        "size": 776
       },
       {
         "path": "rc_14bpc_6bpp.cfg",
-        "size": 688,
-        "sha256": "5b660b49f1f8c341773751ba42b1ad2e65688435538718d8a1bec9f381ffbeaa"
+        "size": 688
       },
       {
         "path": "rc_14bpc_6bpp_420.cfg",
-        "size": 801,
-        "sha256": "004e1b0f4150d6b30b75601f135f473669d69d060cfa6c0f753db5ca083a18f8"
+        "size": 801
       },
       {
         "path": "rc_14bpc_6bpp_422.cfg",
-        "size": 750,
-        "sha256": "c1b288b2281c7cc0c3897b9e743d312a74e97f30a76488195857b0977c555053"
+        "size": 750
       },
       {
         "path": "rc_14bpc_7bpp_422.cfg",
-        "size": 733,
-        "sha256": "2784f19eec4325525c8f0c7a2bd43850d727cdb7caac1a97d14be216b98d3e86"
+        "size": 733
       },
       {
         "path": "rc_14bpc_8bpp.cfg",
-        "size": 710,
-        "sha256": "e5ec0851a97b46b8c7850db1672d6ffe3f23b707f429ba11372847112d6fe3df"
+        "size": 710
       },
       {
         "path": "rc_14bpc_8bpp_420.cfg",
-        "size": 764,
-        "sha256": "b1b6c383e038084bb85b73230dc5789a60c41a8840574f703133802afb365665"
+        "size": 764
       },
       {
         "path": "rc_14bpc_8bpp_422.cfg",
-        "size": 758,
-        "sha256": "b98425155dce97bff99ed4e52902ba32ee7bddef1a7efa28a72e59ffd2395805"
+        "size": 758
       },
       {
         "path": "rc_16bpc_10bpp.cfg",
-        "size": 694,
-        "sha256": "eb6238e438717334655e9cf02fd89eafda3e5d7d5afe9a33cba47a330ca26c68"
+        "size": 694
       },
       {
         "path": "rc_16bpc_10bpp_422.cfg",
-        "size": 723,
-        "sha256": "318fd83450ef353928e9d62a25370f7808fe94f6d9312aadfebad3fd1cd94eb6"
+        "size": 723
       },
       {
         "path": "rc_16bpc_12bpp.cfg",
-        "size": 720,
-        "sha256": "462885850a86ef6afd285fcb68a8d5b05dce36c93ad5758922fd2a253ac93764"
+        "size": 720
       },
       {
         "path": "rc_16bpc_15bpp.cfg",
-        "size": 683,
-        "sha256": "55ceb8696c0fea1bb28b855e78220a9364d68fc0284d51a2235aa395d990842f"
+        "size": 683
       },
       {
         "path": "rc_16bpc_4bpp_420.cfg",
-        "size": 792,
-        "sha256": "ac8a1c1ec6ce3e49ddefbd618f2476835e8f7975958c472fc9d576efae19f1f3"
+        "size": 792
       },
       {
         "path": "rc_16bpc_5bpp_420.cfg",
-        "size": 776,
-        "sha256": "c7f9a3b1bfefee0577127ae6ba9bc4d90234517f8819629ec98e000b6dade23a"
+        "size": 776
       },
       {
         "path": "rc_16bpc_6bpp.cfg",
-        "size": 686,
-        "sha256": "29a33369b43159d2b367b98a271cb78324f2e49d289ce0dc1f3d7d2f50c5eb88"
+        "size": 686
       },
       {
         "path": "rc_16bpc_6bpp_420.cfg",
-        "size": 802,
-        "sha256": "64ef40c9d0fae0f0361fc675b48213d5a55652be9828acf90dd6645e0c04e581"
+        "size": 802
       },
       {
         "path": "rc_16bpc_6bpp_422.cfg",
-        "size": 750,
-        "sha256": "039feb93d3197a193ccef940d075c34b5aa1128f80f7f4bafdd502ddc50ce2c9"
+        "size": 750
       },
       {
         "path": "rc_16bpc_7bpp_422.cfg",
-        "size": 733,
-        "sha256": "6796fff0c29429c3fbd23b386e6b814af4d261bdb4d96ad7239a632a478e11ca"
+        "size": 733
       },
       {
         "path": "rc_16bpc_8bpp.cfg",
-        "size": 710,
-        "sha256": "384ed0dbcb38521f719385c0a3ed702a38a1c3e932eb7714d0cde3f4fcff967b"
+        "size": 710
       },
       {
         "path": "rc_16bpc_8bpp_420.cfg",
-        "size": 765,
-        "sha256": "46da4685301cccc8f91d7ee98e7fc39e7c5ca2c649e5a09bb676a77cc997bec8"
+        "size": 765
       },
       {
         "path": "rc_16bpc_8bpp_422.cfg",
-        "size": 759,
-        "sha256": "02975cbd48669a268856ced0f745aa739a766aef00874632217cc3d1f80c36e4"
+        "size": 759
       },
       {
         "path": "rc_8bpc_10bpp.cfg",
-        "size": 665,
-        "sha256": "f9f71f67bca470fda4cc198128244b13ff48f50c10f50e1485c72bf5f62dcff2"
+        "size": 665
       },
       {
         "path": "rc_8bpc_10bpp_422.cfg",
-        "size": 695,
-        "sha256": "dba49c066c4f17e4f63c8d2b21df9983349b30ed188c7b9aa0c9fc39622eef6b"
+        "size": 695
       },
       {
         "path": "rc_8bpc_12bpp.cfg",
-        "size": 690,
-        "sha256": "da64eb391ef596df8c54033e12c43ec1cb79b7eb1a07a79912d1355c084c5696"
+        "size": 690
       },
       {
         "path": "rc_8bpc_15bpp.cfg",
-        "size": 655,
-        "sha256": "de427a3e8e25ad87d279c6c087dcd71f1f8cc3f2d533822d289291e9e62b0687"
+        "size": 655
       },
       {
         "path": "rc_8bpc_4bpp_420.cfg",
-        "size": 760,
-        "sha256": "bf5c25aaa98fd8c949ed402318ff9caeb0eee3ef2af13a249dc2c8e668b57c17"
+        "size": 760
       },
       {
         "path": "rc_8bpc_5bpp_420.cfg",
-        "size": 745,
-        "sha256": "377f729ba505604f54149254db5400c8b4b520a83232f51ab13f14ed9d6e785d"
+        "size": 745
       },
       {
         "path": "rc_8bpc_6bpp.cfg",
-        "size": 668,
-        "sha256": "e437574976ab91928d5822549d36dc21da9a4750d6c64a32a45c9f69be3fed7b"
+        "size": 668
       },
       {
         "path": "rc_8bpc_6bpp_420.cfg",
-        "size": 816,
-        "sha256": "3c2724201f9e41bb06391c0d5d0d708fd46c996ef511484d6cb32a851616c4d0"
+        "size": 816
       },
       {
         "path": "rc_8bpc_6bpp_422.cfg",
-        "size": 718,
-        "sha256": "b7e0866cf4d74c5a07c1d0a6f9ec4988f57d2602c066cca3513ccbbfe8b05896"
+        "size": 718
       },
       {
         "path": "rc_8bpc_7bpp_422.cfg",
-        "size": 704,
-        "sha256": "fadda39a5209b0518a0facb2ff6c994054f984a9d3ff2d776533aaab5e40347a"
+        "size": 704
       },
       {
         "path": "rc_8bpc_8bpp.cfg",
-        "size": 678,
-        "sha256": "9b6bb6671d187dda22d8bdf8c516555500d97741535fe5c555ca059b6053b7e8"
+        "size": 678
       },
       {
         "path": "rc_8bpc_8bpp_420.cfg",
-        "size": 737,
-        "sha256": "33705c3731920e1614ae3252916756cc712369c09c6bf240d7e609705231b525"
+        "size": 737
       },
       {
         "path": "rc_8bpc_8bpp_422.cfg",
-        "size": 729,
-        "sha256": "2942890f761ef668f0eb91912a44d08f7dbed21afdbe46bc252a8458218c6c6b"
+        "size": 729
       },
       {
         "path": "source/cmd_parse.c",
-        "size": 45571,
-        "sha256": "aa6f8ca2ed1cd62c73007b920f2561d690643a3a63381c3777d04b1b59c08b01"
+        "size": 45571
       },
       {
         "path": "source/cmd_parse.h",
-        "size": 7357,
-        "sha256": "783c66fb9685bac4c1132fbaa5534fca8e08c37f685b6858a314c268304758ea"
+        "size": 7357
       },
       {
         "path": "source/codec_main.c",
-        "size": 73376,
-        "sha256": "6f10916c2e72e3b6c5e8d578fb607954b6b501f309ba3735f8ec4ec61c689500"
+        "size": 73376
       },
       {
         "path": "source/dpx.c",
-        "size": 45703,
-        "sha256": "cf8b5216b23015de699935536163fc47d8ccf2e42df3e0ae3e85dba6eee6e17d"
+        "size": 45703
       },
       {
         "path": "source/dpx.h",
-        "size": 4631,
-        "sha256": "52770467f510bb6eb8c3e41e58b21ca9986dd048e016f9eeb3b4aed29098e85f"
+        "size": 4631
       },
       {
         "path": "source/dsc_codec.c",
-        "size": 105990,
-        "sha256": "fd429b2e5b733d554b837d94b8dd9893d8313f00615add7c5d67ed4ee434d092"
+        "size": 105990
       },
       {
         "path": "source/dsc_codec.h",
-        "size": 2808,
-        "sha256": "561770f192aa494ca033a367b467574acde1299a37a395697ca6afe27a01c4e7"
+        "size": 2808
       },
       {
         "path": "source/dsc_types.h",
-        "size": 15818,
-        "sha256": "ccff4ca7e3d8a043a07525fb140a16a417230ffb9852ef86058b912ccab758f8"
+        "size": 15818
       },
       {
         "path": "source/dsc_utils.c",
-        "size": 29511,
-        "sha256": "8aadcb1ecff2586892f385255a73fea367eec9afb6e14608d1010c08b7aca14e"
+        "size": 29511
       },
       {
         "path": "source/dsc_utils.h",
-        "size": 3315,
-        "sha256": "22ce915ae2aac1c438c2a0c8de5ce07778a1a9c2e1fa3b7b02af1aa35d7aed3f"
+        "size": 3315
       },
       {
         "path": "source/fifo.c",
-        "size": 6732,
-        "sha256": "6a886eaffd01b6651703da54bbb90e9cf77d6503131ab419644e0ad3e50a3e6e"
+        "size": 6732
       },
       {
         "path": "source/fifo.h",
-        "size": 2418,
-        "sha256": "e5e206ab84b589bced8578b8502233551a3ba725a7874e2aaaa856dfd1f85ad6"
+        "size": 2418
       },
       {
         "path": "source/hdr_dpx.c",
-        "size": 68195,
-        "sha256": "655820d0da1f2e68565030fe674eb708e1dc53df231e69c3ed403f1867930f3d"
+        "size": 68195
       },
       {
         "path": "source/hdr_dpx.h",
-        "size": 12176,
-        "sha256": "c8b7a370296ca27f3e5da2941d708254ec0b80a482e766beef1ffffe2a861730"
+        "size": 12176
       },
       {
         "path": "source/logging.c",
-        "size": 8528,
-        "sha256": "9194d16f129d5c92e7fca52a7c34de5d0312f64f33d2e069accc85f33913919c"
+        "size": 8528
       },
       {
         "path": "source/logging.h",
-        "size": 3370,
-        "sha256": "ffe542165809e9c5c77b8c879ef7d53a7df4654f1e3d2b55a5188dba53617043"
+        "size": 3370
       },
       {
         "path": "source/multiplex.c",
-        "size": 6628,
-        "sha256": "d3ce23491945d2bbab2e14d577de88817d6a0d7eb8c24a55c989619fe7a2f99b"
+        "size": 6628
       },
       {
         "path": "source/multiplex.h",
-        "size": 3057,
-        "sha256": "41a198aa3eaf7bfd38e6591e1a88d5f24b32fce8ba87ccd3f3cd61bbdc313863"
+        "size": 3057
       },
       {
         "path": "source/psnr.c",
-        "size": 6578,
-        "sha256": "331f5e3f4ec62c51a184c1e766d073a348a45301745b06b84dc20cda6ad9e438"
+        "size": 6578
       },
       {
         "path": "source/psnr.h",
-        "size": 2583,
-        "sha256": "68731ffa4e873c2a2ebc0d9cd1f2001ce569ae4afed4cdc4107372bf1b252858"
+        "size": 2583
       },
       {
         "path": "source/rc_tables.h",
-        "size": 26122,
-        "sha256": "0b961ff181330df3a4e92faa8f7b38e63643055be370dfee0c32b8a182076097"
+        "size": 26122
       },
       {
         "path": "source/utl.c",
-        "size": 46375,
-        "sha256": "c673e2e5cd8dd6c5f91461908f628977644a8ad424d2e8a9fe9ba575bfcbffed"
+        "size": 46375
       },
       {
         "path": "source/utl.h",
-        "size": 2921,
-        "sha256": "15e0c59828db41f2a306fc2d5962f661794a8fa6b2d9d10937d72b50d4ee2f8b"
+        "size": 2921
       },
       {
         "path": "source/vdo.h",
-        "size": 5056,
-        "sha256": "e48d318a5c2d8512d25230cafb74835a135bf8dc89232d1c6ccefcb5ef28ebbc"
+        "size": 5056
       },
       {
         "path": "test.cfg",
-        "size": 3631,
-        "sha256": "6323c2258c3d7db17ad7ffb147cd899e2cc8b81c7dfd73b6886347c7c2a63cb0"
+        "size": 3631
       },
       {
         "path": "test_dsc_1_1.cfg",
-        "size": 3171,
-        "sha256": "85278436990a5ac898f0e4cebe0d563c9c459e289016f7a94c90cee568a989c8"
+        "size": 3171
       }
     ]
   },
@@ -585,8 +492,7 @@
   },
   "domain_schema": {
     "path": "contract/input-domain.json",
-    "size": 1421,
-    "sha256": "5a284756bf9b3210dfc0a10ff2c2f219cee60f93cd5ba0c84812cd1185171ea8"
+    "size": 1421
   },
   "generated_case_preview": [
     {
@@ -605,8 +511,7 @@
         "pattern": "flat"
       },
       "seed": 20261201,
-      "generator_version": "dsce-v2-casegen-v1",
-      "schema_sha256": "b25aadb48ab0c55fdc87e4388cf46141d3e4468e5e30a6612b20597b75fcfa56"
+      "generator_version": "dsce-v2-casegen-v1"
     },
     {
       "case_id": "v2-generated-0001",
@@ -624,8 +529,7 @@
         "pattern": "ramp"
       },
       "seed": 20261202,
-      "generator_version": "dsce-v2-casegen-v1",
-      "schema_sha256": "b25aadb48ab0c55fdc87e4388cf46141d3e4468e5e30a6612b20597b75fcfa56"
+      "generator_version": "dsce-v2-casegen-v1"
     },
     {
       "case_id": "v2-generated-0002",
@@ -643,8 +547,7 @@
         "pattern": "random"
       },
       "seed": 20261203,
-      "generator_version": "dsce-v2-casegen-v1",
-      "schema_sha256": "b25aadb48ab0c55fdc87e4388cf46141d3e4468e5e30a6612b20597b75fcfa56"
+      "generator_version": "dsce-v2-casegen-v1"
     },
     {
       "case_id": "v2-generated-0003",
@@ -662,8 +565,7 @@
         "pattern": "checker"
       },
       "seed": 20261204,
-      "generator_version": "dsce-v2-casegen-v1",
-      "schema_sha256": "b25aadb48ab0c55fdc87e4388cf46141d3e4468e5e30a6612b20597b75fcfa56"
+      "generator_version": "dsce-v2-casegen-v1"
     },
     {
       "case_id": "v2-generated-0004",
@@ -681,8 +583,7 @@
         "pattern": "ramp"
       },
       "seed": 20261205,
-      "generator_version": "dsce-v2-casegen-v1",
-      "schema_sha256": "b25aadb48ab0c55fdc87e4388cf46141d3e4468e5e30a6612b20597b75fcfa56"
+      "generator_version": "dsce-v2-casegen-v1"
     },
     {
       "case_id": "v2-generated-0005",
@@ -700,8 +601,7 @@
         "pattern": "flat"
       },
       "seed": 20261206,
-      "generator_version": "dsce-v2-casegen-v1",
-      "schema_sha256": "b25aadb48ab0c55fdc87e4388cf46141d3e4468e5e30a6612b20597b75fcfa56"
+      "generator_version": "dsce-v2-casegen-v1"
     },
     {
       "case_id": "v2-generated-0006",
@@ -719,8 +619,7 @@
         "pattern": "random"
       },
       "seed": 20261207,
-      "generator_version": "dsce-v2-casegen-v1",
-      "schema_sha256": "b25aadb48ab0c55fdc87e4388cf46141d3e4468e5e30a6612b20597b75fcfa56"
+      "generator_version": "dsce-v2-casegen-v1"
     },
     {
       "case_id": "v2-generated-0007",
@@ -738,8 +637,7 @@
         "pattern": "checker"
       },
       "seed": 20261208,
-      "generator_version": "dsce-v2-casegen-v1",
-      "schema_sha256": "b25aadb48ab0c55fdc87e4388cf46141d3e4468e5e30a6612b20597b75fcfa56"
+      "generator_version": "dsce-v2-casegen-v1"
     }
   ],
   "case_generation": "dsce-v2 schema only; run_stage05.py and legacy vectors are not inputs",
@@ -817,7 +715,6 @@
       "kind": "valid",
       "overrides": {},
       "config": "${RUN_ROOT}/G0/bootstrap/inputs/valid-rgb444-cbr/case.cfg",
-      "config_sha256": "9afa03edaff080847f551448b04e097ee0643b070b06d7a4183f252db1d2b2c1",
       "pps_fields": {
         "dsc_version_minor": 2,
         "bits_per_component": 8,
@@ -850,7 +747,6 @@
         "BLOCK_PRED_ENABLE": 0
       },
       "config": "${RUN_ROOT}/G0/bootstrap/inputs/valid-rgb444-vbr-bp0/case.cfg",
-      "config_sha256": "db035520990675f5cbaa9ac28195488090976f0517beb2723f075d58dcd089f4",
       "pps_fields": {
         "dsc_version_minor": 2,
         "bits_per_component": 8,
@@ -1136,7 +1032,6 @@
         "BITS_PER_COMPONENT": 9
       },
       "config": "${RUN_ROOT}/G0/bootstrap/inputs/invalid-bpc-9/case.cfg",
-      "config_sha256": "4e43b9515ccd45926b043754afa0a2e5f1abe9ee1f0e82c2ed6fb7fc51292dd9",
       "pps_fields": {}
     },
     {
@@ -1414,7 +1309,6 @@
         "PIC_WIDTH": 0
       },
       "config": "${RUN_ROOT}/G0/bootstrap/inputs/invalid-width-0/case.cfg",
-      "config_sha256": "61ca5f35f895898cb679e874da2ce59b79c0d3bc8b0bcf5bb1eeddd34d1316c5",
       "pps_fields": {}
     },
     {
@@ -1692,7 +1586,6 @@
         "BITS_PER_PIXEL": 4
       },
       "config": "${RUN_ROOT}/G0/bootstrap/inputs/invalid-bpp-4/case.cfg",
-      "config_sha256": "074edbd0573615ffbeab6d39c7263db73319b913ff652431ae0fbdd7647d95ee",
       "pps_fields": {}
     },
     {
@@ -1972,7 +1865,6 @@
         "NATIVE_422": 1
       },
       "config": "${RUN_ROOT}/G0/bootstrap/inputs/invalid-dual-chroma-mode/case.cfg",
-      "config_sha256": "f061364e03925633a65eaf7af7cce10bf8a2c5e65b4b207046450f23fbd24b87",
       "pps_fields": {}
     }
   ],

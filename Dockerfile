@@ -19,42 +19,13 @@ RUN set -eu; fetch() { mkdir "$1"; curl -fsSL --retry 3 "https://codeload.github
     fetch fmt fmtlib/fmt 10.1.1; \
     curl -fsSL --retry 3 https://github.com/google/perfetto/releases/download/v56.1/perfetto-cpp-sdk-src.zip -o sdk.zip; \
     python3 -m zipfile -e sdk.zip perfetto
-# Use Chronon's runtime target directly with the headers from stdexec.
-RUN printf '%s\n' \
-    'cmake_minimum_required(VERSION 3.20)' \
-    'project(dsce LANGUAGES C CXX)' \
-    'find_package(Threads REQUIRED)' \
-    'find_package(ZLIB REQUIRED)' \
-    'find_package(yaml-cpp REQUIRED)' \
-    'add_library(yaml-cpp::yaml-cpp ALIAS yaml-cpp)' \
-    'add_subdirectory(fmt)' \
-    'add_library(STDEXEC::stdexec INTERFACE IMPORTED)' \
-    'target_include_directories(STDEXEC::stdexec INTERFACE /src/stdexec/include)' \
-    'add_library(perfetto_sdk STATIC perfetto/perfetto.cc)' \
-    'target_include_directories(perfetto_sdk SYSTEM PUBLIC /src/perfetto)' \
-    'add_library(chronon_compile_options INTERFACE)' \
-    'set(CHRONON_ENABLE_OUTPORT_CANCELLATION ON)' \
-    'add_subdirectory(runtime/src)' > CMakeLists.txt \
- && cmake -S . -B /build/model -DCMAKE_CXX_FLAGS=-O1 \
- && cmake --build /build/model --target chronon --parallel 4
-COPY chronon/ model/
-RUN printf '%s\n' \
-    'file(READ model/generation-manifest.json manifest)' \
-    'string(JSON sources GET "${manifest}" subc_enabled_sources)' \
-    'string(JSON count LENGTH "${sources}")' \
-    'math(EXPR last "${count}-1")' \
-    'add_executable(dsce_v2_full model/chronon/src/full_main.cpp)' \
-    'foreach(i RANGE ${last})' \
-    '  string(JSON src GET "${sources}" ${i})' \
-    '  target_sources(dsce_v2_full PRIVATE model/${src})' \
-    'endforeach()' \
-    'target_include_directories(dsce_v2_full PRIVATE model/chronon/include model/subc/include model/subc)' \
-    'target_link_libraries(dsce_v2_full PRIVATE chronon)' >> CMakeLists.txt \
- && cmake -S . -B /build/model \
+COPY CMakeLists.txt ./
+COPY chronon/ chronon/
+RUN cmake -S . -B /build/model -DDSCE_DEPS_DIR=/src -DCMAKE_CXX_FLAGS=-O1 \
  && cmake --build /build/model --target dsce_v2_full --parallel 4
 
 # Run both encoders on the same RGB frame and compare the complete DSCF files.
-WORKDIR /src/model
+WORKDIR /src/chronon
 ENTRYPOINT []
 CMD set -eu; \
     /build/model/dsce_v2_full chronon/yaml/baseline.yaml; \

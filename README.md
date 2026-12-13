@@ -1,33 +1,46 @@
 # DSCE v2 发布快照
 
-这份快照取自 `dsce-v2` 的 `ich-m6-status-contract` 分支（`0738dbb`）。可以直接构建 Chronon 模型和 RTL 测试台。下文两组命令都从仓库根目录开始执行。
+这份快照取自 `dsce-v2` 的 `ich-m6-status-contract` 分支（`0738dbb`）。可以直接构建 Chronon 模型和 RTL 测试台。下文命令均从仓库根目录开始执行。
 
 ## 内容
 
 | 目录 | 内容 |
 |---|---|
 | `SPEC/` | 实施总纲 `PLAN.md`；`contract/` 设计契约（端口、连接、状态、存储、时序、子 C ABI、映射） |
-| `chronon/` | 完整 DSCE Chronon C++ 模型：15 类型 / 33 实例 / 114 通道 / 124 连接的 YAML、周期单元、子 C 实现和 CMake 工程 |
-| `rtl/` | arch2code RTL 工程（生成的模块、手写 `user/` 实现、Testbench）、手写的算术模块 `direct_leaves.sv`、本地 `rdy_vld_if.sv` 和示例 case 配置包 |
+| `chronon/` | 完整 DSCE Chronon C++ 模型：15 类型 / 33 实例 / 114 通道 / 124 连接的 YAML、周期单元、子 C 实现 |
+| `rtl/` | [arch2code](https://github.com/arch2code/arch2code) RTL 工程（生成的模块、手写 `user/` 实现、Testbench）、手写的算术模块 `direct_leaves.sv`、本地 `rdy_vld_if.sv` 和示例 case 配置包 |
 | `token-usage.json` | 按会话汇总的 token 用量，方法见下文 |
 
 ## 构建
 
-Chronon 模型依赖已安装的 Chronon C++ 库（`find_package(chronon CONFIG)`）：
+### 在容器里比较两个编码器的输出
 
 ```bash
-cd chronon
+podman build --layers -t dsce:release .
+podman run --rm dsce:release
+```
+
+镜像用同一张 96×64 的图片运行 Chronon 和 RTL，逐字节比较两个 DSCF 文件。使用本机回环地址上的代理时，构建命令加上 `--network=host`。
+
+### 本机构建 Chronon 模型
+
+先安装 [Chronon](https://github.com/chronon-sim/chronon)，将 `CHRONON_PREFIX` 设为安装目录。
+
+```bash
 cmake -S . -B build -G Ninja -DCMAKE_BUILD_TYPE=Release \
-  -DCMAKE_PREFIX_PATH=$CHRONON_PREFIX
+  -DCMAKE_PREFIX_PATH="$CHRONON_PREFIX"
 cmake --build build --parallel 4
 # 生成 dsce_v2_full 与 dsce_v2_full_reset
-./build/dsce_v2_full chronon/yaml/baseline.yaml
+cd chronon
+../build/dsce_v2_full chronon/yaml/baseline.yaml
 ```
 
 `chronon/yaml/baseline.yaml` 使用 96×64 示例（`example-case/`，
 `run_cycles` 上限 2000 万），输出写到当前目录的 `out.dsc`。
-参数使用相对路径，命令需在 `chronon/` 目录执行；更换输入 时更新 YAML 中的
+参数使用相对路径，命令需在 `chronon/` 目录执行；更换输入时更新 YAML 中的
 `example-case/...` 路径和 `run_cycles`。
+
+### 本机构建 RTL 测试台
 
 RTL 工程依赖 Verilator；`rdy_vld_if.sv` 已随仓库提供：
 

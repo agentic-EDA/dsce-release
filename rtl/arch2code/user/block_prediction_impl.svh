@@ -4,14 +4,15 @@
 // is processed per active tick, with pred_map draining at highest priority.
 import dsce_case_config_pkg::*;
 
-localparam int unsigned BP_CAPACITY = 4111;
+// The controller reads precisely one padded line before processing it.
+localparam int unsigned BP_CAPACITY = MODEL_INTERNAL_WIDTH + 15;
 localparam int unsigned BP_RANGE = 13;
 localparam int unsigned BP_SIZE = 3;
 localparam int unsigned BP_PRED_BLK_SIZE = 3;
 localparam int unsigned BP_PADDING_LEFT = 5;
 localparam int unsigned BP_NUM_COMPONENTS = MODEL_NUM_COMPONENTS;
 localparam logic [2:0] BP_NUM_COMPONENTS_3 = 3'(MODEL_NUM_COMPONENTS);
-localparam logic [12:0] BP_LINE_SIZE_13 = 13'(MODEL_INTERNAL_WIDTH + 15);
+localparam logic [12:0] BP_LINE_SIZE_13 = 13'(BP_CAPACITY);
 localparam logic [12:0] BP_WIDTH_13 = 13'(MODEL_INTERNAL_WIDTH);
 localparam logic [1:0] BP_LAST_CPNT = 2'(MODEL_NUM_COMPONENTS - 1);
 localparam logic [1:0] BP_MAX_CPNT = DSC_NATIVE_420 != 0 ? 2'd1 : 2'(MODEL_NUM_COMPONENTS - 1);

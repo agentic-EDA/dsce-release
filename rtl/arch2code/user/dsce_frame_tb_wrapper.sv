@@ -91,11 +91,8 @@ module dsce_frame_tb_wrapper #(
     output logic trace_slice_status_vld, trace_slice_status_rdy,
     output logic [15:0] trace_slice_status_slice,
     output logic [7:0] trace_slice_status_error,
-    output logic [31:0] debug_pf_state, debug_pf_received,
-    output logic [31:0] debug_pf_convert_component, debug_pf_convert_x,
-    output logic [31:0] debug_pf_convert_y, debug_pf_populate_component,
-    output logic [31:0] debug_pf_populate_index, debug_pf_is_prepared,
-    output logic [31:0] debug_pf_orig_at29, debug_pf_prepared_y_at24,
+    output logic [31:0] debug_pf_received, debug_pf_is_prepared,
+    output logic [31:0] debug_pf_orig_at29,
     output logic [31:0] debug_pf_raw_r_at24, debug_pf_raw_g_at24,
     output logic [31:0] debug_pf_raw_b_at24
 );
@@ -378,19 +375,12 @@ module dsce_frame_tb_wrapper #(
         debug_ich_orig_req_ready = 32'(dut.orig_req_1.rdy);
         debug_ich_orig_resp_valid = 32'(dut.orig_resp_ich_0__channel.vld);
         debug_ich_response_pending = 32'(dut.ich_c0_i0.ich_response_pending);
-        debug_pf_state = 32'(dut.pixel_frontend_c0_i0.pf_state);
         debug_pf_received = 32'(dut.pixel_frontend_c0_i0.pf_received);
-        debug_pf_convert_component = 32'(dut.pixel_frontend_c0_i0.pf_convert_component);
-        debug_pf_convert_x = 32'(dut.pixel_frontend_c0_i0.pf_convert_x);
-        debug_pf_convert_y = 32'(dut.pixel_frontend_c0_i0.pf_convert_y);
-        debug_pf_populate_component = 32'(dut.pixel_frontend_c0_i0.pf_populate_component);
-        debug_pf_populate_index = 32'(dut.pixel_frontend_c0_i0.pf_populate_index);
         debug_pf_is_prepared = 32'(dut.pixel_frontend_c0_i0.pf_is_prepared);
         debug_pf_orig_at29 = 32'(dut.pixel_frontend_c0_i0.pf_orig[0][29]);
-        debug_pf_prepared_y_at24 = 32'(dut.pixel_frontend_c0_i0.pf_prepared[0][24]);
-        debug_pf_raw_r_at24 = 32'(dut.pixel_frontend_c0_i0.pf_raw[0][24]);
-        debug_pf_raw_g_at24 = 32'(dut.pixel_frontend_c0_i0.pf_raw[1][24]);
-        debug_pf_raw_b_at24 = dut.pixel_frontend_c0_i0.pf_raw[2][24];
+        debug_pf_raw_r_at24 = 32'(dut.pixel_frontend_c0_i0.pf_raw_at(0, 0, 24));
+        debug_pf_raw_g_at24 = 32'(dut.pixel_frontend_c0_i0.pf_raw_at(1, 0, 24));
+        debug_pf_raw_b_at24 = dut.pixel_frontend_c0_i0.pf_raw_at(2, 0, 24);
         debug_ich_line_req_valid = 32'(dut.line_req_1.vld);
         debug_ich_line_req_ready = 32'(dut.line_req_1.rdy);
         debug_ich_line_resp_valid = 32'(dut.resp_ich_0__channel.vld);
@@ -400,9 +390,9 @@ module dsce_frame_tb_wrapper #(
         debug_ich_history2_c0 = 32'(dut.ich_c0_i0.ich_history[0][2]);
         debug_ich_orig_c0_at8 = 32'(dut.ich_c0_i0.ich_orig[0][8]);
         debug_ich_curr_c0_at8 = 32'(dut.ich_c0_i0.ich_curr[0][8]);
-        debug_ls_curr_c0_at5 = 32'(dut.line_store_c0_i0.curr_mem[0][5]);
-        debug_ls_curr_c0_at6 = 32'(dut.line_store_c0_i0.curr_mem[0][6]);
-        debug_ls_curr_c0_at7 = 32'(dut.line_store_c0_i0.curr_mem[0][7]);
+        debug_ls_curr_c0_at5 = 32'(dut.line_store_c0_i0.curr_mem[5]);
+        debug_ls_curr_c0_at6 = 32'(dut.line_store_c0_i0.curr_mem[6]);
+        debug_ls_curr_c0_at7 = 32'(dut.line_store_c0_i0.curr_mem[7]);
         debug_mc_base_index = 32'(dut.mode_commit_c0_i0.mc_base_index);
         debug_lw_valid = 32'(dut.line_write_0.vld);
         debug_lw_ready = 32'(dut.line_write_0.rdy);

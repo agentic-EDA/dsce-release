@@ -327,11 +327,11 @@ private:
         }
         if (request.opcode == 2) {
             unsigned writes = 0;
-            uint64_t checksum = 0;
+            // Only the sub-C differential driver consumes the diagnostic checksum.
             const auto status = subc_line_store_commit_line(
                 &store_, cfg_.num_components, cfg_.internal_width, cfg_.dsc.linebuf_depth,
-                cfg_.dsc.native_420, request.arg0, cfg_.cpnt_depth, &writes, &checksum);
-            return response(request, writes, static_cast<uint32_t>(checksum), 0, status);
+                cfg_.dsc.native_420, request.arg0, cfg_.cpnt_depth, &writes, nullptr);
+            return response(request, writes, 0, 0, status);
         }
         return response(request, 0, 0, 0, 2);
     }

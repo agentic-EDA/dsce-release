@@ -1,21 +1,35 @@
-// User-owned LineStore implementation; included after generated declarations.
-// Algorithm source: chronon/full/include/core_units.hpp LineStoreUnit and
-// subc/subc_line_store.c.  Commit is serialized to keep the prev-line update
-// bounded; write/read/command inputs are backpressured while it is active.
+// A line commit publishes all padded samples in one tick. Standalone
+// addresses retain the entire ABI range. Only committed previous-line
+// planes have data, and only within the padded line.
 import dsce_case_config_pkg::*;
 
+// Frame producers address one padded line. Preserve standalone ABI probes.
+`ifdef DSCE_COMPACT_LINE_STORE
+localparam int unsigned LS_CAPACITY = MODEL_INTERNAL_WIDTH + 15;
+`else
 localparam int unsigned LS_CAPACITY = 4111;
+`endif
 localparam int unsigned LS_PADDING_LEFT = 5;
 localparam int unsigned LS_PADDING_RIGHT = 10;
 localparam int unsigned LS_NUM_COMPONENTS = MODEL_NUM_COMPONENTS;
-localparam logic [15:0] LS_CAPACITY_ADDR = 16'd4111;
+localparam logic [15:0] LS_CAPACITY_ADDR = 16'(LS_CAPACITY);
 localparam logic [12:0] LS_LBUF_WIDTH = 13'(MODEL_INTERNAL_WIDTH + LS_PADDING_LEFT + LS_PADDING_RIGHT);
 localparam logic [12:0] LS_LAST_SRC = 13'(MODEL_INTERNAL_WIDTH + LS_PADDING_LEFT - 1);
 
-logic [31:0] curr_mem [0:3][0:LS_CAPACITY-1];
-logic [31:0] prev_mem [0:4][0:LS_CAPACITY-1];
-logic curr_valid [0:3][0:LS_CAPACITY-1];
-logic prev_valid [0:4][0:LS_CAPACITY-1];
+logic [31:0] curr_mem [0:4*LS_CAPACITY-1];
+// A committed sample is clamped to LINEBUF_DEPTH then shifted back by
+// max(component_depth - LINEBUF_DEPTH, 0). Current writes retain their ABI.
+function automatic int ls_prev_bits();
+    int bits;
+    bits = DSC_LINEBUF_DEPTH;
+    for (int c = 0; c < LS_NUM_COMPONENTS; ++c)
+        if (MODEL_CPNT_DEPTH[c] > bits) bits = MODEL_CPNT_DEPTH[c];
+    return bits;
+endfunction
+localparam int LS_PREV_BITS = ls_prev_bits();
+logic [LS_PREV_BITS-1:0] prev_mem [0:3][0:LS_LBUF_WIDTH-1];
+logic [4*LS_CAPACITY-1:0] curr_valid;
+logic [3:0] prev_valid;
 
 logic pqr_pending, ich_pending, bp_pending;
 line_read_resp_st pqr_response, ich_response, bp_response;
@@ -25,7 +39,6 @@ module_response_st init_response;
 module_response_st commit_response_comb;
 
 integer ls_c, ls_i, ls_shift;
-logic [63:0] ls_hash_comb;
 logic [31:0] ls_scaled, ls_round, ls_limit, ls_stored;
 integer ls_wval;
 
@@ -54,7 +67,6 @@ always_comb begin
                      (write.data.component < 4) &&
                      (write.data.address < LS_CAPACITY_ADDR) &&
                      !write.data.sample[31];
-    ls_hash_comb = 64'd1469598103934665603;
     ls_commit_writes = 0;
     for (ls_c = 0; ls_c < 4; ++ls_c) begin
         ls_commit_dst[ls_c] = 2'(ls_c);
@@ -75,7 +87,9 @@ always_comb begin
                 ls_commit_src = ls_i;
                 if (ls_commit_src < LS_PADDING_LEFT) ls_commit_src = LS_PADDING_LEFT;
                 if (ls_commit_src > LS_LAST_SRC) ls_commit_src = LS_LAST_SRC;
-                ls_wval = $signed(curr_mem[ls_c][ls_commit_src]);
+                ls_wval = curr_valid[ls_c*LS_CAPACITY + ls_commit_src] ?
+                          $signed(curr_mem[ls_c*LS_CAPACITY + ls_commit_src]) :
+                          (1 << (MODEL_CPNT_DEPTH[ls_c] - 1));
                 if (ls_write_legal && (write.data.component == ls_c) &&
                     (write.data.address == ls_commit_src))
                     ls_wval = $signed(write.data.sample);
@@ -83,11 +97,6 @@ always_comb begin
                 if ($signed(ls_scaled) > $signed(ls_limit)) ls_scaled = ls_limit;
                 ls_stored = ls_scaled << ls_shift;
                 ls_commit_store[ls_c][ls_i] = ls_stored;
-                ls_hash_comb = ls_fnv1a_u32(
-                    ls_fnv1a_u32(
-                        ls_fnv1a_u32(ls_hash_comb, 32'(ls_commit_dst[ls_c])),
-                        32'(ls_i)),
-                    ls_stored);
                 ls_commit_writes = ls_commit_writes + 1;
             end
         end
@@ -97,27 +106,10 @@ always_comb begin
     commit_response_comb.group_id = cmd.data.group_id;
     commit_response_comb.opcode = cmd.data.opcode;
     commit_response_comb.value0 = ls_commit_writes;
-    commit_response_comb.value1 = ls_hash_comb[31:0];
+    // The diagnostic checksum is computed only by the sub-C differential driver.
 end
 
 integer init_cpnt, init_index;
-
-function automatic logic [63:0] ls_fnv1a_u32(
-    input logic [63:0] hash,
-    input logic [31:0] value
-);
-    logic [63:0] work;
-    logic [7:0] byte_value;
-    integer byte_index;
-    begin
-        work = hash;
-        for (byte_index = 0; byte_index < 4; ++byte_index) begin
-            byte_value = 8'(value >> (8 * byte_index));
-            work = (work ^ {56'd0, byte_value}) * 64'd1099511628211;
-        end
-        ls_fnv1a_u32 = work;
-    end
-endfunction
 
 // A reset valid bit denotes the C++ reset value without resetting the data RAM.
 // LineStoreUnit's nested reset loop leaves every prev plane at component 3's
@@ -131,13 +123,13 @@ function automatic logic [31:0] ls_read_value(input line_read_req_st request);
                       write.data.address < LS_CAPACITY_ADDR && !write.data.sample[31];
         if (request.component < 4 && request.address < LS_CAPACITY_ADDR) begin
             if (!request.tag[0]) begin
-                if (curr_valid[request.component[1:0]][request.address[12:0]])
-                    value = curr_mem[request.component[1:0]][request.address[12:0]];
+                if (curr_valid[request.component[1:0]*LS_CAPACITY + request.address[12:0]])
+                    value = curr_mem[request.component[1:0]*LS_CAPACITY + request.address[12:0]];
                 else
                     value = 32'd1 << (MODEL_CPNT_DEPTH[request.component[1:0]] - 1);
             end else begin
-                if (prev_valid[{1'b0, request.component[1:0]}][request.address[12:0]])
-                    value = prev_mem[{1'b0, request.component[1:0]}][request.address[12:0]];
+                if (prev_valid[request.component[1:0]] && request.address < 16'(LS_LBUF_WIDTH))
+                    value = 32'(prev_mem[request.component[1:0]][request.address[12:0]]);
                 else
                     value = 32'd1 << (MODEL_CPNT_DEPTH[3] - 1);
             end
@@ -185,18 +177,14 @@ always_ff @(posedge clk) begin
         ich_response <= '0;
         bp_response <= '0;
         command_response <= '0;
-        for (init_cpnt = 0; init_cpnt < 4; ++init_cpnt)
-            for (init_index = 0; init_index < LS_CAPACITY; ++init_index)
-                curr_valid[init_cpnt][init_index] <= 1'b0;
-        for (init_cpnt = 0; init_cpnt < 5; ++init_cpnt)
-            for (init_index = 0; init_index < LS_CAPACITY; ++init_index)
-                prev_valid[init_cpnt][init_index] <= 1'b0;
+        curr_valid <= '0;
+        prev_valid <= '0;
     end else begin
         // 1. Current-line write.
         if (write.vld && write.rdy && write.data.component < 4 &&
             write.data.address < LS_CAPACITY_ADDR && !write.data.sample[31]) begin
-            curr_mem[write.data.component[1:0]][write.data.address[12:0]] <= write.data.sample;
-            curr_valid[write.data.component[1:0]][write.data.address[12:0]] <= 1'b1;
+            curr_mem[write.data.component[1:0]*LS_CAPACITY + write.data.address[12:0]] <= write.data.sample;
+            curr_valid[write.data.component[1:0]*LS_CAPACITY + write.data.address[12:0]] <= 1'b1;
         end
 
         // 2. Independent one-entry read-response slots.  A completed send does
@@ -245,22 +233,17 @@ always_ff @(posedge clk) begin
             if (cmd.data.opcode == 1) begin
                 // Slice initialization affects storage only; pending reads keep
                 // their already captured responses, as in LineStoreUnit::reset.
-                for (init_cpnt = 0; init_cpnt < 4; ++init_cpnt)
-                    for (init_index = 0; init_index < LS_CAPACITY; ++init_index)
-                        curr_valid[init_cpnt][init_index] <= 1'b0;
-                for (init_cpnt = 0; init_cpnt < 5; ++init_cpnt)
-                    for (init_index = 0; init_index < LS_CAPACITY; ++init_index)
-                        prev_valid[init_cpnt][init_index] <= 1'b0;
+                curr_valid <= '0;
+                prev_valid <= '0;
                 response_pending <= !resp.rdy;
             end else if (cmd.data.opcode == 2) begin
                 command_response <= commit_response_comb;
-                for (init_cpnt = 0; init_cpnt < LS_NUM_COMPONENTS; ++init_cpnt)
+                for (init_cpnt = 0; init_cpnt < LS_NUM_COMPONENTS; ++init_cpnt) begin
+                    prev_valid[ls_commit_dst[init_cpnt]] <= 1'b1;
                     for (init_index = 0; init_index < LS_LBUF_WIDTH; ++init_index)
-                        if (ls_commit_dst[init_cpnt] < 5) begin
-                            prev_mem[ls_commit_dst[init_cpnt]][init_index]
-                                <= ls_commit_store[init_cpnt][init_index];
-                            prev_valid[ls_commit_dst[init_cpnt]][init_index] <= 1'b1;
-                        end
+                        prev_mem[ls_commit_dst[init_cpnt]][init_index]
+                            <= LS_PREV_BITS'(ls_commit_store[init_cpnt][init_index]);
+                end
                 response_pending <= !resp.rdy;
             end else begin
                 command_response.status <= 8'd2;
@@ -269,3 +252,14 @@ always_ff @(posedge clk) begin
         end
     end
 end
+
+`ifdef DSCE_COMPACT_LINE_STORE
+`ifdef VERILATOR
+always @(posedge clk) if (rst_n) begin
+    if (write.vld && write.rdy) assert (write.data.address < LS_CAPACITY_ADDR);
+    if (req_bp.vld && req_bp.rdy) assert (req_bp.data.address < LS_CAPACITY_ADDR);
+    if (req_ich.vld && req_ich.rdy) assert (req_ich.data.address < LS_CAPACITY_ADDR);
+    if (req_pqr.vld && req_pqr.rdy) assert (req_pqr.data.address < LS_CAPACITY_ADDR);
+end
+`endif
+`endif

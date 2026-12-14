@@ -18,12 +18,22 @@ int signed predicted_value, midpoint_value;
 int signed normal_residual_value, midpoint_residual_value;
 int signed normal_recon_value, midpoint_recon_value;
 int signed prev_line[0:63], curr_line[0:63], residuals[0:3][0:2];
-logic [7:0] predictions[0:2047];
+// In a configured frame the only writer is block_prediction, which emits
+// floor(hpos / 3) for hpos < MODEL_INTERNAL_WIDTH. The standalone module
+// and the dual-SRAM timing flow keep the full 2048-entry interface.
+`ifdef DSCE_COMPACT_PQR
+localparam int PQR_GROUPS = (dsce_case_config_pkg::MODEL_INTERNAL_WIDTH + 2) / 3;
+logic [PQR_GROUPS-1:0][7:0] predictions;
+`else
+localparam int PQR_GROUPS = 2048;
+logic [7:0] predictions[0:PQR_GROUPS-1];
+`endif
+localparam int PQR_GROUP_BITS = PQR_GROUPS > 1 ? $clog2(PQR_GROUPS) : 1;
 // Validity bits stand in for the bulk zero-fill of the prediction cache.
 // Reads of an invalid entry return zero, which is exactly the value the
 // former 2048-element init loops wrote, so the cache never needs a bulk
 // reset and can be inferred as a single-write-port RAM for G6.
-logic [2047:0] predictions_valid;
+logic [PQR_GROUPS-1:0] predictions_valid;
 int signed left_recon_values[0:3];
 logic [31:0] residual0_value, residual1_value;
 logic awaiting_line, awaiting_orig;
@@ -240,7 +250,7 @@ always_ff @(posedge clk) begin
     end else begin
         // Unconditional synchronous cache read keeps the RAM port free of a
         // read-enable signal (the data is only consumed under pred_pending).
-        pred_rdata <= predictions[request_group_index[10:0]];
+        pred_rdata <= predictions[request_group_index[PQR_GROUP_BITS-1:0]];
         if (pred_pending) begin
             pred_type_calc = (pred_vpos == 16'd0) ? 8'd1 :
                              (pred_rvalid ? pred_rdata : 8'd0);
@@ -255,9 +265,9 @@ always_ff @(posedge clk) begin
             block_index <= $signed(pred_block_calc);
             pred_pending <= 1'b0;
         end
-        if (pred_map.vld && pred_map.rdy && pred_map.data.block_index < 16'd2048) begin
-            predictions[pred_map.data.block_index[10:0]] <= pred_map.data.pred_type;
-            predictions_valid[pred_map.data.block_index[10:0]] <= 1'b1;
+        if (pred_map.vld && pred_map.rdy && pred_map.data.block_index < 16'(PQR_GROUPS)) begin
+            predictions[pred_map.data.block_index[PQR_GROUP_BITS-1:0]] <= pred_map.data.pred_type;
+            predictions_valid[pred_map.data.block_index[PQR_GROUP_BITS-1:0]] <= 1'b1;
         end
         if (left_recon.vld && left_recon.rdy && left_recon.data.component < 8'd4)
             left_recon_values[left_recon.data.component[1:0]] <= left_recon.data.sample;
@@ -282,8 +292,8 @@ always_ff @(posedge clk) begin
             last_slice <= request.data.slice;
             h_offset <= (request.data.hpos / 16'd3) * 16'd3 + 16'd5;
             pred_rvalid <= (last_slice == request.data.slice) &&
-                           (request_group_index < 16'd2048) &&
-                           predictions_valid[request_group_index[10:0]];
+                           (request_group_index < 16'(PQR_GROUPS)) &&
+                           predictions_valid[request_group_index[PQR_GROUP_BITS-1:0]];
             pred_hpos <= request.data.hpos;
             pred_vpos <= request.data.vpos;
             pred_unit <= request.data.unit;

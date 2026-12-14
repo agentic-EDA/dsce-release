@@ -106,9 +106,11 @@ int subc_line_store_commit_line(subc_line_store_t *ls, int cpnt_count, int width
                                               cpnt_depths[cpnt], linebuf_depth);
             ls->prev[dst][i] = stored;
             ls->prev_valid[dst][i] = 1;
-            hash = subc_ls_fnv1a_u32(hash, (uint32_t)dst);
-            hash = subc_ls_fnv1a_u32(hash, (uint32_t)i);
-            hash = subc_ls_fnv1a_u32(hash, (uint32_t)stored);
+            if (checksum != 0) {
+                hash = subc_ls_fnv1a_u32(hash, (uint32_t)dst);
+                hash = subc_ls_fnv1a_u32(hash, (uint32_t)i);
+                hash = subc_ls_fnv1a_u32(hash, (uint32_t)stored);
+            }
             ++write_count;
         }
     }

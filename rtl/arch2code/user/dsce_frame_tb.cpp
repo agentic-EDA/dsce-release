@@ -314,16 +314,9 @@ public:
                           << " ls567=" << model_->debug_ls_curr_c0_at5 << ','
                           << model_->debug_ls_curr_c0_at6 << ','
                           << model_->debug_ls_curr_c0_at7
-                          << " pf=" << model_->debug_pf_state << '/'
-                          << model_->debug_pf_received << '/'
-                          << model_->debug_pf_convert_component << '/'
-                          << model_->debug_pf_convert_x << '/'
-                          << model_->debug_pf_convert_y << '/'
-                          << model_->debug_pf_populate_component << '/'
-                          << model_->debug_pf_populate_index << '/'
+                          << " pf=" << model_->debug_pf_received << '/'
                           << model_->debug_pf_is_prepared
                           << " orig29=" << model_->debug_pf_orig_at29
-                          << " prepared24=" << model_->debug_pf_prepared_y_at24
                           << " rgb24=" << model_->debug_pf_raw_r_at24 << ','
                           << model_->debug_pf_raw_g_at24 << ','
                           << model_->debug_pf_raw_b_at24 << "\n";

@@ -1,38 +1,37 @@
-// Fixed-frame, synthesizable counterpart of PixelFrontendUnit.  The raw frame
-// is supplied entirely through pixel; conversion is performed once, after all
-// width*height*3 samples have arrived, and original-line reads are then served
-// independently on the three pending response ports.
+// Keep the incoming 16-bit raster. Populate the visible padded line on an
+// accepted fetch and serve three independent pending response ports.
 import dsce_case_config_pkg::*;
 
 localparam int PF_WIDTH = DSC_PIC_WIDTH;
 localparam int PF_HEIGHT = DSC_PIC_HEIGHT;
 localparam int PF_FRAME_PIXELS = PF_WIDTH * PF_HEIGHT;
 localparam int PF_EXPECTED = PF_FRAME_PIXELS * 3;
-localparam int PF_PACKED_WIDTH = DSC_NATIVE_420 ? PF_WIDTH / 2 : PF_WIDTH;
 localparam int PF_LINE_SAMPLES = MODEL_INTERNAL_WIDTH + DERIVED_PADDING_LEFT + DERIVED_PADDING_RIGHT;
-localparam int PF_ORIG_CAPACITY = 4111;
-localparam logic [2:0] PF_IDLE = 3'd0;
-localparam logic [2:0] PF_CONVERT = 3'd1;
-localparam logic [2:0] PF_POPULATE = 3'd2;
+// slice_ctrl issues RGB fetches at xstart = slice_column * MODEL_SLICE_WIDTH.
+// A complete RGB slice row is one word, including all three component planes.
+// Keep the scalar layout for chroma filtering and partial slice columns.
+localparam bit PF_RGB_ROWS = DSC_CONVERT_RGB != 0 && DSC_NATIVE_420 == 0 &&
+    DSC_NATIVE_422 == 0 && MODEL_INTERNAL_WIDTH == MODEL_SLICE_WIDTH &&
+    PF_WIDTH % MODEL_SLICE_WIDTH == 0;
+localparam int PF_WORD_SAMPLES = PF_RGB_ROWS ? 3 * MODEL_SLICE_WIDTH : 1;
+localparam int PF_ROW_WORDS = PF_WIDTH / MODEL_SLICE_WIDTH;
+localparam int PF_SAMPLE_BITS = INPUT_BITS_PER_COMPONENT;
+localparam int PF_WORD_BITS = PF_SAMPLE_BITS * PF_WORD_SAMPLES;
+// Reversible chroma has one extra bit, except for the 16-bit rounded path.
+localparam int PF_ORIG_BITS = DSC_CONVERT_RGB == 0 ? DSC_BITS_PER_COMPONENT :
+    (INPUT_BITS_PER_COMPONENT == 16 ? 16 : INPUT_BITS_PER_COMPONENT + 1);
+logic [PF_WORD_BITS-1:0] pf_raw [0:3*PF_FRAME_PIXELS/PF_WORD_SAMPLES-1];
+wire [PF_WORD_BITS-1:0] pf_rgb_line = pf_raw[
+    (cmd.data.arg2 + cmd.data.arg0) * PF_ROW_WORDS + cmd.data.arg1 / MODEL_SLICE_WIDTH];
+logic [PF_ORIG_BITS-1:0] pf_orig [0:3][0:PF_LINE_SAMPLES-1];
 
-// int storage preserves the signed YCoCg chroma range as well as 16bpc YUV.
-int pf_raw [0:2][0:PF_FRAME_PIXELS-1];
-int pf_prepared [0:2][0:PF_FRAME_PIXELS-1];
-int pf_orig [0:3][0:PF_ORIG_CAPACITY-1];
-
-logic [2:0] pf_state;
-module_command_st pf_command;
 module_response_st pf_response;
 module_response_st pf_response_comb;
 logic pf_response_pending;
 logic pf_response_comb_valid;
 logic pf_is_prepared;
-int pf_received;
-int pf_convert_component;
-int pf_convert_x;
-int pf_convert_y;
-int pf_populate_component;
-int pf_populate_index;
+// frame_input stops at PF_EXPECTED until reset.
+logic [$clog2(PF_EXPECTED + 1)-1:0] pf_received;
 
 line_read_resp_st pf_pqr_response;
 line_read_resp_st pf_ich_response;
@@ -43,7 +42,6 @@ logic pf_flat_pending;
 logic pf_pixel_write;
 integer pf_reset_component;
 integer pf_reset_index;
-integer pf_reset_x, pf_reset_y;
 
 function automatic int pf_clamp(input int value, input int low, input int high);
     if (value < low) return low;
@@ -54,7 +52,10 @@ endfunction
 function automatic int pf_raw_at(input int component, input int row, input int col);
     if (component < 0 || component > 2 || row < 0 || row >= PF_HEIGHT || col < 0 || col >= PF_WIDTH)
         return 0;
-    return pf_raw[component][row * PF_WIDTH + col];
+    if (PF_RGB_ROWS)
+        return int'(pf_raw[row * PF_ROW_WORDS + col / MODEL_SLICE_WIDTH]
+            [PF_SAMPLE_BITS * (component * MODEL_SLICE_WIDTH + col % MODEL_SLICE_WIDTH) +: PF_SAMPLE_BITS]);
+    return int'(pf_raw[component * PF_FRAME_PIXELS + row * PF_WIDTH + col]);
 endfunction
 
 // rgb2yuv() uses the YUV_HD/BT.709 branch in prepare_input_picture().  The
@@ -194,9 +195,15 @@ function automatic int pf_ycocg_at(input int component, input int row, input int
     int temporary;
     int y;
     int half;
-    r = pf_raw_at(0, row, col);
-    g = pf_raw_at(1, row, col);
-    b = pf_raw_at(2, row, col);
+    if (PF_RGB_ROWS) begin
+        r = int'(pf_rgb_line[PF_SAMPLE_BITS * col +: PF_SAMPLE_BITS]);
+        g = int'(pf_rgb_line[PF_SAMPLE_BITS * (MODEL_SLICE_WIDTH + col) +: PF_SAMPLE_BITS]);
+        b = int'(pf_rgb_line[PF_SAMPLE_BITS * (2 * MODEL_SLICE_WIDTH + col) +: PF_SAMPLE_BITS]);
+    end else begin
+        r = pf_raw_at(0, row, col);
+        g = pf_raw_at(1, row, col);
+        b = pf_raw_at(2, row, col);
+    end
     half = 1 <<< (INPUT_BITS_PER_COMPONENT - 1);
     co = r - b;
     temporary = b + (co >>> 1);
@@ -211,7 +218,7 @@ function automatic int pf_ycocg_at(input int component, input int row, input int
     return cg + 2 * half;
 endfunction
 
-// One output sample per CONVERT cycle.  native420 packing occurs after all
+// Native420 packing occurs after all
 // color/chroma/bit-depth operations, exactly as prepare_input_picture().
 function automatic int pf_converted_at(input int component, input int row, input int col);
     if (DSC_CONVERT_RGB != 0) return pf_ycocg_at(component, row, col);
@@ -225,25 +232,7 @@ function automatic int pf_converted_at(input int component, input int row, input
     return pf_yuv_at(component, row, col);
 endfunction
 
-function automatic int pf_conversion_width(input int component);
-    if (DSC_NATIVE_420 != 0) return PF_WIDTH / 2;
-    // simple422 is upsampled back to full-width 4:4:4 before encoding; only
-    // native422 keeps a half-width chroma plane in the prepared picture.
-    if (DSC_CONVERT_RGB == 0 && DSC_NATIVE_422 != 0 && component != 0)
-        return PF_WIDTH / 2;
-    return PF_WIDTH;
-endfunction
-
-function automatic int pf_prepared_at(input int component, input int row, input int col);
-    if (component < 0 || component > 2 || row < 0 || row >= PF_HEIGHT
-        || col < 0 || col >= PF_PACKED_WIDTH)
-        return 0;
-    return pf_prepared[component][row * PF_PACKED_WIDTH + col];
-endfunction
-
-// PopulateOrigLine() for one component/index.  The explicit command argument
-// lets the same-cycle acceptance path use cmd.data instead of the stale
-// pf_command register that only updates at the next clock edge.
+// PopulateOrigLine uses the command accepted on this tick.
 function automatic int pf_orig_value_cmd(input module_command_st command,
                                          input int component, input int index);
     int xstart;
@@ -270,6 +259,9 @@ function automatic int pf_orig_value_cmd(input module_command_st command,
     y_index = ystart + vpos;
     if (y_index >= PF_HEIGHT) return 1 <<< (MODEL_CPNT_DEPTH[component] - 1);
     if (y_index > PF_HEIGHT - 1) y_index = PF_HEIGHT - 1;
+    if (PF_RGB_ROWS)
+        return pf_ycocg_at(component, y_index,
+            index < MODEL_INTERNAL_WIDTH ? index : MODEL_INTERNAL_WIDTH - 1);
     source_component = component;
     if (DSC_NATIVE_422 != 0) begin
         case (component)
@@ -283,10 +275,6 @@ function automatic int pf_orig_value_cmd(input module_command_st command,
     end
     if (source_col > last_position) source_col = last_position;
     return pf_converted_at(source_component, y_index, source_col);
-endfunction
-
-function automatic int pf_orig_value(input int component, input int index);
-    return pf_orig_value_cmd(pf_command, component, index);
 endfunction
 
 function automatic module_response_st pf_make_response(
@@ -311,19 +299,19 @@ always_comb begin
     pf_pixel_write = pixel.vld && pixel.data.x < PF_WIDTH && pixel.data.y < PF_HEIGHT
                      && pixel.data.component < 3;
 
-    cmd.rdy = (pf_state == PF_IDLE) && !pf_response_pending;
+    cmd.rdy = !pf_response_pending;
     pf_response_comb = pf_make_response(cmd.data, 8'd2, 32'd0, 32'd0);
     pf_response_comb_valid = 1'b0;
-    if ((pf_state == PF_IDLE) && cmd.vld && !pf_response_pending) begin
+    if (cmd.vld && !pf_response_pending) begin
         case (cmd.data.opcode)
           8'd1: begin
             pf_response_comb = pf_make_response(cmd.data, 8'd0, 32'd0, 32'd0);
             pf_response_comb_valid = 1'b1;
           end
           8'd2: begin
-            if (!pf_is_prepared && (pf_received + (pf_pixel_write ? 1 : 0) != PF_EXPECTED)) begin
+            if (!pf_is_prepared && (int'(pf_received) + (pf_pixel_write ? 1 : 0) != PF_EXPECTED)) begin
                 pf_response_comb = pf_make_response(cmd.data, 8'd1,
-                    pf_received + (pf_pixel_write ? 1 : 0), PF_EXPECTED);
+                    int'(pf_received) + (pf_pixel_write ? 1 : 0), PF_EXPECTED);
                 pf_response_comb_valid = 1'b1;
             end else begin
                 // Success is returned in the accepting tick, as handle() does
@@ -338,9 +326,9 @@ always_comb begin
     resp.vld = pf_response_pending || pf_response_comb_valid;
     resp.data = pf_response_pending ? pf_response : pf_response_comb;
 
-    orig_req_pqr.rdy = (pf_state == PF_IDLE) && !pf_pqr_pending;
-    orig_req_ich.rdy = (pf_state == PF_IDLE) && !pf_ich_pending;
-    orig_req_flat.rdy = (pf_state == PF_IDLE) && !pf_flat_pending;
+    orig_req_pqr.rdy = !pf_pqr_pending;
+    orig_req_ich.rdy = !pf_ich_pending;
+    orig_req_flat.rdy = !pf_flat_pending;
     orig_resp_pqr.vld = pf_pqr_pending;
     orig_resp_ich.vld = pf_ich_pending;
     orig_resp_flat.vld = pf_flat_pending;
@@ -351,17 +339,10 @@ end
 
 always_ff @(posedge clk) begin
     if (!rst_n) begin
-        pf_state <= PF_IDLE;
-        pf_command <= '0;
         pf_response <= '0;
         pf_response_pending <= 1'b0;
         pf_is_prepared <= 1'b0;
         pf_received <= 0;
-        pf_convert_component <= 0;
-        pf_convert_x <= 0;
-        pf_convert_y <= 0;
-        pf_populate_component <= 0;
-        pf_populate_index <= 0;
         pf_pqr_response <= '0;
         pf_ich_response <= '0;
         pf_flat_response <= '0;
@@ -369,11 +350,17 @@ always_ff @(posedge clk) begin
         pf_ich_pending <= 1'b0;
         pf_flat_pending <= 1'b0;
         for (pf_reset_component = 0; pf_reset_component < 4; ++pf_reset_component)
-            for (pf_reset_index = 0; pf_reset_index < PF_ORIG_CAPACITY; ++pf_reset_index)
+            for (pf_reset_index = 0; pf_reset_index < PF_LINE_SAMPLES; ++pf_reset_index)
                 pf_orig[pf_reset_component][pf_reset_index] <= 0;
     end else begin
         if (pf_pixel_write) begin
-            pf_raw[pixel.data.component][pixel.data.y * PF_WIDTH + pixel.data.x] <= pixel.data.sample;
+            if (PF_RGB_ROWS)
+                pf_raw[pixel.data.y * PF_ROW_WORDS + int'(pixel.data.x) / MODEL_SLICE_WIDTH]
+                    [PF_SAMPLE_BITS * (pixel.data.component * MODEL_SLICE_WIDTH +
+                           int'(pixel.data.x) % MODEL_SLICE_WIDTH) +: PF_SAMPLE_BITS] <= pixel.data.sample[PF_SAMPLE_BITS-1:0];
+            else
+                pf_raw[pixel.data.component * PF_FRAME_PIXELS + pixel.data.y * PF_WIDTH + int'(pixel.data.x)]
+                    <= PF_WORD_BITS'(pixel.data.sample);
             pf_received <= pf_received + 1;
         end
 
@@ -385,7 +372,7 @@ always_ff @(posedge clk) begin
             pf_pqr_response.slice_id <= orig_req_pqr.data.slice_id;
             pf_pqr_response.tag <= orig_req_pqr.data.tag;
             if (orig_req_pqr.data.component < 4 && orig_req_pqr.data.address < PF_LINE_SAMPLES)
-                pf_pqr_response.sample <= pf_orig[orig_req_pqr.data.component][orig_req_pqr.data.address];
+                pf_pqr_response.sample <= 32'(pf_orig[orig_req_pqr.data.component][orig_req_pqr.data.address]);
             pf_pqr_pending <= 1'b1;
         end
         if (orig_req_ich.vld && orig_req_ich.rdy) begin
@@ -393,7 +380,7 @@ always_ff @(posedge clk) begin
             pf_ich_response.slice_id <= orig_req_ich.data.slice_id;
             pf_ich_response.tag <= orig_req_ich.data.tag;
             if (orig_req_ich.data.component < 4 && orig_req_ich.data.address < PF_LINE_SAMPLES)
-                pf_ich_response.sample <= pf_orig[orig_req_ich.data.component][orig_req_ich.data.address];
+                pf_ich_response.sample <= 32'(pf_orig[orig_req_ich.data.component][orig_req_ich.data.address]);
             pf_ich_pending <= 1'b1;
         end
         if (orig_req_flat.vld && orig_req_flat.rdy) begin
@@ -401,90 +388,37 @@ always_ff @(posedge clk) begin
             pf_flat_response.slice_id <= orig_req_flat.data.slice_id;
             pf_flat_response.tag <= orig_req_flat.data.tag;
             if (orig_req_flat.data.component < 4 && orig_req_flat.data.address < PF_LINE_SAMPLES)
-                pf_flat_response.sample <= pf_orig[orig_req_flat.data.component][orig_req_flat.data.address];
+                pf_flat_response.sample <= 32'(pf_orig[orig_req_flat.data.component][orig_req_flat.data.address]);
             pf_flat_pending <= 1'b1;
         end
 
         if (pf_response_pending && resp.rdy) pf_response_pending <= 1'b0;
-        case (pf_state)
-          PF_IDLE: begin
-            if (cmd.vld && cmd.rdy) begin
-                pf_command <= cmd.data;
-                if (cmd.data.opcode == 8'd1) begin
-                    for (pf_reset_component = 0; pf_reset_component < 4; ++pf_reset_component)
-                        for (pf_reset_index = 0; pf_reset_index < PF_ORIG_CAPACITY; ++pf_reset_index)
-                            pf_orig[pf_reset_component][pf_reset_index] <= 0;
+        if (cmd.vld && cmd.rdy) begin
+            if (cmd.data.opcode == 8'd1) begin
+                for (pf_reset_component = 0; pf_reset_component < 4; ++pf_reset_component)
+                    for (pf_reset_index = 0; pf_reset_index < PF_LINE_SAMPLES; ++pf_reset_index)
+                        pf_orig[pf_reset_component][pf_reset_index] <= 0;
+                pf_response <= pf_make_response(cmd.data, 8'd0, 32'd0, 32'd0);
+                pf_response_pending <= !resp.rdy;
+            end else if (cmd.data.opcode == 8'd2) begin
+                if (!pf_is_prepared && (int'(pf_received) + (pf_pixel_write ? 1 : 0) != PF_EXPECTED)) begin
+                    pf_response <= pf_make_response(cmd.data, 8'd1,
+                        int'(pf_received) + (pf_pixel_write ? 1 : 0), PF_EXPECTED);
+                    pf_response_pending <= !resp.rdy;
+                end else begin
+                    pf_is_prepared <= 1'b1;
+                    for (pf_reset_component = 0; pf_reset_component < MODEL_NUM_COMPONENTS; ++pf_reset_component)
+                        for (pf_reset_index = 0; pf_reset_index < MODEL_INTERNAL_WIDTH + DERIVED_PADDING_RIGHT;
+                             ++pf_reset_index)
+                            pf_orig[pf_reset_component][pf_reset_index + DERIVED_PADDING_LEFT]
+                                <= PF_ORIG_BITS'(pf_orig_value_cmd(cmd.data, pf_reset_component, pf_reset_index));
                     pf_response <= pf_make_response(cmd.data, 8'd0, 32'd0, 32'd0);
                     pf_response_pending <= !resp.rdy;
-                end else if (cmd.data.opcode == 8'd2) begin
-                    if (!pf_is_prepared && (pf_received + (pf_pixel_write ? 1 : 0) != PF_EXPECTED)) begin
-                        pf_response <= pf_make_response(cmd.data, 8'd1,
-                            pf_received + (pf_pixel_write ? 1 : 0), PF_EXPECTED);
-                        pf_response_pending <= !resp.rdy;
-                    end else begin
-                        pf_is_prepared <= 1'b1;
-                        if (!pf_is_prepared) begin
-                            for (pf_reset_component = 0; pf_reset_component < 3; ++pf_reset_component)
-                                for (pf_reset_y = 0; pf_reset_y < PF_HEIGHT; ++pf_reset_y)
-                                    for (pf_reset_x = 0; pf_reset_x < PF_PACKED_WIDTH; ++pf_reset_x)
-                                        if (pf_reset_x < pf_conversion_width(pf_reset_component))
-                                            pf_prepared[pf_reset_component][pf_reset_y * PF_PACKED_WIDTH + pf_reset_x]
-                                                <= pf_converted_at(pf_reset_component, pf_reset_y, pf_reset_x);
-                        end
-                        for (pf_reset_component = 0; pf_reset_component < MODEL_NUM_COMPONENTS; ++pf_reset_component)
-                            for (pf_reset_index = 0; pf_reset_index < MODEL_INTERNAL_WIDTH + DERIVED_PADDING_RIGHT;
-                                 ++pf_reset_index)
-                                pf_orig[pf_reset_component][pf_reset_index + DERIVED_PADDING_LEFT]
-                                    <= pf_orig_value_cmd(cmd.data, pf_reset_component, pf_reset_index);
-                        pf_response <= pf_make_response(cmd.data, 8'd0, 32'd0, 32'd0);
-                        pf_response_pending <= !resp.rdy;
-                        pf_state <= PF_IDLE;
-                    end
-                end else begin
-                    pf_response <= pf_make_response(cmd.data, 8'd2, 32'd0, 32'd0);
-                    pf_response_pending <= !resp.rdy;
-                end
-            end
-          end
-          PF_CONVERT: begin
-            pf_prepared[pf_convert_component][pf_convert_y * PF_PACKED_WIDTH + pf_convert_x]
-                <= pf_converted_at(pf_convert_component, pf_convert_y, pf_convert_x);
-            if (pf_convert_x + 1 == pf_conversion_width(pf_convert_component)) begin
-                pf_convert_x <= 0;
-                if (pf_convert_component == 2) begin
-                    pf_convert_component <= 0;
-                    if (pf_convert_y + 1 == PF_HEIGHT) begin
-                        pf_convert_y <= 0;
-                        pf_populate_component <= 0;
-                        pf_populate_index <= 0;
-                        pf_state <= PF_POPULATE;
-                    end else begin
-                        pf_convert_y <= pf_convert_y + 1;
-                    end
-                end else begin
-                    pf_convert_component <= pf_convert_component + 1;
                 end
             end else begin
-                pf_convert_x <= pf_convert_x + 1;
+                pf_response <= pf_make_response(cmd.data, 8'd2, 32'd0, 32'd0);
+                pf_response_pending <= !resp.rdy;
             end
-          end
-          default: begin // PF_POPULATE
-            pf_orig[pf_populate_component][pf_populate_index + DERIVED_PADDING_LEFT]
-                <= pf_orig_value(pf_populate_component, pf_populate_index);
-            if (pf_populate_index + 1 == MODEL_INTERNAL_WIDTH + DERIVED_PADDING_RIGHT) begin
-                pf_populate_index <= 0;
-                if (pf_populate_component + 1 == MODEL_NUM_COMPONENTS) begin
-                    pf_populate_component <= 0;
-                    pf_response <= pf_make_response(pf_command, 8'd0, 32'd0, 32'd0);
-                    pf_response_pending <= 1'b1;
-                    pf_state <= PF_IDLE;
-                end else begin
-                    pf_populate_component <= pf_populate_component + 1;
-                end
-            end else begin
-                pf_populate_index <= pf_populate_index + 1;
-            end
-          end
-        endcase
+        end
     end
 end

@@ -1,50 +1,48 @@
 {
-  "schema": "dsce-v2-release-token-audit-v1",
-  "generated_at": "2026-12-13T09:08:50.007611+00:00",
+  "schema_version": 1,
   "status": "LIMITED",
-  "scope_directories": [
-    "/home/zys/.claude/projects/-home-zys-devdisk-dsce-v2",
-    "/home/zys/.claude/projects/-home-zys-devdisk-dsce-v2--claude-worktrees-dsce-v2-plugin-yaml",
-    "/home/zys/.claude/projects/-home-zys-devdisk-dsce-v2-ich-m6-status-contract",
-    "/home/zys/.claude/projects/-tmp-dsce-v2-G2-functional-discovery-project",
-    "/home/zys/.claude/projects/-tmp-dsce-v2-G2-functional-test-plan-v1-project",
-    "/home/zys/.claude/projects/-tmp-dsce-v2-G2-support-discovery-project",
-    "/home/zys/.claude/projects/-tmp-dsce-v2-G2-support-test-plan-v1-project",
-    "/home/zys/.claude/projects/-tmp-dsce-v2-G3-fm-full-chronon-project",
-    "/home/zys/.claude/projects/-tmp-dsce-v2-G3-fm-full-chronon2-project",
-    "/home/zys/.claude/projects/-tmp-dsce-v2-G3-fm-output-protocol-project",
-    "/home/zys/.claude/projects/-tmp-dsce-v2-G3-fm-pqr-clang-project",
-    "/home/zys/.claude/projects/-tmp-dsce-v2-G3-fm-pqr-clang3-project",
-    "/home/zys/.claude/projects/-tmp-dsce-v2-G3-fm-pqr-project",
-    "/home/zys/.claude/projects/-tmp-dsce-v2-G3-fm-pqr-sample-predict-project"
-  ],
-  "excluded": [
-    "/home/zys/.claude/projects/-home-zys-devdisk-chronon-dsce (历史项目)"
-  ],
-  "sessions": 319,
-  "jsonl_lines": 82285,
-  "deduplicated_api_responses": 13265,
-  "coverage": {
-    "first_timestamp": "2026-11-27T13:20:45.692Z",
-    "last_timestamp": "2026-12-13T09:08:45.942Z"
-  },
-  "usage": {
-    "input_tokens": 43115613,
-    "output_tokens": 9136928,
+  "scope": "all Claude Code session JSONL under /home/zys/.claude/projects/-home-zys-devdisk-dsce-v2, including per-session subdirectories (subagents/); dedup by message.id+requestId, last record wins",
+  "transcript_dir": "/home/zys/.claude/projects/-home-zys-devdisk-dsce-v2",
+  "session_file_count": 151,
+  "jsonl_line_count": 71006,
+  "unique_api_response_count": 12516,
+  "first_usage_timestamp": "2026-11-27T13:20:45.692Z",
+  "last_usage_timestamp": "2026-12-14T03:03:05.584Z",
+  "token_totals": {
+    "input_tokens": 37978493,
+    "output_tokens": 9279145,
     "cache_creation_input_tokens": 0,
-    "cache_read_input_tokens": 4802265014,
-    "observed_total_tokens": 4854517555
+    "cache_read_input_tokens": 4662468489
   },
+  "observed_total_tokens": 4709726127,
   "cache_creation_detail": {
     "ephemeral_1h_input_tokens": 0,
     "ephemeral_5m_input_tokens": 0
   },
   "per_model": {
+    "kimi-k3.1-pro": {
+      "input_tokens": 27040564,
+      "output_tokens": 4008238,
+      "cache_creation_input_tokens": 0,
+      "cache_read_input_tokens": 2565776301
+    },
+    "kimi-for-coding": {
+      "input_tokens": 3095916,
+      "output_tokens": 1560856,
+      "cache_creation_input_tokens": 0,
+      "cache_read_input_tokens": 187393020
+    },
     "<synthetic>": {
       "input_tokens": 0,
       "output_tokens": 0,
       "cache_creation_input_tokens": 0,
       "cache_read_input_tokens": 0
+    },
+    "deepseek-flash": {
+      "input_tokens": 5556405,
+      "output_tokens": 3134604,
+      "cache_creation_input_tokens": 0,
+      "cache_read_input_tokens": 1810039168
     },
     "MiniMax-M4": {
       "input_tokens": 1994849,
@@ -52,301 +50,16 @@
       "cache_creation_input_tokens": 0,
       "cache_read_input_tokens": 98969312
     },
-    "deepseek-flash": {
-      "input_tokens": 6235945,
-      "output_tokens": 3069700,
-      "cache_creation_input_tokens": 0,
-      "cache_read_input_tokens": 1741631872
-    },
     "deepseek-v4-pro": {
       "input_tokens": 290759,
       "output_tokens": 1427,
       "cache_creation_input_tokens": 0,
       "cache_read_input_tokens": 290688
-    },
-    "kimi-for-coding": {
-      "input_tokens": 188147,
-      "output_tokens": 48260,
-      "cache_creation_input_tokens": 0,
-      "cache_read_input_tokens": 14135839
-    },
-    "kimi-k3.1-pro": {
-      "input_tokens": 34405913,
-      "output_tokens": 5443521,
-      "cache_creation_input_tokens": 0,
-      "cache_read_input_tokens": 2947237303
     }
   },
-  "per_directory": {
-    "-home-zys-devdisk-dsce-v2": {
-      "files": 108,
-      "api_responses": 10474,
-      "usage": {
-        "input_tokens": 30632332,
-        "output_tokens": 6816383,
-        "cache_creation_input_tokens": 0,
-        "cache_read_input_tokens": 4330315928
-      },
-      "models": {
-        "<synthetic>": {
-          "calls": 58
-        },
-        "MiniMax-M4": {
-          "calls": 606
-        },
-        "deepseek-flash": {
-          "calls": 4129
-        },
-        "deepseek-v4-pro": {
-          "calls": 2
-        },
-        "kimi-for-coding": {
-          "calls": 94
-        },
-        "kimi-k3.1-pro": {
-          "calls": 5585
-        }
-      },
-      "first_timestamp": "2026-11-27T13:20:45.692Z",
-      "last_timestamp": "2026-12-13T09:01:17.402Z"
-    },
-    "-home-zys-devdisk-dsce-v2--claude-worktrees-dsce-v2-plugin-yaml": {
-      "files": 1,
-      "api_responses": 776,
-      "usage": {
-        "input_tokens": 4465616,
-        "output_tokens": 451528,
-        "cache_creation_input_tokens": 0,
-        "cache_read_input_tokens": 392069327
-      },
-      "models": {
-        "<synthetic>": {
-          "calls": 4
-        },
-        "deepseek-flash": {
-          "calls": 20
-        },
-        "kimi-k3.1-pro": {
-          "calls": 752
-        }
-      },
-      "first_timestamp": "2026-12-01T07:22:31.901Z",
-      "last_timestamp": "2026-12-03T08:52:43.341Z"
-    },
-    "-home-zys-devdisk-dsce-v2-ich-m6-status-contract": {
-      "files": 1,
-      "api_responses": 26,
-      "usage": {
-        "input_tokens": 84846,
-        "output_tokens": 14545,
-        "cache_creation_input_tokens": 0,
-        "cache_read_input_tokens": 1746432
-      },
-      "models": {
-        "deepseek-flash": {
-          "calls": 26
-        }
-      },
-      "first_timestamp": "2026-12-13T09:03:29.393Z",
-      "last_timestamp": "2026-12-13T09:08:45.942Z"
-    },
-    "-tmp-dsce-v2-G2-functional-discovery-project": {
-      "files": 26,
-      "api_responses": 224,
-      "usage": {
-        "input_tokens": 1385337,
-        "output_tokens": 279776,
-        "cache_creation_input_tokens": 0,
-        "cache_read_input_tokens": 9963075
-      },
-      "models": {
-        "kimi-k3.1-pro": {
-          "calls": 224
-        }
-      },
-      "first_timestamp": "2026-12-01T08:35:20.943Z",
-      "last_timestamp": "2026-12-04T03:14:52.251Z"
-    },
-    "-tmp-dsce-v2-G2-functional-test-plan-v1-project": {
-      "files": 3,
-      "api_responses": 33,
-      "usage": {
-        "input_tokens": 183406,
-        "output_tokens": 24684,
-        "cache_creation_input_tokens": 0,
-        "cache_read_input_tokens": 1471565
-      },
-      "models": {
-        "kimi-k3.1-pro": {
-          "calls": 33
-        }
-      },
-      "first_timestamp": "2026-12-03T15:23:27.625Z",
-      "last_timestamp": "2026-12-03T15:35:25.397Z"
-    },
-    "-tmp-dsce-v2-G2-support-discovery-project": {
-      "files": 25,
-      "api_responses": 238,
-      "usage": {
-        "input_tokens": 905051,
-        "output_tokens": 221360,
-        "cache_creation_input_tokens": 0,
-        "cache_read_input_tokens": 8394126
-      },
-      "models": {
-        "kimi-k3.1-pro": {
-          "calls": 238
-        }
-      },
-      "first_timestamp": "2026-12-01T09:14:22.413Z",
-      "last_timestamp": "2026-12-04T03:15:08.386Z"
-    },
-    "-tmp-dsce-v2-G2-support-test-plan-v1-project": {
-      "files": 26,
-      "api_responses": 109,
-      "usage": {
-        "input_tokens": 432036,
-        "output_tokens": 104951,
-        "cache_creation_input_tokens": 0,
-        "cache_read_input_tokens": 4932336
-      },
-      "models": {
-        "<synthetic>": {
-          "calls": 18
-        },
-        "kimi-k3.1-pro": {
-          "calls": 91
-        }
-      },
-      "first_timestamp": "2026-12-03T15:23:49.079Z",
-      "last_timestamp": "2026-12-03T16:45:33.977Z"
-    },
-    "-tmp-dsce-v2-G3-fm-full-chronon-project": {
-      "files": 4,
-      "api_responses": 22,
-      "usage": {
-        "input_tokens": 89843,
-        "output_tokens": 8615,
-        "cache_creation_input_tokens": 0,
-        "cache_read_input_tokens": 618485
-      },
-      "models": {
-        "<synthetic>": {
-          "calls": 2
-        },
-        "kimi-k3.1-pro": {
-          "calls": 20
-        }
-      },
-      "first_timestamp": "2026-12-05T07:03:51.463Z",
-      "last_timestamp": "2026-12-05T07:46:40.241Z"
-    },
-    "-tmp-dsce-v2-G3-fm-full-chronon2-project": {
-      "files": 64,
-      "api_responses": 662,
-      "usage": {
-        "input_tokens": 2630385,
-        "output_tokens": 714310,
-        "cache_creation_input_tokens": 0,
-        "cache_read_input_tokens": 26011233
-      },
-      "models": {
-        "kimi-k3.1-pro": {
-          "calls": 662
-        }
-      },
-      "first_timestamp": "2026-12-05T08:14:18.704Z",
-      "last_timestamp": "2026-12-05T11:10:54.919Z"
-    },
-    "-tmp-dsce-v2-G3-fm-output-protocol-project": {
-      "files": 14,
-      "api_responses": 177,
-      "usage": {
-        "input_tokens": 816325,
-        "output_tokens": 164358,
-        "cache_creation_input_tokens": 0,
-        "cache_read_input_tokens": 8872121
-      },
-      "models": {
-        "kimi-k3.1-pro": {
-          "calls": 177
-        }
-      },
-      "first_timestamp": "2026-12-04T09:45:00.529Z",
-      "last_timestamp": "2026-12-04T11:07:25.242Z"
-    },
-    "-tmp-dsce-v2-G3-fm-pqr-clang-project": {
-      "files": 8,
-      "api_responses": 96,
-      "usage": {
-        "input_tokens": 255337,
-        "output_tokens": 56458,
-        "cache_creation_input_tokens": 0,
-        "cache_read_input_tokens": 3107550
-      },
-      "models": {
-        "kimi-k3.1-pro": {
-          "calls": 96
-        }
-      },
-      "first_timestamp": "2026-12-02T04:43:10.609Z",
-      "last_timestamp": "2026-12-02T05:05:40.129Z"
-    },
-    "-tmp-dsce-v2-G3-fm-pqr-clang3-project": {
-      "files": 12,
-      "api_responses": 146,
-      "usage": {
-        "input_tokens": 361401,
-        "output_tokens": 83596,
-        "cache_creation_input_tokens": 0,
-        "cache_read_input_tokens": 5176735
-      },
-      "models": {
-        "kimi-k3.1-pro": {
-          "calls": 146
-        }
-      },
-      "first_timestamp": "2026-12-02T05:11:26.388Z",
-      "last_timestamp": "2026-12-02T05:39:42.465Z"
-    },
-    "-tmp-dsce-v2-G3-fm-pqr-project": {
-      "files": 13,
-      "api_responses": 144,
-      "usage": {
-        "input_tokens": 383999,
-        "output_tokens": 88908,
-        "cache_creation_input_tokens": 0,
-        "cache_read_input_tokens": 4637784
-      },
-      "models": {
-        "<synthetic>": {
-          "calls": 1
-        },
-        "kimi-k3.1-pro": {
-          "calls": 143
-        }
-      },
-      "first_timestamp": "2026-12-01T10:50:32.863Z",
-      "last_timestamp": "2026-12-01T17:03:36.407Z"
-    },
-    "-tmp-dsce-v2-G3-fm-pqr-sample-predict-project": {
-      "files": 14,
-      "api_responses": 138,
-      "usage": {
-        "input_tokens": 489699,
-        "output_tokens": 107456,
-        "cache_creation_input_tokens": 0,
-        "cache_read_input_tokens": 4948317
-      },
-      "models": {
-        "kimi-k3.1-pro": {
-          "calls": 138
-        }
-      },
-      "first_timestamp": "2026-12-02T05:57:11.782Z",
-      "last_timestamp": "2026-12-02T06:33:02.844Z"
-    }
-  },
-  "method": "每条 JSONL 记录的 message.usage 按 (message.id, requestId) 去重，仅保留最后一份；四类 token 相加。cache read 在多次请求中重复覆盖同一上下文，observed_total 不是独立新 token，也不是账单金额。金额字段为 null。",
-  "cost": null
+  "cost": null,
+  "cost_note": "no account/model pricing rules available; amount intentionally null",
+  "status_note": "LIMITED while sessions may still be active; cache_creation_input_tokens is 0 in these records",
+  "generated_at": "2026-12-14T03:03:34.484876+00:00",
+  "until": null
 }

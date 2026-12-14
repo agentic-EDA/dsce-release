@@ -1,4 +1,3 @@
-/* Explicit reviewed sub-C: subc/entropy.c; copied without body rewriting. */
 /* DSCE v2 sub-C module: per-SSP entropy coder implementation.
  * See entropy.h for the module contract.  The arithmetic below mirrors the
  * frozen VESA DSC 1.63 reference (dsc_codec.c VLCUnit/VLCGroup) statement by

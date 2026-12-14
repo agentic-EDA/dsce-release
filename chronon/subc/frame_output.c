@@ -1,4 +1,3 @@
-/* Explicit reviewed sub-C: subc/frame_output.c; copied without body rewriting. */
 /*
  * DSCE v2 module sub-C: frame output packing and DSCF/VBR framing.
  * See frame_output.h for the provenance table.

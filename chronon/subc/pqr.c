@@ -1,4 +1,3 @@
-/* Explicit reviewed sub-C: subc/subc_pqr.c; copied without body rewriting. */
 /* DSCE v2 core sub-C: PQR per-sample step (see subc_pqr.h).
  *
  * Semantics follow the encoder branch of PredictionLoop

@@ -3,6 +3,7 @@
   "status": "PASS",
   "case_count": 58,
   "passed": 58,
+  "schema_sha256": "7513d519c2d668daabf9c5e6362a3b26898474389546cf019fcbca81e2ec03d0",
   "legacy_matrix_used": false,
   "build": {
     "command": [
@@ -13,24 +14,24 @@
       "-Wextra",
       "-D_FILE_OFFSET_BITS=64",
       "-fno-strict-aliasing",
-      "-I${DSCE_ROOT}/reproduction_inputs/reference_model/source",
-      "${DSCE_ROOT}/reproduction_inputs/reference_model/source/cmd_parse.c",
-      "${DSCE_ROOT}/reproduction_inputs/reference_model/source/codec_main.c",
-      "${DSCE_ROOT}/reproduction_inputs/reference_model/source/dpx.c",
-      "${DSCE_ROOT}/reproduction_inputs/reference_model/source/dsc_codec.c",
-      "${DSCE_ROOT}/reproduction_inputs/reference_model/source/dsc_utils.c",
-      "${DSCE_ROOT}/reproduction_inputs/reference_model/source/fifo.c",
-      "${DSCE_ROOT}/reproduction_inputs/reference_model/source/hdr_dpx.c",
-      "${DSCE_ROOT}/reproduction_inputs/reference_model/source/logging.c",
-      "${DSCE_ROOT}/reproduction_inputs/reference_model/source/multiplex.c",
-      "${DSCE_ROOT}/reproduction_inputs/reference_model/source/psnr.c",
-      "${DSCE_ROOT}/reproduction_inputs/reference_model/source/utl.c",
+      "-I/home/zys/devdisk/chronon_dsce/reproduction_inputs/reference_model/source",
+      "/home/zys/devdisk/chronon_dsce/reproduction_inputs/reference_model/source/cmd_parse.c",
+      "/home/zys/devdisk/chronon_dsce/reproduction_inputs/reference_model/source/codec_main.c",
+      "/home/zys/devdisk/chronon_dsce/reproduction_inputs/reference_model/source/dpx.c",
+      "/home/zys/devdisk/chronon_dsce/reproduction_inputs/reference_model/source/dsc_codec.c",
+      "/home/zys/devdisk/chronon_dsce/reproduction_inputs/reference_model/source/dsc_utils.c",
+      "/home/zys/devdisk/chronon_dsce/reproduction_inputs/reference_model/source/fifo.c",
+      "/home/zys/devdisk/chronon_dsce/reproduction_inputs/reference_model/source/hdr_dpx.c",
+      "/home/zys/devdisk/chronon_dsce/reproduction_inputs/reference_model/source/logging.c",
+      "/home/zys/devdisk/chronon_dsce/reproduction_inputs/reference_model/source/multiplex.c",
+      "/home/zys/devdisk/chronon_dsce/reproduction_inputs/reference_model/source/psnr.c",
+      "/home/zys/devdisk/chronon_dsce/reproduction_inputs/reference_model/source/utl.c",
       "-lm",
       "-o",
-      "${RUN_ROOT}/G0/full-domain/build/dsc_reference_g0"
+      "/tmp/dsce-v2/G0/full-domain/build/dsc_reference_g0"
     ],
-    "cwd": "${RUN_ROOT}/G0/full-domain",
-    "log": "${RUN_ROOT}/G0/full-domain/logs/build-reference.log",
+    "cwd": "/tmp/dsce-v2/G0/full-domain",
+    "log": "/tmp/dsce-v2/G0/full-domain/logs/build-reference.log",
     "exit_code": 0,
     "expected_exit_codes": [
       0
@@ -39,15 +40,16 @@
     "timed_out": false,
     "wall_seconds": 2.726
   },
+  "reference_input_manifest_sha256": "2d9a77c9c86c88a0647abf95eb71d00dd59588702ce2a5d162e8b9791a482522",
   "cases": [
     {
       "command": [
-        "${RUN_ROOT}/G0/full-domain/build/dsc_reference_g0",
+        "/tmp/dsce-v2/G0/full-domain/build/dsc_reference_g0",
         "-F",
-        "${RUN_ROOT}/G0/full-domain/inputs/base-native420-10bpc-cbr/case.cfg"
+        "/tmp/dsce-v2/G0/full-domain/inputs/base-native420-10bpc-cbr/case.cfg"
       ],
-      "cwd": "${RUN_ROOT}/G0/full-domain/inputs/base-native420-10bpc-cbr",
-      "log": "${RUN_ROOT}/G0/full-domain/logs/base-native420-10bpc-cbr.log",
+      "cwd": "/tmp/dsce-v2/G0/full-domain/inputs/base-native420-10bpc-cbr",
+      "log": "/tmp/dsce-v2/G0/full-domain/logs/base-native420-10bpc-cbr.log",
       "exit_code": 0,
       "expected_exit_codes": [
         0
@@ -75,16 +77,18 @@
         "slice_height": 32,
         "slice_width": 64
       },
-      "rc_file": "rc_10bpc_8bpp_420.cfg"
+      "rc_file": "rc_10bpc_8bpp_420.cfg",
+      "input_sha256": "fc4f8a75f47570ccee82074e88f12af9d6f394479774a960929ae67c205512b1",
+      "config_sha256": "7ab56e24d3b261d08fc67866bc7699fd47eb055a013963cb6f25c47dee0c0dda"
     },
     {
       "command": [
-        "${RUN_ROOT}/G0/full-domain/build/dsc_reference_g0",
+        "/tmp/dsce-v2/G0/full-domain/build/dsc_reference_g0",
         "-F",
-        "${RUN_ROOT}/G0/full-domain/inputs/base-native420-10bpc-vbr/case.cfg"
+        "/tmp/dsce-v2/G0/full-domain/inputs/base-native420-10bpc-vbr/case.cfg"
       ],
-      "cwd": "${RUN_ROOT}/G0/full-domain/inputs/base-native420-10bpc-vbr",
-      "log": "${RUN_ROOT}/G0/full-domain/logs/base-native420-10bpc-vbr.log",
+      "cwd": "/tmp/dsce-v2/G0/full-domain/inputs/base-native420-10bpc-vbr",
+      "log": "/tmp/dsce-v2/G0/full-domain/logs/base-native420-10bpc-vbr.log",
       "exit_code": 0,
       "expected_exit_codes": [
         0
@@ -112,16 +116,18 @@
         "slice_height": 32,
         "slice_width": 64
       },
-      "rc_file": "rc_10bpc_8bpp_420.cfg"
+      "rc_file": "rc_10bpc_8bpp_420.cfg",
+      "input_sha256": "3517ab7170c8e9ce2263450d4547badf47a32d2af6f76021610c5863722f446c",
+      "config_sha256": "7a8d204e7d950b9797fe68a54376bad8895f42b1037dc78a79a6c863667e037e"
     },
     {
       "command": [
-        "${RUN_ROOT}/G0/full-domain/build/dsc_reference_g0",
+        "/tmp/dsce-v2/G0/full-domain/build/dsc_reference_g0",
         "-F",
-        "${RUN_ROOT}/G0/full-domain/inputs/base-native420-12bpc-cbr/case.cfg"
+        "/tmp/dsce-v2/G0/full-domain/inputs/base-native420-12bpc-cbr/case.cfg"
       ],
-      "cwd": "${RUN_ROOT}/G0/full-domain/inputs/base-native420-12bpc-cbr",
-      "log": "${RUN_ROOT}/G0/full-domain/logs/base-native420-12bpc-cbr.log",
+      "cwd": "/tmp/dsce-v2/G0/full-domain/inputs/base-native420-12bpc-cbr",
+      "log": "/tmp/dsce-v2/G0/full-domain/logs/base-native420-12bpc-cbr.log",
       "exit_code": 0,
       "expected_exit_codes": [
         0
@@ -149,16 +155,18 @@
         "slice_height": 32,
         "slice_width": 64
       },
-      "rc_file": "rc_12bpc_8bpp_420.cfg"
+      "rc_file": "rc_12bpc_8bpp_420.cfg",
+      "input_sha256": "32165eb83ce7ecb4165d03a0da9fb444441c98c22619d735c8b800577f255abb",
+      "config_sha256": "dcf1c1f8102674fc3dee2727fba7b6b5ce4479f885ce939f38f88656fe4ca49e"
     },
     {
       "command": [
-        "${RUN_ROOT}/G0/full-domain/build/dsc_reference_g0",
+        "/tmp/dsce-v2/G0/full-domain/build/dsc_reference_g0",
         "-F",
-        "${RUN_ROOT}/G0/full-domain/inputs/base-native420-12bpc-vbr/case.cfg"
+        "/tmp/dsce-v2/G0/full-domain/inputs/base-native420-12bpc-vbr/case.cfg"
       ],
-      "cwd": "${RUN_ROOT}/G0/full-domain/inputs/base-native420-12bpc-vbr",
-      "log": "${RUN_ROOT}/G0/full-domain/logs/base-native420-12bpc-vbr.log",
+      "cwd": "/tmp/dsce-v2/G0/full-domain/inputs/base-native420-12bpc-vbr",
+      "log": "/tmp/dsce-v2/G0/full-domain/logs/base-native420-12bpc-vbr.log",
       "exit_code": 0,
       "expected_exit_codes": [
         0
@@ -186,16 +194,18 @@
         "slice_height": 32,
         "slice_width": 64
       },
-      "rc_file": "rc_12bpc_8bpp_420.cfg"
+      "rc_file": "rc_12bpc_8bpp_420.cfg",
+      "input_sha256": "b2d4ab4f95f556590ad8c3c5969b8d295ade6354811f3105a249d50c5224563e",
+      "config_sha256": "82bf10ffc7285971bba43442ca395c0d51922eb51f9c78bf5c8f1f4bd9a0eb11"
     },
     {
       "command": [
-        "${RUN_ROOT}/G0/full-domain/build/dsc_reference_g0",
+        "/tmp/dsce-v2/G0/full-domain/build/dsc_reference_g0",
         "-F",
-        "${RUN_ROOT}/G0/full-domain/inputs/base-native420-14bpc-cbr/case.cfg"
+        "/tmp/dsce-v2/G0/full-domain/inputs/base-native420-14bpc-cbr/case.cfg"
       ],
-      "cwd": "${RUN_ROOT}/G0/full-domain/inputs/base-native420-14bpc-cbr",
-      "log": "${RUN_ROOT}/G0/full-domain/logs/base-native420-14bpc-cbr.log",
+      "cwd": "/tmp/dsce-v2/G0/full-domain/inputs/base-native420-14bpc-cbr",
+      "log": "/tmp/dsce-v2/G0/full-domain/logs/base-native420-14bpc-cbr.log",
       "exit_code": 0,
       "expected_exit_codes": [
         0
@@ -223,16 +233,18 @@
         "slice_height": 32,
         "slice_width": 64
       },
-      "rc_file": "rc_14bpc_8bpp_420.cfg"
+      "rc_file": "rc_14bpc_8bpp_420.cfg",
+      "input_sha256": "86508213db8955b899e422ddb538940bb93b4b10ae8c42799783c30380f6f2e5",
+      "config_sha256": "5097d95c6a9146522d1af6715075427b880a9caf8190ad5ec1b7ceb13bc46117"
     },
     {
       "command": [
-        "${RUN_ROOT}/G0/full-domain/build/dsc_reference_g0",
+        "/tmp/dsce-v2/G0/full-domain/build/dsc_reference_g0",
         "-F",
-        "${RUN_ROOT}/G0/full-domain/inputs/base-native420-14bpc-vbr/case.cfg"
+        "/tmp/dsce-v2/G0/full-domain/inputs/base-native420-14bpc-vbr/case.cfg"
       ],
-      "cwd": "${RUN_ROOT}/G0/full-domain/inputs/base-native420-14bpc-vbr",
-      "log": "${RUN_ROOT}/G0/full-domain/logs/base-native420-14bpc-vbr.log",
+      "cwd": "/tmp/dsce-v2/G0/full-domain/inputs/base-native420-14bpc-vbr",
+      "log": "/tmp/dsce-v2/G0/full-domain/logs/base-native420-14bpc-vbr.log",
       "exit_code": 0,
       "expected_exit_codes": [
         0
@@ -260,16 +272,18 @@
         "slice_height": 32,
         "slice_width": 64
       },
-      "rc_file": "rc_14bpc_8bpp_420.cfg"
+      "rc_file": "rc_14bpc_8bpp_420.cfg",
+      "input_sha256": "3b48a5f96b18f247524b999c1e31b5881f1b6a5d934ba03fb739405555533215",
+      "config_sha256": "2256c8c21a426c3e0f46144e8ebb2224b7822ba73172fc2c75b77db165c2e31a"
     },
     {
       "command": [
-        "${RUN_ROOT}/G0/full-domain/build/dsc_reference_g0",
+        "/tmp/dsce-v2/G0/full-domain/build/dsc_reference_g0",
         "-F",
-        "${RUN_ROOT}/G0/full-domain/inputs/base-native420-16bpc-cbr/case.cfg"
+        "/tmp/dsce-v2/G0/full-domain/inputs/base-native420-16bpc-cbr/case.cfg"
       ],
-      "cwd": "${RUN_ROOT}/G0/full-domain/inputs/base-native420-16bpc-cbr",
-      "log": "${RUN_ROOT}/G0/full-domain/logs/base-native420-16bpc-cbr.log",
+      "cwd": "/tmp/dsce-v2/G0/full-domain/inputs/base-native420-16bpc-cbr",
+      "log": "/tmp/dsce-v2/G0/full-domain/logs/base-native420-16bpc-cbr.log",
       "exit_code": 0,
       "expected_exit_codes": [
         0
@@ -297,16 +311,18 @@
         "slice_height": 32,
         "slice_width": 64
       },
-      "rc_file": "rc_16bpc_8bpp_420.cfg"
+      "rc_file": "rc_16bpc_8bpp_420.cfg",
+      "input_sha256": "4553ee3c81ad14c50b4932dd61b9123ceee3054911014fad60a083c406bdd439",
+      "config_sha256": "ac810c5327e8ad499f1f7d40f03eb59f4c26d335f40b0a6910e342b3a7745e10"
     },
     {
       "command": [
-        "${RUN_ROOT}/G0/full-domain/build/dsc_reference_g0",
+        "/tmp/dsce-v2/G0/full-domain/build/dsc_reference_g0",
         "-F",
-        "${RUN_ROOT}/G0/full-domain/inputs/base-native420-16bpc-vbr/case.cfg"
+        "/tmp/dsce-v2/G0/full-domain/inputs/base-native420-16bpc-vbr/case.cfg"
       ],
-      "cwd": "${RUN_ROOT}/G0/full-domain/inputs/base-native420-16bpc-vbr",
-      "log": "${RUN_ROOT}/G0/full-domain/logs/base-native420-16bpc-vbr.log",
+      "cwd": "/tmp/dsce-v2/G0/full-domain/inputs/base-native420-16bpc-vbr",
+      "log": "/tmp/dsce-v2/G0/full-domain/logs/base-native420-16bpc-vbr.log",
       "exit_code": 0,
       "expected_exit_codes": [
         0
@@ -334,16 +350,18 @@
         "slice_height": 32,
         "slice_width": 64
       },
-      "rc_file": "rc_16bpc_8bpp_420.cfg"
+      "rc_file": "rc_16bpc_8bpp_420.cfg",
+      "input_sha256": "7949bb7bcf25d643d147509a68fbf6202eace5d6b0cf31dfbbc13389915d790b",
+      "config_sha256": "aaf58cb405eb3540bfa2d9f8bb552a903cbf153ad2a977f956c96d49e7ee5f8f"
     },
     {
       "command": [
-        "${RUN_ROOT}/G0/full-domain/build/dsc_reference_g0",
+        "/tmp/dsce-v2/G0/full-domain/build/dsc_reference_g0",
         "-F",
-        "${RUN_ROOT}/G0/full-domain/inputs/base-native420-8bpc-cbr/case.cfg"
+        "/tmp/dsce-v2/G0/full-domain/inputs/base-native420-8bpc-cbr/case.cfg"
       ],
-      "cwd": "${RUN_ROOT}/G0/full-domain/inputs/base-native420-8bpc-cbr",
-      "log": "${RUN_ROOT}/G0/full-domain/logs/base-native420-8bpc-cbr.log",
+      "cwd": "/tmp/dsce-v2/G0/full-domain/inputs/base-native420-8bpc-cbr",
+      "log": "/tmp/dsce-v2/G0/full-domain/logs/base-native420-8bpc-cbr.log",
       "exit_code": 0,
       "expected_exit_codes": [
         0
@@ -371,16 +389,18 @@
         "slice_height": 32,
         "slice_width": 64
       },
-      "rc_file": "rc_8bpc_8bpp_420.cfg"
+      "rc_file": "rc_8bpc_8bpp_420.cfg",
+      "input_sha256": "99b743d48a2e722c9782c5bf41bf2503ee8f12938030cc0f4dd55e37e5fb06f8",
+      "config_sha256": "80f727529eb15dd2743fcc244c737ab7a7cc54e961948e47bbfa63c1f8e6db23"
     },
     {
       "command": [
-        "${RUN_ROOT}/G0/full-domain/build/dsc_reference_g0",
+        "/tmp/dsce-v2/G0/full-domain/build/dsc_reference_g0",
         "-F",
-        "${RUN_ROOT}/G0/full-domain/inputs/base-native420-8bpc-vbr/case.cfg"
+        "/tmp/dsce-v2/G0/full-domain/inputs/base-native420-8bpc-vbr/case.cfg"
       ],
-      "cwd": "${RUN_ROOT}/G0/full-domain/inputs/base-native420-8bpc-vbr",
-      "log": "${RUN_ROOT}/G0/full-domain/logs/base-native420-8bpc-vbr.log",
+      "cwd": "/tmp/dsce-v2/G0/full-domain/inputs/base-native420-8bpc-vbr",
+      "log": "/tmp/dsce-v2/G0/full-domain/logs/base-native420-8bpc-vbr.log",
       "exit_code": 0,
       "expected_exit_codes": [
         0
@@ -408,16 +428,18 @@
         "slice_height": 32,
         "slice_width": 64
       },
-      "rc_file": "rc_8bpc_8bpp_420.cfg"
+      "rc_file": "rc_8bpc_8bpp_420.cfg",
+      "input_sha256": "f585043ae9ea8ca54afab7e282fd951cbc7b46675611981fdba91f5c5a2adb60",
+      "config_sha256": "cae664f4cc0ed6a77aa0d86ba0e6d0a96dd18e62afcb9260f5930ae1299fbe0e"
     },
     {
       "command": [
-        "${RUN_ROOT}/G0/full-domain/build/dsc_reference_g0",
+        "/tmp/dsce-v2/G0/full-domain/build/dsc_reference_g0",
         "-F",
-        "${RUN_ROOT}/G0/full-domain/inputs/base-native422-10bpc-cbr/case.cfg"
+        "/tmp/dsce-v2/G0/full-domain/inputs/base-native422-10bpc-cbr/case.cfg"
       ],
-      "cwd": "${RUN_ROOT}/G0/full-domain/inputs/base-native422-10bpc-cbr",
-      "log": "${RUN_ROOT}/G0/full-domain/logs/base-native422-10bpc-cbr.log",
+      "cwd": "/tmp/dsce-v2/G0/full-domain/inputs/base-native422-10bpc-cbr",
+      "log": "/tmp/dsce-v2/G0/full-domain/logs/base-native422-10bpc-cbr.log",
       "exit_code": 0,
       "expected_exit_codes": [
         0
@@ -445,16 +467,18 @@
         "slice_height": 32,
         "slice_width": 64
       },
-      "rc_file": "rc_10bpc_7bpp_422.cfg"
+      "rc_file": "rc_10bpc_7bpp_422.cfg",
+      "input_sha256": "090599e1b564e46346b527ce3057999bcdb0f5f6b9fc3fc7bbb30082a18b3ae7",
+      "config_sha256": "fa8c5fafae37e4ced4303f67dfc138f9d379fb9dbbcdc0b1c37945fc961b3f78"
     },
     {
       "command": [
-        "${RUN_ROOT}/G0/full-domain/build/dsc_reference_g0",
+        "/tmp/dsce-v2/G0/full-domain/build/dsc_reference_g0",
         "-F",
-        "${RUN_ROOT}/G0/full-domain/inputs/base-native422-10bpc-vbr/case.cfg"
+        "/tmp/dsce-v2/G0/full-domain/inputs/base-native422-10bpc-vbr/case.cfg"
       ],
-      "cwd": "${RUN_ROOT}/G0/full-domain/inputs/base-native422-10bpc-vbr",
-      "log": "${RUN_ROOT}/G0/full-domain/logs/base-native422-10bpc-vbr.log",
+      "cwd": "/tmp/dsce-v2/G0/full-domain/inputs/base-native422-10bpc-vbr",
+      "log": "/tmp/dsce-v2/G0/full-domain/logs/base-native422-10bpc-vbr.log",
       "exit_code": 0,
       "expected_exit_codes": [
         0
@@ -482,16 +506,18 @@
         "slice_height": 32,
         "slice_width": 64
       },
-      "rc_file": "rc_10bpc_7bpp_422.cfg"
+      "rc_file": "rc_10bpc_7bpp_422.cfg",
+      "input_sha256": "512c3fd4c63a05925c8773006a7d898a9fba1a1567e20696ed1088c3692437d4",
+      "config_sha256": "b0a2e19f8adecd98ca635406fb615892d5ef8deb48dccca267c826d8416b1e61"
     },
     {
       "command": [
-        "${RUN_ROOT}/G0/full-domain/build/dsc_reference_g0",
+        "/tmp/dsce-v2/G0/full-domain/build/dsc_reference_g0",
         "-F",
-        "${RUN_ROOT}/G0/full-domain/inputs/base-native422-12bpc-cbr/case.cfg"
+        "/tmp/dsce-v2/G0/full-domain/inputs/base-native422-12bpc-cbr/case.cfg"
       ],
-      "cwd": "${RUN_ROOT}/G0/full-domain/inputs/base-native422-12bpc-cbr",
-      "log": "${RUN_ROOT}/G0/full-domain/logs/base-native422-12bpc-cbr.log",
+      "cwd": "/tmp/dsce-v2/G0/full-domain/inputs/base-native422-12bpc-cbr",
+      "log": "/tmp/dsce-v2/G0/full-domain/logs/base-native422-12bpc-cbr.log",
       "exit_code": 0,
       "expected_exit_codes": [
         0
@@ -519,16 +545,18 @@
         "slice_height": 32,
         "slice_width": 64
       },
-      "rc_file": "rc_12bpc_7bpp_422.cfg"
+      "rc_file": "rc_12bpc_7bpp_422.cfg",
+      "input_sha256": "2da1a7f4c2e06f415597296951f459065a0f1e43e3fe80d2d1d8a2bf1cbe64ab",
+      "config_sha256": "907db2e43fd851911f6dfa0298b56c44ed1f23c18bfaff157a055f388992bf8c"
     },
     {
       "command": [
-        "${RUN_ROOT}/G0/full-domain/build/dsc_reference_g0",
+        "/tmp/dsce-v2/G0/full-domain/build/dsc_reference_g0",
         "-F",
-        "${RUN_ROOT}/G0/full-domain/inputs/base-native422-12bpc-vbr/case.cfg"
+        "/tmp/dsce-v2/G0/full-domain/inputs/base-native422-12bpc-vbr/case.cfg"
       ],
-      "cwd": "${RUN_ROOT}/G0/full-domain/inputs/base-native422-12bpc-vbr",
-      "log": "${RUN_ROOT}/G0/full-domain/logs/base-native422-12bpc-vbr.log",
+      "cwd": "/tmp/dsce-v2/G0/full-domain/inputs/base-native422-12bpc-vbr",
+      "log": "/tmp/dsce-v2/G0/full-domain/logs/base-native422-12bpc-vbr.log",
       "exit_code": 0,
       "expected_exit_codes": [
         0
@@ -556,16 +584,18 @@
         "slice_height": 32,
         "slice_width": 64
       },
-      "rc_file": "rc_12bpc_7bpp_422.cfg"
+      "rc_file": "rc_12bpc_7bpp_422.cfg",
+      "input_sha256": "26e3b3316ae6ef7d51053c3faaa03bc3054352ca25523b77316cadb402997c93",
+      "config_sha256": "abf5e61b6145a36e6da573e08c12708abcbafc6727d9c7db27c8e32c731abf96"
     },
     {
       "command": [
-        "${RUN_ROOT}/G0/full-domain/build/dsc_reference_g0",
+        "/tmp/dsce-v2/G0/full-domain/build/dsc_reference_g0",
         "-F",
-        "${RUN_ROOT}/G0/full-domain/inputs/base-native422-14bpc-cbr/case.cfg"
+        "/tmp/dsce-v2/G0/full-domain/inputs/base-native422-14bpc-cbr/case.cfg"
       ],
-      "cwd": "${RUN_ROOT}/G0/full-domain/inputs/base-native422-14bpc-cbr",
-      "log": "${RUN_ROOT}/G0/full-domain/logs/base-native422-14bpc-cbr.log",
+      "cwd": "/tmp/dsce-v2/G0/full-domain/inputs/base-native422-14bpc-cbr",
+      "log": "/tmp/dsce-v2/G0/full-domain/logs/base-native422-14bpc-cbr.log",
       "exit_code": 0,
       "expected_exit_codes": [
         0
@@ -593,16 +623,18 @@
         "slice_height": 32,
         "slice_width": 64
       },
-      "rc_file": "rc_14bpc_7bpp_422.cfg"
+      "rc_file": "rc_14bpc_7bpp_422.cfg",
+      "input_sha256": "9d32b475213f2e1dfc772729131e679db32b501c7c81472f717a65ce996720fb",
+      "config_sha256": "5175de22e3dfb4a025dee0181e85178e74d41f1192f6569324ce5198a214e696"
     },
     {
       "command": [
-        "${RUN_ROOT}/G0/full-domain/build/dsc_reference_g0",
+        "/tmp/dsce-v2/G0/full-domain/build/dsc_reference_g0",
         "-F",
-        "${RUN_ROOT}/G0/full-domain/inputs/base-native422-14bpc-vbr/case.cfg"
+        "/tmp/dsce-v2/G0/full-domain/inputs/base-native422-14bpc-vbr/case.cfg"
       ],
-      "cwd": "${RUN_ROOT}/G0/full-domain/inputs/base-native422-14bpc-vbr",
-      "log": "${RUN_ROOT}/G0/full-domain/logs/base-native422-14bpc-vbr.log",
+      "cwd": "/tmp/dsce-v2/G0/full-domain/inputs/base-native422-14bpc-vbr",
+      "log": "/tmp/dsce-v2/G0/full-domain/logs/base-native422-14bpc-vbr.log",
       "exit_code": 0,
       "expected_exit_codes": [
         0
@@ -630,16 +662,18 @@
         "slice_height": 32,
         "slice_width": 64
       },
-      "rc_file": "rc_14bpc_7bpp_422.cfg"
+      "rc_file": "rc_14bpc_7bpp_422.cfg",
+      "input_sha256": "7abb075916895454423aee9f4a6bee2124942153d927da128d307423f3755cfe",
+      "config_sha256": "87fa593203857f2cdfd915a9ee7a54aafdbb5e7cafe5fd76a57a33480f4530a8"
     },
     {
       "command": [
-        "${RUN_ROOT}/G0/full-domain/build/dsc_reference_g0",
+        "/tmp/dsce-v2/G0/full-domain/build/dsc_reference_g0",
         "-F",
-        "${RUN_ROOT}/G0/full-domain/inputs/base-native422-16bpc-cbr/case.cfg"
+        "/tmp/dsce-v2/G0/full-domain/inputs/base-native422-16bpc-cbr/case.cfg"
       ],
-      "cwd": "${RUN_ROOT}/G0/full-domain/inputs/base-native422-16bpc-cbr",
-      "log": "${RUN_ROOT}/G0/full-domain/logs/base-native422-16bpc-cbr.log",
+      "cwd": "/tmp/dsce-v2/G0/full-domain/inputs/base-native422-16bpc-cbr",
+      "log": "/tmp/dsce-v2/G0/full-domain/logs/base-native422-16bpc-cbr.log",
       "exit_code": 0,
       "expected_exit_codes": [
         0
@@ -667,16 +701,18 @@
         "slice_height": 32,
         "slice_width": 64
       },
-      "rc_file": "rc_16bpc_7bpp_422.cfg"
+      "rc_file": "rc_16bpc_7bpp_422.cfg",
+      "input_sha256": "101ee726fe91039f1440478320ad1ea55fe29b9b3673eca3a78b3023103da8d6",
+      "config_sha256": "95ff054277709aaffe612ec7cc9ca892fc6873d25611b690a76a9892a7ce4024"
     },
     {
       "command": [
-        "${RUN_ROOT}/G0/full-domain/build/dsc_reference_g0",
+        "/tmp/dsce-v2/G0/full-domain/build/dsc_reference_g0",
         "-F",
-        "${RUN_ROOT}/G0/full-domain/inputs/base-native422-16bpc-vbr/case.cfg"
+        "/tmp/dsce-v2/G0/full-domain/inputs/base-native422-16bpc-vbr/case.cfg"
       ],
-      "cwd": "${RUN_ROOT}/G0/full-domain/inputs/base-native422-16bpc-vbr",
-      "log": "${RUN_ROOT}/G0/full-domain/logs/base-native422-16bpc-vbr.log",
+      "cwd": "/tmp/dsce-v2/G0/full-domain/inputs/base-native422-16bpc-vbr",
+      "log": "/tmp/dsce-v2/G0/full-domain/logs/base-native422-16bpc-vbr.log",
       "exit_code": 0,
       "expected_exit_codes": [
         0
@@ -704,16 +740,18 @@
         "slice_height": 32,
         "slice_width": 64
       },
-      "rc_file": "rc_16bpc_7bpp_422.cfg"
+      "rc_file": "rc_16bpc_7bpp_422.cfg",
+      "input_sha256": "8285577165278175cb23e8b2528862bbe4ac23312662a6e1a19ca756702b6603",
+      "config_sha256": "344caf6bb0437d1f35153957c93199b6452b40ea715d5b91a5dff61c66148516"
     },
     {
       "command": [
-        "${RUN_ROOT}/G0/full-domain/build/dsc_reference_g0",
+        "/tmp/dsce-v2/G0/full-domain/build/dsc_reference_g0",
         "-F",
-        "${RUN_ROOT}/G0/full-domain/inputs/base-native422-8bpc-cbr/case.cfg"
+        "/tmp/dsce-v2/G0/full-domain/inputs/base-native422-8bpc-cbr/case.cfg"
       ],
-      "cwd": "${RUN_ROOT}/G0/full-domain/inputs/base-native422-8bpc-cbr",
-      "log": "${RUN_ROOT}/G0/full-domain/logs/base-native422-8bpc-cbr.log",
+      "cwd": "/tmp/dsce-v2/G0/full-domain/inputs/base-native422-8bpc-cbr",
+      "log": "/tmp/dsce-v2/G0/full-domain/logs/base-native422-8bpc-cbr.log",
       "exit_code": 0,
       "expected_exit_codes": [
         0
@@ -741,16 +779,18 @@
         "slice_height": 32,
         "slice_width": 64
       },
-      "rc_file": "rc_8bpc_7bpp_422.cfg"
+      "rc_file": "rc_8bpc_7bpp_422.cfg",
+      "input_sha256": "c185d8276a1f4e966e4fc6b1f2e5d778d905ee6dbe61ec4671829e9ffb7b3a52",
+      "config_sha256": "4c7285248b198a8a331dfcff6bed76d5919470b0e766a101dfbacfa1c8e33f2c"
     },
     {
       "command": [
-        "${RUN_ROOT}/G0/full-domain/build/dsc_reference_g0",
+        "/tmp/dsce-v2/G0/full-domain/build/dsc_reference_g0",
         "-F",
-        "${RUN_ROOT}/G0/full-domain/inputs/base-native422-8bpc-vbr/case.cfg"
+        "/tmp/dsce-v2/G0/full-domain/inputs/base-native422-8bpc-vbr/case.cfg"
       ],
-      "cwd": "${RUN_ROOT}/G0/full-domain/inputs/base-native422-8bpc-vbr",
-      "log": "${RUN_ROOT}/G0/full-domain/logs/base-native422-8bpc-vbr.log",
+      "cwd": "/tmp/dsce-v2/G0/full-domain/inputs/base-native422-8bpc-vbr",
+      "log": "/tmp/dsce-v2/G0/full-domain/logs/base-native422-8bpc-vbr.log",
       "exit_code": 0,
       "expected_exit_codes": [
         0
@@ -778,16 +818,18 @@
         "slice_height": 32,
         "slice_width": 64
       },
-      "rc_file": "rc_8bpc_7bpp_422.cfg"
+      "rc_file": "rc_8bpc_7bpp_422.cfg",
+      "input_sha256": "13837bf77290e10c10c76f8b35932abf25395f67306f233ed4e17e86dbddbdc4",
+      "config_sha256": "0485e1374711654056cb08f461dddde1622728a88e04ddadd82376dc25effd72"
     },
     {
       "command": [
-        "${RUN_ROOT}/G0/full-domain/build/dsc_reference_g0",
+        "/tmp/dsce-v2/G0/full-domain/build/dsc_reference_g0",
         "-F",
-        "${RUN_ROOT}/G0/full-domain/inputs/base-rgb444-10bpc-cbr/case.cfg"
+        "/tmp/dsce-v2/G0/full-domain/inputs/base-rgb444-10bpc-cbr/case.cfg"
       ],
-      "cwd": "${RUN_ROOT}/G0/full-domain/inputs/base-rgb444-10bpc-cbr",
-      "log": "${RUN_ROOT}/G0/full-domain/logs/base-rgb444-10bpc-cbr.log",
+      "cwd": "/tmp/dsce-v2/G0/full-domain/inputs/base-rgb444-10bpc-cbr",
+      "log": "/tmp/dsce-v2/G0/full-domain/logs/base-rgb444-10bpc-cbr.log",
       "exit_code": 0,
       "expected_exit_codes": [
         0
@@ -815,16 +857,18 @@
         "slice_height": 32,
         "slice_width": 32
       },
-      "rc_file": "rc_10bpc_8bpp.cfg"
+      "rc_file": "rc_10bpc_8bpp.cfg",
+      "input_sha256": "454d02c68766b81c3184826ae67dc17e3ec915845aedcb90f73979b930e5c4c6",
+      "config_sha256": "5136cc7a77796edd0d96eca4f510e69bcad73b31417e5f94ba149b1d2151a8fc"
     },
     {
       "command": [
-        "${RUN_ROOT}/G0/full-domain/build/dsc_reference_g0",
+        "/tmp/dsce-v2/G0/full-domain/build/dsc_reference_g0",
         "-F",
-        "${RUN_ROOT}/G0/full-domain/inputs/base-rgb444-10bpc-vbr/case.cfg"
+        "/tmp/dsce-v2/G0/full-domain/inputs/base-rgb444-10bpc-vbr/case.cfg"
       ],
-      "cwd": "${RUN_ROOT}/G0/full-domain/inputs/base-rgb444-10bpc-vbr",
-      "log": "${RUN_ROOT}/G0/full-domain/logs/base-rgb444-10bpc-vbr.log",
+      "cwd": "/tmp/dsce-v2/G0/full-domain/inputs/base-rgb444-10bpc-vbr",
+      "log": "/tmp/dsce-v2/G0/full-domain/logs/base-rgb444-10bpc-vbr.log",
       "exit_code": 0,
       "expected_exit_codes": [
         0
@@ -852,16 +896,18 @@
         "slice_height": 32,
         "slice_width": 32
       },
-      "rc_file": "rc_10bpc_8bpp.cfg"
+      "rc_file": "rc_10bpc_8bpp.cfg",
+      "input_sha256": "218814d1532b24f942a53fb1d5ac699232f86af3daecf628d4c8a7ac9eb57925",
+      "config_sha256": "4e18e3373cb7d574cb2a0835fa5e4528c355ebefa6726fdf3cdb69af8afe91b3"
     },
     {
       "command": [
-        "${RUN_ROOT}/G0/full-domain/build/dsc_reference_g0",
+        "/tmp/dsce-v2/G0/full-domain/build/dsc_reference_g0",
         "-F",
-        "${RUN_ROOT}/G0/full-domain/inputs/base-rgb444-12bpc-cbr/case.cfg"
+        "/tmp/dsce-v2/G0/full-domain/inputs/base-rgb444-12bpc-cbr/case.cfg"
       ],
-      "cwd": "${RUN_ROOT}/G0/full-domain/inputs/base-rgb444-12bpc-cbr",
-      "log": "${RUN_ROOT}/G0/full-domain/logs/base-rgb444-12bpc-cbr.log",
+      "cwd": "/tmp/dsce-v2/G0/full-domain/inputs/base-rgb444-12bpc-cbr",
+      "log": "/tmp/dsce-v2/G0/full-domain/logs/base-rgb444-12bpc-cbr.log",
       "exit_code": 0,
       "expected_exit_codes": [
         0
@@ -889,16 +935,18 @@
         "slice_height": 32,
         "slice_width": 32
       },
-      "rc_file": "rc_12bpc_8bpp.cfg"
+      "rc_file": "rc_12bpc_8bpp.cfg",
+      "input_sha256": "3f4173e08872adbfd261ceeb72d1dcb8c9b747d978a79e2e2818a8b0bcea1666",
+      "config_sha256": "09855b4308562992d93fe078c09d05fdc1641b9c062e124183c45f3828f3ce27"
     },
     {
       "command": [
-        "${RUN_ROOT}/G0/full-domain/build/dsc_reference_g0",
+        "/tmp/dsce-v2/G0/full-domain/build/dsc_reference_g0",
         "-F",
-        "${RUN_ROOT}/G0/full-domain/inputs/base-rgb444-12bpc-vbr/case.cfg"
+        "/tmp/dsce-v2/G0/full-domain/inputs/base-rgb444-12bpc-vbr/case.cfg"
       ],
-      "cwd": "${RUN_ROOT}/G0/full-domain/inputs/base-rgb444-12bpc-vbr",
-      "log": "${RUN_ROOT}/G0/full-domain/logs/base-rgb444-12bpc-vbr.log",
+      "cwd": "/tmp/dsce-v2/G0/full-domain/inputs/base-rgb444-12bpc-vbr",
+      "log": "/tmp/dsce-v2/G0/full-domain/logs/base-rgb444-12bpc-vbr.log",
       "exit_code": 0,
       "expected_exit_codes": [
         0
@@ -926,16 +974,18 @@
         "slice_height": 32,
         "slice_width": 32
       },
-      "rc_file": "rc_12bpc_8bpp.cfg"
+      "rc_file": "rc_12bpc_8bpp.cfg",
+      "input_sha256": "addda3019717cd38310f9268dd22a304d2f17267777f4835e91bbd4f1416e44a",
+      "config_sha256": "c909f904f0538a6594810eeef093c7e3c50ca6f8b77d4d78d31497afd20447a6"
     },
     {
       "command": [
-        "${RUN_ROOT}/G0/full-domain/build/dsc_reference_g0",
+        "/tmp/dsce-v2/G0/full-domain/build/dsc_reference_g0",
         "-F",
-        "${RUN_ROOT}/G0/full-domain/inputs/base-rgb444-14bpc-cbr/case.cfg"
+        "/tmp/dsce-v2/G0/full-domain/inputs/base-rgb444-14bpc-cbr/case.cfg"
       ],
-      "cwd": "${RUN_ROOT}/G0/full-domain/inputs/base-rgb444-14bpc-cbr",
-      "log": "${RUN_ROOT}/G0/full-domain/logs/base-rgb444-14bpc-cbr.log",
+      "cwd": "/tmp/dsce-v2/G0/full-domain/inputs/base-rgb444-14bpc-cbr",
+      "log": "/tmp/dsce-v2/G0/full-domain/logs/base-rgb444-14bpc-cbr.log",
       "exit_code": 0,
       "expected_exit_codes": [
         0
@@ -963,16 +1013,18 @@
         "slice_height": 32,
         "slice_width": 32
       },
-      "rc_file": "rc_14bpc_8bpp.cfg"
+      "rc_file": "rc_14bpc_8bpp.cfg",
+      "input_sha256": "4bfd33aadea1c470beb69423a7bdfa0a0c7160c9ec17312eec1df6169f5087dc",
+      "config_sha256": "a0fde3d75f01138840341567b5b2ef5826a48cc723082b65b628f88831b3ebeb"
     },
     {
       "command": [
-        "${RUN_ROOT}/G0/full-domain/build/dsc_reference_g0",
+        "/tmp/dsce-v2/G0/full-domain/build/dsc_reference_g0",
         "-F",
-        "${RUN_ROOT}/G0/full-domain/inputs/base-rgb444-14bpc-vbr/case.cfg"
+        "/tmp/dsce-v2/G0/full-domain/inputs/base-rgb444-14bpc-vbr/case.cfg"
       ],
-      "cwd": "${RUN_ROOT}/G0/full-domain/inputs/base-rgb444-14bpc-vbr",
-      "log": "${RUN_ROOT}/G0/full-domain/logs/base-rgb444-14bpc-vbr.log",
+      "cwd": "/tmp/dsce-v2/G0/full-domain/inputs/base-rgb444-14bpc-vbr",
+      "log": "/tmp/dsce-v2/G0/full-domain/logs/base-rgb444-14bpc-vbr.log",
       "exit_code": 0,
       "expected_exit_codes": [
         0
@@ -1000,16 +1052,18 @@
         "slice_height": 32,
         "slice_width": 32
       },
-      "rc_file": "rc_14bpc_8bpp.cfg"
+      "rc_file": "rc_14bpc_8bpp.cfg",
+      "input_sha256": "ece943c69aee72ac46b836d828ffe4d2596e9fedbdc702ab05fe9d4de6fcad8e",
+      "config_sha256": "92632b986711c2e2f171dcf39e2d2a184d4c13318b32edff228d0d4a812d5cca"
     },
     {
       "command": [
-        "${RUN_ROOT}/G0/full-domain/build/dsc_reference_g0",
+        "/tmp/dsce-v2/G0/full-domain/build/dsc_reference_g0",
         "-F",
-        "${RUN_ROOT}/G0/full-domain/inputs/base-rgb444-16bpc-cbr/case.cfg"
+        "/tmp/dsce-v2/G0/full-domain/inputs/base-rgb444-16bpc-cbr/case.cfg"
       ],
-      "cwd": "${RUN_ROOT}/G0/full-domain/inputs/base-rgb444-16bpc-cbr",
-      "log": "${RUN_ROOT}/G0/full-domain/logs/base-rgb444-16bpc-cbr.log",
+      "cwd": "/tmp/dsce-v2/G0/full-domain/inputs/base-rgb444-16bpc-cbr",
+      "log": "/tmp/dsce-v2/G0/full-domain/logs/base-rgb444-16bpc-cbr.log",
       "exit_code": 0,
       "expected_exit_codes": [
         0
@@ -1037,16 +1091,18 @@
         "slice_height": 32,
         "slice_width": 32
       },
-      "rc_file": "rc_16bpc_8bpp.cfg"
+      "rc_file": "rc_16bpc_8bpp.cfg",
+      "input_sha256": "eeecb7bcb20c799a8c16b553b72d336926578694984424b4242320309c111eab",
+      "config_sha256": "3b26270d7e443a5b595b0165d192adb9f2d63c6ca7927d8ded16a2d88334a125"
     },
     {
       "command": [
-        "${RUN_ROOT}/G0/full-domain/build/dsc_reference_g0",
+        "/tmp/dsce-v2/G0/full-domain/build/dsc_reference_g0",
         "-F",
-        "${RUN_ROOT}/G0/full-domain/inputs/base-rgb444-16bpc-vbr/case.cfg"
+        "/tmp/dsce-v2/G0/full-domain/inputs/base-rgb444-16bpc-vbr/case.cfg"
       ],
-      "cwd": "${RUN_ROOT}/G0/full-domain/inputs/base-rgb444-16bpc-vbr",
-      "log": "${RUN_ROOT}/G0/full-domain/logs/base-rgb444-16bpc-vbr.log",
+      "cwd": "/tmp/dsce-v2/G0/full-domain/inputs/base-rgb444-16bpc-vbr",
+      "log": "/tmp/dsce-v2/G0/full-domain/logs/base-rgb444-16bpc-vbr.log",
       "exit_code": 0,
       "expected_exit_codes": [
         0
@@ -1074,16 +1130,18 @@
         "slice_height": 32,
         "slice_width": 32
       },
-      "rc_file": "rc_16bpc_8bpp.cfg"
+      "rc_file": "rc_16bpc_8bpp.cfg",
+      "input_sha256": "83470af70e995f6b889195d9b37b7638164d13aebff58ab4f949f6e26738fe2c",
+      "config_sha256": "749406c128acdbeb4d6970f4881a76021f36a706d5d3f374ca4325bfe313d717"
     },
     {
       "command": [
-        "${RUN_ROOT}/G0/full-domain/build/dsc_reference_g0",
+        "/tmp/dsce-v2/G0/full-domain/build/dsc_reference_g0",
         "-F",
-        "${RUN_ROOT}/G0/full-domain/inputs/base-rgb444-8bpc-cbr/case.cfg"
+        "/tmp/dsce-v2/G0/full-domain/inputs/base-rgb444-8bpc-cbr/case.cfg"
       ],
-      "cwd": "${RUN_ROOT}/G0/full-domain/inputs/base-rgb444-8bpc-cbr",
-      "log": "${RUN_ROOT}/G0/full-domain/logs/base-rgb444-8bpc-cbr.log",
+      "cwd": "/tmp/dsce-v2/G0/full-domain/inputs/base-rgb444-8bpc-cbr",
+      "log": "/tmp/dsce-v2/G0/full-domain/logs/base-rgb444-8bpc-cbr.log",
       "exit_code": 0,
       "expected_exit_codes": [
         0
@@ -1111,16 +1169,18 @@
         "slice_height": 32,
         "slice_width": 32
       },
-      "rc_file": "rc_8bpc_8bpp.cfg"
+      "rc_file": "rc_8bpc_8bpp.cfg",
+      "input_sha256": "edcba6fb566b3c2772ad991ddd7c72c31e167e56c3099c984a5d49f8b6be0418",
+      "config_sha256": "135f6b975bd7d611970d49a725dc4c9ef3c1728e3f1bf168cdd984a345a77b03"
     },
     {
       "command": [
-        "${RUN_ROOT}/G0/full-domain/build/dsc_reference_g0",
+        "/tmp/dsce-v2/G0/full-domain/build/dsc_reference_g0",
         "-F",
-        "${RUN_ROOT}/G0/full-domain/inputs/base-rgb444-8bpc-vbr/case.cfg"
+        "/tmp/dsce-v2/G0/full-domain/inputs/base-rgb444-8bpc-vbr/case.cfg"
       ],
-      "cwd": "${RUN_ROOT}/G0/full-domain/inputs/base-rgb444-8bpc-vbr",
-      "log": "${RUN_ROOT}/G0/full-domain/logs/base-rgb444-8bpc-vbr.log",
+      "cwd": "/tmp/dsce-v2/G0/full-domain/inputs/base-rgb444-8bpc-vbr",
+      "log": "/tmp/dsce-v2/G0/full-domain/logs/base-rgb444-8bpc-vbr.log",
       "exit_code": 0,
       "expected_exit_codes": [
         0
@@ -1148,16 +1208,18 @@
         "slice_height": 32,
         "slice_width": 32
       },
-      "rc_file": "rc_8bpc_8bpp.cfg"
+      "rc_file": "rc_8bpc_8bpp.cfg",
+      "input_sha256": "19b92ec7fb567e3889e1e4de4ab09c661111549e4475205d003a3d68a6a33dde",
+      "config_sha256": "aea085553ff8fc05bebe9fa3545440cc58272f10d56c32e20058df78b256ffb5"
     },
     {
       "command": [
-        "${RUN_ROOT}/G0/full-domain/build/dsc_reference_g0",
+        "/tmp/dsce-v2/G0/full-domain/build/dsc_reference_g0",
         "-F",
-        "${RUN_ROOT}/G0/full-domain/inputs/base-simple422-10bpc-cbr/case.cfg"
+        "/tmp/dsce-v2/G0/full-domain/inputs/base-simple422-10bpc-cbr/case.cfg"
       ],
-      "cwd": "${RUN_ROOT}/G0/full-domain/inputs/base-simple422-10bpc-cbr",
-      "log": "${RUN_ROOT}/G0/full-domain/logs/base-simple422-10bpc-cbr.log",
+      "cwd": "/tmp/dsce-v2/G0/full-domain/inputs/base-simple422-10bpc-cbr",
+      "log": "/tmp/dsce-v2/G0/full-domain/logs/base-simple422-10bpc-cbr.log",
       "exit_code": 0,
       "expected_exit_codes": [
         0
@@ -1185,16 +1247,18 @@
         "slice_height": 32,
         "slice_width": 32
       },
-      "rc_file": "rc_10bpc_8bpp.cfg"
+      "rc_file": "rc_10bpc_8bpp.cfg",
+      "input_sha256": "5ae0319bac1798cf5723a5dcb871747c7de60f8c4c45b803f55791043f9a79d8",
+      "config_sha256": "3c2d32d521e7ad6c82e03ec6a777472c3246ae1812ac3d0e0ffd7aeffca3e48f"
     },
     {
       "command": [
-        "${RUN_ROOT}/G0/full-domain/build/dsc_reference_g0",
+        "/tmp/dsce-v2/G0/full-domain/build/dsc_reference_g0",
         "-F",
-        "${RUN_ROOT}/G0/full-domain/inputs/base-simple422-10bpc-vbr/case.cfg"
+        "/tmp/dsce-v2/G0/full-domain/inputs/base-simple422-10bpc-vbr/case.cfg"
       ],
-      "cwd": "${RUN_ROOT}/G0/full-domain/inputs/base-simple422-10bpc-vbr",
-      "log": "${RUN_ROOT}/G0/full-domain/logs/base-simple422-10bpc-vbr.log",
+      "cwd": "/tmp/dsce-v2/G0/full-domain/inputs/base-simple422-10bpc-vbr",
+      "log": "/tmp/dsce-v2/G0/full-domain/logs/base-simple422-10bpc-vbr.log",
       "exit_code": 0,
       "expected_exit_codes": [
         0
@@ -1222,16 +1286,18 @@
         "slice_height": 32,
         "slice_width": 32
       },
-      "rc_file": "rc_10bpc_8bpp.cfg"
+      "rc_file": "rc_10bpc_8bpp.cfg",
+      "input_sha256": "cfb81356e6243528f38ec05ca75bf041f065d47195946199488bfc66f90934fd",
+      "config_sha256": "b81cd6c28ce0ab8b3444dda1446ff9b102e9688d8576db3cc477fbb051cdeeb3"
     },
     {
       "command": [
-        "${RUN_ROOT}/G0/full-domain/build/dsc_reference_g0",
+        "/tmp/dsce-v2/G0/full-domain/build/dsc_reference_g0",
         "-F",
-        "${RUN_ROOT}/G0/full-domain/inputs/base-simple422-12bpc-cbr/case.cfg"
+        "/tmp/dsce-v2/G0/full-domain/inputs/base-simple422-12bpc-cbr/case.cfg"
       ],
-      "cwd": "${RUN_ROOT}/G0/full-domain/inputs/base-simple422-12bpc-cbr",
-      "log": "${RUN_ROOT}/G0/full-domain/logs/base-simple422-12bpc-cbr.log",
+      "cwd": "/tmp/dsce-v2/G0/full-domain/inputs/base-simple422-12bpc-cbr",
+      "log": "/tmp/dsce-v2/G0/full-domain/logs/base-simple422-12bpc-cbr.log",
       "exit_code": 0,
       "expected_exit_codes": [
         0
@@ -1259,16 +1325,18 @@
         "slice_height": 32,
         "slice_width": 32
       },
-      "rc_file": "rc_12bpc_8bpp.cfg"
+      "rc_file": "rc_12bpc_8bpp.cfg",
+      "input_sha256": "11fa38a96737ba200f71c3992d4d39e7201177dd873ec04ccc926a91b45005cb",
+      "config_sha256": "4cc7516b2214b15c8615b91987679a33f4d9133a582f8d6240c66b5d33d52c8d"
     },
     {
       "command": [
-        "${RUN_ROOT}/G0/full-domain/build/dsc_reference_g0",
+        "/tmp/dsce-v2/G0/full-domain/build/dsc_reference_g0",
         "-F",
-        "${RUN_ROOT}/G0/full-domain/inputs/base-simple422-12bpc-vbr/case.cfg"
+        "/tmp/dsce-v2/G0/full-domain/inputs/base-simple422-12bpc-vbr/case.cfg"
       ],
-      "cwd": "${RUN_ROOT}/G0/full-domain/inputs/base-simple422-12bpc-vbr",
-      "log": "${RUN_ROOT}/G0/full-domain/logs/base-simple422-12bpc-vbr.log",
+      "cwd": "/tmp/dsce-v2/G0/full-domain/inputs/base-simple422-12bpc-vbr",
+      "log": "/tmp/dsce-v2/G0/full-domain/logs/base-simple422-12bpc-vbr.log",
       "exit_code": 0,
       "expected_exit_codes": [
         0
@@ -1296,16 +1364,18 @@
         "slice_height": 32,
         "slice_width": 32
       },
-      "rc_file": "rc_12bpc_8bpp.cfg"
+      "rc_file": "rc_12bpc_8bpp.cfg",
+      "input_sha256": "b75418de13d2901a6876ff0ef8e3853fd6b24e47a4ff568655177f9e3964d7de",
+      "config_sha256": "0a0ad733a1f4748071fcbb44ed6ba25ecaa1a39c974524882430f2f2d9ab9dd8"
     },
     {
       "command": [
-        "${RUN_ROOT}/G0/full-domain/build/dsc_reference_g0",
+        "/tmp/dsce-v2/G0/full-domain/build/dsc_reference_g0",
         "-F",
-        "${RUN_ROOT}/G0/full-domain/inputs/base-simple422-14bpc-cbr/case.cfg"
+        "/tmp/dsce-v2/G0/full-domain/inputs/base-simple422-14bpc-cbr/case.cfg"
       ],
-      "cwd": "${RUN_ROOT}/G0/full-domain/inputs/base-simple422-14bpc-cbr",
-      "log": "${RUN_ROOT}/G0/full-domain/logs/base-simple422-14bpc-cbr.log",
+      "cwd": "/tmp/dsce-v2/G0/full-domain/inputs/base-simple422-14bpc-cbr",
+      "log": "/tmp/dsce-v2/G0/full-domain/logs/base-simple422-14bpc-cbr.log",
       "exit_code": 0,
       "expected_exit_codes": [
         0
@@ -1333,16 +1403,18 @@
         "slice_height": 32,
         "slice_width": 32
       },
-      "rc_file": "rc_14bpc_8bpp.cfg"
+      "rc_file": "rc_14bpc_8bpp.cfg",
+      "input_sha256": "d6527ed1a1dcc0f3b4cfb228503630c715666ea879347483f4c45dfb8a9a886a",
+      "config_sha256": "ec2d92bbc275cabf32a68a7234fde020cd54c1ac82a064d29df2557d5ee63a04"
     },
     {
       "command": [
-        "${RUN_ROOT}/G0/full-domain/build/dsc_reference_g0",
+        "/tmp/dsce-v2/G0/full-domain/build/dsc_reference_g0",
         "-F",
-        "${RUN_ROOT}/G0/full-domain/inputs/base-simple422-14bpc-vbr/case.cfg"
+        "/tmp/dsce-v2/G0/full-domain/inputs/base-simple422-14bpc-vbr/case.cfg"
       ],
-      "cwd": "${RUN_ROOT}/G0/full-domain/inputs/base-simple422-14bpc-vbr",
-      "log": "${RUN_ROOT}/G0/full-domain/logs/base-simple422-14bpc-vbr.log",
+      "cwd": "/tmp/dsce-v2/G0/full-domain/inputs/base-simple422-14bpc-vbr",
+      "log": "/tmp/dsce-v2/G0/full-domain/logs/base-simple422-14bpc-vbr.log",
       "exit_code": 0,
       "expected_exit_codes": [
         0
@@ -1370,16 +1442,18 @@
         "slice_height": 32,
         "slice_width": 32
       },
-      "rc_file": "rc_14bpc_8bpp.cfg"
+      "rc_file": "rc_14bpc_8bpp.cfg",
+      "input_sha256": "e62dffecfe9a804452719b0a43411f7c33ffcba5bff2a8d7038de04b6effba90",
+      "config_sha256": "d8713149cf64994ecd3af7ec53da0c3f1c707f16572a99afccf09aa7693599aa"
     },
     {
       "command": [
-        "${RUN_ROOT}/G0/full-domain/build/dsc_reference_g0",
+        "/tmp/dsce-v2/G0/full-domain/build/dsc_reference_g0",
         "-F",
-        "${RUN_ROOT}/G0/full-domain/inputs/base-simple422-16bpc-cbr/case.cfg"
+        "/tmp/dsce-v2/G0/full-domain/inputs/base-simple422-16bpc-cbr/case.cfg"
       ],
-      "cwd": "${RUN_ROOT}/G0/full-domain/inputs/base-simple422-16bpc-cbr",
-      "log": "${RUN_ROOT}/G0/full-domain/logs/base-simple422-16bpc-cbr.log",
+      "cwd": "/tmp/dsce-v2/G0/full-domain/inputs/base-simple422-16bpc-cbr",
+      "log": "/tmp/dsce-v2/G0/full-domain/logs/base-simple422-16bpc-cbr.log",
       "exit_code": 0,
       "expected_exit_codes": [
         0
@@ -1407,16 +1481,18 @@
         "slice_height": 32,
         "slice_width": 32
       },
-      "rc_file": "rc_16bpc_8bpp.cfg"
+      "rc_file": "rc_16bpc_8bpp.cfg",
+      "input_sha256": "2c0fd316b6ee6c94f4940b63672a6b3710cb95fd48cfdd4e0411ef69a02c64cd",
+      "config_sha256": "ea490368288129f8da73bb0dad4aeb78cafa2ed52579317c69a20d38f6ba3a02"
     },
     {
       "command": [
-        "${RUN_ROOT}/G0/full-domain/build/dsc_reference_g0",
+        "/tmp/dsce-v2/G0/full-domain/build/dsc_reference_g0",
         "-F",
-        "${RUN_ROOT}/G0/full-domain/inputs/base-simple422-16bpc-vbr/case.cfg"
+        "/tmp/dsce-v2/G0/full-domain/inputs/base-simple422-16bpc-vbr/case.cfg"
       ],
-      "cwd": "${RUN_ROOT}/G0/full-domain/inputs/base-simple422-16bpc-vbr",
-      "log": "${RUN_ROOT}/G0/full-domain/logs/base-simple422-16bpc-vbr.log",
+      "cwd": "/tmp/dsce-v2/G0/full-domain/inputs/base-simple422-16bpc-vbr",
+      "log": "/tmp/dsce-v2/G0/full-domain/logs/base-simple422-16bpc-vbr.log",
       "exit_code": 0,
       "expected_exit_codes": [
         0
@@ -1444,16 +1520,18 @@
         "slice_height": 32,
         "slice_width": 32
       },
-      "rc_file": "rc_16bpc_8bpp.cfg"
+      "rc_file": "rc_16bpc_8bpp.cfg",
+      "input_sha256": "c019968a71258ff7a180a0ce4d9efa9b1e3ac447ef6974d4203083dc317115ea",
+      "config_sha256": "2eb97438509971aa0abc649ba8ae9e58e290646370a2202dcbf0d34c1a08a7d1"
     },
     {
       "command": [
-        "${RUN_ROOT}/G0/full-domain/build/dsc_reference_g0",
+        "/tmp/dsce-v2/G0/full-domain/build/dsc_reference_g0",
         "-F",
-        "${RUN_ROOT}/G0/full-domain/inputs/base-simple422-8bpc-cbr/case.cfg"
+        "/tmp/dsce-v2/G0/full-domain/inputs/base-simple422-8bpc-cbr/case.cfg"
       ],
-      "cwd": "${RUN_ROOT}/G0/full-domain/inputs/base-simple422-8bpc-cbr",
-      "log": "${RUN_ROOT}/G0/full-domain/logs/base-simple422-8bpc-cbr.log",
+      "cwd": "/tmp/dsce-v2/G0/full-domain/inputs/base-simple422-8bpc-cbr",
+      "log": "/tmp/dsce-v2/G0/full-domain/logs/base-simple422-8bpc-cbr.log",
       "exit_code": 0,
       "expected_exit_codes": [
         0
@@ -1481,16 +1559,18 @@
         "slice_height": 32,
         "slice_width": 32
       },
-      "rc_file": "rc_8bpc_8bpp.cfg"
+      "rc_file": "rc_8bpc_8bpp.cfg",
+      "input_sha256": "58b7b94e660ce6080d14f1a0973f920af4a34b69b873470fee3ad604baaf7ffd",
+      "config_sha256": "b1c592a6d27f873dc49faf11984756935a58aae9ede2bc5a096024d71ecc7f52"
     },
     {
       "command": [
-        "${RUN_ROOT}/G0/full-domain/build/dsc_reference_g0",
+        "/tmp/dsce-v2/G0/full-domain/build/dsc_reference_g0",
         "-F",
-        "${RUN_ROOT}/G0/full-domain/inputs/base-simple422-8bpc-vbr/case.cfg"
+        "/tmp/dsce-v2/G0/full-domain/inputs/base-simple422-8bpc-vbr/case.cfg"
       ],
-      "cwd": "${RUN_ROOT}/G0/full-domain/inputs/base-simple422-8bpc-vbr",
-      "log": "${RUN_ROOT}/G0/full-domain/logs/base-simple422-8bpc-vbr.log",
+      "cwd": "/tmp/dsce-v2/G0/full-domain/inputs/base-simple422-8bpc-vbr",
+      "log": "/tmp/dsce-v2/G0/full-domain/logs/base-simple422-8bpc-vbr.log",
       "exit_code": 0,
       "expected_exit_codes": [
         0
@@ -1518,16 +1598,18 @@
         "slice_height": 32,
         "slice_width": 32
       },
-      "rc_file": "rc_8bpc_8bpp.cfg"
+      "rc_file": "rc_8bpc_8bpp.cfg",
+      "input_sha256": "c5779f606b9dc8a4ebbda8ed796ee0cfc5c6b930e6d3f5191c34d9e3e40bb033",
+      "config_sha256": "edace53e6350cac1316834800c8a912276b38dafefb1dd10cd19de76c1fc4f10"
     },
     {
       "command": [
-        "${RUN_ROOT}/G0/full-domain/build/dsc_reference_g0",
+        "/tmp/dsce-v2/G0/full-domain/build/dsc_reference_g0",
         "-F",
-        "${RUN_ROOT}/G0/full-domain/inputs/base-yuv444-10bpc-cbr/case.cfg"
+        "/tmp/dsce-v2/G0/full-domain/inputs/base-yuv444-10bpc-cbr/case.cfg"
       ],
-      "cwd": "${RUN_ROOT}/G0/full-domain/inputs/base-yuv444-10bpc-cbr",
-      "log": "${RUN_ROOT}/G0/full-domain/logs/base-yuv444-10bpc-cbr.log",
+      "cwd": "/tmp/dsce-v2/G0/full-domain/inputs/base-yuv444-10bpc-cbr",
+      "log": "/tmp/dsce-v2/G0/full-domain/logs/base-yuv444-10bpc-cbr.log",
       "exit_code": 0,
       "expected_exit_codes": [
         0
@@ -1555,16 +1637,18 @@
         "slice_height": 32,
         "slice_width": 32
       },
-      "rc_file": "rc_10bpc_8bpp.cfg"
+      "rc_file": "rc_10bpc_8bpp.cfg",
+      "input_sha256": "e99659179f75a87720e4b0f40bb954edee377fe6979a915ab5e7360d5999fc19",
+      "config_sha256": "519acd194c1d8371095b446c75a2d8193a49e4f9d37ee25a94faf8123b93fd77"
     },
     {
       "command": [
-        "${RUN_ROOT}/G0/full-domain/build/dsc_reference_g0",
+        "/tmp/dsce-v2/G0/full-domain/build/dsc_reference_g0",
         "-F",
-        "${RUN_ROOT}/G0/full-domain/inputs/base-yuv444-10bpc-vbr/case.cfg"
+        "/tmp/dsce-v2/G0/full-domain/inputs/base-yuv444-10bpc-vbr/case.cfg"
       ],
-      "cwd": "${RUN_ROOT}/G0/full-domain/inputs/base-yuv444-10bpc-vbr",
-      "log": "${RUN_ROOT}/G0/full-domain/logs/base-yuv444-10bpc-vbr.log",
+      "cwd": "/tmp/dsce-v2/G0/full-domain/inputs/base-yuv444-10bpc-vbr",
+      "log": "/tmp/dsce-v2/G0/full-domain/logs/base-yuv444-10bpc-vbr.log",
       "exit_code": 0,
       "expected_exit_codes": [
         0
@@ -1592,16 +1676,18 @@
         "slice_height": 32,
         "slice_width": 32
       },
-      "rc_file": "rc_10bpc_8bpp.cfg"
+      "rc_file": "rc_10bpc_8bpp.cfg",
+      "input_sha256": "768ab6a6f3684247ee95162a6c21ecba4e3bd4af093986250dbe402ba895fcab",
+      "config_sha256": "9e3ced5334150ec2ef6a1af78c627aef044a428ad0516d019d3a2aba4d5bfb49"
     },
     {
       "command": [
-        "${RUN_ROOT}/G0/full-domain/build/dsc_reference_g0",
+        "/tmp/dsce-v2/G0/full-domain/build/dsc_reference_g0",
         "-F",
-        "${RUN_ROOT}/G0/full-domain/inputs/base-yuv444-12bpc-cbr/case.cfg"
+        "/tmp/dsce-v2/G0/full-domain/inputs/base-yuv444-12bpc-cbr/case.cfg"
       ],
-      "cwd": "${RUN_ROOT}/G0/full-domain/inputs/base-yuv444-12bpc-cbr",
-      "log": "${RUN_ROOT}/G0/full-domain/logs/base-yuv444-12bpc-cbr.log",
+      "cwd": "/tmp/dsce-v2/G0/full-domain/inputs/base-yuv444-12bpc-cbr",
+      "log": "/tmp/dsce-v2/G0/full-domain/logs/base-yuv444-12bpc-cbr.log",
       "exit_code": 0,
       "expected_exit_codes": [
         0
@@ -1629,16 +1715,18 @@
         "slice_height": 32,
         "slice_width": 32
       },
-      "rc_file": "rc_12bpc_8bpp.cfg"
+      "rc_file": "rc_12bpc_8bpp.cfg",
+      "input_sha256": "d940fd20299437aa0ce4a6b986fc9fde79e0e3fe9023aecff45d8db36a052643",
+      "config_sha256": "f709ab28bf997218605fc7e2e877a9777bc7c369b552e4a259ecc3f7f78dd9f8"
     },
     {
       "command": [
-        "${RUN_ROOT}/G0/full-domain/build/dsc_reference_g0",
+        "/tmp/dsce-v2/G0/full-domain/build/dsc_reference_g0",
         "-F",
-        "${RUN_ROOT}/G0/full-domain/inputs/base-yuv444-12bpc-vbr/case.cfg"
+        "/tmp/dsce-v2/G0/full-domain/inputs/base-yuv444-12bpc-vbr/case.cfg"
       ],
-      "cwd": "${RUN_ROOT}/G0/full-domain/inputs/base-yuv444-12bpc-vbr",
-      "log": "${RUN_ROOT}/G0/full-domain/logs/base-yuv444-12bpc-vbr.log",
+      "cwd": "/tmp/dsce-v2/G0/full-domain/inputs/base-yuv444-12bpc-vbr",
+      "log": "/tmp/dsce-v2/G0/full-domain/logs/base-yuv444-12bpc-vbr.log",
       "exit_code": 0,
       "expected_exit_codes": [
         0
@@ -1666,16 +1754,18 @@
         "slice_height": 32,
         "slice_width": 32
       },
-      "rc_file": "rc_12bpc_8bpp.cfg"
+      "rc_file": "rc_12bpc_8bpp.cfg",
+      "input_sha256": "d1ca4fd0a7eaab021388fbf95df80a0f296d48eea279bfbe1a0a70cfc822fc42",
+      "config_sha256": "1c712310d506b895b137ab4ee876d401ebafd01355faffd346431c0fcac82781"
     },
     {
       "command": [
-        "${RUN_ROOT}/G0/full-domain/build/dsc_reference_g0",
+        "/tmp/dsce-v2/G0/full-domain/build/dsc_reference_g0",
         "-F",
-        "${RUN_ROOT}/G0/full-domain/inputs/base-yuv444-14bpc-cbr/case.cfg"
+        "/tmp/dsce-v2/G0/full-domain/inputs/base-yuv444-14bpc-cbr/case.cfg"
       ],
-      "cwd": "${RUN_ROOT}/G0/full-domain/inputs/base-yuv444-14bpc-cbr",
-      "log": "${RUN_ROOT}/G0/full-domain/logs/base-yuv444-14bpc-cbr.log",
+      "cwd": "/tmp/dsce-v2/G0/full-domain/inputs/base-yuv444-14bpc-cbr",
+      "log": "/tmp/dsce-v2/G0/full-domain/logs/base-yuv444-14bpc-cbr.log",
       "exit_code": 0,
       "expected_exit_codes": [
         0
@@ -1703,16 +1793,18 @@
         "slice_height": 32,
         "slice_width": 32
       },
-      "rc_file": "rc_14bpc_8bpp.cfg"
+      "rc_file": "rc_14bpc_8bpp.cfg",
+      "input_sha256": "e817189fdd795d75adbd5d39edd7f87d1964ee7eaa411fbfd75417f13f6c06e4",
+      "config_sha256": "17bb45005a6f3917e33ac2dd3c5ac4d3313a966f3169594aff11991b380e3a0c"
     },
     {
       "command": [
-        "${RUN_ROOT}/G0/full-domain/build/dsc_reference_g0",
+        "/tmp/dsce-v2/G0/full-domain/build/dsc_reference_g0",
         "-F",
-        "${RUN_ROOT}/G0/full-domain/inputs/base-yuv444-14bpc-vbr/case.cfg"
+        "/tmp/dsce-v2/G0/full-domain/inputs/base-yuv444-14bpc-vbr/case.cfg"
       ],
-      "cwd": "${RUN_ROOT}/G0/full-domain/inputs/base-yuv444-14bpc-vbr",
-      "log": "${RUN_ROOT}/G0/full-domain/logs/base-yuv444-14bpc-vbr.log",
+      "cwd": "/tmp/dsce-v2/G0/full-domain/inputs/base-yuv444-14bpc-vbr",
+      "log": "/tmp/dsce-v2/G0/full-domain/logs/base-yuv444-14bpc-vbr.log",
       "exit_code": 0,
       "expected_exit_codes": [
         0
@@ -1740,16 +1832,18 @@
         "slice_height": 32,
         "slice_width": 32
       },
-      "rc_file": "rc_14bpc_8bpp.cfg"
+      "rc_file": "rc_14bpc_8bpp.cfg",
+      "input_sha256": "d734bc4cf4752035617bfaa3e9160770423dd8ae9d2de9abdbef368165252466",
+      "config_sha256": "6067e5525ddaa275c2793afc70c0551f73b3368dc8924485a6529bfd29f5b2b4"
     },
     {
       "command": [
-        "${RUN_ROOT}/G0/full-domain/build/dsc_reference_g0",
+        "/tmp/dsce-v2/G0/full-domain/build/dsc_reference_g0",
         "-F",
-        "${RUN_ROOT}/G0/full-domain/inputs/base-yuv444-16bpc-cbr/case.cfg"
+        "/tmp/dsce-v2/G0/full-domain/inputs/base-yuv444-16bpc-cbr/case.cfg"
       ],
-      "cwd": "${RUN_ROOT}/G0/full-domain/inputs/base-yuv444-16bpc-cbr",
-      "log": "${RUN_ROOT}/G0/full-domain/logs/base-yuv444-16bpc-cbr.log",
+      "cwd": "/tmp/dsce-v2/G0/full-domain/inputs/base-yuv444-16bpc-cbr",
+      "log": "/tmp/dsce-v2/G0/full-domain/logs/base-yuv444-16bpc-cbr.log",
       "exit_code": 0,
       "expected_exit_codes": [
         0
@@ -1777,16 +1871,18 @@
         "slice_height": 32,
         "slice_width": 32
       },
-      "rc_file": "rc_16bpc_8bpp.cfg"
+      "rc_file": "rc_16bpc_8bpp.cfg",
+      "input_sha256": "d3da68e04f0fa9c263d45b741d3ba4f5da47738b1e35455064efed056d70ae82",
+      "config_sha256": "0a8dd322306601d5e70315082fd0c95faad21751774b575c269659dbc9084fa8"
     },
     {
       "command": [
-        "${RUN_ROOT}/G0/full-domain/build/dsc_reference_g0",
+        "/tmp/dsce-v2/G0/full-domain/build/dsc_reference_g0",
         "-F",
-        "${RUN_ROOT}/G0/full-domain/inputs/base-yuv444-16bpc-vbr/case.cfg"
+        "/tmp/dsce-v2/G0/full-domain/inputs/base-yuv444-16bpc-vbr/case.cfg"
       ],
-      "cwd": "${RUN_ROOT}/G0/full-domain/inputs/base-yuv444-16bpc-vbr",
-      "log": "${RUN_ROOT}/G0/full-domain/logs/base-yuv444-16bpc-vbr.log",
+      "cwd": "/tmp/dsce-v2/G0/full-domain/inputs/base-yuv444-16bpc-vbr",
+      "log": "/tmp/dsce-v2/G0/full-domain/logs/base-yuv444-16bpc-vbr.log",
       "exit_code": 0,
       "expected_exit_codes": [
         0
@@ -1814,16 +1910,18 @@
         "slice_height": 32,
         "slice_width": 32
       },
-      "rc_file": "rc_16bpc_8bpp.cfg"
+      "rc_file": "rc_16bpc_8bpp.cfg",
+      "input_sha256": "e4d6af8148f4c175d6b092aefc8340ae5f17d0d538a1ecc0fc22f35f3f365f12",
+      "config_sha256": "9965b02582c2a1697cbd9cba03731d6c2567eae0658d9a7122f3c5e9008d2364"
     },
     {
       "command": [
-        "${RUN_ROOT}/G0/full-domain/build/dsc_reference_g0",
+        "/tmp/dsce-v2/G0/full-domain/build/dsc_reference_g0",
         "-F",
-        "${RUN_ROOT}/G0/full-domain/inputs/base-yuv444-8bpc-cbr/case.cfg"
+        "/tmp/dsce-v2/G0/full-domain/inputs/base-yuv444-8bpc-cbr/case.cfg"
       ],
-      "cwd": "${RUN_ROOT}/G0/full-domain/inputs/base-yuv444-8bpc-cbr",
-      "log": "${RUN_ROOT}/G0/full-domain/logs/base-yuv444-8bpc-cbr.log",
+      "cwd": "/tmp/dsce-v2/G0/full-domain/inputs/base-yuv444-8bpc-cbr",
+      "log": "/tmp/dsce-v2/G0/full-domain/logs/base-yuv444-8bpc-cbr.log",
       "exit_code": 0,
       "expected_exit_codes": [
         0
@@ -1851,16 +1949,18 @@
         "slice_height": 32,
         "slice_width": 32
       },
-      "rc_file": "rc_8bpc_8bpp.cfg"
+      "rc_file": "rc_8bpc_8bpp.cfg",
+      "input_sha256": "b0fcf3c4da9db27a0bbe24327d8405e91a44b442750aada1005d361c04e77bc0",
+      "config_sha256": "9c4c40a5239e8a0dab21152ffa92ef0a16118a84c6fd37b7cec2023a7dc124c7"
     },
     {
       "command": [
-        "${RUN_ROOT}/G0/full-domain/build/dsc_reference_g0",
+        "/tmp/dsce-v2/G0/full-domain/build/dsc_reference_g0",
         "-F",
-        "${RUN_ROOT}/G0/full-domain/inputs/base-yuv444-8bpc-vbr/case.cfg"
+        "/tmp/dsce-v2/G0/full-domain/inputs/base-yuv444-8bpc-vbr/case.cfg"
       ],
-      "cwd": "${RUN_ROOT}/G0/full-domain/inputs/base-yuv444-8bpc-vbr",
-      "log": "${RUN_ROOT}/G0/full-domain/logs/base-yuv444-8bpc-vbr.log",
+      "cwd": "/tmp/dsce-v2/G0/full-domain/inputs/base-yuv444-8bpc-vbr",
+      "log": "/tmp/dsce-v2/G0/full-domain/logs/base-yuv444-8bpc-vbr.log",
       "exit_code": 0,
       "expected_exit_codes": [
         0
@@ -1888,16 +1988,18 @@
         "slice_height": 32,
         "slice_width": 32
       },
-      "rc_file": "rc_8bpc_8bpp.cfg"
+      "rc_file": "rc_8bpc_8bpp.cfg",
+      "input_sha256": "b6f490507e110325dd333173f7d68e36798be43e3fe2c09bcfaaf953f273e798",
+      "config_sha256": "131050ddf8ac45f9a370452dbe10dfc6da3133723a666324aa8f746c3e3c4824"
     },
     {
       "command": [
-        "${RUN_ROOT}/G0/full-domain/build/dsc_reference_g0",
+        "/tmp/dsce-v2/G0/full-domain/build/dsc_reference_g0",
         "-F",
-        "${RUN_ROOT}/G0/full-domain/inputs/directed-bpoff_rgb444_16bpc_vbr/case.cfg"
+        "/tmp/dsce-v2/G0/full-domain/inputs/directed-bpoff_rgb444_16bpc_vbr/case.cfg"
       ],
-      "cwd": "${RUN_ROOT}/G0/full-domain/inputs/directed-bpoff_rgb444_16bpc_vbr",
-      "log": "${RUN_ROOT}/G0/full-domain/logs/directed-bpoff_rgb444_16bpc_vbr.log",
+      "cwd": "/tmp/dsce-v2/G0/full-domain/inputs/directed-bpoff_rgb444_16bpc_vbr",
+      "log": "/tmp/dsce-v2/G0/full-domain/logs/directed-bpoff_rgb444_16bpc_vbr.log",
       "exit_code": 0,
       "expected_exit_codes": [
         0
@@ -1925,16 +2027,18 @@
         "slice_height": 32,
         "slice_width": 32
       },
-      "rc_file": "rc_16bpc_8bpp.cfg"
+      "rc_file": "rc_16bpc_8bpp.cfg",
+      "input_sha256": "26640fbf1924687ef006616e79abc797314c22efd3ab00ab6b6d17b3ad785579",
+      "config_sha256": "3c62ac32dbf9f7d37bc03e5ecf45e2ffe447cdba7e1c42f955889ccba90a9d1e"
     },
     {
       "command": [
-        "${RUN_ROOT}/G0/full-domain/build/dsc_reference_g0",
+        "/tmp/dsce-v2/G0/full-domain/build/dsc_reference_g0",
         "-F",
-        "${RUN_ROOT}/G0/full-domain/inputs/directed-checker_yuv444_12bpc_cbr/case.cfg"
+        "/tmp/dsce-v2/G0/full-domain/inputs/directed-checker_yuv444_12bpc_cbr/case.cfg"
       ],
-      "cwd": "${RUN_ROOT}/G0/full-domain/inputs/directed-checker_yuv444_12bpc_cbr",
-      "log": "${RUN_ROOT}/G0/full-domain/logs/directed-checker_yuv444_12bpc_cbr.log",
+      "cwd": "/tmp/dsce-v2/G0/full-domain/inputs/directed-checker_yuv444_12bpc_cbr",
+      "log": "/tmp/dsce-v2/G0/full-domain/logs/directed-checker_yuv444_12bpc_cbr.log",
       "exit_code": 0,
       "expected_exit_codes": [
         0
@@ -1962,16 +2066,18 @@
         "slice_height": 32,
         "slice_width": 32
       },
-      "rc_file": "rc_12bpc_8bpp.cfg"
+      "rc_file": "rc_12bpc_8bpp.cfg",
+      "input_sha256": "9f080e63129f4c7beca5473d6723cfe456bf28ce391a9e5780abe6c2040df203",
+      "config_sha256": "50935cba9dd75da7e22efc2f0d20fb03d697048d0440d98801c038babc41ace6"
     },
     {
       "command": [
-        "${RUN_ROOT}/G0/full-domain/build/dsc_reference_g0",
+        "/tmp/dsce-v2/G0/full-domain/build/dsc_reference_g0",
         "-F",
-        "${RUN_ROOT}/G0/full-domain/inputs/directed-edge_native420_10bpc_cbr/case.cfg"
+        "/tmp/dsce-v2/G0/full-domain/inputs/directed-edge_native420_10bpc_cbr/case.cfg"
       ],
-      "cwd": "${RUN_ROOT}/G0/full-domain/inputs/directed-edge_native420_10bpc_cbr",
-      "log": "${RUN_ROOT}/G0/full-domain/logs/directed-edge_native420_10bpc_cbr.log",
+      "cwd": "/tmp/dsce-v2/G0/full-domain/inputs/directed-edge_native420_10bpc_cbr",
+      "log": "/tmp/dsce-v2/G0/full-domain/logs/directed-edge_native420_10bpc_cbr.log",
       "exit_code": 0,
       "expected_exit_codes": [
         0
@@ -1999,16 +2105,18 @@
         "slice_height": 32,
         "slice_width": 64
       },
-      "rc_file": "rc_10bpc_8bpp_420.cfg"
+      "rc_file": "rc_10bpc_8bpp_420.cfg",
+      "input_sha256": "dc206120e5578d784cfce8c8a1f78412c1b67d819435e6319b7e0ba618212f99",
+      "config_sha256": "f41041e661aed0289283d726c86bfde4b88698acef0f3ed2a335a2e112462d4b"
     },
     {
       "command": [
-        "${RUN_ROOT}/G0/full-domain/build/dsc_reference_g0",
+        "/tmp/dsce-v2/G0/full-domain/build/dsc_reference_g0",
         "-F",
-        "${RUN_ROOT}/G0/full-domain/inputs/directed-flat_rgb444_8bpc_vbr/case.cfg"
+        "/tmp/dsce-v2/G0/full-domain/inputs/directed-flat_rgb444_8bpc_vbr/case.cfg"
       ],
-      "cwd": "${RUN_ROOT}/G0/full-domain/inputs/directed-flat_rgb444_8bpc_vbr",
-      "log": "${RUN_ROOT}/G0/full-domain/logs/directed-flat_rgb444_8bpc_vbr.log",
+      "cwd": "/tmp/dsce-v2/G0/full-domain/inputs/directed-flat_rgb444_8bpc_vbr",
+      "log": "/tmp/dsce-v2/G0/full-domain/logs/directed-flat_rgb444_8bpc_vbr.log",
       "exit_code": 0,
       "expected_exit_codes": [
         0
@@ -2036,16 +2144,18 @@
         "slice_height": 32,
         "slice_width": 32
       },
-      "rc_file": "rc_8bpc_8bpp.cfg"
+      "rc_file": "rc_8bpc_8bpp.cfg",
+      "input_sha256": "71260502d47acaa0cad6c086c5aa1f6a3b6990e522fbc3d4a5320d25aa6bb4b2",
+      "config_sha256": "5e19846698dc2d8b29f91bc42e452849ad70d767bdf5ea7a87cf4a412c8a47ac"
     },
     {
       "command": [
-        "${RUN_ROOT}/G0/full-domain/build/dsc_reference_g0",
+        "/tmp/dsce-v2/G0/full-domain/build/dsc_reference_g0",
         "-F",
-        "${RUN_ROOT}/G0/full-domain/inputs/directed-fullprecision_yuv444_14bpc_vbr/case.cfg"
+        "/tmp/dsce-v2/G0/full-domain/inputs/directed-fullprecision_yuv444_14bpc_vbr/case.cfg"
       ],
-      "cwd": "${RUN_ROOT}/G0/full-domain/inputs/directed-fullprecision_yuv444_14bpc_vbr",
-      "log": "${RUN_ROOT}/G0/full-domain/logs/directed-fullprecision_yuv444_14bpc_vbr.log",
+      "cwd": "/tmp/dsce-v2/G0/full-domain/inputs/directed-fullprecision_yuv444_14bpc_vbr",
+      "log": "/tmp/dsce-v2/G0/full-domain/logs/directed-fullprecision_yuv444_14bpc_vbr.log",
       "exit_code": 0,
       "expected_exit_codes": [
         0
@@ -2073,16 +2183,18 @@
         "slice_height": 32,
         "slice_width": 32
       },
-      "rc_file": "rc_14bpc_8bpp.cfg"
+      "rc_file": "rc_14bpc_8bpp.cfg",
+      "input_sha256": "493883769804f75ca535f4b044db8a91d49ea0258f08bcb1585cfd78da3a7f03",
+      "config_sha256": "6b67f774ae74907eeb336d40de73f7453c97d0cda6bf644f93feaa75927c83dd"
     },
     {
       "command": [
-        "${RUN_ROOT}/G0/full-domain/build/dsc_reference_g0",
+        "/tmp/dsce-v2/G0/full-domain/build/dsc_reference_g0",
         "-F",
-        "${RUN_ROOT}/G0/full-domain/inputs/directed-random_yuv444_16bpc_cbr/case.cfg"
+        "/tmp/dsce-v2/G0/full-domain/inputs/directed-random_yuv444_16bpc_cbr/case.cfg"
       ],
-      "cwd": "${RUN_ROOT}/G0/full-domain/inputs/directed-random_yuv444_16bpc_cbr",
-      "log": "${RUN_ROOT}/G0/full-domain/logs/directed-random_yuv444_16bpc_cbr.log",
+      "cwd": "/tmp/dsce-v2/G0/full-domain/inputs/directed-random_yuv444_16bpc_cbr",
+      "log": "/tmp/dsce-v2/G0/full-domain/logs/directed-random_yuv444_16bpc_cbr.log",
       "exit_code": 0,
       "expected_exit_codes": [
         0
@@ -2110,16 +2222,18 @@
         "slice_height": 32,
         "slice_width": 32
       },
-      "rc_file": "rc_16bpc_8bpp.cfg"
+      "rc_file": "rc_16bpc_8bpp.cfg",
+      "input_sha256": "473664091ee0ee68955775967a7a68529f4579958c7cf4f717f37ad0f3e3db83",
+      "config_sha256": "93d3e81701a843ecb396d26d622d83484903bf5c9115d840ce6966790141e17c"
     },
     {
       "command": [
-        "${RUN_ROOT}/G0/full-domain/build/dsc_reference_g0",
+        "/tmp/dsce-v2/G0/full-domain/build/dsc_reference_g0",
         "-F",
-        "${RUN_ROOT}/G0/full-domain/inputs/directed-repeat_native422_8bpc_vbr/case.cfg"
+        "/tmp/dsce-v2/G0/full-domain/inputs/directed-repeat_native422_8bpc_vbr/case.cfg"
       ],
-      "cwd": "${RUN_ROOT}/G0/full-domain/inputs/directed-repeat_native422_8bpc_vbr",
-      "log": "${RUN_ROOT}/G0/full-domain/logs/directed-repeat_native422_8bpc_vbr.log",
+      "cwd": "/tmp/dsce-v2/G0/full-domain/inputs/directed-repeat_native422_8bpc_vbr",
+      "log": "/tmp/dsce-v2/G0/full-domain/logs/directed-repeat_native422_8bpc_vbr.log",
       "exit_code": 0,
       "expected_exit_codes": [
         0
@@ -2147,16 +2261,18 @@
         "slice_height": 32,
         "slice_width": 64
       },
-      "rc_file": "rc_8bpc_7bpp_422.cfg"
+      "rc_file": "rc_8bpc_7bpp_422.cfg",
+      "input_sha256": "9a9bf091e25d88bc74e10a2a1030283268c3344748806a2ebf74083cf060aae1",
+      "config_sha256": "9a96cf23fc18b0f117b16d42415fac920673628fa7369759047fcc7e2191bcbf"
     },
     {
       "command": [
-        "${RUN_ROOT}/G0/full-domain/build/dsc_reference_g0",
+        "/tmp/dsce-v2/G0/full-domain/build/dsc_reference_g0",
         "-F",
-        "${RUN_ROOT}/G0/full-domain/inputs/directed-residual_simple422_10bpc_vbr/case.cfg"
+        "/tmp/dsce-v2/G0/full-domain/inputs/directed-residual_simple422_10bpc_vbr/case.cfg"
       ],
-      "cwd": "${RUN_ROOT}/G0/full-domain/inputs/directed-residual_simple422_10bpc_vbr",
-      "log": "${RUN_ROOT}/G0/full-domain/logs/directed-residual_simple422_10bpc_vbr.log",
+      "cwd": "/tmp/dsce-v2/G0/full-domain/inputs/directed-residual_simple422_10bpc_vbr",
+      "log": "/tmp/dsce-v2/G0/full-domain/logs/directed-residual_simple422_10bpc_vbr.log",
       "exit_code": 0,
       "expected_exit_codes": [
         0
@@ -2184,8 +2300,10 @@
         "slice_height": 32,
         "slice_width": 32
       },
-      "rc_file": "rc_10bpc_8bpp.cfg"
+      "rc_file": "rc_10bpc_8bpp.cfg",
+      "input_sha256": "bb22e2c7722de8ab8ae271649ceced76c6b8e15754dd27c1e614ce2bdf135bc7",
+      "config_sha256": "b92ccfcaea0b75dae64b393bd5d55fcc36561f2fd1e384a25b4e6ef843e20891"
     }
   ],
-  "run_dir": "${RUN_ROOT}/G0/full-domain"
+  "run_dir": "/tmp/dsce-v2/G0/full-domain"
 }

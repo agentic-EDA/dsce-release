@@ -1,4 +1,3 @@
-/* Explicit reviewed sub-C: subc/subc_line_store.c; copied without body rewriting. */
 /* DSCE v2 core sub-C: line store (see subc_line_store.h).
  *
  * Behavioural sources:

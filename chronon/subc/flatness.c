@@ -1,4 +1,3 @@
-/* Explicit reviewed sub-C: subc/flatness.c; copied without body rewriting. */
 /*
  * DSCE v2 sub-C: flatness 实现。见 flatness.h 的契约说明。
  */

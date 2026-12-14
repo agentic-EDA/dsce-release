@@ -1,4 +1,3 @@
-/* Explicit reviewed sub-C: subc/slice_ctrl.c; copied without body rewriting. */
 /*
  * DSCE v2 sub-C: slice controller next-state.
  * Source: chronon/full/include/slice_ctrl_unit.hpp (stage machine only).

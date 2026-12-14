@@ -1,4 +1,3 @@
-/* Explicit reviewed sub-C: subc/pixel_frontend.c; copied without body rewriting. */
 /*
  * DSCE v2 module sub-C: pixel frontend.  See pixel_frontend.h for the
  * provenance table.  Ports are expression-for-expression identical to the

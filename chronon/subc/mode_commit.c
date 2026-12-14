@@ -1,4 +1,3 @@
-/* Explicit reviewed sub-C: subc/mode_commit.c; copied without body rewriting. */
 /*
  * DSCE v2 sub-C: mode_commit 实现。见 mode_commit.h 的契约说明。
  */

@@ -1,4 +1,3 @@
-/* Explicit reviewed sub-C: subc/slice_output.c; copied without body rewriting. */
 /*
  * DSCE v2 module sub-C: slice-level reconstruction and chunk metadata.
  * See slice_output.h for the provenance table.

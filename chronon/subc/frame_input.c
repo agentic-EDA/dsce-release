@@ -1,4 +1,3 @@
-/* Explicit reviewed sub-C: subc/frame_input.c; copied without body rewriting. */
 /*
  * DSCE v2 module sub-C: frame input coordinates and sample unpacking.
  * See frame_input.h for the provenance table.

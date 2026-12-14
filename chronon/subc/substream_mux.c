@@ -1,4 +1,3 @@
-/* Explicit reviewed sub-C: subc/substream_mux.c; copied without body rewriting. */
 /* DSCE v2 sub-C module: substream mux implementation.
  * See substream_mux.h for the module contract.  Bit-level behavior mirrors
  * the frozen VESA DSC 1.63 reference (fifo.c, multiplex.c, putbits in

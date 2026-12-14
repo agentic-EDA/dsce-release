@@ -1,4 +1,3 @@
-/* Explicit reviewed sub-C: subc/ich.c; copied without body rewriting. */
 /*
  * DSCE v2 sub-C: ich 实现。见 ich.h 的契约说明。
  */

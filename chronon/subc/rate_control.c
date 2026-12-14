@@ -1,4 +1,3 @@
-/* Explicit reviewed sub-C: subc/rate_control.c; copied without body rewriting. */
 /* DSCE v2 sub-C module: rate control implementation.
  * See rate_control.h for the module contract.  The arithmetic mirrors the
  * frozen VESA DSC 1.63 reference (dsc_codec.c CalcFullnessOffset/

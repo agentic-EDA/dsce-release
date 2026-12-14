@@ -1,8 +1,9 @@
-# 从 32 个模块级通道迁移到实例连接表
+# connections 迁移说明:ports schema_version 2(32 通道)→ schema_version 3 + connections.yaml
 
-`frozen-manifest.json` 保留了第 2 版的 32 个通道。第 3 版用 `ports.yaml` 定义模块端口，用 `connections.yaml` 指定 33 个实例之间的连线。
+> 状态:设计基线修订记录。`contract/frozen-manifest.json` 未修改;本文件说明为什么原 32 端口冻结不足以支撑 15 类型/33 实例的整机互连,以及每项缺口如何关闭。
+> 验证状态:NOT_RUN(连接审计通过不构成动态正确性证明)。
 
-## 1. 原连接定义缺了什么
+## 1. 为什么原 32 通道冻结不足够
 
 原 `ports.yaml`(schema_version 2)只有模块级通道定义,没有实例级连接表。按 `scripts/check_generation_contract.py` 的规则(每个 input 恰一个生产者、output 必须有消费者/外部边界/未使用理由)逐条核对后,原冻结存在以下结构性缺口:
 
@@ -58,8 +59,8 @@ PqrRequest、PqrResult(FROZEN_PQR_FIELD_ORDER,pqr-cycle.yaml 批准的 PQR 周�
 - 所有连接 delay=1(timing.yaml `default_connection_delay`,`delay_zero_channels: []`);队列深度取接收侧 QueueDepth。
 - 复现:`python3 scripts/derive_connection_draft.py && python3 scripts/check_generation_contract.py`。
 
-## 5. 反馈时序与待办项
+## 5. 明确未声明的内容
 
-- 迁移时已检查连接结构。整机 P0/P1/P2、复位和背压矩阵当时均为 `NOT_RUN`。
+- 本连接表是设计基线,不是动态通过证明;整机 P0/P1/P2、reset/背压矩阵仍为 NOT_RUN。
 - ModuleCommand 的 opcode 命名空间、各从模块 arg/value 字语义需在各自模块规格中定义,当前只冻结 payload 结构与流向。
-- `algorithm-fsm.yaml` 规定反馈顺序。第 N 组的 RC 结果供第 N+1 组使用。行末的最终重建值经 line_store 和 BP 传给下一行预测。每条连接延迟一拍，因此反馈不会形成同拍组合环路。
+- 反馈可见性(RC 组 N→N+1、行末 final recon→line_store→BP→下行预测)由 algorithm-fsm.yaml 的阶段顺序保证;连接均为 delay=1 的时序通道,不构成同拍组合回环。

@@ -7,6 +7,7 @@ verification:
   note: 这是主循环拆分的设计基线，不是实现完成或动态通过。
 source:
   file: reproduction_inputs/reference_model/source/dsc_codec.c
+  sha256: fd429b2e5b733d554b837d94b8dd9893d8313f00615add7c5d67ed4ee434d092
 
 forbidden_whole_calls:
   - DSC_Encode

@@ -1,4 +1,3 @@
-/* Explicit reviewed sub-C: subc/config.c; copied without body rewriting. */
 /*
  * DSCE v2 module sub-C: configuration, validation, PPS and RC configuration.
  * See config.h for the provenance table.  No FILE*, no writable globals,

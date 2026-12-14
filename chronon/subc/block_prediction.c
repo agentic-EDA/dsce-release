@@ -1,4 +1,3 @@
-/* Explicit reviewed sub-C: subc/block_prediction.c; copied without body rewriting. */
 /*
  * DSCE v2 sub-C: block_prediction 实现。见 block_prediction.h 的契约说明。
  * 算术与状态转移逐行对应 G1 functional C group_p03.c BlockPredSearch；

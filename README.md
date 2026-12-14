@@ -9,7 +9,7 @@
 | `SPEC/` | 实施总纲 `PLAN.md`；`contract/` 设计契约（端口、连接、状态、存储、时序、子 C ABI、映射）；`G6-local-closure.md` 为 M6–M14 的模块数据与复现记录 |
 | `chronon/` | 完整 DSCE Chronon C++ 模型：15 类型 / 33 实例 / 114 通道 / 124 连接的 YAML、周期单元、子 C 实现 |
 | `rtl/` | [arch2code](https://github.com/arch2code/arch2code) RTL 工程（生成的模块、手写 `user/` 实现、Testbench）、手写的算术模块 `direct_leaves.sv`、本地 `rdy_vld_if.sv` 和示例 case 配置包 |
-| `token-usage.json` | 主项目会话的 token 用量，方法见下文 |
+| `token-usage.json` | 会话记录 token 审计原始数据，方法见下文 |
 
 ## 模块级验证数据（设计提交 d134703）
 
@@ -97,25 +97,26 @@ RTL 测试台也构建成功。Verilator lint 使用 `-Wno-fatal`，检查通过
 
 ## Token 使用情况
 
-统计自主项目 Claude Code 会话目录
-`~/.claude/projects/-home-zys-devdisk-dsce-v2`（含 `<session-id>/subagents/`
-子目录），覆盖 `2026-11-27T13:20:45Z` 至 `2026-12-14T03:03:05Z`：
+统计自 Claude Code 会话 JSONL（`~/.claude/projects/`），覆盖
+`2026-11-27T13:20:45Z` 至 `2026-12-14T03:10:05Z`：
 
 | 范围 | 会话文件 | 去重 API 响应 | input | output | cache write | cache read | observed total |
 |---|---:|---:|---:|---:|---:|---:|---:|
-| 主项目 | 151 | 12,516 | 37,978,493 | 9,279,145 | 0 | 4,662,468,489 | 4,709,726,127 |
+| 主项目 | 108 | 10,650 | 30,772,891 | 6,941,199 | 0 | 4,416,791,448 | 4,454,505,538 |
+| 工作树 | 3 | 869 | 4,614,134 | 494,632 | 0 | 401,175,247 | 406,284,013 |
+| FM-Agent 子项目 | 209 | 1,989 | 7,932,819 | 1,854,472 | 0 | 78,133,327 | 87,920,618 |
+| **合计** | **320** | **13,508** | **43,319,844** | **9,290,303** | **0** | **4,896,100,022** | **4,948,710,169** |
 
 按模型：
 
 | 模型 | input | output | cache read |
 |---|---:|---:|---:|
-| `kimi-k3.1-pro` | 27,040,564 | 4,008,238 | 2,565,776,301 |
-| `deepseek-flash` | 5,556,405 | 3,134,604 | 1,810,039,168 |
-| `kimi-for-coding` | 3,095,916 | 1,560,856 | 187,393,020 |
+| `kimi-k3.1-pro` | 34,405,913 | 5,443,521 | 2,947,237,303 |
+| `deepseek-flash` | 6,440,176 | 3,223,075 | 1,835,466,880 |
 | `MiniMax-M4` | 1,994,849 | 574,020 | 98,969,312 |
+| `kimi-for-coding` | 188,147 | 48,260 | 14,135,839 |
 | `deepseek-v4-pro` | 290,759 | 1,427 | 290,688 |
 
 同一对 `(message.id, requestId)` 只取最后一条 `message.usage`。`<synthetic>` 记录的用量为零。表中 `observed total` 为四类 token 之和。
 同一段上下文每次从缓存读取都会计入 `cache read`。会话记录缺少缓存写入量，表中的 0 表示缺失，统计状态为 `LIMITED`。
-本表只统计主项目会话，不含工作树、FM-Agent 子项目等其他目录。
 费用字段为 `null`。统计不含旧项目 `chronon_dsce` 的会话。详见 [统计数据](token-usage.json)。

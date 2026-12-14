@@ -89,6 +89,13 @@ RTL 测试台也构建成功。Verilator lint 使用 `-Wno-fatal`，检查通过
 
 要检查输出和逐拍行为，请按 [实施计划](SPEC/PLAN.md) 中的 G3 和 G5 步骤，参照 [接口和时序契约](SPEC/contract/) 做差分测试。计划中的脚本、工具和报告路径指向主仓库。
 
+## Chronon 更新说明（d134703）
+
+- `chronon/chronon/include/core_units.hpp`：`LineStoreUnit` 的 opcode 2 响应不再计算诊断校验和，`value1` 置零；Chronon 与 RTL 同步。
+- `chronon/subc/line_store.c`：仅在传入 checksum 指针时计算 FNV；独立子 C 差分仍可校验完整值。
+- YAML 拓扑、队列参数、通道和 `dsce_v2_generated/*` 包装未变，因为接口和周期契约未改。
+- `chronon/generation-manifest.json` 是 0738dbb 的生成记录，其中 subc 源码哈希早于本次更新；CMake 只读取它的 `subc_enabled_sources` 列表，不校验哈希，因此不影响构建。该 manifest 不作为当前源文件的哈希证据。
+
 ## Token 使用情况
 
 统计自 Claude Code 会话 JSONL（`~/.claude/projects/`），覆盖

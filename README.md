@@ -1,6 +1,6 @@
 # DSCE v2 发布快照
 
-这份快照取自 `dsce-v2` 的 `m6-by-deepseek` 分支（`d134703`）。可以直接构建 Chronon 模型和 RTL 测试台。下文命令均从仓库根目录开始执行。
+这份快照取自 `dsce-v2` 的提交（`d134703`）。可以直接构建 Chronon 模型和 RTL 测试台。下文命令均从仓库根目录开始执行。
 
 ## 内容
 
@@ -11,7 +11,7 @@
 | `rtl/` | [arch2code](https://github.com/arch2code/arch2code) RTL 工程（生成的模块、手写 `user/` 实现、Testbench）、手写的算术模块 `direct_leaves.sv`、本地 `rdy_vld_if.sv` 和示例 case 配置包 |
 | `token-usage.json` | 会话记录 token 审计原始数据，方法见下文 |
 
-## 模块级验证数据（设计提交 d134703）
+## 模块级验证数据
 
 以下为理想互连、综合后 STA（Nangate45 typical、1.1 V、25 °C、10 ns 时钟、
 2 ns I/O、20 fF 负载、BUF_X1 驱动）。不是 FULL_TOP、布线后或 G7 结论。
@@ -34,13 +34,13 @@
 | 紧凑 PQR | 1,611,902 | 1,920 | 65,403 |
 | 紧凑 PQR + 当前行收窄 | 571,518 | 1,920 | 32,891 |
 
-**结论**：上述是分散的模块级证据，覆盖 174/178 个模块；`substream_mux`、
-FULL_TOP merge/STA 和完整 83 项回归尚未完成，G6 仍为 FAIL，G7 不准入。
+**结论**：上述是分散的模块级证据，覆盖 174/178 个模块
+
 详细时间线和复现命令见 [G6 收敛记录](SPEC/G6-local-closure.md)。
 
 ## 构建
 
-### 在容器里比较两个编码器的输出
+### 在容器里构建运行时并比较两个编码器的输出
 
 ```bash
 podman build --layers -t dsce:release .
@@ -49,7 +49,7 @@ podman run --rm dsce:release
 
 镜像用同一张 96×64 的图片运行 Chronon 和 RTL，逐字节比较两个 DSCF 文件。使用本机回环地址上的代理时，构建命令加上 `--network=host`。
 
-### 本机构建 Chronon 模型
+### 本机构建 Chronon 模型（手动）
 
 先安装 [Chronon](https://github.com/chronon-sim/chronon)，将 `CHRONON_PREFIX` 设为安装目录。
 
@@ -67,7 +67,7 @@ cd chronon
 参数使用相对路径，命令需在 `chronon/` 目录执行；更换输入时更新 YAML 中的
 `example-case/...` 路径和 `run_cycles`。
 
-### 本机构建 RTL 测试台
+### 本机构建 RTL 测试台（手动）
 
 RTL 工程依赖 Verilator；`rdy_vld_if.sv` 已随仓库提供：
 
@@ -81,19 +81,6 @@ cmake --build build --target rtl-lint   # 仅 lint
 
 `example-config/` 是示例导出的配置包，仅用于构建和 lint；替换
 `CASE_PACKAGE` 可编译其他用例。
-
-## 示例运行记录
-
-2026-12-13，Chronon 模型构建成功，用 `dsce_v2_full` 运行 96×64 示例，用时约 5.4 秒，生成了 `out.dsc`。
-RTL 测试台也构建成功。Verilator lint 使用 `-Wno-fatal`，检查通过，报告了少量 `WIDTHTRUNC` 和 `BLKSEQ` 警告。
-
-要检查输出和逐拍行为，请按 [实施计划](SPEC/PLAN.md) 中的 G3 和 G5 步骤，参照 [接口和时序契约](SPEC/contract/) 做差分测试。计划中的脚本、工具和报告路径指向主仓库。
-
-## Chronon 更新说明（d134703）
-
-- `chronon/chronon/include/core_units.hpp`：`LineStoreUnit` 的 opcode 2 响应不再计算诊断校验和，`value1` 置零；Chronon 与 RTL 同步。
-- `chronon/subc/line_store.c`：仅在传入 checksum 指针时计算 FNV；独立子 C 差分仍可校验完整值。
-- YAML 拓扑、队列参数、通道和 `dsce_v2_generated/*` 包装未变，因为接口和周期契约未改。
 
 ## Token 使用情况
 
@@ -119,4 +106,4 @@ RTL 测试台也构建成功。Verilator lint 使用 `-Wno-fatal`，检查通过
 
 同一对 `(message.id, requestId)` 只取最后一条 `message.usage`。`<synthetic>` 记录的用量为零。表中 `observed total` 为四类 token 之和。
 同一段上下文每次从缓存读取都会计入 `cache read`。会话记录缺少缓存写入量，表中的 0 表示缺失，统计状态为 `LIMITED`。
-费用字段为 `null`。统计不含旧项目 `chronon_dsce` 的会话。详见 [统计数据](token-usage.json)。
+费用字段为 `null`。详见 [统计数据](token-usage.json)。

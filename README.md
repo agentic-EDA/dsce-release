@@ -25,6 +25,12 @@ RTL 回归通过 83/83 项。门级零延迟回放覆盖一个固定用例，6,2
 详见[联合验收报告](SPEC/G6-compact-final/gate-01/sta_with_oracle.json)。
 G7 布局布线及寄生参数提取尚未进行。
 
+## 250 MHz 时序复测（2026-12-15）
+
+现有网表在 4 ns 下 **setup 未通过**，WNS −4.492226 ns，TNS −249801.94 ns。
+hold WNS +0.087197 ns，DRV 和未约束端点均为零。沿用 10 ns 映射，未重新综合。
+详见[250 MHz 实测与关键路径](SPEC/G6-250MHz/README.md)。
+
 ## 历史模块级验证数据
 
 以下为理想互连、综合后 STA（Nangate45 typical、1.1 V、25 °C、10 ns 时钟、

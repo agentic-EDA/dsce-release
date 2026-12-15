@@ -3,24 +3,24 @@
   "generated_at": "2026-12-14T03:10:13.995702+00:00",
   "status": "LIMITED",
   "scope_directories": [
-    "/home/zys/.claude/projects/-home-zys-devdisk-dsce-v2",
-    "/home/zys/.claude/projects/-home-zys-devdisk-dsce-v2--claude-worktrees-dsce-v2-plugin-yaml",
-    "/home/zys/.claude/projects/-home-zys-devdisk-dsce-v2-ich-m6-status-contract",
-    "/home/zys/.claude/projects/-home-zys-devdisk-dsce-v2-ich-m6-status-contract-release",
-    "/home/zys/.claude/projects/-tmp-dsce-v2-G2-functional-discovery-project",
-    "/home/zys/.claude/projects/-tmp-dsce-v2-G2-functional-test-plan-v1-project",
-    "/home/zys/.claude/projects/-tmp-dsce-v2-G2-support-discovery-project",
-    "/home/zys/.claude/projects/-tmp-dsce-v2-G2-support-test-plan-v1-project",
-    "/home/zys/.claude/projects/-tmp-dsce-v2-G3-fm-full-chronon-project",
-    "/home/zys/.claude/projects/-tmp-dsce-v2-G3-fm-full-chronon2-project",
-    "/home/zys/.claude/projects/-tmp-dsce-v2-G3-fm-output-protocol-project",
-    "/home/zys/.claude/projects/-tmp-dsce-v2-G3-fm-pqr-clang-project",
-    "/home/zys/.claude/projects/-tmp-dsce-v2-G3-fm-pqr-clang3-project",
-    "/home/zys/.claude/projects/-tmp-dsce-v2-G3-fm-pqr-project",
-    "/home/zys/.claude/projects/-tmp-dsce-v2-G3-fm-pqr-sample-predict-project"
+    "dsce-v2",
+    "dsce-v2--claude-worktrees-dsce-v2-plugin-yaml",
+    "dsce-v2-ich-m6-status-contract",
+    "dsce-v2-ich-m6-status-contract-release",
+    "-tmp-dsce-v2-G2-functional-discovery-project",
+    "-tmp-dsce-v2-G2-functional-test-plan-v1-project",
+    "-tmp-dsce-v2-G2-support-discovery-project",
+    "-tmp-dsce-v2-G2-support-test-plan-v1-project",
+    "-tmp-dsce-v2-G3-fm-full-chronon-project",
+    "-tmp-dsce-v2-G3-fm-full-chronon2-project",
+    "-tmp-dsce-v2-G3-fm-output-protocol-project",
+    "-tmp-dsce-v2-G3-fm-pqr-clang-project",
+    "-tmp-dsce-v2-G3-fm-pqr-clang3-project",
+    "-tmp-dsce-v2-G3-fm-pqr-project",
+    "-tmp-dsce-v2-G3-fm-pqr-sample-predict-project"
   ],
   "excluded": [
-    "/home/zys/.claude/projects/-home-zys-devdisk-chronon-dsce (历史项目)"
+    "chronon-dsce (历史项目)"
   ],
   "sessions": 320,
   "jsonl_lines": 83472,
@@ -79,7 +79,7 @@
     }
   },
   "per_directory": {
-    "-home-zys-devdisk-dsce-v2": {
+    "dsce-v2": {
       "files": 108,
       "api_responses": 10650,
       "usage": {
@@ -111,7 +111,7 @@
       "first_timestamp": "2026-11-27T13:20:45.692Z",
       "last_timestamp": "2026-12-14T03:10:05.007Z"
     },
-    "-home-zys-devdisk-dsce-v2--claude-worktrees-dsce-v2-plugin-yaml": {
+    "dsce-v2--claude-worktrees-dsce-v2-plugin-yaml": {
       "files": 1,
       "api_responses": 776,
       "usage": {
@@ -134,7 +134,7 @@
       "first_timestamp": "2026-12-01T07:22:31.901Z",
       "last_timestamp": "2026-12-03T08:52:43.341Z"
     },
-    "-home-zys-devdisk-dsce-v2-ich-m6-status-contract": {
+    "dsce-v2-ich-m6-status-contract": {
       "files": 1,
       "api_responses": 85,
       "usage": {
@@ -151,7 +151,7 @@
       "first_timestamp": "2026-12-13T09:03:29.393Z",
       "last_timestamp": "2026-12-13T11:29:53.122Z"
     },
-    "-home-zys-devdisk-dsce-v2-ich-m6-status-contract-release": {
+    "dsce-v2-ich-m6-status-contract-release": {
       "files": 1,
       "api_responses": 8,
       "usage": {

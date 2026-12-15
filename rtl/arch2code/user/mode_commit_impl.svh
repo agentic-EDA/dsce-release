@@ -105,27 +105,26 @@ integer mc_recon_component;
 integer mc_recon_x;
 
 integer mc_i, mc_j;
-integer mc_log_i;
 
 function automatic integer mc_abs(input integer value);
     mc_abs = value < 0 ? -value : value;
 endfunction
 
 function automatic integer mc_ceil_log2(input integer value);
-    integer remaining;
-    integer result;
+    logic [31:0] remaining;
+    integer shift, index;
     begin
+        // The reference counts logical shifts to zero (bit length).
+        // Search for the highest set bit, including the sign bit.
         remaining = value;
-        result = 0;
-        // Static 32-iteration form of the former while loop: a synthesis
-        // front end cannot unroll a data-dependent loop condition.
-        for (mc_log_i = 0; mc_log_i < 32; ++mc_log_i) begin
-            if (remaining != 0) begin
-                result = result + 1;
-                remaining = remaining >> 1;
+        index = 0;
+        for (shift = 16; shift > 0; shift = shift / 2) begin
+            if ((remaining >> shift) != 0) begin
+                index = index + shift;
+                remaining = remaining >> shift;
             end
         end
-        mc_ceil_log2 = result;
+        mc_ceil_log2 = (value == 0) ? 0 : index + 1;
     end
 endfunction
 
@@ -365,6 +364,10 @@ function automatic integer mc_eff_curr(input integer cpnt, input integer index);
 endfunction
 
 always_comb begin
+    // A zero leaf represents an unused result. Keep the signed comparison
+    // against zero, as mc_abs(INT_MIN) can wrap in the 32-bit ABI.
+    integer maxima[0:3][0:2][0:MC_MAX_RESULTS-1];
+    integer i, kind, span;
     integer k, unit, sample, cpnt, original, error, mid_error, ich_error;
     pqr_result_st current;
     unit = 0;
@@ -377,9 +380,9 @@ always_comb begin
     current = '0;
     mc_use_next = cmd.vld && cmd.rdy && (cmd.data.opcode == 8'd2);
     for (k = 0; k < 4; ++k) begin
-        mc_ng_max_error[k] = 0;
-        mc_ng_max_mid_error[k] = 0;
-        mc_ng_max_ich_error[k] = 0;
+        for (kind = 0; kind < 3; ++kind)
+            for (i = 0; i < MC_MAX_RESULTS; ++i)
+                maxima[k][kind][i] = 0;
         for (sample = 0; sample < 3; ++sample) begin
             mc_ng_residual[k][sample] = 0;
             mc_ng_midpoint[k][sample] = 0;
@@ -405,19 +408,29 @@ always_comb begin
                     mid_error = mid_error >> (MODE_COMMIT_BITS_PER_COMPONENT - 8);
                     ich_error = ich_error >> (MODE_COMMIT_BITS_PER_COMPONENT - 8);
                 end
-                if (error > mc_ng_max_error[unit]) mc_ng_max_error[unit] = error;
-                if (mid_error > mc_ng_max_mid_error[unit]) mc_ng_max_mid_error[unit] = mid_error;
+                if (error > 0) maxima[unit][0][k] = error;
+                if (mid_error > 0) maxima[unit][1][k] = mid_error;
                 // Effective orig_within is computed locally: reading the other
                 // always_comb's mc_eff_orig_within would close a combinational
                 // loop through mc_use_next.
                 if (((($signed(cmd.data.arg3) <= sample) ||
                       (mc_group_orig_within[sample] != 0))) &&
-                    (ich_error > mc_ng_max_ich_error[unit]))
-                    mc_ng_max_ich_error[unit] = ich_error;
+                    (ich_error > 0))
+                    maxima[unit][2][k] = ich_error;
             end
         end
     end
     for (k = 0; k < 4; ++k) begin
+        // Only the three maxima commute. Residual and midpoint slot
+        // assignments above retain their original last-writer priority.
+        for (kind = 0; kind < 3; ++kind)
+            for (span = 1; span < MC_MAX_RESULTS; span = span * 2)
+                for (i = 0; i + span < MC_MAX_RESULTS; i = i + 2*span)
+                    if (maxima[k][kind][i+span] > maxima[k][kind][i])
+                        maxima[k][kind][i] = maxima[k][kind][i+span];
+        mc_ng_max_error[k] = maxima[k][0][0];
+        mc_ng_max_mid_error[k] = maxima[k][1][0];
+        mc_ng_max_ich_error[k] = maxima[k][2][0];
         if (mc_use_next) begin
             mc_eff_max_error[k] = mc_ng_max_error[k];
             mc_eff_max_mid_error[k] = mc_ng_max_mid_error[k];

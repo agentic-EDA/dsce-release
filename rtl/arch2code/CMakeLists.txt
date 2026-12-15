@@ -46,6 +46,11 @@ set(RTL_SOURCES
 file(GLOB USER_INCLUDES CONFIGURE_DEPENDS "${CMAKE_CURRENT_SOURCE_DIR}/user/*.svh" "${CMAKE_CURRENT_SOURCE_DIR}/user/*.hpp")
 set_property(DIRECTORY APPEND PROPERTY CMAKE_CONFIGURE_DEPENDS ${RTL_SOURCES} ${USER_INCLUDES})
 
+option(DSCE_COMPACT "Enable compact PQR and line storage for the example case" OFF)
+if(DSCE_COMPACT)
+  list(PREPEND RTL_SOURCES -DDSCE_COMPACT_PQR -DDSCE_COMPACT_LINE_STORE)
+endif()
+
 set(OBJ_DIR "${CMAKE_BINARY_DIR}/obj_dir")
 set(VERILATE_LOG "${CMAKE_BINARY_DIR}/verilate.log")
 # Verilator reuses an existing Mdir; remove it so split translation units from
@@ -85,7 +90,7 @@ target_include_directories(dsce_frame_rtl PRIVATE
 target_link_libraries(dsce_frame_rtl PRIVATE Threads::Threads)
 
 add_custom_target(rtl-lint
-  COMMAND "${VERILATOR_EXECUTABLE}" --lint-only
+  COMMAND "${VERILATOR_EXECUTABLE}" --lint-only "${CMAKE_CURRENT_SOURCE_DIR}/lint_waivers.vlt"
     --top-module dsce_frame_tb_wrapper -GSTALL_MODULUS=${STALL_MODULUS}
     "-I${CMAKE_CURRENT_SOURCE_DIR}/rtl"
     -Wall --Wno-UNUSEDPARAM --Wno-DECLFILENAME ${RTL_SOURCES}

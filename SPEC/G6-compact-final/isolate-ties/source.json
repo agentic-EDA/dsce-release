@@ -1,0 +1,203 @@
+{
+  "parent": {
+    "path": "all/sta/source.json",
+    "size": 4163,
+    "sha256": "4ff8784081f75f9cbdb0864477185a1a37e9b2dff58e8f90a5ecf64b8a58b091"
+  },
+  "merge": {
+    "path": "all/merge/result.json",
+    "size": 48958,
+    "sha256": "3fa88f6b02d04aae4dd46757f8e80d4dcd9b454f5324e50bcd0dfd704295082a"
+  },
+  "report": {
+    "path": "all/sta/design_checks.rpt",
+    "size": 437695,
+    "sha256": "9bb0f2eb92edf41ae1406ad025dae6045735ad8bcc8c2abd31ddbcb25258b702"
+  },
+  "original": {
+    "path": "all/merge/work/full_top_mapped.v",
+    "size": 772739714,
+    "sha256": "523d70eab2d9630edfebf3743e0f16c37fae00712a2e6a15293f867d0995aa5b"
+  },
+  "netlist": {
+    "path": "isolate-ties/tied.v",
+    "size": 773353451,
+    "sha256": "ba3ba17aeefbddbfb9043e6f0416535658f2dbfe04cb988ff56f39b6c09c78ac"
+  },
+  "changes": {
+    "path": "isolate-ties/changes.json",
+    "size": 395910,
+    "sha256": "cf831e7ac0ef89fe384bdd4a7e04038b3388a5f63e37eda871e1c9c62c4d784f"
+  },
+  "script": {
+    "path": "scripts/g6_full_top_resize.py",
+    "size": 18097,
+    "sha256": "6e2361c53c41ca0cde6ca9ac8a22cb1c09e636a3e973362daeda7febec50b2a2"
+  },
+  "constraints": [
+    {
+      "path": "synth/g6_targets.yaml",
+      "size": 1933,
+      "sha256": "d35838b60ea87ecd38a084fb0d53d1aad9695abf15650dc065c731378df8fdd5"
+    },
+    {
+      "path": "synth/constraints/g6_10ns.sdc",
+      "size": 594,
+      "sha256": "018f70e4f469597384d9f5aade3065fbd45051c37785b45f8f87890366e5698e"
+    },
+    {
+      "path": "synth/sta/g6_sta.tcl",
+      "size": 1945,
+      "sha256": "28d3f753a44c685d7dee82bd6e8b7bd14c7cb0417d75ef96e23fe2db3d0e02fb"
+    },
+    {
+      "path": "synth/memlib/abc_nangate.constr",
+      "size": 252,
+      "sha256": "ceefbc4ac976b7be7cb8010db84322a07acf4c6e49131304542296708ebbd875"
+    }
+  ],
+  "liberties": [
+    {
+      "path": "eda-tools/ppa/orfs/flow/platforms/nangate45/lib/NangateOpenCellLibrary_typical.lib",
+      "size": 6692032,
+      "sha256": "8d540a4d4cf6d09d27c87ad067857a9c0c2eeb023ab7a56e058cd3113db4e9b1"
+    },
+    {
+      "path": "synth/macros/dsc_sram_2048x8_1rw1r_w8_v1p1_specified_TT_1p1V_25C.lib",
+      "size": 14524,
+      "sha256": "44b2fad919d08d56dba414a4ad42e3b1d1e93fdda2d279501d926adf6dc54c66"
+    }
+  ],
+  "lefs": [
+    {
+      "path": "eda-tools/ppa/orfs/flow/platforms/nangate45/lef/NangateOpenCellLibrary.tech.lef",
+      "size": 19485,
+      "sha256": "834a79295054cd4209178d1bade67c353863c47bb4b3c22ee38b862b7cec37f2"
+    },
+    {
+      "path": "eda-tools/ppa/orfs/flow/platforms/nangate45/lef/NangateOpenCellLibrary.macro.mod.lef",
+      "size": 255903,
+      "sha256": "a43aea339f12a57a63497783e508ba16f3da2dc056d3247dec7d99707c2dedef"
+    },
+    {
+      "path": "synth/macros/dsc_sram_2048x8_1rw1r_w8_v1p1_specified.lef",
+      "size": 12237,
+      "sha256": "1fa9fe45be7c261c45c77c6a4d4b9504f0177d1ae256ada11763a4106064d295"
+    }
+  ],
+  "sat": {
+    "command": [
+      "yosys",
+      "-Q",
+      "-s",
+      "isolate-ties/proof.ys"
+    ],
+    "cwd": "isolate-ties",
+    "log": "isolate-ties/proof.log",
+    "exit_code": 0,
+    "expected_exit_codes": [
+      0
+    ],
+    "expectation_met": true,
+    "timed_out": false,
+    "wall_seconds": 0.064
+  },
+  "tied_outputs": {
+    "config_write_rdy": 1,
+    "dsc_out_data[1]": 0,
+    "dsc_out_data[2]": 0,
+    "dsc_out_data[3]": 0,
+    "dsc_out_data[4]": 0,
+    "dsc_out_data[5]": 0,
+    "dsc_out_data[6]": 0,
+    "dsc_out_data[7]": 0,
+    "status_data[0]": 0,
+    "status_data[1]": 0,
+    "status_data[2]": 0,
+    "status_data[3]": 0,
+    "status_data[4]": 0,
+    "status_data[5]": 0,
+    "status_data[6]": 0,
+    "status_data[7]": 0,
+    "status_data[8]": 0,
+    "status_data[9]": 0,
+    "status_data[10]": 0,
+    "status_data[11]": 0,
+    "status_data[12]": 0,
+    "status_data[13]": 0,
+    "status_data[14]": 0,
+    "status_data[15]": 0,
+    "status_data[16]": 0,
+    "status_data[17]": 0,
+    "status_data[18]": 0,
+    "status_data[19]": 0,
+    "status_data[20]": 0,
+    "status_data[21]": 0,
+    "status_data[22]": 0,
+    "status_data[23]": 0,
+    "status_data[24]": 0,
+    "status_data[25]": 0,
+    "status_data[26]": 0,
+    "status_data[27]": 0,
+    "status_data[28]": 0,
+    "status_data[29]": 0,
+    "status_data[30]": 0,
+    "status_data[31]": 0,
+    "status_data[40]": 1,
+    "status_data[41]": 0,
+    "status_data[42]": 0,
+    "status_data[43]": 0,
+    "status_data[44]": 0,
+    "status_data[45]": 0,
+    "status_data[46]": 0,
+    "status_data[47]": 0,
+    "status_data[48]": 0,
+    "status_data[49]": 0,
+    "status_data[50]": 0,
+    "status_data[51]": 0,
+    "status_data[52]": 0,
+    "status_data[53]": 0,
+    "status_data[54]": 0,
+    "status_data[55]": 0,
+    "status_data[56]": 0,
+    "status_data[57]": 0,
+    "status_data[58]": 0,
+    "status_data[59]": 0,
+    "status_data[60]": 0,
+    "status_data[61]": 0,
+    "status_data[62]": 0,
+    "status_data[63]": 0
+  },
+  "reset_sinks": 167,
+  "reset_buffers": 17,
+  "changed": 5988,
+  "counts": {
+    "NAND3_X1": 44,
+    "NAND2_X1": 18,
+    "INV_X1": 125,
+    "OAI21_X1": 7,
+    "NAND4_X1": 10,
+    "OAI211_X1": 2,
+    "OAI33_X1": 2,
+    "NOR4_X1": 2181,
+    "NOR3_X1": 3599
+  },
+  "unmodified_internal_violators": 0,
+  "exact_diff": "PASS",
+  "sta": {
+    "command": [
+      "eda-tools/ppa/bin/openroad-glab243.sh",
+      "-exit",
+      "synth/sta/g6_sta.tcl"
+    ],
+    "cwd": "isolate-ties",
+    "log": "isolate-ties/sta.log",
+    "exit_code": 0,
+    "expected_exit_codes": [
+      0
+    ],
+    "expectation_met": true,
+    "timed_out": false,
+    "wall_seconds": 1021.051
+  }
+}

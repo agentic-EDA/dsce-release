@@ -1,7 +1,7 @@
 {
   "schema": "dsce-v2-rtl-config-fields-v1",
   "package": "dsce_case_config_pkg",
-  "case": "/home/zys/devdisk/dsce-v2/evidence/workspace-cleanup-2026-12-04/smoke-case/case.cfg",
+  "case": "smoke-case/case.cfg",
   "case_sha256": "9b6bb6671d187dda22d8bdf8c516555500d97741535fe5c555ca059b6053b7e8",
   "field_count": 236,
   "fields": [

@@ -68,7 +68,7 @@ dynamic:
     stalled_last_result_cycle: 49549
     functional_output_unchanged: true
     clamp_iterations_unchanged: true
-  source_result: /home/zys/devdisk/dsce-v2/reports/G3-pqr-smoke.json
+  source_result: reports/G3-pqr-smoke.json
   source_result_sha256: baec6596758f55b94cd1d0bb4bb9b50c1c423bfb038f24417ef2d20e5a0f726f
   rtl_dynamic_channel: NOT_RUN
   note: 真实 C/Chronon 差分；不是整机或 C++↔RTL 周期证明。

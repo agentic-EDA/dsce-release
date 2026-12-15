@@ -75,20 +75,9 @@ function automatic integer ich_max_qerr(input integer qp, input integer cpnt);
     end
 endfunction
 
-// Return {component3,component2,component1,component0}.
-function automatic [127:0] ich_lookup_pixels(input integer entry,
-                                               input integer hpos,
-                                               input integer vpos);
-    logic [127:0] p;
+function automatic integer ich_center(input integer hpos);
     integer center;
-    integer offset;
-    integer index;
-    integer cpnt;
-    logic first_line;
     begin
-        if ((entry < 0) || (entry >= ICH_SIZE)) entry = 0;
-        p = '0;
-        first_line = ich_first_line(vpos);
         center = (hpos / 3) * 3 + 1;
         if ((ICH_NATIVE_420 != 0) || (ICH_NATIVE_422 != 0)) begin
             if (center < 2) center = 2;
@@ -99,6 +88,27 @@ function automatic [127:0] ich_lookup_pixels(input integer entry,
             if (center > ICH_SLICE_WIDTH - 4)
                 center = ICH_SLICE_WIDTH - 4;
         end
+        return center;
+    end
+endfunction
+
+// The accepted request stays stable through PREV and ORIG. Capture the
+// clamped center while reading PREV so the final lookup needs no division.
+integer ich_lookup_center;
+
+// Return {component3,component2,component1,component0}.
+function automatic [127:0] ich_lookup_pixels(input integer entry,
+                                               input integer center,
+                                               input integer vpos);
+    logic [127:0] p;
+    integer offset;
+    integer index;
+    integer cpnt;
+    logic first_line;
+    begin
+        if ((entry < 0) || (entry >= ICH_SIZE)) entry = 0;
+        p = '0;
+        first_line = ich_first_line(vpos);
         if ((first_line == 0) && (entry >= ICH_RESERVED)) begin
             offset = (entry - ICH_RESERVED + 1) >> 1;
             if (ICH_NATIVE_420 != 0) begin
@@ -179,7 +189,7 @@ function automatic logic ich_scan_hit(input integer hpos,
             hit_vector = '0;
             for (entry = 0; entry < ICH_SIZE; ++entry) begin
                 if (ich_effective_valid(entry, hpos, vpos)) begin
-                    candidate = ich_lookup_pixels(entry, hpos, vpos);
+                    candidate = ich_lookup_pixels(entry, ich_lookup_center, vpos);
                     hit = 1;
                     for (cpnt = 0; cpnt < 4; ++cpnt) begin
                         if (cpnt < ICH_NUM_COMPONENTS) begin
@@ -210,7 +220,7 @@ function automatic integer ich_pick_best(input integer hpos, input integer vpos)
     begin
         for (entry = 0; entry < ICH_SIZE; ++entry) begin
             if (ich_effective_valid(entry, hpos, vpos)) begin
-                candidate = ich_lookup_pixels(entry, hpos, vpos);
+                candidate = ich_lookup_pixels(entry, ich_lookup_center, vpos);
                 diff0 = $signed(candidate[31:0]) - $signed(ich_orig[0][hpos+5]);
                 diff1 = $signed(candidate[63:32]) - $signed(ich_orig[1][hpos+5]);
                 diff2 = $signed(candidate[95:64]) - $signed(ich_orig[2][hpos+5]);
@@ -270,7 +280,7 @@ function automatic integer ich_update_location(input integer sample_hpos);
                     location = entry;
                     selected = 1;
                 end else begin
-                    candidate = ich_lookup_pixels(entry, $signed(ich_request.arg2),
+                    candidate = ich_lookup_pixels(entry, ich_center($signed(ich_request.arg2)),
                                                   $signed(ich_request.arg1));
                     hit = 1;
                     for (cpnt = 0; cpnt < 4; ++cpnt)
@@ -477,7 +487,7 @@ always_comb begin
     ich_scan_hit_c = ich_scan_hit($signed(ich_request.arg0), $signed(ich_request.arg1),
                                   $signed(ich_request.arg2));
     ich_pick_best_c = ich_pick_best($signed(ich_request.arg0), $signed(ich_request.arg1));
-    ich_picked_pixels_c = ich_lookup_pixels(ich_pick_best_c, $signed(ich_request.arg0),
+    ich_picked_pixels_c = ich_lookup_pixels(ich_pick_best_c, ich_lookup_center,
                                             $signed(ich_request.arg1));
 end
 
@@ -527,6 +537,7 @@ always_ff @(posedge clk) begin
         ich_response_pending <= 1'b0;
         ich_response <= '0;
         ich_request <= '0;
+        ich_lookup_center <= 0;
         ich_component <= 0;
         ich_read_index <= 0;
         ich_awaiting <= 1'b0;
@@ -542,6 +553,8 @@ always_ff @(posedge clk) begin
             end
         end
     end else begin
+        if (ich_state == ICH_PREV)
+            ich_lookup_center <= ich_center($signed(ich_request.arg0));
         if (resp.vld && resp.rdy) ich_response_pending <= 1'b0;
         if (cmd.vld && cmd.rdy) begin
             ich_response <= '0;

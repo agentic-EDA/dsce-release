@@ -1,0 +1,107 @@
+{
+  "scope": "FULL_TOP compact gate simulation, fixed base-rgb444-8bpc-cbr, zero delay",
+  "functional_status": "PASS",
+  "netlist": {
+    "path": "isolate-ties/tied.v",
+    "size": 773353451,
+    "sha256": "ba3ba17aeefbddbfb9043e6f0416535658f2dbfe04cb988ff56f39b6c09c78ac"
+  },
+  "inputs": [
+    {
+      "path": "rtlscout/src/benchmarks/dsce/dsce_top_small/tb.sv",
+      "size": 26497,
+      "sha256": "78eb56b169583813ebc4b20182e91a59182eaf694add1b766e1a1233eec19b56"
+    },
+    {
+      "path": "rtlscout/src/benchmarks/dsce/dsce_top_small/pixels.dat",
+      "size": 65409,
+      "sha256": "37b84e4e15ea151830d11e6ad81d9a39a12b6fb88be1306e163df4fdbdc6f957"
+    },
+    {
+      "path": "rtlscout/src/benchmarks/dsce/dsce_top_small/expected.dsc",
+      "size": 6276,
+      "sha256": "d8fc8e256887717d07292a2d4e301e9a68676025816189c978f13ce5de25035b"
+    },
+    {
+      "path": "verif/g6_gate_oracle.cpp",
+      "size": 17815,
+      "sha256": "705dc43ce9e03030bff43d68716eba3c983923c3851869ee5dff71d4330016e5"
+    },
+    {
+      "path": "scripts/g6_gate_oracle.py",
+      "size": 6765,
+      "sha256": "65ba6b1e58b23bbb5b49b23acd5e779a7e634468a5c9a57e70254fcf49cdcbaf"
+    },
+    {
+      "path": "eda-tools/ppa/orfs/flow/platforms/nangate45/lib/NangateOpenCellLibrary_typical.lib",
+      "size": 6692032,
+      "sha256": "8d540a4d4cf6d09d27c87ad067857a9c0c2eeb023ab7a56e058cd3113db4e9b1"
+    },
+    {
+      "path": "gate-01/cells.txt",
+      "size": 4556,
+      "sha256": "4ff54314771bbf40244d653dc8d1c1dea87f4bbf192bf4bba3e7c163267e27fc"
+    },
+    {
+      "path": "isolate-ties/source.json",
+      "size": 5529,
+      "sha256": "c5cc586955841c21df79dfa21df162d5eaf804c696c910996c6f4a43a25dc544"
+    },
+    {
+      "path": "isolate-ties/result.json",
+      "size": 2196,
+      "sha256": "d490ea5bea4975435718183c6029dc8b13bf312f23e937acc7fa46704210c5fb"
+    },
+    {
+      "path": "all/merge/result.json",
+      "size": 48958,
+      "sha256": "3fa88f6b02d04aae4dd46757f8e80d4dcd9b454f5324e50bcd0dfd704295082a"
+    }
+  ],
+  "commands": [
+    {
+      "command": [
+        "g++",
+        "-std=c++17",
+        "-O3",
+        "-Wall",
+        "-Wextra",
+        "verif/g6_gate_oracle.cpp",
+        "-o",
+        "gate-01/gate"
+      ],
+      "cwd": "gate-01",
+      "log": "gate-01/build.log",
+      "exit_code": 0,
+      "expected_exit_codes": [
+        0
+      ],
+      "expectation_met": true,
+      "timed_out": false,
+      "wall_seconds": 2.075
+    },
+    {
+      "command": [
+        "gate-01/gate",
+        "gate-01/cells.txt",
+        "isolate-ties/tied.v",
+        "rtlscout/src/benchmarks/dsce/dsce_top_small/pixels.dat",
+        "rtlscout/src/benchmarks/dsce/dsce_top_small/expected.dsc"
+      ],
+      "cwd": "gate-01",
+      "log": "gate-01/sim.txt",
+      "exit_code": 0,
+      "expected_exit_codes": [
+        0
+      ],
+      "expectation_met": true,
+      "timed_out": false,
+      "wall_seconds": 924.516
+    }
+  ],
+  "log": {
+    "path": "gate-01/sim.txt",
+    "size": 2335,
+    "sha256": "25fa103cf8272cfd9805aacae6657f0f49168465c616824abaa8e26fac492c56"
+  }
+}

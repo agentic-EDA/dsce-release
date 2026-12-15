@@ -31,8 +31,13 @@ typedef enum logic [1:0] {
 } mux_state_t;
 mux_state_t mux_state;
 
-(* ram_style = "auto" *) logic mux_balance_mem[0:4*MUX_BALANCE_BITS-1];
-logic mux_se_size_mem[0:4*MUX_SE_SIZE_BITS-1];
+// Round the physical ring up to complete words. Fullness still limits
+// accepted syntax to exactly MUX_BALANCE_BITS. Bit zero drains first.
+localparam int BAL_WORDS = (MUX_BALANCE_BITS + 63) / 64;
+localparam int BAL_RING = BAL_WORDS * 64;
+logic [63:0] mux_balance_mem[0:MUX_SSPS*BAL_WORDS-1];
+logic [7:0] mux_se_size_mem[0:MUX_SSPS*MUX_SE_SIZE_BYTES-1];
+logic [63:0] balance_head[0:MUX_SSPS-1];
 // Appends are always byte-aligned. The bit count marks the initialized
 // prefix, so resetting it also invalidates bytes from the previous slice.
 logic [7:0] mux_postmux_mem[0:MUX_CFG_POSTMUX_BYTES-1];
@@ -64,7 +69,6 @@ module_response_st mux_resp_comb;
 // include the events accepted on the command tick.
 logic [127:0] mux_syn_vec[0:3];
 integer mux_syn_len[0:3];
-integer mux_syn_start[0:3];
 integer mux_syn_full[0:3];
 logic mux_syn_overflow;
 logic mux_ev_fit[0:3];
@@ -79,7 +83,7 @@ logic mux_p_process;
 logic mux_p_run;
 logic mux_p_pending;
 integer mux_p_pm_bits;
-integer mux_p_pm_num;
+logic mux_p_pm_write[0:MUX_MAX_FEED-1];
 integer mux_p_pm_pos[0:MUX_MAX_FEED-1];
 logic [7:0] mux_p_pm_byte[0:MUX_MAX_FEED-1];
 logic mux_p_se_wr_valid[0:3];
@@ -138,7 +142,7 @@ always_comb begin
         mux_expected_eff[s] = mux_expected[s];
         mux_syn_len[s] = 0;
         mux_syn_vec[s] = '0;
-        mux_syn_start[s] = mux_balance_write_ptr[s];
+
         mux_syn_full[s] = mux_balance_fullness[s];
         mux_ev_fit[s] = 1'b0;
     end
@@ -180,15 +184,20 @@ always_comb begin
     integer pm_bits;
     integer err;
     integer i;
-    logic [31:0] d;
+    integer pm_room, sh_room, completed, posted, consumed;
     logic bitv;
 
-    d = 32'd0;
+    pm_room = 0;
+    sh_room = 0;
+    completed = 0;
+    posted = 0;
+    consumed = 0;
     bitv = 1'b0;
     delta = 8'd0;
     sz = 0;
     off = 0;
     for (i = 0; i < MUX_MAX_FEED; ++i) begin
+        mux_p_pm_write[i] = 1'b0;
         mux_p_pm_pos[i] = 0;
         mux_p_pm_byte[i] = 8'd0;
     end
@@ -202,7 +211,6 @@ always_comb begin
                      (cmd.data.group_id > MUX_CFG_WORD_SIZE + MUX_MAX_SE_MACRO - 3));
     mux_p_run = mux_p_group_end || mux_p_process;
 
-    mux_p_pm_num = 0;
     pm_bits = mux_postmux_numbits;
     // group_end reports only its own rc; opcode 4 reports the sticky mux
     // error after processing, exactly as the Chronon handler does.
@@ -247,57 +255,49 @@ always_comb begin
     if (mux_p_process && err == 0) begin
         for (s = 0; s < MUX_SSPS && err == 0; ++s) begin
             if (sh_full[s] < dsce_case_config_pkg::MUX_MAX_SE_SIZE[s]) begin
-                for (j = 0; j < MUX_WORD_BYTES && err == 0; ++j) begin
-                    sz = (bal_full[s] >= 8) ? 8 : bal_full[s];
-                    d = 32'd0;
+                // The byte loop drains balance before testing postmux room,
+                // then posts before testing shifter room. Include the first
+                // failing attempt in precisely the counters it advances.
+                pm_room = (MUX_POSTMUX_BITS - pm_bits) >> 3;
+                sh_room = (MUX_SHIFTER_BITS - sh_full[s]) >> 3;
+                completed = (sh_room < MUX_WORD_BYTES) ? sh_room : MUX_WORD_BYTES;
+                if (pm_room < completed) completed = pm_room;
+                posted = completed + int'(completed < MUX_WORD_BYTES && pm_room > completed);
+                consumed = (completed < MUX_WORD_BYTES) ? (completed + 1)*8 : MUX_CFG_WORD_SIZE;
+                if (bal_full[s] < consumed) consumed = bal_full[s];
+
+                // Fixed slots per SSP avoid a dynamic scatter into the write ports.
+                for (j = 0; j < MUX_WORD_BYTES; ++j) begin
+                    mux_p_pm_write[s*MUX_WORD_BYTES+j] = j < posted;
+                    mux_p_pm_pos[s*MUX_WORD_BYTES+j] = pm_bits + j*8;
                     for (b = 0; b < 8; ++b) begin
-                        if (b < sz) begin
-                            off = bal_rd[s] - mux_syn_start[s];
-                            if (off < 0) off = off + MUX_BALANCE_BITS;
-                            if ((mux_syn_len[s] > 0) && (off < mux_syn_len[s]))
-                                bitv = (mux_syn_vec[s] >> (mux_syn_len[s]-1-off)) & 1'b1;
-                            else
-                                bitv = mux_balance_mem[s*MUX_BALANCE_BITS + bal_rd[s]];
-                            d = (d << 1) | {31'd0, bitv};
-                            bal_rd[s] = mux_ptr_add(bal_rd[s], 1, MUX_BALANCE_BITS);
-                            bal_full[s] = bal_full[s] - 1;
-                        end
-                    end
-                    if ((sz > 0) && (sz < 8)) d = d << (8 - sz);
-                    if (pm_bits + 8 > MUX_POSTMUX_BITS) begin
-                        err = -3;
-                    end else begin
-                        mux_p_pm_pos[mux_p_pm_num] = pm_bits;
-                        mux_p_pm_byte[mux_p_pm_num] = d[7:0];
-                        mux_p_pm_num = mux_p_pm_num + 1;
-                        pm_bits = pm_bits + 8;
-                    end
-                    if (err == 0) begin
-                        if (sh_full[s] + 8 > MUX_SHIFTER_BITS) begin
-                            err = -3;
-                        end else begin
-                            sh_wr[s] = mux_ptr_add(sh_wr[s], 8, MUX_SHIFTER_BITS);
-                            sh_full[s] = sh_full[s] + 8;
-                        end
+                        off = j*8 + b - mux_balance_fullness[s];
+                        if (off < 0)
+                            bitv = balance_head[s][j*8+b];
+                        else if (off < mux_syn_len[s])
+                            bitv = mux_syn_vec[s][mux_syn_len[s]-1-off];
+                        else
+                            bitv = 1'b0;
+                        mux_p_pm_byte[s*MUX_WORD_BYTES+j][7-b] = bitv;
                     end
                 end
+                bal_rd[s] = mux_ptr_add(bal_rd[s], consumed, BAL_RING);
+                bal_full[s] = bal_full[s] - consumed;
+                pm_bits = pm_bits + posted*8;
+                sh_wr[s] = mux_ptr_add(sh_wr[s], completed*8, MUX_SHIFTER_BITS);
+                sh_full[s] = sh_full[s] + completed*8;
+                if (completed < MUX_WORD_BYTES) err = -3;
             end
             if (err == 0) begin
                 if (se_full[s] < 8) begin
                     err = -4;
                 end else begin
-                    sz = 0;
-                    for (b = 0; b < 8; ++b) begin
-                        off = se_rd[s] - se_app_pos[s];
-                        if (off < 0) off = off + MUX_SE_SIZE_BITS;
-                        if (se_app_ok[s] && (off < 8))
-                            bitv = (se_app_byte[s] >> (7-off)) & 1'b1;
-                        else
-                            bitv = mux_se_size_mem[s*MUX_SE_SIZE_BITS + se_rd[s]];
-                        sz = (sz << 1) | {31'd0, bitv};
-                        se_rd[s] = mux_ptr_add(se_rd[s], 1, MUX_SE_SIZE_BITS);
-                        se_full[s] = se_full[s] - 1;
-                    end
+                    if (se_app_ok[s] && se_rd[s] == se_app_pos[s])
+                        sz = int'(se_app_byte[s]);
+                    else
+                        sz = int'(mux_se_size_mem[s*MUX_SE_SIZE_BYTES + (se_rd[s] >> 3)]);
+                    se_rd[s] = mux_ptr_add(se_rd[s], 8, MUX_SE_SIZE_BITS);
+                    se_full[s] = se_full[s] - 8;
                     if (sh_full[s] < sz) begin
                         err = -4;
                     end else begin
@@ -358,6 +358,49 @@ assign mux_item[1] = syntax1.data;
 assign mux_item[2] = syntax2.data;
 assign mux_item[3] = syntax3.data;
 
+// Prepare contiguous append masks once per syntax input. The oldest
+// bit (the MSB of the valid prefix) maps to the lowest ring address.
+wire [31:0] append_bits[0:3], append_mask[0:3];
+for (genvar port = 0; port < 4; ++port) begin : syntax_bits
+    wire [31:0] reversed;
+    for (genvar k = 0; k < 32; ++k) begin : reverse_bits
+        assign reversed[k] = mux_item[port].data[31-k];
+    end
+    assign append_bits[port] = reversed >> (32 - int'(mux_item[port].nbits));
+    assign append_mask[port] = 32'hffff_ffff >> (32 - int'(mux_item[port].nbits));
+end
+
+// Two consecutive words cover an unaligned append or 48/64-bit drain.
+for (genvar bank = 0; bank < MUX_SSPS; bank++) begin : balance_bank
+    localparam int BASE = bank * BAL_WORDS;
+    wire [31:0] rd = mux_balance_read_ptr[bank] >> 6;
+    wire [31:0] wr = mux_balance_write_ptr[bank] >> 6;
+    wire [31:0] rd_next = rd == BAL_WORDS-1 ? 0 : rd+1;
+    wire [31:0] wr_next = wr == BAL_WORDS-1 ? 0 : wr+1;
+    wire [127:0] window = {mux_balance_mem[BASE+rd_next], mux_balance_mem[BASE+rd]};
+    assign balance_head[bank] = 64'(window >> mux_balance_read_ptr[bank][5:0]);
+    logic [31:0] payload, mask;
+    always_comb begin
+        payload = 0;
+        mask = 0;
+        for (int port = 0; port < 4; ++port) begin
+            if (mux_ev_fit[port] && mux_item[port].ssp == bank) begin
+                payload = (payload & ~append_mask[port]) | append_bits[port];
+                mask = mask | append_mask[port];
+            end
+        end
+    end
+    wire [127:0] old_pair = {mux_balance_mem[BASE+wr_next], mux_balance_mem[BASE+wr]};
+    wire [127:0] updated = (old_pair & ~(128'(mask) << mux_balance_write_ptr[bank][5:0])) |
+                          (128'(payload) << mux_balance_write_ptr[bank][5:0]);
+    always_ff @(posedge clk) begin
+        if (rst_n && mux_syn_len[bank] != 0) begin
+            mux_balance_mem[BASE+wr] <= updated[63:0];
+            mux_balance_mem[BASE+wr_next] <= updated[127:64];
+        end
+    end
+end
+
 task automatic mux_receive_event(input syntax_element_st item, input logic fits);
     begin
         if (item.ssp < 4) begin
@@ -367,7 +410,7 @@ task automatic mux_receive_event(input syntax_element_st item, input logic fits)
                 if (item.ssp < MUX_SSPS) begin
                     if (fits) begin
                         mux_balance_write_ptr[item.ssp] <= mux_ptr_add(
-                            mux_balance_write_ptr[item.ssp], item.nbits, MUX_BALANCE_BITS);
+                            mux_balance_write_ptr[item.ssp], 32'(item.nbits), BAL_RING);
                         mux_balance_fullness[item.ssp] <= mux_balance_fullness[item.ssp] + item.nbits;
                     end
                     else mux_error <= -3;
@@ -521,7 +564,7 @@ always_comb begin
 end
 
 always_ff @(posedge clk) begin
-    integer idx, b;
+    integer idx;
     if (!rst_n) begin
         mux_response_pending <= 1'b0;
         mux_response <= '0;
@@ -529,17 +572,6 @@ always_ff @(posedge clk) begin
     end else begin
         if (resp.vld && resp.rdy) mux_response_pending <= 1'b0;
 
-        // mux_ev_fit is asserted only on a successful syntax transfer.
-        for (idx = 0; idx < 4; ++idx) begin
-            if (mux_ev_fit[idx] && mux_item[idx].ssp < MUX_SSPS) begin
-                for (b = 0; b < 32; ++b) begin
-                    if (b < mux_item[idx].nbits)
-                        mux_balance_mem[mux_item[idx].ssp * MUX_BALANCE_BITS +
-                            mux_ptr_add(mux_balance_write_ptr[mux_item[idx].ssp], b, MUX_BALANCE_BITS)]
-                            <= mux_item[idx].data[mux_item[idx].nbits-b-1];
-                end
-            end
-        end
         if (syntax0.vld && syntax0.rdy) mux_receive_event(syntax0.data, mux_ev_fit[0]);
         if (syntax1.vld && syntax1.rdy) mux_receive_event(syntax1.data, mux_ev_fit[1]);
         if (syntax2.vld && syntax2.rdy) mux_receive_event(syntax2.data, mux_ev_fit[2]);
@@ -660,15 +692,14 @@ always_ff @(posedge clk) begin
             // Static bound for synthesis front ends; the guard preserves the
             // original runtime range.
             for (idx = 0; idx < MUX_MAX_FEED; ++idx) begin
-                if (idx < mux_p_pm_num) begin
+                if (mux_p_pm_write[idx]) begin
                     mux_postmux_mem[mux_p_pm_pos[idx] >> 3] <= mux_p_pm_byte[idx];
                 end
             end
             for (idx = 0; idx < MUX_SSPS; ++idx) begin
                 if (mux_p_se_wr_valid[idx]) begin
-                    for (b = 0; b < 8; ++b)
-                        mux_se_size_mem[idx*MUX_SE_SIZE_BITS + mux_ptr_add(mux_p_se_wr_pos[idx], b, MUX_SE_SIZE_BITS)]
-                            <= mux_p_se_wr_byte[idx][7-b];
+                    mux_se_size_mem[idx*MUX_SE_SIZE_BYTES + (mux_p_se_wr_pos[idx] >> 3)]
+                        <= mux_p_se_wr_byte[idx];
                 end
             end
         end

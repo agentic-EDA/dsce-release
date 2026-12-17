@@ -14,7 +14,7 @@ DSCE 是显示流压缩编码器（Display Stream Compression Encoder）。它�
 | [哪些 RTL 由工具生成？](reports/rtl.md) | arch2code 生成模块接口和实例连线。状态机与队列控制在用户代码中实现。12 个算术函数另做 XLS 和手写 RTL 对照，共用 59,686 组输入。 |
 | [如何判断该改模型、RTL 还是测试台？](reports/verification.md) | 最终通过 58 项功能、24 项反压和 1 项三重复位测试。门级零延迟回放另测一帧，6,276 字节全部匹配。 |
 | [存储缩减后还有哪些时序问题？](reports/timing.md) | 双核推断可写 RAM 位数减少约 71%。同一网表在 100 MHz 下通过，在 250 MHz 下建立时间不足。尚未布局布线。 |
-| [快照能复现哪些实验？](reports/reproduce.md) | 可构建两个编码器并比较一帧输出，也可从工程 YAML 重绘实例图。开发期全量测试与综合结果以记录为准。 |
+| [快照能复现哪些实验？](reports/reproduce.md) | 可构建 C++ 与 RTL 并比较一帧输出，也可从工程 YAML 重绘实例图。开发期全量测试与综合结果以记录为准。 |
 
 ## 给 Agent 安排的工作流
 

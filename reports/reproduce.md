@@ -23,9 +23,9 @@ print(f"{len(files)} 个文件全部匹配")
 PYTHON
 ```
 
-## 构建两个编码器
+## 构建编码器
 
-### 在容器里构建运行时并比较两个编码器的输出
+### 在容器里构建运行时并比较 Chronon C++ 与 RTL 的输出
 
 ```bash
 podman build --layers -t dsce:release .

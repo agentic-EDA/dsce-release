@@ -1,61 +1,11 @@
-# 双核 DSC 编码器的设计与验证流程
+# DSCE v2 设计文档索引
 
-[总报告](../README.md)给出了整帧回归和时序结果。这里沿着一份像素数据从参考算法进入硬件的过程，说明每一步确定了什么，以及怎样从快照中的文件查到对应实现。G0 到 G7 是开发阶段编号，方便对照原始记录。
+[开发总报告](../README.md)介绍目标、参考模型和实验结果。详细说明按工程问题分为五篇。
 
-## 怎样确定两次编码可以比较（G0、G1）
+1. [Agent 的任务、工具链和阶段交付物](../reports/workflow.md)
+2. [从设计契约到 RTL，含双核实例图](../reports/rtl.md)
+3. [回归失败的定位与修复](../reports/verification.md)
+4. [存储优化和时序分析](../reports/timing.md)
+5. [参考模型校验、构建与绘图](../reports/reproduce.md)
 
-同一张图像采用不同的切片划分、位深或码率配置，会产生不同的压缩码流。项目先记录[输入范围](contract/input-domain.json)和[参考实现的适用范围](contract/functional-domain.json)，再用固定配置运行 C 编码器，取得整帧参考输出。这里关心的是输出的字节及其顺序，C 函数执行的先后顺序并不能直接给出硬件的时钟周期。
-
-快照里的[示例配置](../chronon/chronon/yaml/baseline.yaml)选择了 96×64 的输入。复现实验时，Chronon 和 RTL 使用同一张图，RTL 还读取 Chronon 输出中的图像参数集。这个对照能检查两种实现对给定参数的处理。要判断二者是否共同偏离参考算法，还需要独立的 C 基准输出。
-
-## 一个 C 函数的结果由哪个模块保存（G2）
-
-以像素重建为例，预测、量化与重建模块（PQR）给出候选结果，模式提交模块决定最终采用的重建值。熵编码也要读取量化残差。如果只按函数调用顺序连接模块，就很难看出同一份结果有几个读者，也难以判断哪一步可以更新后续像素要用的状态。
-
-开发阶段用 FM-Agent 辅助提取函数的输入、输出和状态变化，再结合源码检查模块分工。下面几份表分别回答实现时会遇到的问题。
-
-| 设计问题 | 对应文件 |
-|---|---|
-| 哪些运算保留为 C 函数，周期模型在哪里调用它们？ | [子函数映射](contract/subc-mapping.yaml)、[源码审查记录](contract/source-review.md) |
-| 一次传输包含哪些字段，谁发送、谁接收？ | [端口](contract/ports.yaml)、[事务](contract/transactions.yaml)、[连接](contract/connections.yaml) |
-| 哪些值需要跨拍保存，哪些数据放进行存储？ | [状态](contract/state.yaml)、[存储](contract/memory.yaml) |
-| 接收端最早在哪一拍可以读到结果？ | [时序](contract/timing.yaml)、[算法状态机](contract/algorithm-fsm.yaml) |
-
-## 为什么同一类请求会用不同的拍数（G3）
-
-[Chronon 工程](../chronon/chronon/yaml/model.yaml)包含 15 种模块、33 个实例、114 条通道和 124 条连接。每个模块在当前拍判断能否收发数据，把尚未完成的工作保留到后续周期。
-
-[PQR 局部检查](contract/pqr-cycle.yaml)把算术处理和输出等待分开观察。进入中点残差调整阶段后，如果表示残差所需的位数超过允许值，每拍只向零调整一步。比如残差为 −5，第一次调整得到 −4，下一拍再判断位数是否合适。达到要求后，如果下游仍忙，模块还要继续保存结果。
-
-因此，定位延迟差异时需要分别看残差调整次数和等待接收的拍数。局部检查只覆盖算术与反压。完整 RTL 还要等待行存储和原始像素返回，不能用这三个局部状态推算整个请求的固定延迟。
-
-## 算术和控制怎样分开实现（G4）
-
-原计划用 XLScc 评估输入位宽和运算范围已知的局部函数。快照中可以直接查到的是[手写组合算术模块](../rtl/direct_leaves.sv)。例如，`dsce_find_residual_size_direct` 计算当前残差需要的位数，[PQR 状态机](../rtl/arch2code/user/pqr_impl.svh)中的 `PQR_CLAMP` 根据这个结果决定继续调整还是转入 `PQR_SEND`。
-
-这种划分也方便检查错误。位数算错时，可以单独核对算术模块的输入、符号和位宽。位数正确却多调整了一次时，则要看状态机在哪一拍更新了残差。快照没有提供整机经 XLScc 生成的证据。
-
-## 怎样从连接表找到对应的 RTL（G5）
-
-以第一个切片核的 `pqr_c0_i0.result` 为例，可以按下列顺序查阅。
-
-1. 在[连接表](contract/connections.yaml)中搜索该端口。五条记录的载荷都是 `PqrResult`，每条连接的延迟都是一拍。
-2. 在[工程描述](../rtl/arch2code/arch/yaml/dsce_frame.yaml)中查找 `pqr_c0_i0__fanout_result`。转换时把五条连接拆成一个广播模块和五条独立的延迟通道。延迟放在广播之后，每一路都有自己的存储空间。
-3. [工程入口](../rtl/arch2code/arch/yaml/project.yaml)指定验证顶层 `dsce_verif`。[生成的帧顶层](../rtl/arch2code/rtl/dsce_dsce_frame.sv)把两个切片核及其通道接在一起。[PQR 模块](../rtl/arch2code/rtl/dsce_pqr.sv)通过用户代码区引入状态机实现。
-4. 对照[广播逻辑](../rtl/arch2code/user/pqr_c0_i0__fanout_result_impl.svh)和[队列逻辑](../rtl/arch2code/user/stream_delay_impl.svh)。五路同时接收一次广播，之后各自出队。某一路队列即使已经填满，只要本拍队首被取走，仍能在同一拍补入新结果。
-
-开发工程的 [Makefile](../rtl/arch2code/Makefile)提供 `gen-rtl` 目标，依赖外部 arch2code 工具。它从已有的工程描述开始。上游将设计契约转换成工程描述的脚本未随快照发布。复现整帧比较可以直接按[构建步骤](../README.md#构建)编译随附的 RTL 和[测试台](../rtl/arch2code/user/dsce_frame_tb.cpp)。
-
-## 存储缩减后怎样复核结果（G6）
-
-综合前的双核基线推断出 1,955,958 位可写 RAM。先缩减 PQR 存储，再收窄当前行数据，最后在 M15 配置下降到 564,302 位，约减少 71%。这个数字描述推断出的存储位数。芯片面积还取决于存储如何映射以及外围逻辑的实现。[收敛记录](G6-local-closure.md)保留了中间配置和模块级结果。
-
-| 检查 | 结果与适用范围 |
-|---|---|
-| RTL 回归 | 83 项通过。严格 lint 仍有告警，详见[构建记录](../README.md#构建)。 |
-| [门级回放与时序联合检查](G6-compact-final/gate-01/sta_with_oracle.json) | 一个固定用例的 6,276 字节全部一致。10 ns 下建立和保持时间均满足约束。 |
-| [4 ns 复测](G6-250MHz/README.md) | 复用 10 ns 网表，只改变时钟周期。最差建立时间裕量为 −4.492226 ns，PQR 内部寄存器路径也有 −4.447608 ns 的负裕量。 |
-
-## 哪些结论还要等布局布线（G7）
-
-上述时序分析采用理想互连。布局布线、时钟树和寄生参数提取尚未完成，因此还不能给出版图上的最高工作频率。若继续评估 250 MHz，复位路径和 PQR 寄存器之间的逻辑都需要检查。修改流水级后，还要重新核对通道延迟、反压和整帧输出。
+本目录保留[设计契约](contract/)、[综合收敛记录](G6-local-closure.md)、[联合验收数据](G6-compact-final/gate-01/sta_with_oracle.json)和 [250 MHz 复测](G6-250MHz/README.md)。

@@ -1,133 +1,62 @@
-# DSCE v2 双核 DSC 编码器实现与验证报告
+# 从 C 参考模型到双核 RTL：DSCE v2 开发报告
 
-本项目从 DSC 编码器的 C 参考实现出发，把整帧编码拆成 15 种模块、33 个实例。Chronon 模型描述各模块每拍怎样处理数据，arch2code 根据同一套接口和连接定义生成 SystemVerilog 模块与连线。模块内部的状态机、存储访问和算术逻辑由手写 RTL 实现。
+DSCE 是显示流压缩编码器（Display Stream Compression Encoder）。它接收像素和编码参数，把图像切成可独立编码的矩形区域（slice），交给两个切片核处理，最后按规定的顺序输出压缩码流。项目的工程目标是从 VESA 的 DSC 1.2 参考 C 模型出发，得到可仿真、可综合的双核 SystemVerilog 实现，并评估它能否在 250 MHz 下工作。
 
-**紧凑双核版通过了 83 项 RTL 回归。** 综合后又选取一帧 96×64 的 RGB 图像做零延迟门级回放，输出的 **6,276 字节**与参考结果逐字节一致。
+这个项目也考察了一个 AI 硬件设计问题。**给 Agent 一份能正确压缩图像的 C 程序，还需要补充哪些信息，才能判断它写出的硬件是否正确？** 例如，C 程序能算出重建像素，却没有规定下游停顿时哪个模块应保留结果。开发流程要求 Agent 先明确模块间的传输规则，再独立实现周期模型和 RTL，最后对照两边每一次收发。
 
-**同一份网表在 100 MHz 下通过时序检查，在 250 MHz 下未通过。** 时钟周期缩短到 4 ns 后，最差路径从同步复位输入出发。即使单看寄存器之间的路径，预测、量化与重建模块（PQR）也超出预算约 4.45 ns。两次检查都采用理想互连，尚未布局布线。
+**功能回归通过，250 MHz 仍有差距。** 首轮完整 RTL 回归有 12 项失败。修正色度处理、图像裁剪和比较范围后，同一版本重跑 83 项全部通过。紧凑双核网表在 10 ns 下通过静态时序检查。把周期缩短到 4 ns 后，PQR 核内寄存器路径仍超出预算约 4.45 ns。
 
-本快照取自 `dsce-v2` 提交 `42874e3`。下文的[构建示例](#构建)可以在同一帧上对照 Chronon 和 RTL 的输出。
+## 结果一览
 
-## 内容
-
-| 目录 | 内容 |
+| 想了解的问题 | 本次结果 |
 |---|---|
-| `SPEC/` | [设计与验证流程](SPEC/PLAN.md)；`contract/` 设计契约（端口、连接、状态、存储、时序、子 C ABI、映射）；`G6-local-closure.md` 为模块及全顶层收敛记录，`G6-compact-final/` 保存脱敏后的验收报告 |
-| `chronon/` | 完整 DSCE Chronon C++ 模型：15 类型 / 33 实例 / 114 通道 / 124 连接的 YAML、周期单元、子 C 实现 |
-| `rtl/` | [arch2code](https://github.com/arch2code/arch2code) RTL 工程（生成的模块、手写 `user/` 实现、Testbench）、手写的算术模块 `direct_leaves.sv`、本地 `rdy_vld_if.sv` 和示例 case 配置包 |
-| `token-usage.json` | 各模型的输入、输出和缓存读取量 |
+| [Agent 每一步拿到什么，交付什么？](reports/workflow.md) | 从 78 份函数规格整理出 15 类硬件模块、33 个实例和 124 条实例连接。Chronon 与 arch2code 共用这份连接定义。 |
+| [哪些 RTL 由工具生成？](reports/rtl.md) | arch2code 生成模块接口和实例连线。状态机与队列控制在用户代码中实现。12 个算术函数另做 XLS 和手写 RTL 对照，共用 59,686 组输入。 |
+| [如何判断该改模型、RTL 还是测试台？](reports/verification.md) | 最终通过 58 项功能、24 项反压和 1 项三重复位测试。门级零延迟回放另测一帧，6,276 字节全部匹配。 |
+| [存储缩减后还有哪些时序问题？](reports/timing.md) | 双核推断可写 RAM 位数减少约 71%。同一网表在 100 MHz 下通过，在 250 MHz 下建立时间不足。尚未布局布线。 |
+| [快照能复现哪些实验？](reports/reproduce.md) | 可构建两个编码器并比较一帧输出，也可从工程 YAML 重绘实例图。开发期全量测试与综合结果以记录为准。 |
 
-## 从 C 参考实现到 RTL
+## 给 Agent 安排的工作流
 
-C 参考实现给出一帧图像应当编码成哪些字节。实现硬件还要回答两个问题。哪些模块可以同时工作？下游暂时接不住数据时，上游应当保留哪些状态？
+先用原始 C 程序固定预期输出。随后把工作分成两条路径，一条用 Chronon 在软件中模拟每拍的状态变化，另一条用 arch2code 搭建 RTL 结构。两边共用接口定义，因此还要保留原始 C 作为独立参照，防止两边以相同方式理解错算法。
 
-1. **划分模块。** 根据 C 函数读写的数据，把预测、重建、熵编码等工作分配给不同模块，在[架构定义](SPEC/contract/hardware-architecture.yaml)中记录实例，在[连接表](SPEC/contract/connections.yaml)中逐条列出发送端、接收端、数据类型和延迟。
-2. **建立周期模型。** [Chronon 模型](chronon/chronon/yaml/model.yaml)把实例接到有容量限制的通道上。模块每拍根据输入是否到达、输出能否发送来决定是否推进。这样可以在写 RTL 前检查两个切片核怎样交换数据，以及等待会沿哪些通道传回。
-3. **生成 RTL 结构。** 开发时，转换脚本读取架构、端口、连接和 C 接口的数据结构，写出 [arch2code 工程描述](rtl/arch2code/arch/yaml/dsce_frame.yaml)。遇到一个输出接多个接收端，脚本插入广播模块。对延迟一拍的连接，脚本在各分支上分别插入队列。arch2code 再生成类型包、模块端口和[顶层实例连线](rtl/arch2code/rtl/dsce_dsce_frame.sv)。
-4. **实现模块行为。** 以 [dsce_pqr.sv](rtl/arch2code/rtl/dsce_pqr.sv) 为例，生成部分声明请求、行存储访问和结果接口。用户代码区引入 [pqr_impl.svh](rtl/arch2code/user/pqr_impl.svh)，由状态机安排读数、计算和发送。[算术模块](rtl/direct_leaves.sv)负责预测、量化和重建等组合运算。
-5. **比较整帧输出。** Verilator 将 RTL 和 C++ 测试台编译成可执行文件。[容器示例](Dockerfile)先运行 Chronon，从输出文件中取出 128 字节的图像参数集（PPS），再把 PPS 和原图交给 RTL 测试台。最后用 `cmp` 比较两个完整的 DSCF 文件。这个示例复用了模型的 PPS，单凭文件一致还无法独立验证 PPS 的生成过程。
-
-快照保留了 arch2code 工程描述和生成后的 RTL，未附从设计契约生成工程描述的转换脚本。下面的 CMake 命令直接编译现有源码。各阶段的输入、输出和验证范围见[设计与验证流程](SPEC/PLAN.md)。
-
-### 五路接收端中有一路阻塞时会发生什么
-
-第一个切片核的 PQR 每产生一份结果，就要交给一个模式提交模块和四个熵编码实例。假设其中一路队列已满且本拍没有数据出队，其余四路都能接收。如果四路先收，下拍上游重试时就可能重复发送。
-
-[广播模块](rtl/arch2code/user/pqr_c0_i0__fanout_result_impl.svh)把五路的 `rdy` 相与。只要有一路不能接收，本拍五路都不会写入，PQR 停在 `PQR_SEND`。等五路都能接收时，同一份结果在这一拍分别写入五个[队列](rtl/arch2code/user/stream_delay_impl.svh)。从下一拍起，各接收端可以按自己的进度取走数据。
-
-## G6 紧凑双核全顶层验收
-
-96×64 RGB444 8bpc CBR，紧凑 PQR 与行存储，Nangate45 TT，理想互连。
-时钟 10 ns，I/O 延迟各 2 ns，负载 20 fF。178/178 模块映射通过。
-最终网表包含复位树、驱动缓冲和常量输出单元。
-
-| setup WNS | hold WNS | 两项 TNS | 驱动违例 | 未约束端点 |
-|---:|---:|---:|---:|---:|
-| +1.507774 ns | +0.087197 ns | 0 | 0 | 0 |
-
-RTL 回归通过 83/83 项。门级零延迟回放覆盖一个固定用例，6,276 字节全部匹配。
-详见[联合验收报告](SPEC/G6-compact-final/gate-01/sta_with_oracle.json)。
-G7 布局布线及寄生参数提取尚未进行。
-
-## 250 MHz 时序复测（2026-12-15）
-
-现有网表在 4 ns 下 **setup 未通过**，WNS −4.492226 ns，TNS −249801.94 ns。
-hold WNS +0.087197 ns，DRV 和未约束端点均为零。沿用 10 ns 映射，未重新综合。
-详见[250 MHz 实测与关键路径](SPEC/G6-250MHz/README.md)。
-
-## 历史模块级验证数据
-
-以下为理想互连、综合后 STA（Nangate45 typical、1.1 V、25 °C、10 ns 时钟、
-2 ns I/O、20 fF 负载、BUF_X1 驱动）。不是 FULL_TOP、布线后或 G7 结论。
-
-| 模块 / 实例 | 映射结果 | setup WNS / TNS (ns) | hold WNS (ns) | DRV | 备注 |
-|---|---:|---:|---:|---:|---|
-| `frame_input`（1） | 面积 423 µm² | +5.85 / 0 | +0.09 | 0 | 真实弹性通道边界 +7.29 ns（原 −7.30 ns），无未约束端点 |
-| `slice_ctrl`（2） | 11,702 / 11,950 cells | +6.03 / 0 | +0.10 | 0 | 面积 19,999 µm²；块长增量累加与编号收窄；CBR/VBR 定向测试通过 |
-| `block_prediction`（2） | 51,486 cells、7,143 DFF 每实例 | +2.68 / 0 | +0.10 | 0 | 面积 80,750 µm²；历史约 3,354,544 cells；8 项重放输出一致 |
-| `line_store`（2，紧凑） | 59,286 cells 每实例，约 13 s、峰值 286 MiB | +5.67 / 0 | +0.10 | 0 | 为 `INV_X4` 调整后的独立网表；调整前 +5.54 ns、1 个 max-cap（80 fF > 60.73 fF）；旧配置约 3,845,351 cells |
-| `pixel_frontend` c0 | 749,976 cells，237.66 s、峰值 2.34 GiB | +4.94 / 0 | +0.10 | 0 | c1 映射通过，独立 STA 未单列 |
-
-全顶层映射前推断存储（同配置，双核）：
-
-| 配置 | 可写 RAM 位 | ROM 位 | 独立 FF 位 |
-|---|---:|---:|---:|
-| 基线 | 1,955,958 | 1,920 | 69,505 |
-| 紧凑 PQR | 1,611,902 | 1,920 | 65,403 |
-| 紧凑 PQR + 当前行收窄 | 571,518 | 1,920 | 32,891 |
-| M15 紧凑配置 | 564,302 | 1,920 | 32,859 |
-
-详细时间线见 [G6 收敛记录](SPEC/G6-local-closure.md)。
-
-## 构建
-
-### 在容器里构建运行时并比较两个编码器的输出
-
-```bash
-podman build --layers -t dsce:release .
-podman run --rm dsce:release
+```mermaid
+flowchart TD
+    C["VESA DSC C Model 1.63 + 码率配置"] --> F["G0–G1 · 固定输入，拆分 C 函数"]
+    C --> R["参考码流、参数集和重建样本"]
+    F --> H["G2 · 定义模块、状态、存储与通道"]
+    H --> M["G3 · Chronon 周期模型"]
+    H --> A["G5 · arch2code 生成接口和连线"]
+    F --> X["G4 · XLS 与手写算术逐值比较"]
+    X --> V["手写状态机与算术接入 RTL"]
+    A --> V
+    V --> T["Verilator 仿真"]
+    R --> D{"整帧结果一致？<br/>模型与 RTL 收发逐拍一致？"}
+    M --> D
+    T --> D
+    D -->|有差异| B["定位首个分歧，修正实现或检查逻辑"]
+    B -->|重新运行| D
+    D -->|通过| S["G6 · Yosys / ABC 映射，门级回放与 OpenSTA"]
+    S -.-> P["G7 · 布局布线与寄生参数提取，尚未开展"]
 ```
 
-镜像用同一张 96×64 的图片运行 Chronon 和 RTL，逐字节比较两个 DSCF 文件。使用本机回环地址上的代理时，构建命令加上 `--network=host`。
+## 从一条连线看设计分工
 
-### 本机构建 Chronon 模型（手动）
+每个切片核都要做预测、量化与重建（PQR）。下图取自第一个核。一次计算的结果要送给模式提交模块和四个熵编码实例。深绿色模块负责同时分发，浅绿色的五个队列让接收端各自决定何时取走结果。
 
-先安装 [Chronon](https://github.com/chronon-sim/chronon)，将 `CHRONON_PREFIX` 设为安装目录。
+![从 arch2code 实例图提取的 PQR 结果广播路径](reports/figures/pqr.svg)
 
-```bash
-cmake -S . -B build -G Ninja -DCMAKE_BUILD_TYPE=Release \
-  -DCMAKE_PREFIX_PATH="$CHRONON_PREFIX"
-cmake --build build --parallel 4
-# 生成 dsce_v2_full 与 dsce_v2_full_reset
-cd chronon
-../build/dsce_v2_full chronon/yaml/baseline.yaml
-```
+如果其中一个队列满了，其他四路也要等。这样上游重试时，已经空闲的接收端不会拿到重复结果。[逐拍示例](reports/rtl.md)说明这一等待何时解除。[打开 arch2code 完整双核实例图（SVG）](reports/figures/dsce.svg)可查看其余模块与队列。
 
-`chronon/yaml/baseline.yaml` 使用 96×64 示例（`example-case/`，
-`run_cycles` 上限 2000 万），输出写到当前目录的 `out.dsc`。
-参数使用相对路径，命令需在 `chronon/` 目录执行；更换输入时更新 YAML 中的
-`example-case/...` 路径和 `run_cycles`。
+## 获取参考 C 模型
 
-### 本机构建 RTL 测试台（手动）
+开发基线是 **DSC C Model V1.63**（2021 年 6 月 23 日发布）。DSC 1.2 指编码标准版本，1.63 指参考软件版本。
 
-RTL 工程依赖 Verilator；`rdy_vld_if.sv` 已随仓库提供：
+1. 在 [VESA Display Compression Codecs](https://vesa.org/VESA%20Display%20Compression%20Codecs/) 的 **Download the Specs** 下选择 **Download Now**，或直接打开 [VESA 公开下载登记表](https://fs16.formsite.com/VESA/form714826558/secure_index.html)。
+2. 勾选 **DSC** 并按页面要求登记。进入下载区后查找 DSC 的 C Model 软件包。公开登记页没有列出历史软件版本，无法确认当前是否仍提供 V1.63。
+3. 解压后检查 `CHANGELOG.TXT` 的版本，再按[输入清单](SPEC/contract/input-manifest.json)核对源码和码率配置。[复现说明](reports/reproduce.md)附有 93 个文件的校验命令。
 
-```bash
-cd rtl/arch2code
-cmake -S . -B build -G Ninja \
-  -DDSCE_COMPACT=ON \
-  -DCASE_PACKAGE=$PWD/example-config/dsce_case_config_pkg.sv
-cmake --build build --parallel 4        # 生成 dsce_frame_rtl
-cmake --build build --target rtl-lint   # 仅 lint
-```
-
-`DSCE_COMPACT=ON` 同时启用两项紧凑存储宏，省略该选项保留原默认配置。
-`example-config/` 是示例导出的配置包，仅用于构建和 lint；替换
-`CASE_PACKAGE` 可编译其他用例。
-
-本次以 Verilator 5.051 构建紧凑版，96×64 示例输出 6,276 字节，与预期码流逐字节一致。
-严格 `rtl-lint` 读取已有的 `lint_waivers.vlt`，紧凑版仍有 16 条告警，默认版有 18 条，
-该目标会返回非零。与旧快照在相同条件下对比，两种配置均减少 2 条告警。
+本快照取自开发提交 `42874e3`，包含 [Chronon 模型](chronon/)、[RTL 工程](rtl/)、[设计契约与实测记录](SPEC/) 和[各模型的 Token 统计](token-usage.json)。运行随附示例无需另行下载原始 C 模型。
 
 ## 各模型的 Token 用量
 

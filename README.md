@@ -2,7 +2,13 @@
 
 DSCE 是显示流压缩编码器（Display Stream Compression Encoder）。它接收像素和编码参数，把图像切成可独立编码的矩形区域（slice），交给两个切片核处理，最后按规定的顺序输出压缩码流。
 
-## 硬件指标
+## 帧输出缓冲改版
+
+[新版 RTL](rtl/arch2code/user/frame_output_impl.svh) 把切片数据缓冲从 **1 个 6 × 8,704 位阵列**拆为 **8 个 816 × 8 位存储体**。Yosys 确认每个存储体为 1 读、2 写，合计容量保持 6.375 KiB。CBR、VBR 模块测试通过。96×64 CBR 整帧回放与原版同为 5,617,438 拍，6,276 字节和 785 条输出传输记录一致。[查看约束、测试及适用范围](reports/frame-bank.md)
+
+## 改版前的硬件指标
+
+下表记录原版验收结果。新版尚未重跑全量回归、工艺映射和时序分析。
 
 **RTL 回归通过 83/83 项。紧凑版网表在 100 MHz 下通过时序检查，250 MHz 下未通过。** 测试配置为 96×64、RGB444、每分量 8 位、恒定码率（CBR）。使用 OpenROAD-flow-scripts 的 Nangate45 平台和 NangateOpenCellLibrary 标准单元库，典型工艺角（TT）、1.1 V、25 °C。
 
@@ -38,7 +44,7 @@ Agent 从原始 C 程序和码率配置出发，生成测试输入，先用原�
 2. 勾选 **DSC** 并按页面要求登记。进入下载区后查找 DSC 的 C Model 软件包。公开登记页没有列出历史软件版本，无法确认当前是否仍提供 V1.63。
 3. 解压后检查 `CHANGELOG.TXT` 的版本，再按[输入清单](SPEC/contract/input-manifest.json)核对源码和码率配置。[复现说明](reports/reproduce.md)附有 93 个文件的校验命令。
 
-本快照取自开发提交 `42874e3`，包含 [Chronon 模型](chronon/)、[RTL 工程](rtl/)、[设计契约与实测记录](SPEC/) 和[各模型的 Token 统计](token-usage.json)。运行随附示例无需另行下载原始 C 模型。
+本快照以开发提交 `42874e3` 为基线，另合入帧输出改版 `d8afa07`，包含 [Chronon 模型](chronon/)、[RTL 工程](rtl/)、[设计契约与实测记录](SPEC/) 和[各模型的 Token 统计](token-usage.json)。运行随附示例无需另行下载原始 C 模型。
 
 ## Agent 活跃时间与各模型的 Token 用量
 

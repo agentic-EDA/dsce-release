@@ -17,7 +17,19 @@ typedef enum logic [1:0] {
 } frame_output_state_t;
 
 frame_output_state_t frame_state;
-logic [7:0] frame_slice_buffers [0:FRAME_SLICE_COUNT-1][0:FRAME_MAX_SLICE_BYTES-1];
+// Eight consecutive payload bytes always visit distinct banks.
+localparam int FRAME_BANK_ROWS = (FRAME_MAX_SLICE_BYTES + 7) / 8;
+localparam int FRAME_BANK_DEPTH = FRAME_SLICE_COUNT * FRAME_BANK_ROWS;
+localparam int FRAME_ADDR_BITS = FRAME_BANK_DEPTH > 1 ? $clog2(FRAME_BANK_DEPTH) : 1;
+typedef logic [FRAME_ADDR_BITS-1:0] frame_addr_t;
+typedef struct packed {
+    logic [7:0] valid;
+    frame_addr_t [7:0] addr;
+    logic [7:0][7:0] bytes;
+} frame_write_t;
+frame_write_t frame_wr0, frame_wr1;
+logic [7:0][7:0] frame_rd;
+logic [31:0] frame_first_byte;
 logic [15:0] frame_chunk_sizes [0:FRAME_SLICE_COUNT-1][0:FRAME_ROWS-1];
 logic [31:0] frame_byte_counts [0:FRAME_SLICE_COUNT-1];
 logic [31:0] frame_metadata_counts [0:FRAME_SLICE_COUNT-1];
@@ -47,6 +59,54 @@ function automatic int unsigned frame_count_enabled(input logic [7:0] enable);
     end
 endfunction
 
+// Compact sparse byte enables before striping. Each core writes at most
+// once per bank, even when the input beat straddles an eight-byte row.
+function automatic frame_write_t frame_plan_write(
+    input int unsigned slice_id, input logic [7:0] enable, input logic [63:0] data,
+    input logic accepted, input int unsigned preceding);
+    frame_write_t plan;
+    int unsigned offset;
+    plan = '0;
+    offset = 0;
+    if (accepted && slice_id < FRAME_SLICE_COUNT) begin
+        offset = frame_byte_counts[slice_id] + preceding;
+        if (offset + frame_count_enabled(enable) <= FRAME_MAX_SLICE_BYTES)
+            for (int lane = 0; lane < 8; ++lane)
+                if (enable[lane]) begin
+                    plan.valid[offset[2:0]] = 1'b1;
+                    plan.addr[offset[2:0]] = frame_addr_t'(slice_id * FRAME_BANK_ROWS + offset / 8);
+                    plan.bytes[offset[2:0]] = data[lane*8 +: 8];
+                    offset++;
+                end
+    end
+    return plan;
+endfunction
+
+logic [31:0] frame_preceding;
+assign frame_preceding = (chunk_c0.vld && chunk_c0.rdy &&
+                           chunk_c0.data.slice_id == chunk_c1.data.slice_id) ?
+                          frame_count_enabled(chunk_c0.data.byte_enable) : 0;
+assign frame_wr0 = frame_plan_write(int'(chunk_c0.data.slice_id), chunk_c0.data.byte_enable,
+                                    chunk_c0.data.data, chunk_c0.vld && chunk_c0.rdy, 0);
+assign frame_wr1 = frame_plan_write(int'(chunk_c1.data.slice_id), chunk_c1.data.byte_enable,
+                                    chunk_c1.data.data, chunk_c1.vld && chunk_c1.rdy, frame_preceding);
+
+// A VBR chunk starts with two size bytes. The first beat therefore reads
+// payload bytes 0..5 and the next starts at byte 6.
+assign frame_first_byte = frame_read_offsets[frame_out_slice] + frame_out_offset -
+                          ((DSC_VBR_ENABLE != 0 && frame_out_offset != 0) ? 2 : 0);
+for (genvar bank = 0; bank < 8; ++bank) begin : frame_payload_bank
+    logic [7:0] storage [0:FRAME_BANK_DEPTH-1];
+    wire [31:0] row = frame_first_byte / 8 + ((bank < frame_first_byte[2:0]) ? 1 : 0);
+    wire frame_addr_t rd_addr = frame_addr_t'(frame_out_slice * FRAME_BANK_ROWS + row);
+    assign frame_rd[bank] = (frame_state == FRAME_PAYLOAD && row < FRAME_BANK_ROWS) ?
+                            storage[rd_addr] : 8'h00;
+    always_ff @(posedge clk) begin
+        if (frame_wr0.valid[bank]) storage[frame_wr0.addr[bank]] <= frame_wr0.bytes[bank];
+        if (frame_wr1.valid[bank]) storage[frame_wr1.addr[bank]] <= frame_wr1.bytes[bank];
+    end
+end
+
 function automatic logic [7:0] frame_header_byte(input int unsigned index);
     begin
         case (index)
@@ -68,8 +128,7 @@ function automatic logic [7:0] frame_payload_byte(input int unsigned index);
             frame_payload_byte = frame_chunk_sizes[frame_out_slice][frame_out_y][7:0];
         end else begin
             payload_index = index - (DSC_VBR_ENABLE ? 2 : 0);
-            frame_payload_byte = frame_slice_buffers[frame_out_slice]
-                [frame_read_offsets[frame_out_slice] + payload_index];
+            frame_payload_byte = frame_rd[(frame_read_offsets[frame_out_slice] + payload_index) % 8];
         end
     end
 endfunction
@@ -236,13 +295,8 @@ always_ff @(posedge clk) begin
                          frame_count_enabled(chunk_c0.data.byte_enable) > FRAME_MAX_SLICE_BYTES) begin
                 frame_error <= 8'd2;
             end else begin
-                offset = frame_byte_counts[slice];
-                for (int lane = 0; lane < 8; ++lane) begin
-                    if (chunk_c0.data.byte_enable[lane]) begin
-                        frame_slice_buffers[slice][offset] <= chunk_c0.data.data[lane*8 +: 8];
-                        offset = offset + 1;
-                    end
-                end
+                offset = frame_byte_counts[slice] +
+                         frame_count_enabled(chunk_c0.data.byte_enable);
                 frame_byte_counts[slice] <= offset;
                 if (chunk_c0.data.last) frame_chunk_last[slice] <= 1'b1;
             end
@@ -250,24 +304,15 @@ always_ff @(posedge clk) begin
         if (chunk_c1.vld && chunk_c1.rdy) begin : frame_receive_chunk_c1
             automatic int unsigned offset;
             automatic int unsigned slice;
-            automatic int unsigned preceding;
             slice = chunk_c1.data.slice_id;
-            preceding = (chunk_c0.vld && chunk_c0.rdy &&
-                         chunk_c0.data.slice_id == chunk_c1.data.slice_id) ?
-                        frame_count_enabled(chunk_c0.data.byte_enable) : 0;
             if (slice >= FRAME_SLICE_COUNT) begin
                 frame_error <= 8'd2;
-            end else if (frame_byte_counts[slice] + preceding +
+            end else if (frame_byte_counts[slice] + frame_preceding +
                          frame_count_enabled(chunk_c1.data.byte_enable) > FRAME_MAX_SLICE_BYTES) begin
                 frame_error <= 8'd2;
             end else begin
-                offset = frame_byte_counts[slice] + preceding;
-                for (int lane = 0; lane < 8; ++lane) begin
-                    if (chunk_c1.data.byte_enable[lane]) begin
-                        frame_slice_buffers[slice][offset] <= chunk_c1.data.data[lane*8 +: 8];
-                        offset = offset + 1;
-                    end
-                end
+                offset = frame_byte_counts[slice] + frame_preceding +
+                         frame_count_enabled(chunk_c1.data.byte_enable);
                 frame_byte_counts[slice] <= offset;
                 if (chunk_c1.data.last) frame_chunk_last[slice] <= 1'b1;
             end

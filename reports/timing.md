@@ -33,6 +33,40 @@
 
 1 KiB = 1,024 B = 8,192 位。按未取整的位数计算，RAM 与 ROM 合计 **566,222 位，约 69.119 KiB**。另有 32,859 位独立触发器，折合约 4.011 KiB，单独统计。映射后的触发器已包含由部分阵列展开的存储，不能再和推断容量相加。
 
+### 各模块的存储阵列
+
+下表按整机合并同名、同规格的阵列。容量按数量 × 深度 × 位宽 ÷ 8,192 换算为 KiB。例如，每个像素前端各有一个 192 字、每字 768 位的 `pf_raw`，两核共 36 KiB。另有两个 4 字、每字 378 位的 `pf_orig`，两者相加得到模块表中的 36.369 KiB。
+
+| 模块 | 阵列 | 数量 | 每个阵列深度（字） | 每字位宽（位） | 合计容量（KiB） |
+|---|---|---:|---:|---:|---:|
+| `pixel_frontend` | `pf_raw` | 2 | 192 | 768 | 36.000 |
+| `frame_output` | `frame_slice_buffers` | 1 | 6 | 8,704 | 6.375 |
+| `substream_mux` | `mux_balance_mem` | 2 | 141 | 64 | 2.203 |
+| `substream_mux` | `mux_postmux_mem` | 2 | 1,088 | 8 | 2.125 |
+| `line_store` | `curr_mem` | 2 | 188 | 32 | 1.469 |
+| `block_prediction` | `lines` | 2 | 4 | 1,504 | 1.469 |
+| `flatness` | `flat_orig` | 2 | 4 | 1,504 | 1.469 |
+| `ich` | `ich_curr` | 2 | 4 | 1,504 | 1.469 |
+| `ich` | `ich_orig` | 2 | 4 | 1,504 | 1.469 |
+| `ich` | `ich_prev` | 2 | 4 | 1,504 | 1.469 |
+| `mode_commit` | `mc_curr` | 2 | 4 | 1,504 | 1.469 |
+| `entropy` | `ent_event_value` | 6 | 32 | 32 | 0.750 |
+| `mode_commit` | `mc_results` | 2 | 12 | 232 | 0.680 |
+| `mode_commit` | `mc_committed` | 2 | 12 | 232 | 0.680 |
+| `pqr` | `prev_line` | 2 | 64 | 32 | 0.500 |
+| `pqr` | `curr_line` | 2 | 64 | 32 | 0.500 |
+| `rate_control` | `rc_event_value` | 2 | 64 | 32 | 0.500 |
+| `substream_mux` | `mux_se_size_mem` | 2 | 249 | 8 | 0.486 |
+| `line_store` | `prev_mem` | 2 | 4 | 423 | 0.413 |
+| `frame_output` | `frame_chunk_sizes` | 1 | 6 | 512 | 0.375 |
+| `pixel_frontend` | `pf_orig` | 2 | 4 | 378 | 0.369 |
+| `block_prediction` | `last_err` | 2 | 4 | 312 | 0.305 |
+| `substream_mux` | `mux_row_band` | 2 | 32 | 32 | 0.250 |
+| `substream_mux` | `mux_row_position` | 2 | 32 | 32 | 0.250 |
+| `quantize_residual_direct` | `inferred_rom` | 4 | 32 | 15 | 0.234 |
+
+表中列出合计至少 0.25 KiB 的非队列 RAM 及全部 ROM。四个自动推断的只读表统一标为 `inferred_rom`。[完整 CSV](evidence/storage-arrays-m15.csv)还包含较小阵列和各类延迟队列。
+
 ## 100 MHz 全顶层验收
 
 96×64 RGB444 8bpc CBR，紧凑 PQR 与行存储，Nangate45 TT，理想互连。

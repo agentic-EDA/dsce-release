@@ -1,0 +1,342 @@
+{
+  "tool": "Yosys",
+  "scope": "PRE_MAPPING_MEMORY_INVENTORY",
+  "revision": "6bfecfd",
+  "totals": {
+    "memory_bits": 566222,
+    "ram_bits": 564302,
+    "rom_bits": 1920,
+    "ff_bits": 32859
+  },
+  "by_module_type": {
+    "dsce_frame": {
+      "instances": 1,
+      "memory_bits": 0,
+      "ram_bits": 0,
+      "rom_bits": 0,
+      "ff_bits": 0
+    },
+    "config": {
+      "instances": 1,
+      "memory_bits": 0,
+      "ram_bits": 0,
+      "rom_bits": 0,
+      "ff_bits": 1
+    },
+    "frame_input": {
+      "instances": 1,
+      "memory_bits": 0,
+      "ram_bits": 0,
+      "rom_bits": 0,
+      "ff_bits": 34
+    },
+    "frame_output": {
+      "instances": 1,
+      "memory_bits": 55680,
+      "ram_bits": 55680,
+      "rom_bits": 0,
+      "ff_bits": 381
+    },
+    "slice_ctrl": {
+      "instances": 2,
+      "memory_bits": 0,
+      "ram_bits": 0,
+      "rom_bits": 0,
+      "ff_bits": 3229
+    },
+    "pixel_frontend": {
+      "instances": 2,
+      "memory_bits": 297936,
+      "ram_bits": 297936,
+      "rom_bits": 0,
+      "ff_bits": 356
+    },
+    "line_store": {
+      "instances": 2,
+      "memory_bits": 15416,
+      "ram_bits": 15416,
+      "rom_bits": 0,
+      "ff_bits": 808
+    },
+    "block_prediction": {
+      "instances": 2,
+      "memory_bits": 15360,
+      "ram_bits": 15360,
+      "rom_bits": 0,
+      "ff_bits": 386
+    },
+    "pqr": {
+      "instances": 2,
+      "memory_bits": 9216,
+      "ram_bits": 9216,
+      "rom_bits": 0,
+      "ff_bits": 1002
+    },
+    "flatness": {
+      "instances": 2,
+      "memory_bits": 12032,
+      "ram_bits": 12032,
+      "rom_bits": 0,
+      "ff_bits": 908
+    },
+    "ich": {
+      "instances": 2,
+      "memory_bits": 36096,
+      "ram_bits": 36096,
+      "rom_bits": 0,
+      "ff_bits": 7136
+    },
+    "mode_commit": {
+      "instances": 2,
+      "memory_bits": 26574,
+      "ram_bits": 26574,
+      "rom_bits": 0,
+      "ff_bits": 1300
+    },
+    "entropy": {
+      "instances": 8,
+      "memory_bits": 7680,
+      "ram_bits": 7680,
+      "rom_bits": 0,
+      "ff_bits": 11604
+    },
+    "rate_control": {
+      "instances": 2,
+      "memory_bits": 4744,
+      "ram_bits": 4744,
+      "rom_bits": 0,
+      "ff_bits": 1756
+    },
+    "substream_mux": {
+      "instances": 2,
+      "memory_bits": 43536,
+      "ram_bits": 43536,
+      "rom_bits": 0,
+      "ff_bits": 2694
+    },
+    "slice_output": {
+      "instances": 2,
+      "memory_bits": 0,
+      "ram_bits": 0,
+      "rom_bits": 0,
+      "ff_bits": 670
+    },
+    "config__fanout_config_read_response": {
+      "instances": 1,
+      "memory_bits": 0,
+      "ram_bits": 0,
+      "rom_bits": 0,
+      "ff_bits": 0
+    },
+    "frame_input__fanout_pixel": {
+      "instances": 1,
+      "memory_bits": 0,
+      "ram_bits": 0,
+      "rom_bits": 0,
+      "ff_bits": 0
+    },
+    "pqr_c0_i0__fanout_result": {
+      "instances": 1,
+      "memory_bits": 0,
+      "ram_bits": 0,
+      "rom_bits": 0,
+      "ff_bits": 0
+    },
+    "substream_mux_c0_i0__fanout_chunk": {
+      "instances": 1,
+      "memory_bits": 0,
+      "ram_bits": 0,
+      "rom_bits": 0,
+      "ff_bits": 0
+    },
+    "substream_mux_c0_i0__fanout_metadata": {
+      "instances": 1,
+      "memory_bits": 0,
+      "ram_bits": 0,
+      "rom_bits": 0,
+      "ff_bits": 0
+    },
+    "pqr_c1_i0__fanout_result": {
+      "instances": 1,
+      "memory_bits": 0,
+      "ram_bits": 0,
+      "rom_bits": 0,
+      "ff_bits": 0
+    },
+    "substream_mux_c1_i0__fanout_chunk": {
+      "instances": 1,
+      "memory_bits": 0,
+      "ram_bits": 0,
+      "rom_bits": 0,
+      "ff_bits": 0
+    },
+    "substream_mux_c1_i0__fanout_metadata": {
+      "instances": 1,
+      "memory_bits": 0,
+      "ram_bits": 0,
+      "rom_bits": 0,
+      "ff_bits": 0
+    },
+    "delay_config_word": {
+      "instances": 4,
+      "memory_bits": 384,
+      "ram_bits": 384,
+      "rom_bits": 0,
+      "ff_bits": 16
+    },
+    "delay_pixel_sample": {
+      "instances": 2,
+      "memory_bits": 576,
+      "ram_bits": 576,
+      "rom_bits": 0,
+      "ff_bits": 14
+    },
+    "delay_pqr_request": {
+      "instances": 2,
+      "memory_bits": 736,
+      "ram_bits": 736,
+      "rom_bits": 0,
+      "ff_bits": 8
+    },
+    "delay_pqr_result": {
+      "instances": 10,
+      "memory_bits": 4640,
+      "ram_bits": 4640,
+      "rom_bits": 0,
+      "ff_bits": 40
+    },
+    "delay_mode_commit": {
+      "instances": 2,
+      "memory_bits": 768,
+      "ram_bits": 768,
+      "rom_bits": 0,
+      "ff_bits": 14
+    },
+    "delay_recon_sample": {
+      "instances": 2,
+      "memory_bits": 2816,
+      "ram_bits": 2816,
+      "rom_bits": 0,
+      "ff_bits": 26
+    },
+    "delay_line_write": {
+      "instances": 2,
+      "memory_bits": 640,
+      "ram_bits": 640,
+      "rom_bits": 0,
+      "ff_bits": 14
+    },
+    "delay_left_recon": {
+      "instances": 2,
+      "memory_bits": 288,
+      "ram_bits": 288,
+      "rom_bits": 0,
+      "ff_bits": 8
+    },
+    "delay_pred_map": {
+      "instances": 2,
+      "memory_bits": 160,
+      "ram_bits": 160,
+      "rom_bits": 0,
+      "ff_bits": 8
+    },
+    "delay_qp_broadcast": {
+      "instances": 2,
+      "memory_bits": 192,
+      "ram_bits": 192,
+      "rom_bits": 0,
+      "ff_bits": 8
+    },
+    "delay_line_read_req": {
+      "instances": 12,
+      "memory_bits": 1152,
+      "ram_bits": 1152,
+      "rom_bits": 0,
+      "ff_bits": 48
+    },
+    "delay_line_read_resp": {
+      "instances": 12,
+      "memory_bits": 1344,
+      "ram_bits": 1344,
+      "rom_bits": 0,
+      "ff_bits": 48
+    },
+    "delay_syntax_element": {
+      "instances": 8,
+      "memory_bits": 2560,
+      "ram_bits": 2560,
+      "rom_bits": 0,
+      "ff_bits": 56
+    },
+    "delay_chunk": {
+      "instances": 4,
+      "memory_bits": 5760,
+      "ram_bits": 5760,
+      "rom_bits": 0,
+      "ff_bits": 40
+    },
+    "delay_chunk_metadata": {
+      "instances": 4,
+      "memory_bits": 864,
+      "ram_bits": 864,
+      "rom_bits": 0,
+      "ff_bits": 22
+    },
+    "delay_status": {
+      "instances": 4,
+      "memory_bits": 512,
+      "ram_bits": 512,
+      "rom_bits": 0,
+      "ff_bits": 16
+    },
+    "delay_module_command": {
+      "instances": 26,
+      "memory_bits": 9152,
+      "ram_bits": 9152,
+      "rom_bits": 0,
+      "ff_bits": 104
+    },
+    "delay_module_response": {
+      "instances": 26,
+      "memory_bits": 7488,
+      "ram_bits": 7488,
+      "rom_bits": 0,
+      "ff_bits": 104
+    },
+    "sample_predict_direct": {
+      "instances": 2,
+      "memory_bits": 0,
+      "ram_bits": 0,
+      "rom_bits": 0,
+      "ff_bits": 0
+    },
+    "find_midpoint_direct": {
+      "instances": 2,
+      "memory_bits": 0,
+      "ram_bits": 0,
+      "rom_bits": 0,
+      "ff_bits": 0
+    },
+    "quantize_residual_direct": {
+      "instances": 2,
+      "memory_bits": 1920,
+      "ram_bits": 0,
+      "rom_bits": 1920,
+      "ff_bits": 0
+    },
+    "pqr_reconstruct_direct": {
+      "instances": 2,
+      "memory_bits": 0,
+      "ram_bits": 0,
+      "rom_bits": 0,
+      "ff_bits": 0
+    },
+    "find_residual_size_direct": {
+      "instances": 2,
+      "memory_bits": 0,
+      "ram_bits": 0,
+      "rom_bits": 0,
+      "ff_bits": 0
+    }
+  }
+}

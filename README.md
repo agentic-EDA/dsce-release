@@ -1,10 +1,10 @@
-# 从 C 参考模型到双核 RTL：DSCE v2 开发报告
+# DSCE v2 开发报告
 
-DSCE 是显示流压缩编码器（Display Stream Compression Encoder）。它接收像素和编码参数，把图像切成可独立编码的矩形区域（slice），交给两个切片核处理，最后按规定的顺序输出压缩码流。项目的工程目标是从 VESA 的 DSC 1.2 参考 C 模型出发，得到可仿真、可综合的双核 SystemVerilog 实现，并评估它能否在 250 MHz 下工作。
+DSCE 是显示流压缩编码器（Display Stream Compression Encoder）。它接收像素和编码参数，把图像切成可独立编码的矩形区域（slice），交给两个切片核处理，最后按规定的顺序输出压缩码流。
 
 ## 硬件指标
 
-**双核 RTL 回归通过 83/83 项。紧凑版网表在 100 MHz 下通过时序检查，250 MHz 下未通过。** 测试配置为 96×64、RGB444、每分量 8 位、恒定码率（CBR）。使用 OpenROAD-flow-scripts 的 Nangate45 平台和 NangateOpenCellLibrary 标准单元库，典型工艺角（TT）、1.1 V、25 °C。运行平台为 Linux x86-64，AMD Ryzen AI Max+ 395。
+**RTL 回归通过 83/83 项。紧凑版网表在 100 MHz 下通过时序检查，250 MHz 下未通过。** 测试配置为 96×64、RGB444、每分量 8 位、恒定码率（CBR）。使用 OpenROAD-flow-scripts 的 Nangate45 平台和 NangateOpenCellLibrary 标准单元库，典型工艺角（TT）、1.1 V、25 °C。
 
 | 指标 | 双核结果 | 测量工具与阶段 |
 |---|---|---|

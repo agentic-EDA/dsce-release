@@ -36,7 +36,7 @@ with tempfile.TemporaryDirectory() as tmp:
             if cell["type"] == "$mem_v2" and "frame_payload_bank" in name:
                 banks[name] = tuple(int(cell["parameters"][k], 2)
                                     for k in ("SIZE", "WIDTH", "RD_PORTS", "WR_PORTS"))
-        if len(banks) != 8 or any(d != 816 or w != 8 or r != 1 or not 1 <= p <= 2
+        if len(banks) != 16 or any(d != 408 or w != 8 or r != 1 or p != 1
                                   for d, w, r, p in banks.values()):
             raise SystemExit(f"Payload memory constraint failed: {banks}")
         if sizes != ([(192, 16, 1, 2)] if mode else []):

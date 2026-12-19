@@ -6,7 +6,7 @@ module frame_probe(
     input chunk_metadata_st ma, mb,
     input status_st sa, sb,
     output chunk_st result,
-    output logic valid, finished,
+    output logic valid, finished, chunks_ready,
     output logic [7:0] error
 );
     rdy_vld_if #(chunk_st) ca(), cb(), dout();
@@ -21,6 +21,7 @@ module frame_probe(
     assign m1.data = mb;
     assign s0.data = sa;
     assign s1.data = sb;
+    assign chunks_ready = ca.rdy && cb.rdy;
     assign ca.vld = push[0];
     assign cb.vld = push[1];
     assign m0.vld = meta[0];

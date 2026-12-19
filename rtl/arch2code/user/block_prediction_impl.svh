@@ -40,7 +40,7 @@ localparam int BP_PREV_BITS = bp_prev_bits();
 localparam int BP_PREV_BITS = 32;
 `endif
 logic [BP_PREV_BITS-1:0] lines [0:BP_PLANES*MODEL_INTERNAL_WIDTH-1];
-logic [BP_PREV_BITS-1:0] history [0:BP_PLANES-1][0:BP_RANGE-1];
+logic [BP_RANGE-1:0][BP_PREV_BITS-1:0] history [0:BP_PLANES-1];
 module_response_st command_response;
 module_response_st init_response;
 pred_map_st prediction;
@@ -167,7 +167,6 @@ always_comb begin
 end
 
 always_ff @(posedge clk) begin : bp_sequential
-    integer cv;
     if (!rst_n) begin
         active <= 1'b0;
         awaiting <= 1'b0;
@@ -256,9 +255,10 @@ always_ff @(posedge clk) begin : bp_sequential
                     bp_count <= 0;
                     last_err <= '0;
                 end
-                for (cv = BP_RANGE-1; cv > 0; --cv)
-                    history[$clog2(BP_PLANES)'(cpnt_proc)][cv] <= history[$clog2(BP_PLANES)'(cpnt_proc)][cv-1];
-                history[$clog2(BP_PLANES)'(cpnt_proc)][0] <= BP_PREV_BITS'(recon_value);
+                // Shift one component as a single word, newest sample at index zero.
+                history[$clog2(BP_PLANES)'(cpnt_proc)] <=
+                    {history[$clog2(BP_PLANES)'(cpnt_proc)][BP_RANGE-2:0],
+                     BP_PREV_BITS'(recon_value)};
                 edge_detected <= edge_next;
                 last_edge_count <= last_edge_next;
                 pred_err[cpnt_proc] <= bp_next_vector;

@@ -19,15 +19,17 @@ typedef enum logic [1:0] {
 frame_output_state_t frame_state;
 // Eight consecutive payload bytes always visit distinct banks.
 localparam int FRAME_BANK_ROWS = (FRAME_MAX_SLICE_BYTES + 7) / 8;
-localparam int FRAME_BANK_DEPTH = FRAME_SLICE_COUNT * FRAME_BANK_ROWS;
+localparam int FRAME_BANK_DEPTH = ((FRAME_SLICE_COUNT + 1) / 2) * FRAME_BANK_ROWS;
 localparam int FRAME_ADDR_BITS = FRAME_BANK_DEPTH > 1 ? $clog2(FRAME_BANK_DEPTH) : 1;
 typedef logic [FRAME_ADDR_BITS-1:0] frame_addr_t;
 typedef struct packed {
+    logic parity;
     logic [7:0] valid;
     frame_addr_t [7:0] addr;
     logic [7:0][7:0] bytes;
 } frame_write_t;
-frame_write_t frame_wr0, frame_wr1;
+frame_write_t frame_wr0, frame_wr1, frame_pending;
+wire frame_draining = |frame_pending.valid;
 logic [7:0][7:0] frame_rd;
 logic [31:0] frame_first_byte;
 // CBR only needs a sticky size check. VBR retains one 16-bit size
@@ -73,12 +75,13 @@ function automatic frame_write_t frame_plan_write(
     plan = '0;
     offset = 0;
     if (accepted && slice_id < FRAME_SLICE_COUNT) begin
+        plan.parity = slice_id[0];
         offset = frame_byte_counts[slice_id] + preceding;
         if (offset + frame_count_enabled(enable) <= FRAME_MAX_SLICE_BYTES)
             for (int lane = 0; lane < 8; ++lane)
                 if (enable[lane]) begin
                     plan.valid[offset[2:0]] = 1'b1;
-                    plan.addr[offset[2:0]] = frame_addr_t'(slice_id * FRAME_BANK_ROWS + offset / 8);
+                    plan.addr[offset[2:0]] = frame_addr_t'((slice_id / 2) * FRAME_BANK_ROWS + offset / 8);
                     plan.bytes[offset[2:0]] = data[lane*8 +: 8];
                     offset++;
                 end
@@ -99,15 +102,44 @@ assign frame_wr1 = frame_plan_write(int'(chunk_c1.data.slice_id), chunk_c1.data.
 // payload bytes 0..5 and the next starts at byte 6.
 assign frame_first_byte = frame_read_offsets[frame_out_slice] + frame_out_offset -
                           ((DSC_VBR_ENABLE != 0 && frame_out_offset != 0) ? 2 : 0);
+// Even and odd slices have independent byte banks. Only a same-parity
+// overlap needs a second cycle. Retain the already computed byte addresses
+// because both accepted beats advance the slice counters immediately.
+wire [7:0] frame_conflicts = (frame_wr0.parity == frame_wr1.parity) ?
+                             frame_wr0.valid & frame_wr1.valid : 8'b0;
+always_ff @(posedge clk) begin
+    frame_pending.valid <= rst_n ? frame_conflicts : 8'b0;
+    if (|frame_conflicts) begin
+        frame_pending.parity <= frame_wr1.parity;
+        frame_pending.addr <= frame_wr1.addr;
+        frame_pending.bytes <= frame_wr1.bytes;
+    end
+end
+
 for (genvar bank = 0; bank < 8; ++bank) begin : frame_payload_bank
-    logic [7:0] storage [0:FRAME_BANK_DEPTH-1];
     wire [31:0] row = frame_first_byte / 8 + ((bank < frame_first_byte[2:0]) ? 1 : 0);
-    wire frame_addr_t rd_addr = frame_addr_t'(frame_out_slice * FRAME_BANK_ROWS + row);
+    wire frame_addr_t rd_addr = frame_addr_t'((frame_out_slice / 2) * FRAME_BANK_ROWS + row);
+    wire [7:0] bank_rd [0:1];
     assign frame_rd[bank] = (frame_state == FRAME_PAYLOAD && row < FRAME_BANK_ROWS) ?
-                            storage[rd_addr] : 8'h00;
-    always_ff @(posedge clk) begin
-        if (frame_wr0.valid[bank]) storage[frame_wr0.addr[bank]] <= frame_wr0.bytes[bank];
-        if (frame_wr1.valid[bank]) storage[frame_wr1.addr[bank]] <= frame_wr1.bytes[bank];
+                            bank_rd[frame_out_slice[0]] : 8'h00;
+    for (genvar group = 0; group < 2; ++group) begin : slice_bank
+        localparam int DEPTH = ((FRAME_SLICE_COUNT + 1 - group) / 2) * FRAME_BANK_ROWS;
+        if (DEPTH > 0) begin : active
+            logic [7:0] storage [0:DEPTH-1];
+            localparam int AW = DEPTH > 1 ? $clog2(DEPTH) : 1;
+            wire replay = frame_pending.valid[bank] && frame_pending.parity == group;
+            wire wr0 = frame_wr0.valid[bank] && frame_wr0.parity == group;
+            wire wr1 = frame_wr1.valid[bank] && frame_wr1.parity == group;
+            wire frame_addr_t addr = replay ? frame_pending.addr[bank] :
+                                     wr0 ? frame_wr0.addr[bank] : frame_wr1.addr[bank];
+            wire [7:0] data = replay ? frame_pending.bytes[bank] :
+                              wr0 ? frame_wr0.bytes[bank] : frame_wr1.bytes[bank];
+            assign bank_rd[group] = storage[rd_addr[AW-1:0]];
+            always_ff @(posedge clk)
+                if (replay || wr0 || wr1) storage[addr[AW-1:0]] <= data;
+        end else begin : empty
+            assign bank_rd[group] = '0;
+        end
     end
 end
 
@@ -172,8 +204,8 @@ always_comb begin
                            ((STALL_MODULUS == 0) || (frame_stall_phase != 0));
 
     task_port.rdy = rst_n;
-    chunk_c0.rdy = rst_n && frame_receive_enable && frame_state == FRAME_COLLECT;
-    chunk_c1.rdy = rst_n && frame_receive_enable && frame_state == FRAME_COLLECT;
+    chunk_c0.rdy = rst_n && !frame_draining && frame_receive_enable && frame_state == FRAME_COLLECT;
+    chunk_c1.rdy = rst_n && !frame_draining && frame_receive_enable && frame_state == FRAME_COLLECT;
     metadata_c0.rdy = rst_n && frame_receive_enable && frame_state == FRAME_COLLECT;
     metadata_c1.rdy = rst_n && frame_receive_enable && frame_state == FRAME_COLLECT;
     status_c0.rdy = rst_n && frame_receive_enable && frame_state == FRAME_COLLECT;
@@ -375,7 +407,7 @@ always_ff @(posedge clk) begin
                 frame_completed[status_c1.data.slice_id] <= 1'b1;
         end
 
-        if (frame_state == FRAME_COLLECT && frame_all_ready) begin
+        if (frame_state == FRAME_COLLECT && !frame_draining && frame_all_ready) begin
             frame_state <= FRAME_HEADER;
             frame_out_band <= 0;
             frame_out_x <= 0;

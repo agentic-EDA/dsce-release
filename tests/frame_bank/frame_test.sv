@@ -8,7 +8,7 @@ module frame_test;
     chunk_st a, b, result, stalled;
     chunk_metadata_st ma, mb;
     status_st sa, sb;
-    logic valid, finished;
+    logic valid, finished, chunks_ready;
     logic [7:0] error;
     int written[6], consumed[6];
     int cycle, bytes, beat;
@@ -18,6 +18,12 @@ module frame_test;
         #1; clk = 1; #1; clk = 0; #1;
         cycle++;
         if (cycle > 5000 || error != 0) $fatal(1, "timeout or frame error");
+    endtask
+    task automatic accept_chunks;
+        #1;
+        if (!chunks_ready) tick();
+        if (!chunks_ready) $fatal(1, "replay longer than one cycle");
+        tick();
     endtask
     function automatic int length(input int s, y);
         if (!DSC_VBR_ENABLE) return 32;
@@ -78,6 +84,14 @@ module frame_test;
         bad_size = $test$plusargs("bad_size");
         cycle = 0; beat = 0; bytes = 0;
         tick(); rst_n = 1;
+        // Force a collision across different slices of the same parity,
+        // then reset before replay. No stale pending state may survive.
+        a = '0; b = '0; b.slice_id = 2;
+        a.byte_enable = 8'hff; b.byte_enable = 8'hff;
+        push = 3; accept_chunks();
+        if (chunks_ready) $fatal(1, "missing same-parity stall");
+        push = 0; rst_n = 0; tick(); rst_n = 1; #1;
+        if (!chunks_ready) $fatal(1, "pending replay after reset");
         for (int s = 0; s < 6; s++) begin
             written[s] = 0; consumed[s] = 0; lim[s] = 0;
             for (int y = 0; y < 32; y += dual_meta ? 2 : 1) begin
@@ -103,10 +117,13 @@ module frame_test;
         for (int s = 0; s < 6; s += 2) begin
             // Start with two partial beats into the same slice, then
             // deliver unaligned full beats to two different slices.
-            send(s,lim[s],8'h95,a); send(s,lim[s],8'had,b); push = 3; tick();
+            send(s,lim[s],8'h95,a); send(s,lim[s],8'had,b); push = 3; accept_chunks();
+            // Nine bytes into the same slice hit one bank twice.
+            if (chunks_ready) $fatal(1, "missing conflict replay");
             while (written[s] < lim[s] || written[s+1] < lim[s+1]) begin
                 send(s,lim[s],8'hff,a); send(s+1,lim[s+1],8'hff,b);
-                push = {|b.byte_enable, |a.byte_enable}; tick();
+                push = {|b.byte_enable, |a.byte_enable}; accept_chunks();
+                if (!chunks_ready) $fatal(1, "unexpected cross-parity stall");
             end
             push = 0;
             sa = '0; sa.slice_id = 16'(s); sa.done = 1;

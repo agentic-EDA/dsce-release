@@ -2,6 +2,7 @@
 import csv
 from decimal import Decimal
 import json
+import re
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1] / "reports/evidence"
@@ -19,7 +20,7 @@ def same(actual, expected):
         raise ValueError(f"{actual} != {expected}")
 
 
-def check_run(folder, array_count, targets):
+def check_run(folder, array_count, targets, ram_bits=312642):
     area = rows(folder / "area.csv")
     cells = json.loads((folder / "cell_usage.rpt").read_text(), parse_float=Decimal)["cell_usage_info"]
     for key, prefix in [("cells", ""), ("dff", "DFF_X1"), ("mux2", "MUX2_X1"), ("buffers", "BUF")]:
@@ -28,7 +29,7 @@ def check_run(folder, array_count, targets):
     arrays = [r for r in rows(folder / "storage-review.csv") if r["version"] == "after"]
     for row in arrays:
         same(int(row["total_bits"]), int(row["count"])*int(row["depth"])*int(row["width"]))
-    same(sum(int(r["total_bits"]) for r in arrays), 312642 + 1920)
+    same(sum(int(r["total_bits"]) for r in arrays), ram_bits + 1920)
     same(sum(int(r["count"]) for r in arrays), array_count)
     same(sum(int(r["count"]) for r in arrays if int(r["width"]) > 128), 68)
     same(max(int(r["width"]) for r in arrays if int(r["depth"]) > 16), 64)
@@ -72,7 +73,7 @@ def check_run(folder, array_count, targets):
     return timing, matrix
 
 
-def check_frequency(prefix, timing):
+def check_frequency(prefix, timing, folder=FREQUENCY):
     reference = (PORTS / "250MHz.sdc").read_text().splitlines()
     for point, status in (("250MHz", "FAIL"), ("verified", "PASS")):
         r = timing[point]
@@ -89,16 +90,83 @@ def check_frequency(prefix, timing):
         if point == "250MHz":
             same(period, 4)
         same(c["declared_clock_period_ns"], period)
-        path = FREQUENCY / f"{prefix}{point}"
+        path = folder / f"{prefix}{point}"
         sdc = path.with_suffix(".sdc").read_text().splitlines()
         same(sdc[1:], [line.replace("-period 4.000", f"-period {period:.3f}")
                        for line in reference[1:]])
         for key, slack in r.items():
             if key.endswith("_slack_ns"):
                 metric = key.removesuffix("_slack_ns")
-                text = (FREQUENCY / f"{prefix}{point}-{metric}.rpt").read_text()
+                text = (folder / f"{prefix}{point}-{metric}.rpt").read_text()
                 same(f"{slack:.6f}   slack (" in text, True)
     same(timing["250MHz"]["checks"]["cell_counts"], timing["verified"]["checks"]["cell_counts"])
+
+
+def check_ich_rc(previous, baseline):
+    folder = ROOT / "ich-rc"
+    timing, matrix = check_run(folder, 352, ("verified", "250MHz"), ram_bits=313154)
+    check_frequency("", timing, folder)
+    same(timing["liberty_sha256"], previous["liberty_sha256"])
+    same(timing["gate"]["netlist_sha256"], timing["netlist_sha256"])
+    same(timing["gate"]["functional_status"], "PASS")
+    same("PASS cycles=1008285 pixels=18432 dsc_bytes=6276" in
+         (folder / "gate.txt").read_text(), True)
+    same(matrix, baseline)
+    comparisons = rows(folder / "rc-compare.csv")
+    same(len({r["case"] for r in comparisons}), 3)
+    for field, total in (("cycles", 360000), ("accepted", 280580), ("events", 72299),
+                         ("multi", 4258), ("invalid", 12446)):
+        same(sum(int(r[field]) for r in comparisons), total)
+    same({r["result"] for r in comparisons}, {"PASS"})
+    for module in ("ich", "rate_control"):
+        for version in ("before", "after"):
+            path = (folder / f"{module}-{version}.rpt").read_text()
+            same("5.000000" in path, True)
+            slack = float(re.search(r"([-+.\d]+)\s+slack \(", path)[1])
+            same(slack > 0, version == "after")
+    for name, count in (("first-subset.csv", 8), ("rtl-matrix.csv", 83)):
+        cases = rows(folder / name)
+        same(len({r["case"] for r in cases}), count)
+        for row in cases:
+            same(int(row["cycles"]), baseline[row["case"]])
+            same(row["cycles"], row["before_cycles"])
+            for field in ("rtl_lint", "dsc", "reconstruction", "chronon_events"):
+                same(row[field], "PASS")
+    for row in rows(folder / "lint-summary.csv"):
+        for field in ("new", "WIDTHCONCAT", "SELRANGE"):
+            same(int(row[field]), 0)
+    arrays = rows(folder / "storage-review.csv")
+
+    def inventory(version):
+        return sorted(tuple(v for k, v in r.items() if k != "version")
+                      for r in arrays if r["version"] == version and r["array"] != "event_bank[].entries")
+
+    same(inventory("before"), inventory("after"))
+    words = rows(folder / "rc-event-storage.csv")
+    same(len(words), 256)
+    for version, data, width in (("before", previous, 36), ("after", timing, 40)):
+        banks = [r for r in arrays if r["version"] == version and r["array"] == "event_bank[].entries"]
+        same(len(banks), 1)
+        same([int(banks[0][k]) for k in ("count", "depth", "width", "reads", "writes")],
+             [32, 4, width, 1, 1])
+        group = [r for r in words if r["version"] == version]
+        same({tuple(int(r[k]) for k in ("core", "bank", "row")) for r in group},
+             {(c, b, n) for c in range(2) for b in range(16) for n in range(4)})
+        for r in group:
+            same(r["netlist_sha256"], data["netlist_sha256"])
+            same([int(r[k]) for k in ("wire_width", "tied_zero_bits", "dff_bits")],
+                 [width, width-36, 36])
+    for row in rows(folder / "storage-modules.csv"):
+        extra = 314 if row["module"] == "ich" else 0
+        same(int(row["after_ff_bits"]) <= int(row["before_ff_bits"]) + extra, True)
+    same(timing["verified"]["metrics"]["clock_period_ns"], 5)
+    endpoints = {r["instance_or_port"]: float(r["setup_slack_ns_at_5ns"])
+                 for r in rows(folder / "endpoint-slack.csv")}
+    same(len(endpoints), 168)
+    same(min(endpoints.values()), timing["verified"]["setup_slack_ns"])
+    for core in ("c0", "c1"):
+        for module in ("ich", "rate_control"):
+            same(endpoints[f"{module}_{core}_i0"] >= 0, True)
 
 
 def check():
@@ -123,6 +191,7 @@ def check():
             same(int(row["cycles"]), baseline[row["case"]])
             for field in ("rtl_lint", "dsc", "reconstruction", "chronon_events"):
                 same(row[field], "PASS")
+    check_ich_rc(new, matrix)
     print("Hardware evidence checks passed")
 
 

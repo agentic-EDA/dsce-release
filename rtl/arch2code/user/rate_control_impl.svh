@@ -8,14 +8,20 @@ localparam int RC_SCALE_BINARY_POINT = 3;
 localparam int RC_OFFSET_FRACTIONAL_BITS = 11;
 localparam int RC_EVENT_DEPTH = 64;
 localparam int RC_MAX_NEW_EVENTS = 16;
-localparam int RC_EV_CHUNK_COMPLETE = 1;
-localparam int RC_EV_VBR_CLAMP = 2;
-localparam int RC_EV_RCB_OVERFLOW = 3;
-localparam int RC_EV_RC_MODEL_OVERFLOW = 4;
-localparam int RC_EV_CBR_UNDERFLOW = 5;
-localparam int RC_EV_SECOND_OFFSET_APPLIED = 6;
-localparam int RC_EV_OFFSET_CLAMP_ENABLE = 7;
-localparam int RC_EV_SCALE_INCREMENT_START = 8;
+localparam logic [7:0] RC_EV_CHUNK_COMPLETE = 1;
+localparam logic [7:0] RC_EV_VBR_CLAMP = 2;
+localparam logic [7:0] RC_EV_RCB_OVERFLOW = 3;
+localparam logic [7:0] RC_EV_RC_MODEL_OVERFLOW = 4;
+localparam logic [7:0] RC_EV_CBR_UNDERFLOW = 5;
+localparam logic [7:0] RC_EV_SECOND_OFFSET_APPLIED = 6;
+localparam logic [7:0] RC_EV_OFFSET_CLAMP_ENABLE = 7;
+localparam logic [7:0] RC_EV_SCALE_INCREMENT_START = 8;
+
+// In this configuration a complete chunk requires no padding. Both
+// opcode 7 and the group update consume exactly RC_PIXEL_BITS per pixel.
+localparam int RC_PIXEL_BITS = RC_BITS_PER_PIXEL >>> 4;
+localparam bit RC_ALIGNED_CBR = RC_VBR_ENABLE == 0 && RC_SLICE_WIDTH >= 3 &&
+    (RC_BITS_PER_PIXEL & 15) == 0 && RC_PIXEL_BITS * RC_SLICE_WIDTH == RC_CHUNK_SIZE * 8;
 
 // subc_rc_state_t
 int signed rc_buffer_fullness, rc_bpg_frac_accum, rc_num_bits_chunk;
@@ -23,7 +29,7 @@ int signed rc_chunk_pixel_times, rc_chunk_count, rc_bits_clamped;
 int signed rc_xform_offset, rc_throttle_frac, rc_current_scale;
 int signed rc_scale_adjust_counter, rc_prev_range, rc_size_group;
 int signed rc_st_qp, rc_prev_qp, rc_coded_group_size;
-int signed rc_pixel_count, rc_prev_pixel_count, rc_second_offset_applied;
+int signed rc_pixel_count, rc_delay_debit, rc_second_offset_applied;
 int signed rc_offset_clamp_enable, rc_scale_increment_start;
 int signed rc_bit_save_mode, rc_mpp_state, rc_error_occurred;
 
@@ -54,7 +60,7 @@ int signed rc_n_chunk_pixel_times, rc_n_chunk_count, rc_n_bits_clamped;
 int signed rc_n_xform_offset, rc_n_throttle_frac, rc_n_current_scale;
 int signed rc_n_scale_adjust_counter, rc_n_prev_range, rc_n_size_group;
 int signed rc_n_st_qp, rc_n_prev_qp, rc_n_coded_group_size;
-int signed rc_n_pixel_count, rc_n_prev_pixel_count, rc_n_second_offset_applied;
+int signed rc_n_pixel_count, rc_n_delay_debit, rc_n_second_offset_applied;
 int signed rc_n_offset_clamp_enable, rc_n_scale_increment_start;
 int signed rc_n_bit_save_mode, rc_n_mpp_state, rc_n_error_occurred;
 
@@ -85,6 +91,7 @@ task automatic rc_emit(input logic [7:0] event_type, input int signed event_valu
 endtask
 
 // Temporary values for each inlined RemoveBitsEncoderBuffer step.
+int signed rc_drain_pixels;
 int signed rc_consumed_bits, rc_adjustment_bits, rc_chunk_bytes;
 
 function automatic int signed rc_force_mpp;
@@ -108,7 +115,23 @@ function automatic int signed rc_force_mpp;
 endfunction
 
 // Combinational calculation temporaries.
-int signed rc_current_bpg_target, rc_increment, rc_num_pixels;
+// The delay term for the next CalcFullnessOffset depends only on the
+// post-update pixel count and the advance of this command. Opcode 7 drains
+// bits without advancing that count. Store the term off the event path.
+function automatic int signed rc_delay_term(input int signed pixels, advance);
+    int signed n;
+    begin
+        n = pixels == 0 ? 3 : advance;
+        if (RC_INITIAL_XMIT_DELAY - pixels < n)
+            n = RC_INITIAL_XMIT_DELAY - pixels;
+        return (RC_BITS_PER_PIXEL * n) <<< (RC_OFFSET_FRACTIONAL_BITS - 4);
+    end
+endfunction
+
+int signed rc_current_bpg_target, rc_increment;
+logic [7:0] rc_final_event;
+int signed rc_final_value;
+logic rc_model_overflow;
 int signed rc_calc_scale, rc_calc_bpg_offset, rc_update_event_start;
 int signed rc_prev_qp_local, rc_prev2_qp_local, rc_size_group_prev;
 int signed rc_mpsel, rc_throttle_offset_local, rc_size_sum;
@@ -136,7 +159,7 @@ always_comb begin
     rc_n_prev_qp = rc_prev_qp;
     rc_n_coded_group_size = rc_coded_group_size;
     rc_n_pixel_count = rc_pixel_count;
-    rc_n_prev_pixel_count = rc_prev_pixel_count;
+    rc_n_delay_debit = rc_delay_debit;
     rc_n_second_offset_applied = rc_second_offset_applied;
     rc_n_offset_clamp_enable = rc_offset_clamp_enable;
     rc_n_scale_increment_start = rc_scale_increment_start;
@@ -160,7 +183,9 @@ always_comb begin
 
     rc_current_bpg_target = 0;
     rc_increment = 0;
-    rc_num_pixels = 0;
+    rc_final_event = 0;
+    rc_final_value = 0;
+    rc_model_overflow = 0;
     rc_calc_scale = 0;
     rc_calc_bpg_offset = 0;
     rc_update_event_start = 0;
@@ -187,6 +212,7 @@ always_comb begin
     rc_depth1 = 0;
     rc_selected_st_qp = 0;
     rc_cur_qp = 0;
+    rc_drain_pixels = 0;
     rc_consumed_bits = 0;
     rc_adjustment_bits = 0;
     rc_chunk_bytes = 0;
@@ -211,7 +237,7 @@ always_comb begin
             rc_n_prev_qp = 0;
             rc_n_coded_group_size = 0;
             rc_n_pixel_count = 0;
-            rc_n_prev_pixel_count = 0;
+            rc_n_delay_debit = rc_delay_term(0, 0);
             rc_n_second_offset_applied = 0;
             rc_n_offset_clamp_enable = 0;
             rc_n_scale_increment_start = 0;
@@ -293,15 +319,7 @@ always_comb begin
             end
 
             if (rc_n_pixel_count < RC_INITIAL_XMIT_DELAY) begin
-                if (rc_n_pixel_count == 0)
-                    rc_num_pixels = 3;
-                else
-                    rc_num_pixels = rc_n_pixel_count - rc_n_prev_pixel_count;
-                rc_num_pixels = (RC_INITIAL_XMIT_DELAY - rc_n_pixel_count < rc_num_pixels) ?
-                                RC_INITIAL_XMIT_DELAY - rc_n_pixel_count : rc_num_pixels;
-                rc_increment = rc_increment -
-                               ((RC_BITS_PER_PIXEL * rc_num_pixels) <<<
-                                (RC_OFFSET_FRACTIONAL_BITS - 4));
+                rc_increment = rc_increment - rc_delay_debit;
             end else begin
                 if (RC_SCALE_INCREMENT_INTERVAL != 0 &&
                     rc_n_scale_increment_start == 0 && cmd.data.arg0 > 0 &&
@@ -313,7 +331,6 @@ always_comb begin
                 end
             end
 
-            rc_n_prev_pixel_count = rc_n_pixel_count;
             rc_current_bpg_target = rc_current_bpg_target -
                                     (RC_SLICE_BPG_OFFSET >>> RC_OFFSET_FRACTIONAL_BITS);
             rc_increment = rc_increment + RC_SLICE_BPG_OFFSET;
@@ -343,34 +360,53 @@ always_comb begin
                            rc_group_midpoint_selected[1] +
                            rc_group_midpoint_selected[2] +
                            rc_group_midpoint_selected[3];
-                for (rc_loop = 0; rc_loop < 3; ++rc_loop) begin
-                    if (rc_loop < $signed(cmd.data.arg1)) begin
-                        rc_n_pixel_count = rc_n_pixel_count + 1;
-                        if (rc_n_pixel_count >= RC_INITIAL_XMIT_DELAY) begin
-                            rc_n_bpg_frac_accum = rc_n_bpg_frac_accum + (RC_BITS_PER_PIXEL & 15);
-                            rc_consumed_bits = (RC_BITS_PER_PIXEL >>> 4) +
-                                               (rc_n_bpg_frac_accum >>> 4);
-                            rc_n_buffer_fullness = rc_n_buffer_fullness - rc_consumed_bits;
-                            rc_n_num_bits_chunk = rc_n_num_bits_chunk + rc_consumed_bits;
-                            rc_n_bpg_frac_accum = rc_n_bpg_frac_accum & 15;
-                            rc_n_chunk_pixel_times = rc_n_chunk_pixel_times + 1;
-                            if (rc_n_chunk_pixel_times >= RC_SLICE_WIDTH) begin
-                                if (RC_VBR_ENABLE != 0) begin
-                                    rc_chunk_bytes = (rc_n_num_bits_chunk - rc_n_bits_clamped + 7) / 8;
-                                    rc_adjustment_bits = rc_chunk_bytes * 8 -
-                                        (rc_n_num_bits_chunk - rc_n_bits_clamped);
-                                    rc_n_buffer_fullness = rc_n_buffer_fullness - rc_adjustment_bits;
-                                    rc_n_bits_clamped = 0;
-                                    rc_emit(RC_EV_CHUNK_COMPLETE, rc_chunk_bytes);
-                                end else begin
-                                    rc_adjustment_bits = RC_CHUNK_SIZE * 8 - rc_n_num_bits_chunk;
-                                    rc_n_buffer_fullness = rc_n_buffer_fullness - rc_adjustment_bits;
-                                    rc_emit(RC_EV_CHUNK_COMPLETE, RC_CHUNK_SIZE);
+                if (RC_ALIGNED_CBR) begin
+                    // The transmit delay can fall inside a group. Test the
+                    // three positions independently, then drain in one step.
+                    rc_drain_pixels =
+                        int'(rc_pixel_count + 1 >= RC_INITIAL_XMIT_DELAY) +
+                        int'(cmd.data.arg1 >= 2 && rc_pixel_count + 2 >= RC_INITIAL_XMIT_DELAY) +
+                        int'(cmd.data.arg1 == 3 && rc_pixel_count + 3 >= RC_INITIAL_XMIT_DELAY);
+                    rc_n_pixel_count = rc_pixel_count + $signed(cmd.data.arg1);
+                    rc_n_buffer_fullness = rc_buffer_fullness - rc_drain_pixels * RC_PIXEL_BITS;
+                    rc_n_chunk_pixel_times = rc_chunk_pixel_times + rc_drain_pixels;
+                    // With at most three pixels there is at most one wrap.
+                    if (rc_n_chunk_pixel_times >= RC_SLICE_WIDTH) begin
+                        rc_n_chunk_pixel_times = rc_n_chunk_pixel_times - RC_SLICE_WIDTH;
+                        rc_n_chunk_count = rc_chunk_count + 1;
+                        rc_emit(RC_EV_CHUNK_COMPLETE, RC_CHUNK_SIZE);
+                    end
+                    rc_n_num_bits_chunk = rc_n_chunk_pixel_times * RC_PIXEL_BITS;
+                end else begin
+                    for (rc_loop = 0; rc_loop < 3; ++rc_loop) begin
+                        if (rc_loop < $signed(cmd.data.arg1)) begin
+                            rc_n_pixel_count = rc_n_pixel_count + 1;
+                            if (rc_n_pixel_count >= RC_INITIAL_XMIT_DELAY) begin
+                                rc_n_bpg_frac_accum = rc_n_bpg_frac_accum + (RC_BITS_PER_PIXEL & 15);
+                                rc_consumed_bits = (RC_BITS_PER_PIXEL >>> 4) +
+                                                   (rc_n_bpg_frac_accum >>> 4);
+                                rc_n_buffer_fullness = rc_n_buffer_fullness - rc_consumed_bits;
+                                rc_n_num_bits_chunk = rc_n_num_bits_chunk + rc_consumed_bits;
+                                rc_n_bpg_frac_accum = rc_n_bpg_frac_accum & 15;
+                                rc_n_chunk_pixel_times = rc_n_chunk_pixel_times + 1;
+                                if (rc_n_chunk_pixel_times >= RC_SLICE_WIDTH) begin
+                                    if (RC_VBR_ENABLE != 0) begin
+                                        rc_chunk_bytes = (rc_n_num_bits_chunk - rc_n_bits_clamped + 7) / 8;
+                                        rc_adjustment_bits = rc_chunk_bytes * 8 -
+                                            (rc_n_num_bits_chunk - rc_n_bits_clamped);
+                                        rc_n_buffer_fullness = rc_n_buffer_fullness - rc_adjustment_bits;
+                                        rc_n_bits_clamped = 0;
+                                        rc_emit(RC_EV_CHUNK_COMPLETE, rc_chunk_bytes);
+                                    end else begin
+                                        rc_adjustment_bits = RC_CHUNK_SIZE * 8 - rc_n_num_bits_chunk;
+                                        rc_n_buffer_fullness = rc_n_buffer_fullness - rc_adjustment_bits;
+                                        rc_emit(RC_EV_CHUNK_COMPLETE, RC_CHUNK_SIZE);
+                                    end
+                                    rc_n_bpg_frac_accum = 0;
+                                    rc_n_num_bits_chunk = 0;
+                                    rc_n_chunk_count = rc_n_chunk_count + 1;
+                                    rc_n_chunk_pixel_times = 0;
                                 end
-                                rc_n_bpg_frac_accum = 0;
-                                rc_n_num_bits_chunk = 0;
-                                rc_n_chunk_count = rc_n_chunk_count + 1;
-                                rc_n_chunk_pixel_times = 0;
                             end
                         end
                     end
@@ -399,10 +435,9 @@ always_comb begin
                         end
                     end
                 end
-                if (rc_model_buffer_fullness > 0) begin
+                rc_model_overflow = rc_model_buffer_fullness > 0;
+                if (rc_model_overflow)
                     rc_n_error_occurred = 1;
-                    rc_emit(RC_EV_RC_MODEL_OVERFLOW, rc_model_buffer_fullness);
-                end
 
                 rc_selected_range = rc_n_prev_range;
                 rc_n_prev_range = rc_new_range;
@@ -531,20 +566,38 @@ always_comb begin
                 rc_n_prev_qp = rc_prev_qp_local;
                 if (rc_n_buffer_fullness > RC_RCB_BITS) begin
                     rc_n_error_occurred = 1;
-                    rc_emit(RC_EV_RCB_OVERFLOW, rc_n_buffer_fullness);
-                end
-                if (rc_n_buffer_fullness < 0) begin
+                    rc_final_event = RC_EV_RCB_OVERFLOW;
+                    rc_final_value = rc_n_buffer_fullness;
+                end else if (rc_n_buffer_fullness < 0) begin
                     if (RC_VBR_ENABLE != 0) begin
                         rc_n_bits_clamped = rc_n_bits_clamped - rc_n_buffer_fullness;
-                        rc_emit(RC_EV_VBR_CLAMP, -rc_n_buffer_fullness);
+                        rc_final_event = RC_EV_VBR_CLAMP;
+                        rc_final_value = -rc_n_buffer_fullness;
                         rc_n_buffer_fullness = 0;
                     end else begin
                         rc_n_error_occurred = 1;
-                        rc_emit(RC_EV_CBR_UNDERFLOW, rc_n_buffer_fullness);
+                        rc_final_event = RC_EV_CBR_UNDERFLOW;
+                        rc_final_value = rc_n_buffer_fullness;
                     end
                 end
-                rc_response_next.value2 = int'(rc_new_event_count) - rc_update_event_start;
+
+                // Up to three offset events and three chunk completions
+                // precede this pair. Slot addresses do not depend on the
+                // late model comparison. Only counted slots reach the FIFO.
+                rc_new_event_type[rc_new_event_count[3:0]] =
+                    rc_model_overflow ? RC_EV_RC_MODEL_OVERFLOW : rc_final_event;
+                rc_new_event_value[rc_new_event_count[3:0]] =
+                    rc_model_overflow ? rc_model_buffer_fullness : rc_final_value;
+                rc_new_event_type[rc_new_event_count[3:0] + 4'd1] = rc_final_event;
+                rc_new_event_value[rc_new_event_count[3:0] + 4'd1] = rc_final_value;
+                rc_response_next.value2 = int'(rc_new_event_count) - rc_update_event_start +
+                                          int'(rc_model_overflow) + int'(rc_final_event != 0);
+                rc_new_event_count = rc_new_event_count +
+                                     5'(rc_model_overflow) + 5'(rc_final_event != 0);
             end
+            // An invalid group advances by zero, matching the saved count.
+            rc_n_delay_debit = rc_delay_term(rc_n_pixel_count,
+                                            cmd.data.arg1 <= 3 ? int'(cmd.data.arg1[1:0]) : 0);
             rc_response_next.value0 = rc_n_st_qp;
             rc_response_next.value1 = rc_n_prev_qp;
             rc_qp_response_next.qp = rc_n_st_qp[7:0];
@@ -630,7 +683,7 @@ always_ff @(posedge clk) begin
         rc_prev_qp <= 0;
         rc_coded_group_size <= 0;
         rc_pixel_count <= 0;
-        rc_prev_pixel_count <= 0;
+        rc_delay_debit <= rc_delay_term(0, 0);
         rc_second_offset_applied <= 0;
         rc_offset_clamp_enable <= 0;
         rc_scale_increment_start <= 0;
@@ -685,7 +738,7 @@ always_ff @(posedge clk) begin
             rc_prev_qp <= rc_n_prev_qp;
             rc_coded_group_size <= rc_n_coded_group_size;
             rc_pixel_count <= rc_n_pixel_count;
-            rc_prev_pixel_count <= rc_n_prev_pixel_count;
+            rc_delay_debit <= rc_n_delay_debit;
             rc_second_offset_applied <= rc_n_second_offset_applied;
             rc_offset_clamp_enable <= rc_n_offset_clamp_enable;
             rc_scale_increment_start <= rc_n_scale_increment_start;

@@ -92,9 +92,15 @@ function automatic integer ich_max_qerr(input integer qp, input integer cpnt);
 endfunction
 
 function automatic integer ich_center(input integer hpos);
+    localparam int POS_BITS = ICH_SLICE_WIDTH < 3 ? 2 : $clog2(ICH_SLICE_WIDTH+1);
+    logic [POS_BITS-1:0] bounded, group_index;
     integer center;
     begin
-        center = (hpos / 3) * 3 + 1;
+        // Positions outside the slice always select the same edge tap.
+        // Bound the dividend before rounding down to a group of three.
+        bounded = hpos < 0 ? '0 : POS_BITS'(hpos > ICH_SLICE_WIDTH ? ICH_SLICE_WIDTH : hpos);
+        group_index = bounded / POS_BITS'(3);
+        center = int'(group_index) * 3 + 1;
         if ((ICH_NATIVE_420 != 0) || (ICH_NATIVE_422 != 0)) begin
             if (center < 2) center = 2;
             if (center > ICH_SLICE_WIDTH - 3)
@@ -223,19 +229,26 @@ function automatic logic ich_scan_hit(input integer hpos,
     end
 endfunction
 
-function automatic integer ich_pick_best(input integer hpos, input integer vpos);
+// The final ORIG response is available one cycle before ADVANCE_PHASE.
+// Save four ordered subtree minima on that otherwise idle boundary.
+typedef struct packed {
+    logic signed [31:0] sad;
+    logic [6:0] idx;
+} ich_winner_t;
+localparam int ICH_GROUP_SIZE = ICH_SIZE / 4;
+
+function automatic ich_winner_t ich_group_best(input integer first, hpos, vpos);
     logic [127:0] candidate;
     integer entry;
     integer level;
     integer index;
-    integer left;
-    integer right;
-    integer sad_vec [0:ICH_SIZE-1];
-    integer idx_vec [0:ICH_SIZE-1];
+    integer sad_vec [0:ICH_GROUP_SIZE-1];
+    integer idx_vec [0:ICH_GROUP_SIZE-1];
     integer weighted_sad;
     integer diff0, diff1, diff2, diff3;
     begin
-        for (entry = 0; entry < ICH_SIZE; ++entry) begin
+        for (index = 0; index < ICH_GROUP_SIZE; ++index) begin
+            entry = first + index;
             if (ich_effective_valid(entry, hpos, vpos)) begin
                 candidate = ich_lookup_pixels(entry, vpos);
                 diff0 = $signed(candidate[31:0]) - $signed(ich_orig[0]);
@@ -250,11 +263,11 @@ function automatic integer ich_pick_best(input integer hpos, input integer vpos)
                     weighted_sad = 2*ich_abs(diff0) + ich_abs(diff1) + ich_abs(diff2);
                 else
                     weighted_sad = ich_abs(diff0) + ich_abs(diff1) + ich_abs(diff2);
-                sad_vec[entry] = weighted_sad;
-                idx_vec[entry] = entry;
+                sad_vec[index] = weighted_sad;
+                idx_vec[index] = entry;
             end else begin
-                sad_vec[entry] = 1 << 30;
-                idx_vec[entry] = 99;
+                sad_vec[index] = 1 << 30;
+                idx_vec[index] = 99;
             end
         end
         // Balanced minimum tree over (sad, index).  The serial code updated
@@ -262,22 +275,34 @@ function automatic integer ich_pick_best(input integer hpos, input integer vpos)
         // tree keeps the left (lower-index) child on `<=`.  Invalid entries
         // use the serial sentinel 1<<30 / index 99; legal weighted SADs are
         // bounded by 6*(2**16-1) and can never reach the sentinel.
-        for (level = ICH_SIZE / 2; level >= 1; level = level / 2) begin
+        for (level = ICH_GROUP_SIZE / 2; level >= 1; level = level / 2) begin
             for (index = 0; index < level; ++index) begin
-                left = 2 * index;
-                right = 2 * index + 1;
-                if (sad_vec[left] <= sad_vec[right]) begin
-                    sad_vec[index] = sad_vec[left];
-                    idx_vec[index] = idx_vec[left];
+                if (sad_vec[2*index] <= sad_vec[2*index+1]) begin
+                    sad_vec[index] = sad_vec[2*index];
+                    idx_vec[index] = idx_vec[2*index];
                 end else begin
-                    sad_vec[index] = sad_vec[right];
-                    idx_vec[index] = idx_vec[right];
+                    sad_vec[index] = sad_vec[2*index+1];
+                    idx_vec[index] = idx_vec[2*index+1];
                 end
             end
         end
-        ich_pick_best = idx_vec[0];
+        ich_group_best = {sad_vec[0], 7'(idx_vec[0])};
     end
 endfunction
+
+function automatic ich_winner_t ich_min(input ich_winner_t a, b);
+    return $signed(a.sad) <= $signed(b.sad) ? a : b;
+endfunction
+
+wire ich_capture_best = ich_state == ICH_ADVANCE && ich_phase_saved == ICH_ORIG &&
+                        ich_component + 1 == ICH_NUM_COMPONENTS;
+for (genvar g = 0; g < 4; ++g) begin : ich_lane
+    ich_winner_t best;
+    always_ff @(posedge clk)
+        if (ich_capture_best)
+            best <= ich_group_best(g * ICH_GROUP_SIZE, $signed(ich_request.arg0),
+                                   $signed(ich_request.arg1));
+end
 
 // Working copies for the one-tick subc_ich_update() emulation.
 logic [31:0] ich_w_hist [0:3][0:31];
@@ -373,6 +398,7 @@ endtask
 // Declared before the task that reads them; SystemVerilog requires the
 // declaration to precede any use, including inside automatic tasks.
 logic ich_scan_hit_c;
+ich_winner_t ich_left, ich_right;
 integer ich_pick_best_c;
 logic [127:0] ich_picked_pixels_c;
 
@@ -400,10 +426,17 @@ function automatic integer ich_components_for(input ich_state_e state);
 endfunction
 
 
+// The threshold hit tests all entries independently of the SAD winner.
+always_ff @(posedge clk)
+    if (ich_capture_best)
+        ich_scan_hit_c <= ich_scan_hit($signed(ich_request.arg0), $signed(ich_request.arg1),
+                                       $signed(ich_request.arg2));
+
 always_comb begin
-    ich_scan_hit_c = ich_scan_hit($signed(ich_request.arg0), $signed(ich_request.arg1),
-                                  $signed(ich_request.arg2));
-    ich_pick_best_c = ich_pick_best($signed(ich_request.arg0), $signed(ich_request.arg1));
+    ich_left = ich_min(ich_lane[0].best, ich_lane[1].best);
+    ich_right = ich_min(ich_lane[2].best, ich_lane[3].best);
+    ich_pick_best_c = $signed(ich_left.sad) <= $signed(ich_right.sad) ?
+                      int'(ich_left.idx) : int'(ich_right.idx);
     ich_picked_pixels_c = ich_lookup_pixels(ich_pick_best_c,
                                             $signed(ich_request.arg1));
 end

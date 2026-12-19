@@ -1,0 +1,64 @@
+Startpoint: frame_output/_546785_
+            (rising edge-triggered flip-flop clocked by clk)
+Endpoint: dsc_out_data[37] (output port clocked by clk)
+Path Group: clk
+Path Type: max
+
+      Delay        Time   Description
+-----------------------------------------------------------------
+   0.000000    0.000000   clock clk (rise edge)
+   0.000000    0.000000   clock network delay (ideal)
+   0.000000    0.000000 ^ frame_output/_546785_/CK (DFF_X1)
+   0.083707    0.083707 ^ frame_output/_546785_/Q (DFF_X1)
+   0.047045    0.130751 ^ frame_output/_273563_/Z (BUF_X1)
+   0.063865    0.194616 ^ frame_output/_273564_/Z (BUF_X1)
+   0.062006    0.256621 v frame_output/_273875_/Z (MUX2_X1)
+   0.091716    0.348338 ^ frame_output/_273876_/ZN (AOI222_X1)
+   0.013979    0.362317 v frame_output/_273877_/ZN (NOR2_X1)
+   0.096876    0.459194 ^ frame_output/_273879_/ZN (AOI21_X1)
+   0.014201    0.473395 v frame_output/_273880_/ZN (INV_X1)
+   0.039680    0.513075 ^ frame_output/_273881_/ZN (NOR2_X1)
+   0.019551    0.532626 v frame_output/_273886_/ZN (AOI211_X1)
+   0.116401    0.649027 ^ frame_output/_273887_/ZN (OAI33_X1)
+   0.041533    0.690560 v frame_output/_273888_/ZN (OAI211_X1)
+   0.049888    0.740448 v frame_output/_273889_/ZN (AND3_X1)
+   0.113400    0.853848 ^ frame_output/_273890_/ZN (OAI33_X1)
+   0.041585    0.895433 v frame_output/_273891_/ZN (OAI211_X1)
+   0.050023    0.945456 v frame_output/_273892_/ZN (AND3_X1)
+   0.133136    1.078592 ^ frame_output/_273893_/ZN (OAI33_X1)
+   0.043180    1.121772 v frame_output/_273894_/ZN (OAI211_X1)
+   0.051662    1.173434 v frame_output/_273895_/ZN (AND3_X1)
+   0.112792    1.286226 ^ frame_output/_273896_/ZN (OAI33_X1)
+   0.041533    1.327758 v frame_output/_273897_/ZN (OAI211_X1)
+   0.049967    1.377726 v frame_output/_273898_/ZN (AND3_X1)
+   0.112788    1.490513 ^ frame_output/_273899_/ZN (OAI33_X1)
+   0.041533    1.532046 v frame_output/_273900_/ZN (OAI211_X1)
+   0.052237    1.584283 v frame_output/_273901_/ZN (AND3_X1)
+   0.113289    1.697572 ^ frame_output/_273902_/ZN (OAI33_X1)
+   0.048746    1.746319 v frame_output/_273903_/ZN (OAI211_X1)
+   0.056411    1.802730 v frame_output/_273904_/ZN (AND3_X1)
+   0.101721    1.904451 ^ frame_output/_273905_/ZN (OAI33_X1)
+   0.047113    1.951564 v frame_output/_273917_/ZN (XNOR2_X1)
+   0.052597    2.004161 v frame_output/_282572_/ZN (OR2_X1)
+   0.044394    2.048555 v frame_output/_282573_/Z (BUF_X1)
+   0.049847    2.098403 v frame_output/_298992_/Z (BUF_X1)
+   0.084346    2.182749 ^ frame_output/_303161_/ZN (NOR4_X1)
+   0.006090    2.188839 v frame_output/_303162_/ZN (INV_X1)
+   0.062359    2.251198 v frame_output/_304538_/Z (MUX2_X1)
+   0.040974    2.292172 ^ frame_output/_354936_/ZN (OAI21_X1)
+   0.018362    2.310533 v frame_output/_354937_/ZN (AOI211_X1)
+   0.059743    2.370276 ^ frame_output/_354958_/ZN (AOI211_X1)
+   0.072455    2.442732 ^ frame_output/_354959_/Z (BUF_X1)
+   0.000000    2.442732 ^ dsc_out_data[37] (out)
+               2.442732   data arrival time
+
+   4.000000    4.000000   clock clk (rise edge)
+   0.000000    4.000000   clock network delay (ideal)
+   0.000000    4.000000   clock reconvergence pessimism
+  -2.000000    2.000000   output external delay
+               2.000000   data required time
+-----------------------------------------------------------------
+               2.000000   data required time
+              -2.442732   data arrival time
+-----------------------------------------------------------------
+              -0.442732   slack (VIOLATED)

@@ -22,7 +22,11 @@ logic [2:0] cpnt_read;
 logic [1:0] cpnt_proc;
 logic [12:0] read_index, hpos;
 logic [15:0] slice_id;
-logic [31:0] lines [0:3][0:BP_CAPACITY-1];
+// Process only visible columns. One scalar read advances a per-component
+// shift register; hpos gates stale taps at the beginning of each line.
+localparam int BP_PLANES = DSC_NATIVE_420 != 0 ? 2 : BP_NUM_COMPONENTS;
+logic [31:0] lines [0:BP_PLANES*MODEL_INTERNAL_WIDTH-1];
+logic [31:0] history [0:BP_PLANES-1][0:BP_RANGE-1];
 module_response_st command_response;
 module_response_st init_response;
 pred_map_st prediction;
@@ -42,15 +46,14 @@ integer bp_count_next, last_edge_next;
 logic edge_next;
 logic [7:0] selected_pred;
 logic process_commit;
-integer process_address;
+
 
 always_comb begin : bp_arithmetic_comb
     integer cv, block_pos, component_pos;
-    process_address = BP_PADDING_LEFT + int'(hpos);
-    recon_value = lines[cpnt_proc][process_address];
+    recon_value = lines[int'(cpnt_proc) * MODEL_INTERNAL_WIDTH + int'(hpos)];
     previous_value = 32'd1 << (MODEL_CPNT_DEPTH[cpnt_proc] - 1);
     if (hpos > 0)
-        previous_value = lines[cpnt_proc][process_address - 1'b1];
+        previous_value = history[cpnt_proc][0];
 
     diff_value = recon_value - previous_value;
     if (diff_value < 0)
@@ -68,7 +71,7 @@ always_comb begin : bp_arithmetic_comb
     for (cv = 0; cv < BP_RANGE; ++cv) begin
         pred_value = 32'd1 << (MODEL_CPNT_DEPTH[cpnt_proc] - 1);
         if (int'(hpos) > cv)
-            pred_value = lines[cpnt_proc][process_address - 1 - cv];
+            pred_value = history[cpnt_proc][cv];
         diff_value = recon_value - pred_value;
         if (diff_value < 0)
             diff_value = -diff_value;
@@ -222,7 +225,10 @@ always_ff @(posedge clk) begin : bp_sequential
         end else if (awaiting) begin
             // 3. A request is outstanding: only its response can advance state.
             if (line_resp.vld && line_resp.rdy) begin
-                lines[cpnt_read[1:0]][read_index] <= line_resp.data.sample;
+                if (int'(cpnt_read) < BP_PLANES && int'(read_index) >= BP_PADDING_LEFT &&
+                    int'(read_index) < BP_PADDING_LEFT + MODEL_INTERNAL_WIDTH)
+                    lines[int'(cpnt_read)*MODEL_INTERNAL_WIDTH + int'(read_index) - BP_PADDING_LEFT]
+                        <= line_resp.data.sample;
                 read_index <= read_index + 1'b1;
                 awaiting <= 1'b0;
             end
@@ -245,6 +251,9 @@ always_ff @(posedge clk) begin : bp_sequential
                             for (init_vector = 0; init_vector < BP_RANGE; ++init_vector)
                                 last_err[init_component][init_block][init_vector] <= '0;
                 end
+                for (cv = BP_RANGE-1; cv > 0; --cv)
+                    history[cpnt_proc][cv] <= history[cpnt_proc][cv-1];
+                history[cpnt_proc][0] <= recon_value;
                 edge_detected <= edge_next;
                 last_edge_count <= last_edge_next;
                 for (cv = 0; cv < BP_RANGE; ++cv)

@@ -35,12 +35,17 @@ mux_state_t mux_state;
 // accepted syntax to exactly MUX_BALANCE_BITS. Bit zero drains first.
 localparam int BAL_WORDS = (MUX_BALANCE_BITS + 63) / 64;
 localparam int BAL_RING = BAL_WORDS * 64;
-logic [63:0] mux_balance_mem[0:MUX_SSPS*BAL_WORDS-1];
-logic [7:0] mux_se_size_mem[0:MUX_SSPS*MUX_SE_SIZE_BYTES-1];
+wire [7:0] se_head[0:MUX_SSPS-1];
 logic [63:0] balance_head[0:MUX_SSPS-1];
 // Appends are always byte-aligned. The bit count marks the initialized
 // prefix, so resetting it also invalidates bytes from the previous slice.
-logic [7:0] mux_postmux_mem[0:MUX_CFG_POSTMUX_BYTES-1];
+// Consecutive appends occupy distinct banks. Round the burst bound up
+// to a power of two so the bank index is just the low address bits.
+localparam int PM_SHIFT = $clog2(MUX_MAX_FEED < 8 ? 8 : MUX_MAX_FEED);
+localparam int PM_BANKS = 1 << PM_SHIFT;
+logic [PM_BANKS-1:0] pm_valid;
+logic [PM_BANKS-1:0][7:0] pm_data;
+wire [7:0] pm_read [0:PM_BANKS-1];
 integer mux_balance_read_ptr[0:3];
 integer mux_balance_write_ptr[0:3];
 integer mux_balance_fullness[0:3];
@@ -295,7 +300,7 @@ always_comb begin
                     if (se_app_ok[s] && se_rd[s] == se_app_pos[s])
                         sz = int'(se_app_byte[s]);
                     else
-                        sz = int'(mux_se_size_mem[s*MUX_SE_SIZE_BYTES + (se_rd[s] >> 3)]);
+                        sz = int'(se_head[s]);
                     se_rd[s] = mux_ptr_add(se_rd[s], 8, MUX_SE_SIZE_BITS);
                     se_full[s] = se_full[s] - 8;
                     if (sh_full[s] < sz) begin
@@ -348,8 +353,37 @@ integer mux_bit_idx;
 integer mux_byte_lane;
 
 function automatic logic [7:0] mux_read_postmux_byte(input integer byte_index);
-    return byte_index < (mux_postmux_numbits >> 3) ? mux_postmux_mem[byte_index] : 8'd0;
+    return byte_index < (mux_postmux_numbits >> 3) ? pm_read[byte_index % PM_BANKS] : 8'd0;
 endfunction
+
+// The posting loop advances pm_bits by exactly the number of bytes
+// accepted, including a partial last SSP on an error. A burst spans
+// at most two rows; banks below the initial bank use the next row.
+always_comb begin
+    pm_valid = '0;
+    pm_data = '0;
+    for (int i = 0; i < MUX_MAX_FEED; ++i)
+        if (mux_p_pm_write[i]) begin
+            pm_valid[mux_p_pm_pos[i][PM_SHIFT+2:3]] = 1'b1;
+            pm_data[mux_p_pm_pos[i][PM_SHIFT+2:3]] = mux_p_pm_byte[i];
+        end
+end
+
+for (genvar bank = 0; bank < PM_BANKS; ++bank) begin : post_bank
+    localparam int DEPTH = (MUX_CFG_POSTMUX_BYTES + PM_BANKS-1-bank) / PM_BANKS;
+    if (DEPTH > 0) begin : active
+        logic [7:0] bytes [0:DEPTH-1];
+        wire [31:0] wr = (mux_postmux_numbits >> (PM_SHIFT+3)) +
+                         (bank < mux_postmux_numbits[PM_SHIFT+2:3] ? 1 : 0);
+        wire [31:0] rd = (mux_chunk_offset >> PM_SHIFT) +
+                         (bank < mux_chunk_offset[PM_SHIFT-1:0] ? 1 : 0);
+        assign pm_read[bank] = rd < DEPTH ? bytes[rd] : 8'd0;
+        always_ff @(posedge clk)
+            if (rst_n && mux_p_run && pm_valid[bank] && wr < DEPTH) bytes[wr] <= pm_data[bank];
+    end else begin : empty
+        assign pm_read[bank] = 8'd0;
+    end
+end
 
 // Keep memory writes in the clocked process so slang can infer a RAM.
 wire syntax_element_st mux_item [0:3];
@@ -372,12 +406,20 @@ end
 
 // Two consecutive words cover an unaligned append or 48/64-bit drain.
 for (genvar bank = 0; bank < MUX_SSPS; bank++) begin : balance_bank
-    localparam int BASE = bank * BAL_WORDS;
+    // Each SSP owns its balance ring and one SE-size FIFO. Never
+    // arbitrate accesses between independently draining substreams.
+    logic [63:0] words [0:BAL_WORDS-1];
+    logic [7:0] sizes [0:MUX_SE_SIZE_BYTES-1];
+    assign se_head[bank] = sizes[mux_se_size_read_ptr[bank] >> 3];
+    always_ff @(posedge clk)
+        if (rst_n && mux_p_run && mux_p_se_wr_valid[bank])
+            sizes[mux_p_se_wr_pos[bank] >> 3] <= mux_p_se_wr_byte[bank];
     wire [31:0] rd = mux_balance_read_ptr[bank] >> 6;
     wire [31:0] wr = mux_balance_write_ptr[bank] >> 6;
-    wire [31:0] rd_next = rd == BAL_WORDS-1 ? 0 : rd+1;
-    wire [31:0] wr_next = wr == BAL_WORDS-1 ? 0 : wr+1;
-    wire [127:0] window = {mux_balance_mem[BASE+rd_next], mux_balance_mem[BASE+rd]};
+    localparam int AW = BAL_WORDS > 1 ? $clog2(BAL_WORDS) : 1;
+    wire [AW-1:0] rd_next = rd == BAL_WORDS-1 ? '0 : AW'(rd+1);
+    wire [AW-1:0] wr_next = wr == BAL_WORDS-1 ? '0 : AW'(wr+1);
+    wire [127:0] window = {words[rd_next], words[rd]};
     assign balance_head[bank] = 64'(window >> mux_balance_read_ptr[bank][5:0]);
     logic [31:0] payload, mask;
     always_comb begin
@@ -390,13 +432,13 @@ for (genvar bank = 0; bank < MUX_SSPS; bank++) begin : balance_bank
             end
         end
     end
-    wire [127:0] old_pair = {mux_balance_mem[BASE+wr_next], mux_balance_mem[BASE+wr]};
+    wire [127:0] old_pair = {words[wr_next], words[wr]};
     wire [127:0] updated = (old_pair & ~(128'(mask) << mux_balance_write_ptr[bank][5:0])) |
                           (128'(payload) << mux_balance_write_ptr[bank][5:0]);
     always_ff @(posedge clk) begin
         if (rst_n && mux_syn_len[bank] != 0) begin
-            mux_balance_mem[BASE+wr] <= updated[63:0];
-            mux_balance_mem[BASE+wr_next] <= updated[127:64];
+            words[wr] <= updated[63:0];
+            words[wr_next] <= updated[127:64];
         end
     end
 end
@@ -564,7 +606,6 @@ always_comb begin
 end
 
 always_ff @(posedge clk) begin
-    integer idx;
     if (!rst_n) begin
         mux_response_pending <= 1'b0;
         mux_response <= '0;
@@ -687,21 +728,5 @@ always_ff @(posedge clk) begin
             endcase
         end
 
-        if (mux_p_run && (cmd.vld && cmd.rdy) &&
-            ((cmd.data.opcode == 8'd3) || (cmd.data.opcode == 8'd4))) begin
-            // Static bound for synthesis front ends; the guard preserves the
-            // original runtime range.
-            for (idx = 0; idx < MUX_MAX_FEED; ++idx) begin
-                if (mux_p_pm_write[idx]) begin
-                    mux_postmux_mem[mux_p_pm_pos[idx] >> 3] <= mux_p_pm_byte[idx];
-                end
-            end
-            for (idx = 0; idx < MUX_SSPS; ++idx) begin
-                if (mux_p_se_wr_valid[idx]) begin
-                    mux_se_size_mem[idx*MUX_SE_SIZE_BYTES + (mux_p_se_wr_pos[idx] >> 3)]
-                        <= mux_p_se_wr_byte[idx];
-                end
-            end
-        end
     end
 end

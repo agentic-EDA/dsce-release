@@ -30,7 +30,11 @@ typedef struct packed {
 frame_write_t frame_wr0, frame_wr1;
 logic [7:0][7:0] frame_rd;
 logic [31:0] frame_first_byte;
-logic [15:0] frame_chunk_sizes [0:FRAME_SLICE_COUNT-1][0:FRAME_ROWS-1];
+// CBR only needs a sticky size check. VBR retains one 16-bit size
+// per row for emission and accumulates the total as metadata arrives.
+logic [15:0] frame_chunk_sizes [0:FRAME_SLICE_COUNT*FRAME_ROWS-1];
+logic [31:0] frame_expected [0:FRAME_SLICE_COUNT-1];
+logic [FRAME_SLICE_COUNT-1:0] frame_bad_size;
 logic [31:0] frame_byte_counts [0:FRAME_SLICE_COUNT-1];
 logic [31:0] frame_metadata_counts [0:FRAME_SLICE_COUNT-1];
 logic [31:0] frame_read_offsets [0:FRAME_SLICE_COUNT-1];
@@ -123,9 +127,9 @@ function automatic logic [7:0] frame_payload_byte(input int unsigned index);
     int unsigned payload_index;
     begin
         if (DSC_VBR_ENABLE && index == 0) begin
-            frame_payload_byte = frame_chunk_sizes[frame_out_slice][frame_out_y][15:8];
+            frame_payload_byte = frame_chunk_sizes[frame_out_slice * FRAME_ROWS + frame_out_y][15:8];
         end else if (DSC_VBR_ENABLE && index == 1) begin
-            frame_payload_byte = frame_chunk_sizes[frame_out_slice][frame_out_y][7:0];
+            frame_payload_byte = frame_chunk_sizes[frame_out_slice * FRAME_ROWS + frame_out_y][7:0];
         end else begin
             payload_index = index - (DSC_VBR_ENABLE ? 2 : 0);
             frame_payload_byte = frame_rd[(frame_read_offsets[frame_out_slice] + payload_index) % 8];
@@ -176,7 +180,7 @@ always_comb begin
     status_c1.rdy = rst_n && frame_receive_enable && frame_state == FRAME_COLLECT;
 
     frame_out_chunk_bytes = DSC_VBR_ENABLE ?
-                            frame_chunk_sizes[frame_out_slice][frame_out_y] : DSC_CHUNK_SIZE;
+                            frame_chunk_sizes[frame_out_slice * FRAME_ROWS + frame_out_y] : DSC_CHUNK_SIZE;
     frame_out_total_bytes = frame_out_chunk_bytes + (DSC_VBR_ENABLE ? 2 : 0);
     if (frame_state == FRAME_HEADER) begin
         frame_out_beat_bytes = (FRAME_HEADER_BYTES - frame_out_offset > 8) ?
@@ -221,22 +225,12 @@ end
 // mismatch blocks finalization rather than emitting a truncated frame.
 always_comb begin : frame_ready_check
     int slice;
-    int row;
     int unsigned expected;
-    logic sizes_ok;
     frame_all_ready = (frame_error == 0);
     for (slice = 0; slice < FRAME_SLICE_COUNT; ++slice) begin
-        expected = 0;
-        sizes_ok = 1'b1;
-        for (row = 0; row < FRAME_ROWS; ++row) begin
-            if (DSC_VBR_ENABLE)
-                expected = expected + frame_chunk_sizes[slice][row];
-            else if (frame_chunk_sizes[slice][row] != DSC_CHUNK_SIZE)
-                sizes_ok = 1'b0;
-        end
-        if (!DSC_VBR_ENABLE) expected = FRAME_ROWS * DSC_CHUNK_SIZE;
+        expected = DSC_VBR_ENABLE != 0 ? frame_expected[slice] : FRAME_ROWS * DSC_CHUNK_SIZE;
         if (!frame_completed[slice] || !frame_metadata_last[slice] ||
-            frame_metadata_counts[slice] != FRAME_ROWS || !sizes_ok ||
+            frame_metadata_counts[slice] != FRAME_ROWS || frame_bad_size[slice] ||
             frame_byte_counts[slice] != expected ||
             (expected != 0 && !frame_chunk_last[slice]))
             frame_all_ready = 1'b0;
@@ -249,6 +243,7 @@ always_comb _unused_task_data = &{1'b0, task_port.data};
 always_ff @(posedge clk) begin
     if (!rst_n) begin
         frame_state <= FRAME_COLLECT;
+        frame_bad_size <= '0;
         frame_completed <= '0;
         frame_chunk_last <= '0;
         frame_metadata_last <= '0;
@@ -264,6 +259,7 @@ always_ff @(posedge clk) begin
         for (int slice = 0; slice < FRAME_SLICE_COUNT; ++slice) begin
             frame_byte_counts[slice] <= 0;
             frame_metadata_counts[slice] <= 0;
+            frame_expected[slice] <= 0;
             frame_read_offsets[slice] <= 0;
         end
     end else begin
@@ -327,7 +323,11 @@ always_ff @(posedge clk) begin
                 frame_error <= 8'd2;
                 frame_metadata_counts[slice] <= frame_metadata_counts[slice] + 1;
             end else begin
-                frame_chunk_sizes[slice][frame_metadata_counts[slice]] <= metadata_c0.data.size;
+                if (DSC_VBR_ENABLE != 0) begin
+                    frame_chunk_sizes[slice * FRAME_ROWS + frame_metadata_counts[slice]] <= metadata_c0.data.size;
+                    frame_expected[slice] <= frame_expected[slice] + int'(metadata_c0.data.size);
+                end else if (int'(metadata_c0.data.size) != DSC_CHUNK_SIZE)
+                    frame_bad_size[slice] <= 1'b1;
                 frame_metadata_counts[slice] <= frame_metadata_counts[slice] + 1;
                 if (metadata_c0.data.last) frame_metadata_last[slice] <= 1'b1;
             end
@@ -347,7 +347,13 @@ always_ff @(posedge clk) begin
                     frame_error <= 8'd2;
                     frame_metadata_counts[slice] <= row + 1;
                 end else begin
-                    frame_chunk_sizes[slice][row] <= metadata_c1.data.size;
+                    if (DSC_VBR_ENABLE != 0) begin
+                        frame_chunk_sizes[slice * FRAME_ROWS + row] <= metadata_c1.data.size;
+                        frame_expected[slice] <= frame_expected[slice] + int'(metadata_c1.data.size) +
+                                                ((metadata_c0.vld && metadata_c0.rdy && int'(metadata_c0.data.slice_id) == slice)
+                                                  ? int'(metadata_c0.data.size) : 0);
+                    end else if (int'(metadata_c1.data.size) != DSC_CHUNK_SIZE)
+                        frame_bad_size[slice] <= 1'b1;
                     frame_metadata_counts[slice] <= row + 1;
                     if (metadata_c1.data.last) frame_metadata_last[slice] <= 1'b1;
                 end

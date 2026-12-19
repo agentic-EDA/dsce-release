@@ -4,7 +4,9 @@ import dsce_case_config_pkg::*;
 
 localparam int MC_MAX_RESULTS = 12;
 localparam int MC_MAX_WRITES = 24;
+`ifndef DSCE_COMPACT_LINE_STORE
 localparam int MC_LINE_SIZE = MODE_COMMIT_SLICE_WIDTH + 15;
+`endif
 
 typedef enum logic [3:0] {
     MC_IDLE, MC_BUILD, MC_DECIDE, MC_WRITE_BASE, MC_WRITE_OVERRIDE,
@@ -75,8 +77,11 @@ integer signed mc_group_pixel_count;
 integer signed mc_group_orig_is_flat;
 integer mc_vpos;
 
+`ifdef DSCE_COMPACT_LINE_STORE
+wire [31:0] mc_row_sample [0:3];
+`else
 logic [31:0] mc_curr [0:3][0:MC_LINE_SIZE-1];
-logic [31:0] mc_orig [0:3][0:MC_LINE_SIZE-1];
+`endif
 
 integer mc_state_prev_ich;
 integer mc_state_ich;
@@ -347,17 +352,21 @@ function automatic integer mc_eff_curr(input integer cpnt, input integer index);
         end
         for (k = 0; k < 6; ++k) begin
             valid_l1[k] = valid[2*k] | valid[2*k+1];
-            value_l1[k] = valid[2*k+1] ? value[2*k+1] : value[2*k];
+            value_l1[k] = (valid[2*k+1] != 0) ? value[2*k+1] : value[2*k];
         end
         for (k = 0; k < 3; ++k) begin
             valid_l2[k] = valid_l1[2*k] | valid_l1[2*k+1];
-            value_l2[k] = valid_l1[2*k+1] ? value_l1[2*k+1] : value_l1[2*k];
+            value_l2[k] = (valid_l1[2*k+1] != 0) ? value_l1[2*k+1] : value_l1[2*k];
         end
         valid_low = valid_l2[0] | valid_l2[1];
-        value_low = valid_l2[1] ? value_l2[1] : value_l2[0];
+        value_low = (valid_l2[1] != 0) ? value_l2[1] : value_l2[0];
         valid_high = valid_l2[2];
         value_high = value_l2[2];
+`ifdef DSCE_COMPACT_LINE_STORE
+        mc_eff_curr = $signed(mc_row_sample[cpnt]);
+`else
         mc_eff_curr = $signed(mc_curr[cpnt][index]);
+`endif
         if (valid_low != 0) mc_eff_curr = value_low;
         if (valid_high != 0) mc_eff_curr = value_high;
     end
@@ -603,6 +612,9 @@ always_comb begin
     mc_left_index = mc_eff_hpos;
     if (mc_left_index > MODE_COMMIT_SLICE_WIDTH - 1) mc_left_index = MODE_COMMIT_SLICE_WIDTH - 1;
     mc_left_index = mc_left_index + 5;
+end
+
+always_comb begin
     for (mc_left_i = 0; mc_left_i < 4; ++mc_left_i) begin
         mc_dec_left[mc_left_i] = mc_eff_curr(mc_left_i, mc_left_index);
         if (mc_dec_ich != 0) begin
@@ -740,7 +752,11 @@ always_comb begin
     recon.data.x = 16'(mc_recon_x);
     recon.data.y = 16'(mc_vpos);
     recon.data.component = 8'(mc_recon_component);
+`ifdef DSCE_COMPACT_LINE_STORE
+    recon.data.sample = mc_row_sample[mc_recon_component];
+`else
     recon.data.sample = mc_curr[mc_recon_component][mc_recon_x+5];
+`endif
 
     commit.vld = (mc_state == MC_DONE);
     commit.data = '0;
@@ -750,6 +766,35 @@ always_comb begin
 end
 
 wire mc_soft_reset = cmd.vld && cmd.rdy && (cmd.data.opcode == 8'd1);
+`ifdef DSCE_COMPACT_LINE_STORE
+// In the frame protocol each decision is followed by a complete drain
+// before another decision or reconstruction. The existing bypass tree
+// handles this group's results. Mirror the ordered base/override handshakes
+// into one bank per component instead of writing all slots in parallel.
+localparam int MC_ADDR_BITS = MODE_COMMIT_SLICE_WIDTH > 1 ? $clog2(MODE_COMMIT_SLICE_WIDTH) : 1;
+wire [MC_ADDR_BITS-1:0] mc_rd_col = MC_ADDR_BITS'(mc_state == MC_RECON ? mc_recon_x : mc_left_index - 5);
+wire [31:0] mc_wr_col = int'(line_write.data.address) - 5;
+for (genvar c = 0; c < 4; ++c) begin : recon_bank
+    if (c < MODE_COMMIT_NUM_COMPONENTS) begin : active
+        logic [31:0] samples [0:MODE_COMMIT_SLICE_WIDTH-1];
+        logic [MODE_COMMIT_SLICE_WIDTH-1:0] written;
+        assign mc_row_sample[c] = written[mc_rd_col] ? samples[mc_rd_col] :
+                                  DERIVED_COMPONENT_INIT_VALUE[c];
+        always_ff @(posedge clk) begin
+            if (!rst_n || mc_soft_reset)
+                written <= '0;
+            else if (line_write.vld && line_write.rdy &&
+                     line_write.data.component == c && mc_wr_col < MODE_COMMIT_SLICE_WIDTH) begin
+                samples[mc_wr_col] <= line_write.data.sample;
+                written[mc_wr_col] <= 1'b1;
+            end
+        end
+    end else begin : inactive
+        assign mc_row_sample[c] = DERIVED_COMPONENT_INIT_VALUE[c];
+    end
+end
+`endif
+
 
 always_ff @(posedge clk) begin
     if (!rst_n || mc_soft_reset) begin
@@ -798,10 +843,11 @@ always_ff @(posedge clk) begin
                 mc_group_midpoint[mc_i][mc_j] <= 0;
                 mc_group_ich_pixels[mc_j][mc_i] <= 0;
             end
+`ifndef DSCE_COMPACT_LINE_STORE
             for (mc_j = 0; mc_j < MC_LINE_SIZE; ++mc_j) begin
                 mc_curr[mc_i][mc_j] <= DERIVED_COMPONENT_INIT_VALUE[mc_i];
-                mc_orig[mc_i][mc_j] <= DERIVED_COMPONENT_INIT_VALUE[mc_i];
             end
+`endif
         end
         for (mc_i = 0; mc_i < 3; ++mc_i) begin
             mc_group_orig_within[mc_i] <= 0;
@@ -854,23 +900,19 @@ always_ff @(posedge clk) begin
                               mc_group_midpoint[mc_i][mc_j] <= mc_ng_midpoint[mc_i][mc_j];
                           end
                       end
+`ifndef DSCE_COMPACT_LINE_STORE
                       for (mc_i = 0; mc_i < MC_MAX_RESULTS; ++mc_i) begin
                           if (mc_i < mc_result_count) begin
                               mc_curr[MODE_COMMIT_UNIT_CTYPE[$signed(mc_results[mc_i].unit)]]
                                      [$signed(mc_results[mc_i].hpos)+5] <=
                                   mc_results[mc_i].normal_recon;
-                              mc_orig[MODE_COMMIT_UNIT_CTYPE[$signed(mc_results[mc_i].unit)]]
-                                     [$signed(mc_results[mc_i].hpos)+5] <=
-                                  mc_results[mc_i].original;
                           end else if (mc_accept_pqr && (mc_i == mc_result_count)) begin
                               mc_curr[MODE_COMMIT_UNIT_CTYPE[$signed(pqr_result.data.unit)]]
                                      [$signed(pqr_result.data.hpos)+5] <=
                                   pqr_result.data.normal_recon;
-                              mc_orig[MODE_COMMIT_UNIT_CTYPE[$signed(pqr_result.data.unit)]]
-                                     [$signed(pqr_result.data.hpos)+5] <=
-                                  pqr_result.data.original;
                           end
                       end
+`endif
                       for (mc_i = 0; mc_i < 3; ++mc_i)
                           if (mc_i >= $signed(cmd.data.arg3)) mc_group_orig_within[mc_i] <= 1;
                       mc_state_prev_ich <= mc_state_ich;
@@ -901,10 +943,12 @@ always_ff @(posedge clk) begin
                       mc_override_index <= 0;
                       mc_recon_component <= 0;
                       mc_recon_x <= 0;
+`ifndef DSCE_COMPACT_LINE_STORE
                       for (mc_i = 0; mc_i < MC_MAX_WRITES; ++mc_i)
                           if (mc_i < mc_result_write_count)
                               mc_curr[mc_result_writes[mc_i].cpnt][mc_result_writes[mc_i].index]
                                   <= mc_result_writes[mc_i].value;
+`endif
                       if (mc_committed_count > 0) mc_state <= MC_WRITE_BASE;
                       else if (mc_result_write_count > 0) mc_state <= MC_WRITE_OVERRIDE;
                       else mc_state <= MC_LEFT;
@@ -973,10 +1017,10 @@ always_ff @(posedge clk) begin
                     <= $signed(mc_committed[mc_build_index].normal_residual);
                 mc_group_midpoint[mc_build_unit][mc_build_sample]
                     <= $signed(mc_committed[mc_build_index].midpoint_recon);
+`ifndef DSCE_COMPACT_LINE_STORE
                 mc_curr[mc_build_cpnt][$signed(mc_committed[mc_build_index].hpos)+5]
                     <= mc_committed[mc_build_index].normal_recon;
-                mc_orig[mc_build_cpnt][$signed(mc_committed[mc_build_index].hpos)+5]
-                    <= mc_committed[mc_build_index].original;
+`endif
                 if (mc_adjusted_error_c > mc_group_max_error[mc_build_unit])
                     mc_group_max_error[mc_build_unit] <= mc_adjusted_error_c;
                 if (mc_adjusted_mid_error_c > mc_group_max_mid_error[mc_build_unit])

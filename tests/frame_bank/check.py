@@ -28,14 +28,23 @@ with tempfile.TemporaryDirectory() as tmp:
         subprocess.run(["yosys", "-Q", "-m", "slang", "-p", script], cwd=work, check=True)
         cells = json.loads((work / "mem.json").read_text())["modules"]["frame_probe"]["cells"]
         banks = {}
+        sizes = []
         for name, cell in cells.items():
+            if cell["type"] == "$mem_v2" and "frame_chunk_sizes" in name:
+                sizes.append(tuple(int(cell["parameters"][k], 2)
+                                   for k in ("SIZE", "WIDTH", "RD_PORTS", "WR_PORTS")))
             if cell["type"] == "$mem_v2" and "frame_payload_bank" in name:
                 banks[name] = tuple(int(cell["parameters"][k], 2)
                                     for k in ("SIZE", "WIDTH", "RD_PORTS", "WR_PORTS"))
         if len(banks) != 8 or any(d != 816 or w != 8 or r != 1 or not 1 <= p <= 2
                                   for d, w, r, p in banks.values()):
             raise SystemExit(f"Payload memory constraint failed: {banks}")
-        print(f"PASS vbr={mode} banks={banks}", flush=True)
+        if sizes != ([(192, 16, 1, 2)] if mode else []):
+            raise SystemExit(f"Row size memory constraint failed: {sizes}")
+        print(f"PASS vbr={mode} banks={banks} sizes={sizes}", flush=True)
         subprocess.run(["verilator", "--binary", "--timing", "-j", "4", "--top", "frame_test",
                         "-Wno-fatal", inc, *sources, str(here / "frame_test.sv")], cwd=work, check=True)
         subprocess.run(["obj_dir/Vframe_test"], cwd=work, check=True)
+        subprocess.run(["obj_dir/Vframe_test", "+dual_meta"], cwd=work, check=True)
+        if not mode:
+            subprocess.run(["obj_dir/Vframe_test", "+dual_meta", "+bad_size"], cwd=work, check=True)

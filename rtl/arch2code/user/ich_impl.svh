@@ -25,9 +25,12 @@ ich_state_e ich_phase_saved;
 
 logic [31:0] ich_valid;
 logic [31:0] ich_history [0:3][0:ICH_SIZE-1];
-logic [31:0] ich_prev [0:3][0:ICH_LINE_SIZE-1];
-logic [31:0] ich_curr [0:3][0:ICH_LINE_SIZE-1];
-logic [31:0] ich_orig [0:3][0:ICH_LINE_SIZE-1];
+// Preserve the complete read protocol, but only capture the taps
+// selected by the request. PREV covers center+2 through center+8 in
+// padded coordinates, CURR covers three updates, ORIG one lookup.
+logic [31:0] ich_prev [0:3][0:6];
+logic [31:0] ich_curr [0:3][0:2];
+logic [31:0] ich_orig [0:3];
 logic [31:0] ich_pixels [0:3];
 logic [6:0]  ich_lookup_index;
 
@@ -98,7 +101,6 @@ integer ich_lookup_center;
 
 // Return {component3,component2,component1,component0}.
 function automatic [127:0] ich_lookup_pixels(input integer entry,
-                                               input integer center,
                                                input integer vpos);
     logic [127:0] p;
     integer offset;
@@ -113,30 +115,30 @@ function automatic [127:0] ich_lookup_pixels(input integer entry,
             offset = (entry - ICH_RESERVED + 1) >> 1;
             if (ICH_NATIVE_420 != 0) begin
                 if ((entry - ICH_RESERVED) & 1) begin
-                    index = center + offset - 2 + 5;
+                    index = offset + 1;
                     p[31:0] = ich_prev[0][index];
                     p[63:32] = ich_prev[1][index];
                     p[95:64] = ich_prev[2 + (vpos & 1)][index];
                 end else begin
-                    p[31:0] = ich_prev[1][center + offset - 2 + 5];
-                    p[63:32] = ich_prev[0][center + offset - 1 + 5];
-                    p[95:64] = ich_prev[2 + (vpos & 1)][center + offset - 1 + 5];
+                    p[31:0] = ich_prev[1][offset + 1];
+                    p[63:32] = ich_prev[0][offset + 2];
+                    p[95:64] = ich_prev[2 + (vpos & 1)][offset + 2];
                 end
             end else if (ICH_NATIVE_422 != 0) begin
                 if ((entry - ICH_RESERVED) & 1) begin
-                    index = center + offset - 2 + 5;
+                    index = offset + 1;
                     p[31:0] = ich_prev[0][index];
                     p[63:32] = ich_prev[1][index];
                     p[95:64] = ich_prev[2][index];
                     p[127:96] = ich_prev[3][index];
                 end else begin
-                    p[31:0] = ich_prev[3][center + offset - 2 + 5];
-                    p[63:32] = ich_prev[1][center + offset - 1 + 5];
-                    p[95:64] = ich_prev[2][center + offset - 1 + 5];
-                    p[127:96] = ich_prev[0][center + offset - 1 + 5];
+                    p[31:0] = ich_prev[3][offset + 1];
+                    p[63:32] = ich_prev[1][offset + 2];
+                    p[95:64] = ich_prev[2][offset + 2];
+                    p[127:96] = ich_prev[0][offset + 2];
                 end
             end else begin
-                index = center + entry - ICH_RESERVED - 3 + 5;
+                index = entry - ICH_RESERVED;
                 p[31:0] = ich_prev[0][index];
                 p[63:32] = ich_prev[1][index];
                 p[95:64] = ich_prev[2][index];
@@ -189,12 +191,12 @@ function automatic logic ich_scan_hit(input integer hpos,
             hit_vector = '0;
             for (entry = 0; entry < ICH_SIZE; ++entry) begin
                 if (ich_effective_valid(entry, hpos, vpos)) begin
-                    candidate = ich_lookup_pixels(entry, ich_lookup_center, vpos);
+                    candidate = ich_lookup_pixels(entry, vpos);
                     hit = 1;
                     for (cpnt = 0; cpnt < 4; ++cpnt) begin
                         if (cpnt < ICH_NUM_COMPONENTS) begin
                             difference = $signed(candidate[cpnt*32 +: 32]) -
-                                         $signed(ich_orig[cpnt][hpos+5]);
+                                         $signed(ich_orig[cpnt]);
                             if (ich_abs(difference) > max_error[cpnt]) hit = 0;
                         end
                     end
@@ -220,11 +222,11 @@ function automatic integer ich_pick_best(input integer hpos, input integer vpos)
     begin
         for (entry = 0; entry < ICH_SIZE; ++entry) begin
             if (ich_effective_valid(entry, hpos, vpos)) begin
-                candidate = ich_lookup_pixels(entry, ich_lookup_center, vpos);
-                diff0 = $signed(candidate[31:0]) - $signed(ich_orig[0][hpos+5]);
-                diff1 = $signed(candidate[63:32]) - $signed(ich_orig[1][hpos+5]);
-                diff2 = $signed(candidate[95:64]) - $signed(ich_orig[2][hpos+5]);
-                diff3 = $signed(candidate[127:96]) - $signed(ich_orig[3][hpos+5]);
+                candidate = ich_lookup_pixels(entry, vpos);
+                diff0 = $signed(candidate[31:0]) - $signed(ich_orig[0]);
+                diff1 = $signed(candidate[63:32]) - $signed(ich_orig[1]);
+                diff2 = $signed(candidate[95:64]) - $signed(ich_orig[2]);
+                diff3 = $signed(candidate[127:96]) - $signed(ich_orig[3]);
                 if (ICH_NATIVE_422 != 0)
                     weighted_sad = 2*ich_abs(diff0) + ich_abs(diff1) +
                                    ich_abs(diff2) + 2*ich_abs(diff3);
@@ -262,111 +264,11 @@ function automatic integer ich_pick_best(input integer hpos, input integer vpos)
     end
 endfunction
 
-function automatic integer ich_update_location(input integer sample_hpos);
-    logic [127:0] candidate;
-    integer reserved;
-    integer entry;
-    integer cpnt;
-    integer location;
-    logic selected;
-    logic hit;
-    begin
-        reserved = ich_first_line($signed(ich_request.arg1)) ? ICH_SIZE : ICH_RESERVED;
-        location = reserved - 1;
-        selected = 0;
-        for (entry = 0; entry < ICH_SIZE; ++entry) begin
-            if ((entry < reserved) && !selected) begin
-                if (!ich_valid[entry]) begin
-                    location = entry;
-                    selected = 1;
-                end else begin
-                    candidate = ich_lookup_pixels(entry, ich_center($signed(ich_request.arg2)),
-                                                  $signed(ich_request.arg1));
-                    hit = 1;
-                    for (cpnt = 0; cpnt < 4; ++cpnt)
-                        if ((cpnt < ICH_NUM_COMPONENTS) &&
-                            (candidate[cpnt*32 +: 32] != ich_curr[cpnt][sample_hpos+2]))
-                            hit = 0;
-                    if (hit && (ich_request.arg3 != 0)) begin
-                        location = entry;
-                        selected = 1;
-                    end
-                end
-            end
-        end
-        ich_update_location = location;
-    end
-endfunction
-
 // Working copies for the one-tick subc_ich_update() emulation.
 logic [31:0] ich_w_hist [0:3][0:31];
 logic [31:0] ich_w_valid;
 integer ich_update_hpos_w;
 integer ich_w_cleared, ich_w_updated;
-
-function automatic [127:0] ich_w_lookup_pixels(input integer entry,
-                                                input integer hpos,
-                                                input integer vpos);
-    logic [127:0] p;
-    integer center;
-    integer offset;
-    integer index;
-    integer cpnt;
-    logic first_line;
-    begin
-        if ((entry < 0) || (entry >= ICH_SIZE)) entry = 0;
-        p = '0;
-        first_line = ich_first_line(vpos);
-        center = (hpos / 3) * 3 + 1;
-        if ((ICH_NATIVE_420 != 0) || (ICH_NATIVE_422 != 0)) begin
-            if (center < 2) center = 2;
-            if (center > ICH_SLICE_WIDTH - 3)
-                center = ICH_SLICE_WIDTH - 3;
-        end else begin
-            if (center < 3) center = 3;
-            if (center > ICH_SLICE_WIDTH - 4)
-                center = ICH_SLICE_WIDTH - 4;
-        end
-        if ((first_line == 0) && (entry >= ICH_RESERVED)) begin
-            offset = (entry - ICH_RESERVED + 1) >> 1;
-            if (ICH_NATIVE_420 != 0) begin
-                if ((entry - ICH_RESERVED) & 1) begin
-                    index = center + offset - 2 + 5;
-                    p[31:0] = ich_prev[0][index];
-                    p[63:32] = ich_prev[1][index];
-                    p[95:64] = ich_prev[2 + (vpos & 1)][index];
-                end else begin
-                    p[31:0] = ich_prev[1][center + offset - 2 + 5];
-                    p[63:32] = ich_prev[0][center + offset - 1 + 5];
-                    p[95:64] = ich_prev[2 + (vpos & 1)][center + offset - 1 + 5];
-                end
-            end else if (ICH_NATIVE_422 != 0) begin
-                if ((entry - ICH_RESERVED) & 1) begin
-                    index = center + offset - 2 + 5;
-                    p[31:0] = ich_prev[0][index];
-                    p[63:32] = ich_prev[1][index];
-                    p[95:64] = ich_prev[2][index];
-                    p[127:96] = ich_prev[3][index];
-                end else begin
-                    p[31:0] = ich_prev[3][center + offset - 2 + 5];
-                    p[63:32] = ich_prev[1][center + offset - 1 + 5];
-                    p[95:64] = ich_prev[2][center + offset - 1 + 5];
-                    p[127:96] = ich_prev[0][center + offset - 1 + 5];
-                end
-            end else begin
-                index = center + entry - ICH_RESERVED - 3 + 5;
-                p[31:0] = ich_prev[0][index];
-                p[63:32] = ich_prev[1][index];
-                p[95:64] = ich_prev[2][index];
-            end
-        end else begin
-            for (cpnt = 0; cpnt < 4; ++cpnt)
-                if (cpnt < ICH_NUM_COMPONENTS)
-                    p[cpnt*32 +: 32] = ich_w_hist[cpnt][entry];
-        end
-        ich_w_lookup_pixels = p;
-    end
-endfunction
 
 function automatic integer ich_w_update_location(input integer sample_hpos);
     integer reserved;
@@ -395,7 +297,7 @@ function automatic integer ich_w_update_location(input integer sample_hpos);
                     hit = 1;
                     for (cpnt = 0; cpnt < 4; ++cpnt)
                         if ((cpnt < ICH_NUM_COMPONENTS) &&
-                            (ich_w_hist[cpnt][entry] != ich_curr[cpnt][sample_hpos+2]))
+                            (ich_w_hist[cpnt][entry] != ich_curr[cpnt][sample_hpos - $signed(ich_request.arg0)]))
                             hit = 0;
                     if (hit && (ich_request.arg3 != 0)) begin
                         location = entry;
@@ -433,7 +335,7 @@ task automatic ich_update_all;
                     if (cp < ICH_NUM_COMPONENTS) begin
                         for (j = ICH_SIZE-1; j > 0; --j)
                             if (j <= loc) ich_w_hist[cp][j] = ich_w_hist[cp][j-1];
-                        ich_w_hist[cp][0] = ich_curr[cp][ich_update_hpos_w+2];
+                        ich_w_hist[cp][0] = ich_curr[cp][s];
                     end
                 end
                 ich_w_valid[loc] = 1'b1;
@@ -487,7 +389,7 @@ always_comb begin
     ich_scan_hit_c = ich_scan_hit($signed(ich_request.arg0), $signed(ich_request.arg1),
                                   $signed(ich_request.arg2));
     ich_pick_best_c = ich_pick_best($signed(ich_request.arg0), $signed(ich_request.arg1));
-    ich_picked_pixels_c = ich_lookup_pixels(ich_pick_best_c, ich_lookup_center,
+    ich_picked_pixels_c = ich_lookup_pixels(ich_pick_best_c,
                                             $signed(ich_request.arg1));
 end
 
@@ -546,11 +448,6 @@ always_ff @(posedge clk) begin
             ich_pixels[ich_i] <= 0;
             for (ich_j = 0; ich_j < ICH_SIZE; ++ich_j)
                 ich_history[ich_i][ich_j] <= DERIVED_COMPONENT_INIT_VALUE[ich_i];
-            for (ich_j = 0; ich_j < ICH_LINE_SIZE; ++ich_j) begin
-                ich_prev[ich_i][ich_j] <= DERIVED_COMPONENT_INIT_VALUE[ich_i];
-                ich_curr[ich_i][ich_j] <= DERIVED_COMPONENT_INIT_VALUE[ich_i];
-                ich_orig[ich_i][ich_j] <= DERIVED_COMPONENT_INIT_VALUE[ich_i];
-            end
         end
     end else begin
         if (ich_state == ICH_PREV)
@@ -568,12 +465,7 @@ always_ff @(posedge clk) begin
                   ich_component <= 0;
                   ich_read_index <= 0;
                   ich_awaiting <= 1'b0;
-                  for (ich_i = 0; ich_i < 4; ++ich_i)
-                      for (ich_j = 0; ich_j < ICH_LINE_SIZE; ++ich_j) begin
-                          ich_prev[ich_i][ich_j] <= DERIVED_COMPONENT_INIT_VALUE[0];
-                          ich_curr[ich_i][ich_j] <= DERIVED_COMPONENT_INIT_VALUE[0];
-                          ich_orig[ich_i][ich_j] <= DERIVED_COMPONENT_INIT_VALUE[0];
-                      end
+                  // All used taps are overwritten before ICH_ADVANCE_PHASE.
               end
               8'd4: begin
                   ich_response.value0 <= ich_pixels[1];
@@ -592,10 +484,14 @@ always_ff @(posedge clk) begin
         if (orig_req.vld && orig_req.rdy) ich_awaiting <= 1'b1;
 
         if (ich_awaiting && line_resp.vld && line_resp.rdy) begin
-            if (ich_state == ICH_PREV)
-                ich_prev[ich_component][ich_read_index] <= line_resp.data.sample;
-            else
-                ich_curr[ich_component][ich_read_index] <= line_resp.data.sample;
+            if (ich_state == ICH_PREV) begin
+                if (ich_read_index >= ich_lookup_center + 2 && ich_read_index <= ich_lookup_center + 8)
+                    ich_prev[ich_component][ich_read_index - ich_lookup_center - 2] <= line_resp.data.sample;
+            end else begin
+                for (int tap = 0; tap < 3; ++tap)
+                    if (ich_read_index == $signed(ich_request.arg0) + 2 + tap)
+                        ich_curr[ich_component][tap] <= line_resp.data.sample;
+            end
             ich_awaiting <= 1'b0;
             if (ich_read_index == ICH_LAST_READ) begin
                 // Chronon spends one tick incrementing the component index.
@@ -607,7 +503,8 @@ always_ff @(posedge clk) begin
         end
 
         if (ich_awaiting && orig_resp.vld && orig_resp.rdy) begin
-            ich_orig[ich_component][ich_read_index] <= orig_resp.data.sample;
+            if (ich_read_index == $signed(ich_request.arg0) + 5)
+                ich_orig[ich_component] <= orig_resp.data.sample;
             ich_awaiting <= 1'b0;
             if (ich_read_index == ICH_LAST_READ) begin
                 ich_phase_saved <= ich_state;

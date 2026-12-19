@@ -17,7 +17,11 @@ logic [31:0] original_value;
 int signed predicted_value, midpoint_value;
 int signed normal_residual_value, midpoint_residual_value;
 int signed normal_recon_value, midpoint_recon_value;
-int signed prev_line[0:63], curr_line[0:63], residuals[0:3][0:2];
+// Every request collects exactly six previous-line taps and one or
+// two current-line samples. Keep only this window until reconstruction.
+logic [5:0][31:0] prev_taps;
+logic [31:0] curr_left, curr_block;
+int signed residuals[0:3][0:2];
 // In a configured frame the only writer is block_prediction, which emits
 // floor(hpos / 3) for hpos < MODEL_INTERNAL_WIDTH. The standalone module
 // and the dual-SRAM timing flow keep the full 2048-entry interface.
@@ -61,10 +65,17 @@ logic [7:0] pred_type_calc;
 logic [31:0] pred_block_calc;
 logic [7:0] prev_component_value;
 logic [15:0] block_address;
-logic [5:0] block_sample_index;
-logic [5:0] prev_m2_index, prev_m1_index, prev_0_index;
-logic [5:0] prev_p1_index, prev_p2_index, prev_p3_index, curr_m1_index;
-logic [5:0] prev_write_index;
+always_comb begin
+    pred_type_calc = (pred_vpos == 16'd0) ? 8'd1 :
+                     (pred_rvalid ? pred_rdata : 8'd0);
+    // load_model_config currently sets unit_ctype[i] = i.  Native 420
+    // only changes chroma prediction and previous-line selection.
+    if (PQR_NATIVE_420 && pred_unit == 8'd2)
+        pred_type_calc = (pred_vpos <= 16'd1) ? 8'd1 : 8'd0;
+    pred_block_calc = 32'(pred_hpos) + 4;
+    if (pred_type_calc >= 8'd2)
+        pred_block_calc = pred_block_calc - (32'(pred_type_calc) - 2);
+end
 
 always_comb begin
     request_group_index = request.data.hpos / 16'd3;
@@ -75,15 +86,6 @@ always_comb begin
     if (PQR_NATIVE_420 && current_component == 8'd2)
         prev_component_value = 8'd2 + {7'd0, active_request.vpos[0]};
     block_address = block_index < 0 ? 16'd0 : block_index[15:0];
-    block_sample_index = block_address[5:0];
-    prev_m2_index = h_offset[5:0] - 6'd2;
-    prev_m1_index = h_offset[5:0] - 6'd1;
-    prev_0_index = h_offset[5:0];
-    prev_p1_index = h_offset[5:0] + 6'd1;
-    prev_p2_index = h_offset[5:0] + 6'd2;
-    prev_p3_index = h_offset[5:0] + 6'd3;
-    curr_m1_index = h_offset[5:0] - 6'd1;
-    prev_write_index = h_offset[5:0] - 6'd2 + {3'd0, read_index};
     max_residual_size = current_depth - current_qlevel;
 end
 
@@ -92,10 +94,10 @@ wire [31:0] original_for_leaf = (state == PQR_ORIG && awaiting_orig && orig_resp
 
 // Repository direct leaves are combinational; this unit owns all state.
 dsce_sample_predict_direct u_predict (
-    .prev_m2(prev_line[prev_m2_index]), .prev_m1(prev_line[prev_m1_index]),
-    .prev_0(prev_line[prev_0_index]), .prev_p1(prev_line[prev_p1_index]),
-    .prev_p2(prev_line[prev_p2_index]), .prev_p3(prev_line[prev_p3_index]),
-    .curr_m1(curr_line[curr_m1_index]), .curr_block(curr_line[block_sample_index]),
+    .prev_m2(prev_taps[0]), .prev_m1(prev_taps[1]),
+    .prev_0(prev_taps[2]), .prev_p1(prev_taps[3]),
+    .prev_p2(prev_taps[4]), .prev_p3(prev_taps[5]),
+    .curr_m1(curr_left), .curr_block(curr_block),
     .hpos(32'(active_request.hpos)), .pred_type(32'(pred_type)),
     .qlevel(32'(current_qlevel)), .cpnt_depth(32'(current_depth)),
     .residual0(residual0_value), .residual1(residual1_value), .out(sample_predicted));
@@ -252,15 +254,6 @@ always_ff @(posedge clk) begin
         // read-enable signal (the data is only consumed under pred_pending).
         pred_rdata <= predictions[request_group_index[PQR_GROUP_BITS-1:0]];
         if (pred_pending) begin
-            pred_type_calc = (pred_vpos == 16'd0) ? 8'd1 :
-                             (pred_rvalid ? pred_rdata : 8'd0);
-            // load_model_config currently sets unit_ctype[i] = i.  Native 420
-            // only changes chroma prediction and previous-line selection.
-            if (PQR_NATIVE_420 && pred_unit == 8'd2)
-                pred_type_calc = (pred_vpos <= 16'd1) ? 8'd1 : 8'd0;
-            pred_block_calc = 32'(pred_hpos) + 4;
-            if (pred_type_calc >= 8'd2)
-                pred_block_calc = pred_block_calc - (32'(pred_type_calc) - 2);
             pred_type <= pred_type_calc;
             block_index <= $signed(pred_block_calc);
             pred_pending <= 1'b0;
@@ -298,10 +291,7 @@ always_ff @(posedge clk) begin
             pred_vpos <= request.data.vpos;
             pred_unit <= request.data.unit;
             pred_pending <= 1'b1;
-            for (init_index = 0; init_index < 64; ++init_index) begin
-                prev_line[init_index] <= 32'sd1 <<< (request.data.component_depth - 8'd1);
-                curr_line[init_index] <= 32'sd1 <<< (request.data.component_depth - 8'd1);
-            end
+            curr_block <= 32'd1 << (request.data.component_depth - 8'd1);
             original_value <= 32'd0;
             normal_residual_value <= 0;
             midpoint_residual_value <= 0;
@@ -315,7 +305,7 @@ always_ff @(posedge clk) begin
         end else if (state == PQR_PREV) begin
             if (line_req.vld && line_req.rdy) awaiting_line <= 1'b1;
             if (awaiting_line && line_resp.vld && line_resp.rdy) begin
-                prev_line[prev_write_index] <= line_resp.data.sample;
+                prev_taps[read_index] <= line_resp.data.sample;
                 awaiting_line <= 1'b0;
                 if (read_index == 3'd5) begin
                     read_index <= 3'd0;
@@ -327,14 +317,19 @@ always_ff @(posedge clk) begin
         end else if (state == PQR_CURR) begin
             if (line_req.vld && line_req.rdy) awaiting_line <= 1'b1;
             if (awaiting_line && line_resp.vld && line_resp.rdy) begin
-                curr_line[curr_m1_index] <= line_resp.data.sample;
+                curr_left <= line_resp.data.sample;
+                if (block_address[5:0] == h_offset[5:0] - 6'd1)
+                    curr_block <= line_resp.data.sample;
                 awaiting_line <= 1'b0;
                 state <= pred_type >= 8'd2 ? PQR_BLOCK : PQR_ORIG;
             end
         end else if (state == PQR_BLOCK) begin
             if (line_req.vld && line_req.rdy) awaiting_line <= 1'b1;
             if (awaiting_line && line_resp.vld && line_resp.rdy) begin
-                curr_line[block_sample_index] <= line_resp.data.sample;
+                curr_block <= line_resp.data.sample;
+                // Preserve last-write priority when both addresses alias.
+                if (block_address[5:0] == h_offset[5:0] - 6'd1)
+                    curr_left <= line_resp.data.sample;
                 awaiting_line <= 1'b0;
                 state <= PQR_ORIG;
             end

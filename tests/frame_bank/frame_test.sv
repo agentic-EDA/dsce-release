@@ -73,14 +73,30 @@ module frame_test;
     endtask
     initial begin
         int lim[6], size;
+        bit dual_meta, bad_size;
+        dual_meta = $test$plusargs("dual_meta");
+        bad_size = $test$plusargs("bad_size");
         cycle = 0; beat = 0; bytes = 0;
         tick(); rst_n = 1;
         for (int s = 0; s < 6; s++) begin
             written[s] = 0; consumed[s] = 0; lim[s] = 0;
-            for (int y = 0; y < 32; y++) begin
+            for (int y = 0; y < 32; y += dual_meta ? 2 : 1) begin
                 ma = '0; ma.slice_id = 16'(s); ma.last = 8'(y == 31);
                 ma.size = 16'(length(s,y)); lim[s] += length(s,y);
-                meta = 1; tick();
+                meta = 1;
+                if (dual_meta) begin
+                    mb = ma;
+                    mb.size = 16'(length(s,y+1));
+                    mb.last = 8'(y == 30);
+                    lim[s] += length(s,y+1);
+                    meta = 3;
+                    // Preserve the total but corrupt two individual row sizes.
+                    if (bad_size && s == 0 && y == 0) begin
+                        ma.size--;
+                        mb.size++;
+                    end
+                end
+                tick();
             end
         end
         meta = 0;
@@ -97,6 +113,15 @@ module frame_test;
             sb = sa; sb.slice_id = 16'(s+1); done = 3; tick(); done = 0;
         end
         tick();
+        if (bad_size) begin
+            ready = 1;
+            repeat (16) begin
+                if (valid || finished) $fatal(1, "published invalid CBR frame");
+                tick();
+            end
+            $display("PASS invalid CBR rows blocked");
+            $finish;
+        end
         for (int i = 0; i < 132; i+=8) check_beat(-1,0,i,132);
         for (int band = 0; band < 2; band++)
             for (int y = 0; y < 32; y++)

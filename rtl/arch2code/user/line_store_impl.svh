@@ -16,7 +16,14 @@ localparam logic [15:0] LS_CAPACITY_ADDR = 16'(LS_CAPACITY);
 localparam logic [12:0] LS_LBUF_WIDTH = 13'(MODEL_INTERNAL_WIDTH + LS_PADDING_LEFT + LS_PADDING_RIGHT);
 localparam logic [12:0] LS_LAST_SRC = 13'(MODEL_INTERNAL_WIDTH + LS_PADDING_LEFT - 1);
 
-logic [31:0] curr_mem [0:4*LS_CAPACITY-1];
+// A compact commit observes all samples at once. Use independent
+// register lanes instead of describing a 99-read memory. The standalone
+// ABI retains its larger sparse store. Negative writes are rejected.
+`ifdef DSCE_COMPACT_LINE_STORE
+logic [4*LS_CAPACITY-1:0][30:0] curr_mem;
+`else
+logic [30:0] curr_mem [0:4*LS_CAPACITY-1];
+`endif
 // A committed sample is clamped to LINEBUF_DEPTH then shifted back by
 // max(component_depth - LINEBUF_DEPTH, 0). Current writes retain their ABI.
 function automatic int ls_prev_bits();
@@ -27,7 +34,15 @@ function automatic int ls_prev_bits();
     return bits;
 endfunction
 localparam int LS_PREV_BITS = ls_prev_bits();
-logic [LS_PREV_BITS-1:0] prev_mem [0:3][0:LS_LBUF_WIDTH-1];
+// Edge padding repeats existing samples. Clamp on read, so only the
+// visible columns have to be committed to previous-line storage.
+typedef logic [MODEL_INTERNAL_WIDTH-1:0][LS_PREV_BITS-1:0] ls_row_t;
+ls_row_t prev_mem [0:3];
+function automatic int ls_visible_column(input int address);
+    if (address < LS_PADDING_LEFT) return 0;
+    if (address > LS_LAST_SRC) return MODEL_INTERNAL_WIDTH - 1;
+    return address - LS_PADDING_LEFT;
+endfunction
 logic [4*LS_CAPACITY-1:0] curr_valid;
 logic [3:0] prev_valid;
 
@@ -39,16 +54,16 @@ module_response_st init_response;
 module_response_st commit_response_comb;
 
 integer ls_c, ls_i, ls_shift;
-logic [31:0] ls_scaled, ls_round, ls_limit, ls_stored;
+logic [31:0] ls_scaled, ls_round, ls_limit;
 integer ls_wval;
 
 // One-tick emulation of subc_line_store_commit_line(), as Chronon's handle()
 // executes it: round/clamp every component entry, publish the response, and
 // commit prev_mem/prev_valid in the same accepting tick.  The commit source
-// index is clamped to the real sample window (padding replicates the edge
+// index covers the real sample window (reads of padding replicate the edge
 // sample), and a LineWrite accepted on the same tick is already visible to
 // the commit, matching Chronon's write.tryReceive() ordering.
-logic [31:0] ls_commit_store [0:3][0:LS_LBUF_WIDTH-1];
+ls_row_t ls_commit_store [0:3];
 logic [1:0] ls_commit_dst [0:3];
 integer ls_commit_writes;
 integer ls_commit_src;
@@ -61,7 +76,6 @@ always_comb begin
     ls_commit_src = 0;
     ls_wval = 0;
     ls_scaled = 32'd0;
-    ls_stored = 32'd0;
     commit_response_comb = '0;
     ls_write_legal = write.vld && write.rdy &&
                      (write.data.component < 4) &&
@@ -70,8 +84,7 @@ always_comb begin
     ls_commit_writes = 0;
     for (ls_c = 0; ls_c < 4; ++ls_c) begin
         ls_commit_dst[ls_c] = 2'(ls_c);
-        for (ls_i = 0; ls_i < LS_LBUF_WIDTH; ++ls_i)
-            ls_commit_store[ls_c][ls_i] = 32'd0;
+        ls_commit_store[ls_c] = '0;
     end
     if (cmd.vld && cmd.rdy && (cmd.data.opcode == 8'd2)) begin
         for (ls_c = 0; ls_c < LS_NUM_COMPONENTS; ++ls_c) begin
@@ -83,21 +96,19 @@ always_comb begin
                 ls_commit_dst[ls_c] = 2'(ls_c + cmd.data.arg0[0]);
             else
                 ls_commit_dst[ls_c] = 2'(ls_c);
-            for (ls_i = 0; ls_i < LS_LBUF_WIDTH; ++ls_i) begin
-                ls_commit_src = ls_i;
-                if (ls_commit_src < LS_PADDING_LEFT) ls_commit_src = LS_PADDING_LEFT;
-                if (ls_commit_src > LS_LAST_SRC) ls_commit_src = LS_LAST_SRC;
+            // The response counts logical writes including both padded edges.
+            ls_commit_writes = ls_commit_writes + int'(LS_LBUF_WIDTH);
+            for (ls_i = 0; ls_i < MODEL_INTERNAL_WIDTH; ++ls_i) begin
+                ls_commit_src = ls_i + LS_PADDING_LEFT;
                 ls_wval = curr_valid[ls_c*LS_CAPACITY + ls_commit_src] ?
-                          $signed(curr_mem[ls_c*LS_CAPACITY + ls_commit_src]) :
+                          int'({1'b0,curr_mem[ls_c*LS_CAPACITY + ls_commit_src]}) :
                           (1 << (MODEL_CPNT_DEPTH[ls_c] - 1));
                 if (ls_write_legal && (write.data.component == ls_c) &&
                     (write.data.address == ls_commit_src))
                     ls_wval = $signed(write.data.sample);
                 ls_scaled = (ls_wval + ls_round) >> ls_shift;
                 if ($signed(ls_scaled) > $signed(ls_limit)) ls_scaled = ls_limit;
-                ls_stored = ls_scaled << ls_shift;
-                ls_commit_store[ls_c][ls_i] = ls_stored;
-                ls_commit_writes = ls_commit_writes + 1;
+                ls_commit_store[ls_c][ls_i] = LS_PREV_BITS'(ls_scaled << ls_shift);
             end
         end
     end
@@ -109,7 +120,7 @@ always_comb begin
     // The diagnostic checksum is computed only by the sub-C differential driver.
 end
 
-integer init_cpnt, init_index;
+integer init_cpnt;
 
 // A reset valid bit denotes the C++ reset value without resetting the data RAM.
 // LineStoreUnit's nested reset loop leaves every prev plane at component 3's
@@ -123,13 +134,13 @@ function automatic logic [31:0] ls_read_value(input line_read_req_st request);
                       write.data.address < LS_CAPACITY_ADDR && !write.data.sample[31];
         if (request.component < 4 && request.address < LS_CAPACITY_ADDR) begin
             if (!request.tag[0]) begin
-                if (curr_valid[request.component[1:0]*LS_CAPACITY + request.address[12:0]])
-                    value = curr_mem[request.component[1:0]*LS_CAPACITY + request.address[12:0]];
+                if (curr_valid[request.component[1:0]*LS_CAPACITY + int'(request.address[12:0])])
+                    value = {1'b0, curr_mem[request.component[1:0]*LS_CAPACITY + int'(request.address[12:0])]};
                 else
                     value = 32'd1 << (MODEL_CPNT_DEPTH[request.component[1:0]] - 1);
             end else begin
                 if (prev_valid[request.component[1:0]] && request.address < 16'(LS_LBUF_WIDTH))
-                    value = 32'(prev_mem[request.component[1:0]][request.address[12:0]]);
+                    value = 32'(prev_mem[request.component[1:0]][ls_visible_column(int'(request.address))]);
                 else
                     value = 32'd1 << (MODEL_CPNT_DEPTH[3] - 1);
             end
@@ -177,14 +188,14 @@ always_ff @(posedge clk) begin
         ich_response <= '0;
         bp_response <= '0;
         command_response <= '0;
-        curr_valid <= '0;
+        for (int c = 0; c < 4; ++c) curr_valid[c*LS_CAPACITY +: LS_CAPACITY] <= '0;
         prev_valid <= '0;
     end else begin
         // 1. Current-line write.
         if (write.vld && write.rdy && write.data.component < 4 &&
             write.data.address < LS_CAPACITY_ADDR && !write.data.sample[31]) begin
-            curr_mem[write.data.component[1:0]*LS_CAPACITY + write.data.address[12:0]] <= write.data.sample;
-            curr_valid[write.data.component[1:0]*LS_CAPACITY + write.data.address[12:0]] <= 1'b1;
+            curr_mem[write.data.component[1:0]*LS_CAPACITY + int'(write.data.address[12:0])] <= write.data.sample[30:0];
+            curr_valid[write.data.component[1:0]*LS_CAPACITY + int'(write.data.address[12:0])] <= 1'b1;
         end
 
         // 2. Independent one-entry read-response slots.  A completed send does
@@ -233,16 +244,14 @@ always_ff @(posedge clk) begin
             if (cmd.data.opcode == 1) begin
                 // Slice initialization affects storage only; pending reads keep
                 // their already captured responses, as in LineStoreUnit::reset.
-                curr_valid <= '0;
+                for (int c = 0; c < 4; ++c) curr_valid[c*LS_CAPACITY +: LS_CAPACITY] <= '0;
                 prev_valid <= '0;
                 response_pending <= !resp.rdy;
             end else if (cmd.data.opcode == 2) begin
                 command_response <= commit_response_comb;
                 for (init_cpnt = 0; init_cpnt < LS_NUM_COMPONENTS; ++init_cpnt) begin
                     prev_valid[ls_commit_dst[init_cpnt]] <= 1'b1;
-                    for (init_index = 0; init_index < LS_LBUF_WIDTH; ++init_index)
-                        prev_mem[ls_commit_dst[init_cpnt]][init_index]
-                            <= LS_PREV_BITS'(ls_commit_store[init_cpnt][init_index]);
+                    prev_mem[ls_commit_dst[init_cpnt]] <= ls_commit_store[init_cpnt];
                 end
                 response_pending <= !resp.rdy;
             end else begin

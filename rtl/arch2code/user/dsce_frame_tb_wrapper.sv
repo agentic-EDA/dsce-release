@@ -378,9 +378,6 @@ module dsce_frame_tb_wrapper #(
         debug_pf_received = 32'(dut.pixel_frontend_c0_i0.pf_received);
         debug_pf_is_prepared = 32'(dut.pixel_frontend_c0_i0.pf_is_prepared);
         debug_pf_orig_at29 = 32'(dut.pixel_frontend_c0_i0.pf_orig[0][29]);
-        debug_pf_raw_r_at24 = 32'(dut.pixel_frontend_c0_i0.pf_raw_at(0, 0, 24));
-        debug_pf_raw_g_at24 = 32'(dut.pixel_frontend_c0_i0.pf_raw_at(1, 0, 24));
-        debug_pf_raw_b_at24 = dut.pixel_frontend_c0_i0.pf_raw_at(2, 0, 24);
         debug_ich_line_req_valid = 32'(dut.line_req_1.vld);
         debug_ich_line_req_ready = 32'(dut.line_req_1.rdy);
         debug_ich_line_resp_valid = 32'(dut.resp_ich_0__channel.vld);
@@ -388,8 +385,6 @@ module dsce_frame_tb_wrapper #(
         debug_ich_history0_c0 = 32'(dut.ich_c0_i0.ich_history[0][0]);
         debug_ich_history1_c0 = 32'(dut.ich_c0_i0.ich_history[0][1]);
         debug_ich_history2_c0 = 32'(dut.ich_c0_i0.ich_history[0][2]);
-        debug_ich_orig_c0_at8 = 32'(dut.ich_c0_i0.ich_orig[0][8]);
-        debug_ich_curr_c0_at8 = 32'(dut.ich_c0_i0.ich_curr[0][8]);
         debug_ls_curr_c0_at5 = 32'(dut.line_store_c0_i0.curr_mem[5]);
         debug_ls_curr_c0_at6 = 32'(dut.line_store_c0_i0.curr_mem[6]);
         debug_ls_curr_c0_at7 = 32'(dut.line_store_c0_i0.curr_mem[7]);
@@ -412,5 +407,35 @@ module dsce_frame_tb_wrapper #(
         debug_mc_build_unit = 32'(dut.mode_commit_c0_i0.mc_build_unit);
         debug_mc_build_sample = 32'(dut.mode_commit_c0_i0.mc_build_sample);
     end
+// Sample the original debug coordinates on the accepted inputs; the
+// optimized memories no longer retain arbitrary addresses for probing.
+always_ff @(posedge clk) begin
+    if (!rst_n) begin
+        debug_pf_raw_r_at24 <= 0;
+        debug_pf_raw_g_at24 <= 0;
+        debug_pf_raw_b_at24 <= 0;
+    end else if (dut.pixel_frontend_c0_i0.pf_pixel_write &&
+                 dut.out_0_pixel_sample_if__channel.data.x == 24 &&
+                 dut.out_0_pixel_sample_if__channel.data.y == 0) begin
+        case (dut.out_0_pixel_sample_if__channel.data.component)
+            0: debug_pf_raw_r_at24 <= 32'(dut.out_0_pixel_sample_if__channel.data.sample);
+            1: debug_pf_raw_g_at24 <= 32'(dut.out_0_pixel_sample_if__channel.data.sample);
+            2: debug_pf_raw_b_at24 <= 32'(dut.out_0_pixel_sample_if__channel.data.sample);
+            default: ;
+        endcase
+    end
+    if (!rst_n || dut.ich_c0_i0.ich_soft_reset ||
+        (dut.cmd_ich_0__channel.vld && dut.cmd_ich_0__channel.rdy &&
+         dut.cmd_ich_0__channel.data.opcode inside {2,3})) begin
+        debug_ich_orig_c0_at8 <= DERIVED_COMPONENT_INIT_VALUE[0];
+        debug_ich_curr_c0_at8 <= DERIVED_COMPONENT_INIT_VALUE[0];
+    end else if (dut.ich_c0_i0.ich_component == 0 && dut.ich_c0_i0.ich_read_index == 8) begin
+        if (dut.orig_resp_ich_0__channel.vld && dut.orig_resp_ich_0__channel.rdy)
+            debug_ich_orig_c0_at8 <= dut.orig_resp_ich_0__channel.data.sample;
+        if (dut.resp_ich_0__channel.vld && dut.resp_ich_0__channel.rdy &&
+            dut.line_req_1.data.tag == 0)
+            debug_ich_curr_c0_at8 <= dut.resp_ich_0__channel.data.sample;
+    end
+end
 endmodule
 /* verilator lint_on UNUSEDSIGNAL */

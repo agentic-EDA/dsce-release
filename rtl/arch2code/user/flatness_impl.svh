@@ -9,14 +9,17 @@ localparam int FLAT_PADDING_LEFT = 5;
 module_command_st flat_request;
 module_response_st flat_response;
 module_response_st flat_init_response;
-int signed flat_orig [0:3][0:DERIVED_LINE_READ_SAMPLES-1];
+// The current check and four lookahead checks start three pixels apart, each inspecting at most seven
+// samples. All participating taps are loaded before flat_active ends.
+localparam int FLAT_TAPS = 3 * FLAT_GROUPS_PER_SUPERGROUP + 7;
+int signed flat_orig [0:FLATNESS_NUM_COMPONENTS-1][0:FLAT_TAPS-1];
 int signed flat_first_flat, flat_prev_first_flat;
 int signed flat_flatness_type, flat_prev_flatness_type;
 int signed flat_orig_is_flat, flat_prev_is_flat;
 int signed flat_cpnt, flat_read_index, flat_previous_qp;
 logic flat_active, flat_awaiting, flat_response_pending;
 
-integer flat_init_cpnt, flat_init_index;
+wire signed [31:0] flat_base = $signed(flat_request.arg0) + FLAT_PADDING_LEFT;
 
 function automatic int signed flat_map_qp_to_qlevel(input int signed qp_value,
                                                      input int signed cpnt);
@@ -66,7 +69,7 @@ function automatic int signed flat_check_orig(input int signed primary_qp,
                 max_value = -1;
                 min_value = 99999;
                 for (i = 0; i < 4; ++i) begin
-                    sample = flat_orig[cpnt][FLAT_PADDING_LEFT + hpos + i];
+                    sample = flat_orig[cpnt][FLAT_PADDING_LEFT + hpos + i - flat_base];
                     if (max_value < sample) max_value = sample;
                     if (min_value > sample) min_value = sample;
                 end
@@ -92,7 +95,7 @@ function automatic int signed flat_check_orig(input int signed primary_qp,
                 max_value = -1;
                 min_value = 99999;
                 for (i = 1; i < 7; ++i) begin
-                    sample = flat_orig[cpnt][FLAT_PADDING_LEFT + hpos + i];
+                    sample = flat_orig[cpnt][FLAT_PADDING_LEFT + hpos + i - flat_base];
                     if (max_value < sample) max_value = sample;
                     if (min_value > sample) min_value = sample;
                 end
@@ -257,11 +260,6 @@ always_ff @(posedge clk) begin
                 flat_read_index <= 0;
                 flat_awaiting <= 0;
                 flat_active <= 1;
-                for (flat_init_cpnt = 0; flat_init_cpnt < 4; ++flat_init_cpnt)
-                    for (flat_init_index = 0;
-                         flat_init_index < DERIVED_LINE_READ_SAMPLES;
-                         ++flat_init_index)
-                        flat_orig[flat_init_cpnt][flat_init_index] <= 0;
             end else begin
                 flat_response <= '0;
                 flat_response.slice_id <= cmd.data.slice_id;
@@ -286,7 +284,8 @@ always_ff @(posedge clk) begin
         end else if (flat_active) begin
             if (flat_awaiting) begin
                 if (orig_resp.vld) begin
-                    flat_orig[flat_cpnt][flat_read_index] <= $signed(orig_resp.data.sample);
+                    if (flat_read_index >= flat_base && flat_read_index < flat_base + FLAT_TAPS)
+                        flat_orig[flat_cpnt][flat_read_index - flat_base] <= $signed(orig_resp.data.sample);
                     flat_read_index <= flat_read_index + 1;
                     flat_awaiting <= 0;
                 end

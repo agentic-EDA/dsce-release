@@ -1,0 +1,30 @@
+Startpoint: rst_n (input port clocked by clk)
+Endpoint: frame_status_vld (output port clocked by clk)
+Path Group: clk
+Path Type: max
+
+      Delay        Time   Description
+-----------------------------------------------------------------
+   0.000000    0.000000   clock clk (rise edge)
+   0.000000    0.000000   clock network delay (ideal)
+   2.000000    2.000000 ^ input external delay
+   0.016877    2.016877 ^ rst_n (in)
+   0.052744    2.069621 ^ g6_reset_tree_driver/Z (BUF_X8)
+   0.035201    2.104822 ^ g6_reset_tree_buf_14/Z (BUF_X8)
+   0.045464    2.150286 ^ frame_output/_358768_/Z (BUF_X1)
+   0.045428    2.195714 ^ frame_output/_359406_/Z (BUF_X1)
+   0.033171    2.228885 ^ frame_output/_484087_/ZN (AND2_X1)
+   0.065786    2.294671 ^ frame_output/_484088_/Z (BUF_X1)
+   0.000000    2.294671 ^ frame_status_vld (out)
+               2.294671   data arrival time
+
+   4.000000    4.000000   clock clk (rise edge)
+   0.000000    4.000000   clock network delay (ideal)
+   0.000000    4.000000   clock reconvergence pessimism
+  -2.000000    2.000000   output external delay
+               2.000000   data required time
+-----------------------------------------------------------------
+               2.000000   data required time
+              -2.294671   data arrival time
+-----------------------------------------------------------------
+              -0.294671   slack (VIOLATED)

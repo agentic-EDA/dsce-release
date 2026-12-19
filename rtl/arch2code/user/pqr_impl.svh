@@ -14,7 +14,7 @@ logic [7:0] pred_type, current_qlevel, current_depth, current_component;
 logic [15:0] h_offset, last_slice;
 int signed block_index;
 logic [31:0] original_value;
-int signed predicted_value, midpoint_value;
+int signed midpoint_value;
 int signed normal_residual_value, midpoint_residual_value;
 int signed normal_recon_value, midpoint_recon_value;
 // Every request collects exactly six previous-line taps and one or
@@ -48,7 +48,7 @@ logic [PQR_GROUPS-1:0] predictions_valid;
 int signed left_recon_values[0:3];
 logic [31:0] residual0_value, residual1_value;
 logic awaiting_line, awaiting_orig;
-logic [31:0] sample_predicted, midpoint_from_leaf;
+logic [31:0] prediction_comb, sample_predicted, midpoint_from_leaf;
 logic [31:0] quant_normal, quant_midpoint, recon_normal, recon_midpoint;
 logic [31:0] midpoint_size;
 logic [7:0] max_residual_size;
@@ -107,7 +107,7 @@ dsce_sample_predict_direct u_predict (
     .curr_m1(curr_left), .curr_block(curr_block),
     .hpos(32'(active_request.hpos)), .pred_type(32'(pred_type)),
     .qlevel(32'(current_qlevel)), .cpnt_depth(32'(current_depth)),
-    .residual0(residual0_value), .residual1(residual1_value), .out(sample_predicted));
+    .residual0(residual0_value), .residual1(residual1_value), .out(prediction_comb));
 
 dsce_find_midpoint_direct u_midpoint (
     .cpnt_depth(32'(current_depth)),
@@ -237,7 +237,7 @@ always_ff @(posedge clk) begin
         block_index <= 0;
         last_slice <= 16'hffff;
         original_value <= 32'd0;
-        predicted_value <= 0;
+        sample_predicted <= 0;
         midpoint_value <= 0;
         normal_residual_value <= 0;
         midpoint_residual_value <= 0;
@@ -337,10 +337,14 @@ always_ff @(posedge clk) begin
                 state <= PQR_ORIG;
             end
         end else if (state == PQR_ORIG) begin
-            if (orig_req.vld && orig_req.rdy) awaiting_orig <= 1'b1;
+            // All line reads have committed. The earliest response is the
+            // next edge, so overlap prediction with the original-pixel read.
+            if (orig_req.vld && orig_req.rdy) begin
+                sample_predicted <= prediction_comb;
+                awaiting_orig <= 1'b1;
+            end
             if (awaiting_orig && orig_resp.vld && orig_resp.rdy) begin
                 original_value <= orig_resp.data.sample;
-                predicted_value <= $signed(sample_predicted);
                 midpoint_value <= $signed(midpoint_from_leaf);
                 normal_residual_value <= $signed(quant_normal);
                 midpoint_residual_value <= $signed(quant_midpoint);

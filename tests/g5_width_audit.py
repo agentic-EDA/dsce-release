@@ -31,7 +31,7 @@ def diagnostics(tree, package, compact):
             interface = a2c / "interfaces/rdy_vld/rdy_vld_if.sv"
         design = a2c / "rtl/dsce_dsce_frame_package.sv"
         modules = sorted(set((a2c / "rtl").glob("dsce_*.sv")) - {design})
-        flags = ["-DDSCE_COMPACT_PQR", "-DDSCE_COMPACT_LINE_STORE"] if compact else []
+        flags = ["-DDSCE_COMPACT_PQR", "-DDSCE_COMPACT_LINE_STORE", "-DDSCE_FIXED_SSP"] if compact else []
         result = subprocess.run([os.environ.get("VERILATOR_BIN", "verilator"), "--lint-only",
             "--top-module", "dsce_frame_tb_wrapper", "-Wall", "-Wno-fatal", "-Irtl",
             *flags, interface, package.resolve(), design, *modules, root / "direct_leaves.sv",

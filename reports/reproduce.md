@@ -1,6 +1,6 @@
 # 复现一帧编码与架构图
 
-当前源码已包含帧输出改版。[帧输出分组](frame-bank.md)和[全机存储审查](storage-review.md)分别记录前两轮改动。最新 83 项回归、面积与时序见[存储优化报告](ports.md)。
+当前源码已包含帧输出改版。[帧输出分组](frame-bank.md)和[全机存储审查](storage-review.md)分别记录前两轮改动。最新 83 项回归、面积与时序见[高频优化报告](frequency.md)。
 
 [总报告](../README.md)引用的开发期实验包括参考 C 差分、全量回归和综合。快照提供可直接构建的 Chronon 与 RTL 源码和 arch2code 工程描述。上游转换脚本、全套测试输入及综合环境未随附。以下每组命令从仓库根目录开始。
 
@@ -67,13 +67,12 @@ cmake --build build --parallel 4        # 生成 dsce_frame_rtl
 cmake --build build --target rtl-lint   # 仅 lint
 ```
 
-`DSCE_COMPACT=ON` 同时启用两项紧凑存储宏，省略该选项保留原默认配置。
+`DSCE_COMPACT=ON` 启用紧凑 PQR、行存储和固定子码流路由，省略该选项保留原默认配置。
 `example-config/` 是示例导出的配置包，对应随附的 96×64 输入；替换
 `CASE_PACKAGE` 可编译其他用例。
 
 本次以 Verilator 5.051 构建紧凑版，96×64 示例输出 6,276 字节，与预期码流逐字节一致。
-严格 `rtl-lint` 读取已有的 `lint_waivers.vlt`，紧凑版仍有 16 条告警，默认版有 18 条，
-该目标会返回非零。与旧快照在相同条件下对比，两种配置均减少 2 条告警。
+使用已有 `lint_waivers.vlt` 时，示例配置的紧凑版和默认版均通过 `rtl-lint`。去除豁免后的警告见[逐项对照](evidence/frequency/lint.csv)。
 
 ## 用 arch2code 重绘实例图
 

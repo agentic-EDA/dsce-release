@@ -117,6 +117,28 @@ function automatic integer mux_ptr_add(input integer ptr, input integer count, i
     end
 endfunction
 
+// The frame connects entropy lane i exclusively to syntax i. Keep the
+// standalone module's dynamic routing when that wiring is not guaranteed.
+wire syntax_element_st mux_raw [0:3], mux_item [0:3];
+assign mux_raw[0] = syntax0.data;
+assign mux_raw[1] = syntax1.data;
+assign mux_raw[2] = syntax2.data;
+assign mux_raw[3] = syntax3.data;
+wire [3:0] mux_valid = {syntax3.vld, syntax2.vld, syntax1.vld, syntax0.vld};
+for (genvar port = 0; port < 4; ++port) begin : route
+`ifdef DSCE_FIXED_SSP
+    assign mux_item[port] = '{slice_id: mux_raw[port].slice_id, group_id: mux_raw[port].group_id,
+                              ssp: 8'(port), data: mux_raw[port].data, nbits: mux_raw[port].nbits};
+`ifdef VERILATOR
+    always_ff @(posedge clk)
+        if (rst_n && mux_valid[port] && mux_raw[port].ssp != 8'(port))
+            $fatal(1, "unexpected syntax substream on port %0d", port);
+`endif
+`else
+    assign mux_item[port] = mux_raw[port];
+`endif
+end
+
 task automatic mux_intake(input integer port, input syntax_element_st item);
     integer s;
     logic [31:0] d;
@@ -155,10 +177,10 @@ always_comb begin
         mux_ev_fit[s] = 1'b0;
     end
     mux_syn_overflow = 1'b0;
-    if (syntax0.vld && syntax0.rdy) mux_intake(0, syntax0.data);
-    if (syntax1.vld && syntax1.rdy) mux_intake(1, syntax1.data);
-    if (syntax2.vld && syntax2.rdy) mux_intake(2, syntax2.data);
-    if (syntax3.vld && syntax3.rdy) mux_intake(3, syntax3.data);
+    // Synchronous reset already suppresses all commits. Keep its high
+    // fanout off the path through syntax intake and ProcessGroupEnc.
+    for (int port = 0; port < 4; ++port)
+        if (mux_valid[port]) mux_intake(port, mux_item[port]);
     for (s = 0; s < 4; ++s) mux_bal_eff[s] = mux_syn_full[s];
 end
 
@@ -189,7 +211,7 @@ always_comb begin
     integer se_app_pos[0:3];
     logic se_app_ok[0:3];
     logic [7:0] delta;
-    integer pm_bits;
+    integer pm_bits, feed_base;
     integer err;
     integer i;
     integer pm_room, sh_room, completed, posted, consumed;
@@ -220,6 +242,7 @@ always_comb begin
     mux_p_run = mux_p_group_end || mux_p_process;
 
     pm_bits = mux_postmux_numbits;
+    feed_base = pm_bits;
     // group_end reports only its own rc; opcode 4 reports the sticky mux
     // error after processing, exactly as the Chronon handler does.
     err = mux_p_group_end ? 0 : (mux_syn_overflow ? -3 : mux_error);
@@ -266,7 +289,13 @@ always_comb begin
                 // The byte loop drains balance before testing postmux room,
                 // then posts before testing shifter room. Include the first
                 // failing attempt in precisely the counters it advances.
-                pm_room = (MUX_POSTMUX_BITS - pm_bits) >> 3;
+                // Reaching this SSP implies every earlier refill completed
+                // a whole word. Compute its offset independently of errors.
+                feed_base = mux_postmux_numbits;
+                for (int prior = 0; prior < s; ++prior)
+                    if (mux_shifter_fullness[prior] < dsce_case_config_pkg::MUX_MAX_SE_SIZE[prior])
+                        feed_base += MUX_CFG_WORD_SIZE;
+                pm_room = (MUX_POSTMUX_BITS - feed_base) >> 3;
                 sh_room = (MUX_SHIFTER_BITS - sh_full[s]) >> 3;
                 completed = (sh_room < MUX_WORD_BYTES) ? sh_room : MUX_WORD_BYTES;
                 if (pm_room < completed) completed = pm_room;
@@ -277,7 +306,7 @@ always_comb begin
                 // Fixed slots per SSP avoid a dynamic scatter into the write ports.
                 for (j = 0; j < MUX_WORD_BYTES; ++j) begin
                     mux_p_pm_write[s*MUX_WORD_BYTES+j] = j < posted;
-                    mux_p_pm_pos[s*MUX_WORD_BYTES+j] = pm_bits + j*8;
+                    mux_p_pm_pos[s*MUX_WORD_BYTES+j] = feed_base + j*8;
                     for (b = 0; b < 8; ++b) begin
                         off = j*8 + b - mux_balance_fullness[s];
                         if (off < 0)
@@ -291,7 +320,7 @@ always_comb begin
                 end
                 bal_rd[s] = mux_ptr_add(bal_rd[s], consumed, BAL_RING);
                 bal_full[s] = bal_full[s] - consumed;
-                pm_bits = pm_bits + posted*8;
+                pm_bits = feed_base + posted*8;
                 sh_wr[s] = mux_ptr_add(sh_wr[s], completed*8, MUX_SHIFTER_BITS);
                 sh_full[s] = sh_full[s] + completed*8;
                 if (completed < MUX_WORD_BYTES) err = -3;
@@ -336,7 +365,20 @@ function automatic logic [7:0] mux_direct_opcode(input logic [7:0] opcode);
     mux_direct_opcode = (opcode == 8'd1) || (opcode == 8'd2) || (opcode == 8'd3) ||
                         (opcode == 8'd4) || (opcode == 8'd5) || (opcode == 8'd6);
 endfunction
-integer mux_slice_id;
+// For an unsigned 16-bit slice id x, rounding 2^K / columns up
+// adds less than x / 2^K <= 1 / columns to the quotient. It cannot
+// cross an integer boundary, even for the last column of a row.
+function automatic logic [15:0] mux_column(input logic [15:0] id);
+    localparam int K = 16 + $clog2(MUX_COLUMNS);
+    localparam logic [16:0] RECIP = 17'(((64'd1 << K) - 1) / 64'(MUX_COLUMNS) + 1);
+    logic [32:0] product;
+    logic [15:0] quotient;
+    product = id * RECIP;
+    quotient = 16'(product >> K);
+    return id - 16'(quotient * MUX_COLUMNS);
+endfunction
+
+logic [15:0] mux_slice_id;
 integer mux_row_count;
 integer mux_row_position[0:MUX_ROWS-1];
 integer mux_row_size[0:MUX_ROWS-1];
@@ -405,13 +447,6 @@ for (genvar bank = 0; bank < PM_BANKS; ++bank) begin : post_bank
         assign pm_read[bank] = 8'd0;
     end
 end
-
-// Keep memory writes in the clocked process so slang can infer a RAM.
-wire syntax_element_st mux_item [0:3];
-assign mux_item[0] = syntax0.data;
-assign mux_item[1] = syntax1.data;
-assign mux_item[2] = syntax2.data;
-assign mux_item[3] = syntax3.data;
 
 // Prepare contiguous append masks once per syntax input. The oldest
 // bit (the MSB of the valid prefix) maps to the lowest ring address.
@@ -562,7 +597,7 @@ always_comb begin
     chunk.data = '0;
     chunk.data.slice_id = mux_slice_id;
     chunk.data.band = mux_row_band[mux_chunk_row];
-    chunk.data.x = mux_slice_id % MUX_COLUMNS;
+    chunk.data.x = mux_column(mux_slice_id);
     chunk.data.y = mux_row_position[mux_chunk_row];
     chunk.data.last = mux_chunk_offset+mux_chunk_count >= mux_total_bytes;
     for (mux_byte_lane = 0; mux_byte_lane < 8; ++mux_byte_lane) begin
@@ -638,10 +673,10 @@ always_ff @(posedge clk) begin
     end else begin
         if (resp.vld && resp.rdy) mux_response_pending <= 1'b0;
 
-        if (syntax0.vld && syntax0.rdy) mux_receive_event(syntax0.data, mux_ev_fit[0]);
-        if (syntax1.vld && syntax1.rdy) mux_receive_event(syntax1.data, mux_ev_fit[1]);
-        if (syntax2.vld && syntax2.rdy) mux_receive_event(syntax2.data, mux_ev_fit[2]);
-        if (syntax3.vld && syntax3.rdy) mux_receive_event(syntax3.data, mux_ev_fit[3]);
+        if (syntax0.vld && syntax0.rdy) mux_receive_event(mux_item[0], mux_ev_fit[0]);
+        if (syntax1.vld && syntax1.rdy) mux_receive_event(mux_item[1], mux_ev_fit[1]);
+        if (syntax2.vld && syntax2.rdy) mux_receive_event(mux_item[2], mux_ev_fit[2]);
+        if (syntax3.vld && syntax3.rdy) mux_receive_event(mux_item[3], mux_ev_fit[3]);
 
         case (mux_state)
             MUX_CHUNK: begin

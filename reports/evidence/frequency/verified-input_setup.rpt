@@ -1,0 +1,67 @@
+Startpoint: rst_n (input port clocked by clk)
+Endpoint: frame_output/_525425_ (rising edge-triggered flip-flop clocked by clk)
+Path Group: clk
+Path Type: max
+
+      Delay        Time   Description
+-----------------------------------------------------------------
+   0.000000    0.000000   clock clk (rise edge)
+   0.000000    0.000000   clock network delay (ideal)
+   2.000000    2.000000 ^ input external delay
+   0.016877    2.016877 ^ rst_n (in)
+   0.052744    2.069621 ^ g6_reset_tree_driver/Z (BUF_X8)
+   0.035201    2.104822 ^ g6_reset_tree_buf_14/Z (BUF_X8)
+   0.030143    2.134965 ^ frame_output/_356174_/ZN (AND2_X1)
+   0.068412    2.203377 ^ frame_output/_356175_/Z (BUF_X1)
+   0.047747    2.251124 ^ frame_output/_356176_/ZN (AND3_X1)
+   0.046981    2.298105 ^ frame_output/_356177_/Z (BUF_X1)
+   0.053269    2.351374 ^ frame_output/_356380_/ZN (AND2_X1)
+   0.019297    2.370671 v frame_output/_356492_/ZN (INV_X1)
+   0.046281    2.416951 ^ frame_output/_356496_/ZN (NOR4_X1)
+   0.046580    2.463531 v frame_output/_356497_/ZN (NAND3_X1)
+   0.060548    2.524079 v frame_output/_356508_/ZN (OR2_X1)
+   0.059724    2.583803 v frame_output/_356579_/ZN (XNOR2_X1)
+   0.059430    2.643233 ^ frame_output/_356710_/ZN (NOR2_X1)
+   0.047268    2.690501 v frame_output/_356711_/ZN (NAND3_X1)
+   0.072207    2.762708 v frame_output/_357414_/ZN (OR2_X1)
+   0.082402    2.845109 ^ frame_output/_357423_/ZN (NOR2_X1)
+   0.041359    2.886469 v frame_output/_357430_/ZN (AOI22_X1)
+   0.122875    3.009344 ^ frame_output/_357431_/ZN (NOR3_X1)
+   0.058918    3.068262 ^ frame_output/_357432_/ZN (AND3_X1)
+   0.074531    3.142793 v frame_output/_357433_/Z (MUX2_X1)
+   0.052320    3.195113 v frame_output/_357448_/ZN (OR2_X1)
+   0.073251    3.268364 ^ frame_output/_357459_/Z (MUX2_X1)
+   0.099613    3.367976 ^ frame_output/_357526_/Z (XOR2_X1)
+   0.011528    3.379504 v frame_output/_357548_/ZN (INV_X1)
+   0.038799    3.418303 ^ frame_output/_357562_/ZN (NOR2_X1)
+   0.063890    3.482193 ^ frame_output/_357563_/ZN (XNOR2_X1)
+   0.036595    3.518788 v frame_output/_357596_/ZN (XNOR2_X1)
+   0.050224    3.569012 v frame_output/_357597_/ZN (XNOR2_X1)
+   0.068053    3.637065 ^ frame_output/_361507_/ZN (AOI211_X1)
+   0.039624    3.676689 ^ frame_output/_361508_/ZN (OR2_X1)
+   0.101765    3.778454 ^ frame_output/_361509_/Z (XOR2_X1)
+   0.047845    3.826299 v frame_output/_402317_/ZN (OAI221_X1)
+   0.045011    3.871310 ^ frame_output/_402318_/ZN (OAI211_X1)
+   0.055863    3.927173 ^ frame_output/_404548_/ZN (AND2_X1)
+   0.018941    3.946114 v frame_output/_405610_/ZN (NAND3_X1)
+   0.039234    3.985348 v frame_output/_405611_/Z (BUF_X1)
+   0.090886    4.076234 ^ frame_output/_405612_/ZN (NOR3_X1)
+   0.064913    4.141147 ^ frame_output/_405613_/Z (BUF_X1)
+   0.036223    4.177371 ^ frame_output/_405690_/ZN (AND2_X1)
+   0.054737    4.232107 ^ frame_output/_405691_/Z (BUF_X1)
+   0.059750    4.291858 v frame_output/_405704_/Z (MUX2_X1)
+   0.025529    4.317387 v frame_output/_405705_/Z (BUF_X1)
+   0.000000    4.317387 v frame_output/_525425_/D (DFF_X1)
+               4.317387   data arrival time
+
+   6.000000    6.000000   clock clk (rise edge)
+   0.000000    6.000000   clock network delay (ideal)
+   0.000000    6.000000   clock reconvergence pessimism
+               6.000000 ^ frame_output/_525425_/CK (DFF_X1)
+  -0.038787    5.961212   library setup time
+               5.961212   data required time
+-----------------------------------------------------------------
+               5.961212   data required time
+              -4.317387   data arrival time
+-----------------------------------------------------------------
+               1.643825   slack (MET)

@@ -39,10 +39,14 @@ qp_broadcast_st rc_qp_response, rc_qp_response_next;
 logic rc_response_pending, rc_qp_pending, rc_pop_event;
 logic rc_command_accept;
 
-int signed rc_event_head, rc_event_tail, rc_event_count;
+// The 64-slot queue reserves a complete batch before accepting opcode 3.
+// The occupancy includes 64. Only the two addresses wrap modulo 64.
+localparam int RC_PTR_BITS = $clog2(RC_EVENT_DEPTH);
+logic [RC_PTR_BITS-1:0] rc_event_head, rc_event_tail;
+logic [RC_PTR_BITS:0] rc_event_count;
 logic [7:0] rc_new_event_type [0:RC_MAX_NEW_EVENTS-1];
 int signed rc_new_event_value [0:RC_MAX_NEW_EVENTS-1];
-int signed rc_new_event_count;
+logic [4:0] rc_new_event_count;
 
 // Blocking next-state temporaries.
 int signed rc_n_buffer_fullness, rc_n_bpg_frac_accum, rc_n_num_bits_chunk;
@@ -66,16 +70,16 @@ for (genvar b = 0; b < RC_MAX_NEW_EVENTS; ++b) begin : event_bank
     wire [1:0] row = rc_event_tail[5:4] + 2'(b < int'(rc_event_tail[3:0]));
     assign rc_heads[b] = entries[rc_event_head[5:4]];
     always_ff @(posedge clk)
-        if (rst_n && rc_command_accept && int'(lane) < rc_new_event_count)
+        if (rst_n && rc_command_accept && int'(lane) < int'(rc_new_event_count))
             entries[row] <= {rc_new_event_type[lane], rc_new_event_value[lane]};
 end
 
 task automatic rc_emit(input logic [7:0] event_type, input int signed event_value);
     begin
-        if (rc_new_event_count < RC_MAX_NEW_EVENTS) begin
-            rc_new_event_type[rc_new_event_count] = event_type;
-            rc_new_event_value[rc_new_event_count] = event_value;
-            rc_new_event_count = rc_new_event_count + 1;
+        if (int'(rc_new_event_count) < RC_MAX_NEW_EVENTS) begin
+            rc_new_event_type[rc_new_event_count[3:0]] = event_type;
+            rc_new_event_value[rc_new_event_count[3:0]] = event_value;
+            rc_new_event_count = rc_new_event_count + 5'd1;
         end
     end
 endtask
@@ -243,7 +247,7 @@ always_comb begin
                 end
                 rc_n_coded_group_size = $signed(cmd.data.arg0);
                 rc_response_next.value0 = rc_n_buffer_fullness;
-                rc_response_next.value1 = rc_new_event_count;
+                rc_response_next.value1 = int'(rc_new_event_count);
             end
           end
           3: begin
@@ -326,7 +330,7 @@ always_comb begin
                 rc_n_xform_offset = RC_FINAL_OFFSET;
             rc_calc_scale = rc_n_current_scale;
             rc_calc_bpg_offset = rc_current_bpg_target;
-            rc_update_event_start = rc_new_event_count;
+            rc_update_event_start = int'(rc_new_event_count);
 
             // RateControl and the caller's post-update underflow handling.
             if ($signed(cmd.data.arg1) < 1 || $signed(cmd.data.arg1) > 3) begin
@@ -539,7 +543,7 @@ always_comb begin
                         rc_emit(RC_EV_CBR_UNDERFLOW, rc_n_buffer_fullness);
                     end
                 end
-                rc_response_next.value2 = rc_new_event_count - rc_update_event_start;
+                rc_response_next.value2 = int'(rc_new_event_count) - rc_update_event_start;
             end
             rc_response_next.value0 = rc_n_st_qp;
             rc_response_next.value1 = rc_n_prev_qp;
@@ -572,7 +576,7 @@ always_comb begin
                 rc_n_chunk_pixel_times = 0;
             end
             rc_response_next.value0 = rc_n_chunk_count;
-            rc_response_next.value1 = rc_new_event_count;
+            rc_response_next.value1 = int'(rc_new_event_count);
           end
           4: begin
             if (rc_event_count == 0) begin
@@ -595,10 +599,10 @@ always_comb begin
     // Never overwrite the fixed event FIFO or a held QP broadcast.  Event
     // draining can proceed independently through opcode 4.
     if ((cmd.data.opcode == 2 || cmd.data.opcode == 7) &&
-        RC_EVENT_DEPTH - rc_event_count < 1)
+        rc_event_count == (RC_PTR_BITS+1)'(RC_EVENT_DEPTH))
         cmd.rdy = 0;
     if (cmd.data.opcode == 3 &&
-        (RC_EVENT_DEPTH - rc_event_count < RC_MAX_NEW_EVENTS ||
+        (rc_event_count > (RC_PTR_BITS+1)'(RC_EVENT_DEPTH - RC_MAX_NEW_EVENTS) ||
          (rc_qp_pending && !qp.rdy)))
         cmd.rdy = 0;
     rc_command_accept = cmd.vld && cmd.rdy;
@@ -656,12 +660,12 @@ always_ff @(posedge clk) begin
             rc_qp_pending <= 0;
 
         if (rc_pop_event) begin
-            rc_event_head <= rc_event_head + 1 == RC_EVENT_DEPTH ? 0 : rc_event_head + 1;
+            rc_event_head <= rc_event_head + 1'b1;
             rc_event_count <= rc_event_count - 1;
         end
         if (rc_command_accept && rc_new_event_count != 0) begin
-            rc_event_tail <= (rc_event_tail + rc_new_event_count) % RC_EVENT_DEPTH;
-            rc_event_count <= rc_event_count + rc_new_event_count;
+            rc_event_tail <= rc_event_tail + RC_PTR_BITS'(rc_new_event_count);
+            rc_event_count <= rc_event_count + (RC_PTR_BITS+1)'(rc_new_event_count);
         end
 
         if (rc_command_accept) begin

@@ -67,7 +67,7 @@ logic process_commit;
 
 
 always_comb begin : bp_arithmetic_comb
-    integer cv, block_pos, component_pos;
+    integer cv;
     recon_value = int'(lines[int'(cpnt_proc) * MODEL_INTERNAL_WIDTH + int'(hpos)]);
     previous_value = 32'd1 << (MODEL_CPNT_DEPTH[cpnt_proc] - 1);
     if (hpos > 0)
@@ -101,25 +101,27 @@ always_comb begin : bp_arithmetic_comb
         bp_next_vector[cv] = pred_err_next[cv][7:0];
     end
 
-    // Use pred_err_next for the just-completed component/block.  This models
-    // the sub-C last_err update occurring before the cross-component SAD.
+    process_commit = pixel_mod_cnt == BP_PRED_BLK_SIZE - 1 &&
+                     cpnt_proc == BP_MAX_CPNT &&
+                     (DSC_NATIVE_420 == 0 || cpnt_proc <= 1);
+end
+
+// last_err now includes the just-completed block. Score it on the
+// existing pred_map drain cycle. No inputs change until the handshake.
+always_comb begin : bp_score
+    integer cv, block_pos, component_pos;
     for (cv = 0; cv < BP_RANGE; ++cv) begin
         bp_sads[cv] = 0;
         for (block_pos = 0; block_pos < BP_SIZE; ++block_pos) begin
             sad3x1 = 0;
-            for (component_pos = 0; component_pos < BP_NUM_COMPONENTS; ++component_pos) begin
-                if (component_pos == int'(cpnt_proc) && block_pos == cursamp)
-                    sad3x1 = sad3x1 + pred_err_next[cv];
-                else
-                    sad3x1 = sad3x1 + int'(last_err[component_pos][block_pos][cv]);
-            end
-            if (sad3x1 > 511)
-                sad3x1 = 511;
-            bp_sads[cv] = bp_sads[cv] + sad3x1;
+            for (component_pos = 0; component_pos < BP_NUM_COMPONENTS; ++component_pos)
+                sad3x1 += int'(last_err[component_pos][block_pos][cv]);
+            bp_sads[cv] += sad3x1 > 511 ? 511 : sad3x1;
         end
         bp_sads[cv] = bp_sads[cv] >> 3;
     end
 
+    // Strict improvement preserves the first candidate on a tie.
     min_err = bp_sads[0];
     min_pred = 0;
     for (cv = 2; cv <= 9; ++cv) begin
@@ -128,25 +130,18 @@ always_comb begin : bp_arithmetic_comb
             min_pred = cv + 2;
         end
     end
-
-    process_commit = pixel_mod_cnt == BP_PRED_BLK_SIZE - 1 &&
-                     cpnt_proc == BP_MAX_CPNT &&
-                     (DSC_NATIVE_420 == 0 || cpnt_proc <= 1);
-    bp_count_next = hpos == 0 ? 0 : bp_count;
-    if (process_commit && DSC_BLOCK_PRED_ENABLE != 0 && hpos >= 9) begin
-        if (min_pred > 2)
-            bp_count_next = bp_count_next + 1;
-        else
-            bp_count_next = 0;
-    end
+    bp_count_next = bp_count;
+    if (DSC_BLOCK_PRED_ENABLE != 0 && prediction.block_index >= 3)
+        bp_count_next = min_pred > 2 ? bp_count + 1 : 0;
     selected_pred = 8'd0;
-    if (bp_count_next >= 3 && last_edge_next < 3)
+    if (bp_count_next >= 3 && last_edge_count < 3)
         selected_pred = min_pred[7:0];
 end
 
 always_comb begin
     pred_map.vld = pred_pending;
     pred_map.data = prediction;
+    pred_map.data.pred_type = selected_pred;
     resp.vld = (!active && response_pending && !pred_pending) ||
                (cmd.vld && cmd.rdy && cmd.data.opcode == 8'd1);
     init_response = '0;
@@ -187,8 +182,10 @@ always_ff @(posedge clk) begin : bp_sequential
     end else begin
         // 1. A queued prediction drains before any other unit activity.
         if (pred_pending) begin
-            if (pred_map.rdy)
+            if (pred_map.rdy) begin
+                bp_count <= bp_count_next;
                 pred_pending <= 1'b0;
+            end
         end else if (!active) begin
             // 2. Idle command/response handling.  A response send and a new
             // command accept are deliberately not combined in one tick.
@@ -265,11 +262,9 @@ always_ff @(posedge clk) begin : bp_sequential
                 if (pixel_mod_cnt == BP_PRED_BLK_SIZE - 1)
                     last_err[cpnt_proc][cursamp] <= bp_next_vector;
                 if (process_commit) begin
-                    bp_count <= bp_count_next;
                     prediction <= '0;
                     prediction.slice_id <= slice_id;
                     prediction.block_index <= 16'(int'(hpos) / BP_PRED_BLK_SIZE);
-                    prediction.pred_type <= selected_pred;
                     pred_pending <= 1'b1;
                 end
             end

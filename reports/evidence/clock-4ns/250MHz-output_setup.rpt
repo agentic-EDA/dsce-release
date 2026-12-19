@@ -1,0 +1,50 @@
+Startpoint: frame_output/_538494_
+            (rising edge-triggered flip-flop clocked by clk)
+Endpoint: dsc_out_data[0] (output port clocked by clk)
+Path Group: clk
+Path Type: max
+
+      Delay        Time   Description
+-----------------------------------------------------------------
+   0.000000    0.000000   clock clk (rise edge)
+   0.000000    0.000000   clock network delay (ideal)
+   0.000000    0.000000 ^ frame_output/_538494_/CK (DFF_X1)
+   0.083707    0.083707 ^ frame_output/_538494_/Q (DFF_X1)
+   0.039690    0.123397 ^ frame_output/_269275_/Z (BUF_X1)
+   0.057376    0.180773 ^ frame_output/_269278_/ZN (AND3_X1)
+   0.033215    0.213988 v frame_output/_269280_/ZN (OAI211_X1)
+   0.091494    0.305482 ^ frame_output/_269281_/ZN (NOR3_X1)
+   0.056467    0.361949 v frame_output/_269282_/ZN (OAI211_X1)
+   0.135561    0.497510 ^ frame_output/_269292_/ZN (NOR4_X1)
+   0.015516    0.513026 v frame_output/_269310_/ZN (AOI21_X1)
+   0.109228    0.622253 v frame_output/_269317_/ZN (OR4_X1)
+   0.047745    0.669998 ^ frame_output/_269346_/ZN (NOR4_X1)
+   0.041560    0.711558 v frame_output/_269347_/ZN (OAI211_X1)
+   0.123637    0.835195 ^ frame_output/_269455_/ZN (AOI211_X1)
+   0.037758    0.872953 v frame_output/_348136_/ZN (XNOR2_X1)
+   0.067074    0.940027 v frame_output/_348137_/ZN (OR2_X1)
+   0.037124    0.977151 ^ frame_output/_348138_/ZN (AOI21_X1)
+   0.019210    0.996361 v frame_output/_348139_/ZN (NOR3_X1)
+   0.096977    1.093338 v frame_output/_348140_/ZN (OR3_X1)
+   0.185367    1.278705 ^ frame_output/_348141_/ZN (NOR4_X1)
+   0.069412    1.348116 ^ frame_output/_348155_/ZN (AND2_X1)
+   0.025472    1.373589 v frame_output/_348194_/ZN (NAND3_X1)
+   0.044095    1.417683 v frame_output/_348195_/ZN (XNOR2_X1)
+   0.116232    1.533916 v frame_output/_348196_/ZN (OR4_X1)
+   0.081983    1.615899 ^ frame_output/_348201_/ZN (NOR4_X1)
+   0.046498    1.662398 v frame_output/_348219_/ZN (NAND4_X1)
+   0.055482    1.717880 ^ frame_output/_476271_/ZN (NOR4_X1)
+   0.049327    1.767206 ^ frame_output/g6_drv__476271__buf/Z (BUF_X2)
+   0.000000    1.767206 ^ dsc_out_data[0] (out)
+               1.767206   data arrival time
+
+   4.000000    4.000000   clock clk (rise edge)
+   0.000000    4.000000   clock network delay (ideal)
+   0.000000    4.000000   clock reconvergence pessimism
+  -2.000000    2.000000   output external delay
+               2.000000   data required time
+-----------------------------------------------------------------
+               2.000000   data required time
+              -1.767206   data arrival time
+-----------------------------------------------------------------
+               0.232794   slack (MET)

@@ -62,7 +62,7 @@ integer mux_start_fullness[0:3];
 integer mux_seen[0:3];
 integer mux_expected[0:3];
 integer mux_postmux_numbits;
-integer mux_error;
+logic signed [7:0] mux_error;
 integer mux_se_size_warnings;
 integer mux_shifter_underflows;
 logic mux_group_open;
@@ -105,8 +105,8 @@ integer mux_p_sh_full[0:3];
 integer mux_p_se_rd[0:3];
 integer mux_p_se_wr[0:3];
 integer mux_p_se_full[0:3];
-integer mux_p_error;
-integer mux_p_group_status;
+logic signed [7:0] mux_p_error;
+logic signed [7:0] mux_p_group_status;
 
 function automatic integer mux_ptr_add(input integer ptr, input integer count, input integer capacity);
     integer value;
@@ -150,7 +150,7 @@ task automatic mux_intake(input integer port, input syntax_element_st item);
         end else if (item.nbits <= 32) begin
             mux_seen_eff[s] = mux_seen_eff[s] + 1;
             if (s < MUX_SSPS) begin
-                if (mux_syn_full[s] + item.nbits <= MUX_BALANCE_BITS) begin
+                if (int'(item.nbits) <= MUX_BALANCE_BITS - mux_syn_full[s]) begin
                     d = item.data;
                     if (item.nbits < 32) d = d & ((32'd1 << item.nbits) - 1);
                     mux_syn_vec[s] = (mux_syn_vec[s] << item.nbits) | {{96{1'b0}}, d};
@@ -211,8 +211,8 @@ always_comb begin
     integer se_app_pos[0:3];
     logic se_app_ok[0:3];
     logic [7:0] delta;
-    integer pm_bits, feed_base;
-    integer err;
+    integer pm_bits, feed_base, prior_words;
+    logic signed [7:0] err;
     integer i;
     integer pm_room, sh_room, completed, posted, consumed;
     logic bitv;
@@ -243,9 +243,10 @@ always_comb begin
 
     pm_bits = mux_postmux_numbits;
     feed_base = pm_bits;
+    prior_words = 0;
     // group_end reports only its own rc; opcode 4 reports the sticky mux
     // error after processing, exactly as the Chronon handler does.
-    err = mux_p_group_end ? 0 : (mux_syn_overflow ? -3 : mux_error);
+    err = mux_p_group_end ? 8'sd0 : (mux_syn_overflow ? -8'sd3 : mux_error);
 
     for (s = 0; s < 4; ++s) begin
         bal_rd[s] = mux_balance_read_ptr[s];
@@ -269,7 +270,7 @@ always_comb begin
         for (s = 0; s < MUX_SSPS && err == 0; ++s) begin
             delta = 8'(mux_bal_eff[s] - mux_start_fullness[s]);
             if (se_full[s] + 8 > MUX_SE_SIZE_BITS) begin
-                err = -3;
+                err = -8'sd3;
             end else begin
                 se_app_ok[s] = 1'b1;
                 se_app_pos[s] = se_wr[s];
@@ -291,12 +292,18 @@ always_comb begin
                 // failing attempt in precisely the counters it advances.
                 // Reaching this SSP implies every earlier refill completed
                 // a whole word. Compute its offset independently of errors.
-                feed_base = mux_postmux_numbits;
+                prior_words = 0;
                 for (int prior = 0; prior < s; ++prior)
-                    if (mux_shifter_fullness[prior] < dsce_case_config_pkg::MUX_MAX_SE_SIZE[prior])
-                        feed_base += MUX_CFG_WORD_SIZE;
+                    prior_words += int'(mux_shifter_fullness[prior] <
+                                        dsce_case_config_pkg::MUX_MAX_SE_SIZE[prior]);
+                feed_base = mux_postmux_numbits + prior_words * MUX_CFG_WORD_SIZE;
                 pm_room = (MUX_POSTMUX_BITS - feed_base) >> 3;
-                sh_room = (MUX_SHIFTER_BITS - sh_full[s]) >> 3;
+                // At refill, fullness is strictly below MAX_SE_SIZE.
+                // When the entire word always fits, only postmux can limit it.
+                if (MUX_SHIFTER_BITS >= dsce_case_config_pkg::MUX_MAX_SE_SIZE[s] - 1 + MUX_CFG_WORD_SIZE)
+                    sh_room = MUX_WORD_BYTES;
+                else
+                    sh_room = (MUX_SHIFTER_BITS - sh_full[s]) >> 3;
                 completed = (sh_room < MUX_WORD_BYTES) ? sh_room : MUX_WORD_BYTES;
                 if (pm_room < completed) completed = pm_room;
                 posted = completed + int'(completed < MUX_WORD_BYTES && pm_room > completed);
@@ -323,11 +330,11 @@ always_comb begin
                 pm_bits = feed_base + posted*8;
                 sh_wr[s] = mux_ptr_add(sh_wr[s], completed*8, MUX_SHIFTER_BITS);
                 sh_full[s] = sh_full[s] + completed*8;
-                if (completed < MUX_WORD_BYTES) err = -3;
+                if (completed < MUX_WORD_BYTES) err = -8'sd3;
             end
             if (err == 0) begin
                 if (se_full[s] < 8) begin
-                    err = -4;
+                    err = -8'sd4;
                 end else begin
                     if (se_app_ok[s] && se_rd[s] == se_app_pos[s])
                         sz = int'(se_app_byte[s]);
@@ -335,8 +342,12 @@ always_comb begin
                         sz = int'(se_head[s]);
                     se_rd[s] = mux_ptr_add(se_rd[s], 8, MUX_SE_SIZE_BITS);
                     se_full[s] = se_full[s] - 8;
-                    if (sh_full[s] < sz) begin
-                        err = -4;
+                    // A short refill exits above. For a successful
+                    // refill the size check is independent of pm_room.
+                    if (mux_shifter_fullness[s] +
+                        (mux_shifter_fullness[s] < dsce_case_config_pkg::MUX_MAX_SE_SIZE[s]
+                         ? MUX_CFG_WORD_SIZE : 0) < sz) begin
+                        err = -8'sd4;
                     end else begin
                         sh_rd[s] = mux_ptr_add(sh_rd[s], sz, MUX_SHIFTER_BITS);
                         sh_full[s] = sh_full[s] - sz;
@@ -348,7 +359,7 @@ always_comb begin
 
     mux_p_pm_bits = pm_bits;
     mux_p_group_status = err;
-    mux_p_error = (err != 0) ? err : mux_error;
+    mux_p_error = (mux_p_group_end && err == 0) ? mux_error : err;
     for (s = 0; s < 4; ++s) begin
         mux_p_bal_rd[s] = bal_rd[s];
         mux_p_bal_full[s] = bal_full[s];
@@ -515,7 +526,7 @@ task automatic mux_receive_event(input syntax_element_st item, input logic fits)
                             mux_balance_write_ptr[item.ssp], 32'(item.nbits), BAL_RING);
                         mux_balance_fullness[item.ssp] <= mux_balance_fullness[item.ssp] + item.nbits;
                     end
-                    else mux_error <= -3;
+                    else mux_error <= -8'sd3;
                 end
                 mux_seen[item.ssp] <= mux_seen[item.ssp]+1;
             end
@@ -568,18 +579,18 @@ always_comb begin
     mux_calc_total_bytes = 0;
     mux_calc_total_chunks = 0;
     mux_calc_row_size = 0;
-    for (mux_bit_idx = 0; mux_bit_idx < MUX_ROWS; ++mux_bit_idx) begin
-        if (mux_bit_idx < mux_row_count) begin
-            mux_calc_row_size = dsce_case_config_pkg::SLICE_IO_VBR_ENABLE != 0 ?
-                                mux_row_size[mux_bit_idx] : dsce_case_config_pkg::SLICE_IO_CHUNK_SIZE;
-            mux_calc_total_chunks = mux_calc_total_chunks+(mux_calc_row_size+7)/8;
-            if (dsce_case_config_pkg::SLICE_IO_VBR_ENABLE != 0) begin
+    if (dsce_case_config_pkg::SLICE_IO_VBR_ENABLE == 0) begin
+        // CBR metadata has a constant number of beats per completed row.
+        mux_calc_total_chunks = mux_row_count * ((dsce_case_config_pkg::SLICE_IO_CHUNK_SIZE + 7)/8);
+        mux_calc_total_bytes = dsce_case_config_pkg::SLICE_IO_CHUNK_SIZE*MUX_ROWS;
+    end else begin
+        for (mux_bit_idx = 0; mux_bit_idx < MUX_ROWS; ++mux_bit_idx) begin
+            if (mux_bit_idx < mux_row_count) begin
+                mux_calc_row_size = mux_row_size[mux_bit_idx];
+                mux_calc_total_chunks = mux_calc_total_chunks+(mux_calc_row_size+7)/8;
                 mux_calc_total_bytes = mux_calc_total_bytes+mux_calc_row_size;
             end
         end
-    end
-    if (dsce_case_config_pkg::SLICE_IO_VBR_ENABLE == 0) begin
-        mux_calc_total_bytes = dsce_case_config_pkg::SLICE_IO_CHUNK_SIZE*MUX_ROWS;
     end
 end
 
@@ -653,7 +664,7 @@ always_comb begin
           mux_resp_comb.value0 = mux_p_pending;
           mux_resp_comb.value1 = mux_p_pm_bits;
           mux_resp_comb.value2 = 0;
-          mux_resp_comb.status = mux_p_error[7:0];
+          mux_resp_comb.status = mux_p_group_status[7:0];
       end
       8'd5: if (mux_row_count >= MUX_ROWS) mux_resp_comb.status = 8'd2;
       8'd6: begin

@@ -77,6 +77,14 @@ module frame_test;
         ready = 1;
         tick();
     endtask
+    task automatic check_reset;
+        rst_n = 0;
+        tick();
+        if (valid || finished) $fatal(1, "valid after synchronous reset");
+        rst_n = 1;
+        tick();
+        if (valid || finished || !chunks_ready) $fatal(1, "stale transfer on restart");
+    endtask
     initial begin
         int lim[6], size;
         bit dual_meta, bad_size;
@@ -139,6 +147,14 @@ module frame_test;
             $display("PASS invalid CBR rows blocked");
             $finish;
         end
+        if ($test$plusargs("reset_output")) begin
+            ready = 0;
+            tick();
+            if (!valid) $fatal(1, "no held output");
+            check_reset();
+            $display("PASS reset during stalled output");
+            $finish;
+        end
         for (int i = 0; i < 132; i+=8) check_beat(-1,0,i,132);
         for (int band = 0; band < 2; band++)
             for (int y = 0; y < 32; y++)
@@ -149,6 +165,7 @@ module frame_test;
         if (!finished) $fatal(1, "missing status");
         for (int s = 0; s < 6; s++)
             if (consumed[s] != lim[s]) $fatal(1, "length");
+        check_reset();
         $display("PASS vbr=%0d bytes=%0d cycles=%0d", DSC_VBR_ENABLE, bytes, cycle);
         $finish;
     end

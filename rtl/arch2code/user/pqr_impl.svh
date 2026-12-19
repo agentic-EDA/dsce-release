@@ -99,8 +99,20 @@ end
 wire [31:0] original_for_leaf = (state == PQR_ORIG && awaiting_orig && orig_resp.vld) ?
                                 orig_resp.data.sample : original_value;
 
+// The six previous-line reads are complete before the current-line
+// response. Filter the four inner taps in place on that response edge.
+// Keep signed 32-bit wrap and arithmetic shifts identical to the leaf.
+function automatic int signed pqr_filter(input int signed a, b, c, input logic [7:0] q);
+    int signed delta, limit;
+    begin
+        delta = ((a + 2*b + c + 2) >>> 2) - b;
+        limit = q <= 16 ? (32'sd1 <<< q) >>> 1 : 0;
+        return b + (delta < -limit ? -limit : delta > limit ? limit : delta);
+    end
+endfunction
+
 // Repository direct leaves are combinational; this unit owns all state.
-dsce_sample_predict_direct u_predict (
+dsce_sample_predict_direct #(.FILTERED(1'b1)) u_predict (
     .prev_m2(prev_taps[0]), .prev_m1(prev_taps[1]),
     .prev_0(prev_taps[2]), .prev_p1(prev_taps[3]),
     .prev_p2(prev_taps[4]), .prev_p3(prev_taps[5]),
@@ -109,9 +121,16 @@ dsce_sample_predict_direct u_predict (
     .qlevel(32'(current_qlevel)), .cpnt_depth(32'(current_depth)),
     .residual0(residual0_value), .residual1(residual1_value), .out(prediction_comb));
 
+// Keep the midpoint current during stalls. A simultaneous update to
+// left_recon takes effect on the *next* cycle, just like the table write.
+// left_recon.rdy is exactly rst_n. Reset already clears midpoint_value
+// with priority, so do not route rst_n through the remainder datapath.
+wire [31:0] midpoint_left = left_recon.vld &&
+                            left_recon.data.component == {6'd0, current_component[1:0]} ? left_recon.data.sample :
+                            left_recon_values[current_component[1:0]];
 dsce_find_midpoint_direct u_midpoint (
     .cpnt_depth(32'(current_depth)),
-    .left_recon(left_recon_values[current_component[1:0]]),
+    .left_recon(midpoint_left),
     .qlevel(32'(current_qlevel)), .out(midpoint_from_leaf));
 // Fused normal quantize + reconstruct: compute e, e+offset and e-offset in
 // parallel from original_for_leaf/sample_predicted instead of chaining three
@@ -169,7 +188,7 @@ always_comb begin
 end
 
 dsce_quantize_residual_direct u_quant_midpoint (
-    .e(original_for_leaf-midpoint_from_leaf), .qlevel(32'(current_qlevel)), .out(quant_midpoint));
+    .e(original_for_leaf-midpoint_value), .qlevel(32'(current_qlevel)), .out(quant_midpoint));
 dsce_pqr_reconstruct_direct u_recon_midpoint (
     .predicted(midpoint_value), .residual(midpoint_residual_value),
     .qlevel(32'(current_qlevel)), .cpnt_depth(32'(current_depth)), .out(recon_midpoint));
@@ -320,6 +339,10 @@ always_ff @(posedge clk) begin
         end else if (state == PQR_CURR) begin
             if (line_req.vld && line_req.rdy) awaiting_line <= 1'b1;
             if (awaiting_line && line_resp.vld && line_resp.rdy) begin
+                for (int tap = 1; tap <= 4; ++tap)
+                    prev_taps[tap] <= pqr_filter($signed(prev_taps[tap-1]),
+                                                 $signed(prev_taps[tap]),
+                                                 $signed(prev_taps[tap+1]), current_qlevel);
                 curr_left <= line_resp.data.sample;
                 if (block_address[5:0] == h_offset[5:0] - 6'd1)
                     curr_block <= line_resp.data.sample;
@@ -343,9 +366,10 @@ always_ff @(posedge clk) begin
                 sample_predicted <= prediction_comb;
                 awaiting_orig <= 1'b1;
             end
+            if (!(awaiting_orig && orig_resp.vld && orig_resp.rdy))
+                midpoint_value <= $signed(midpoint_from_leaf);
             if (awaiting_orig && orig_resp.vld && orig_resp.rdy) begin
                 original_value <= orig_resp.data.sample;
-                midpoint_value <= $signed(midpoint_from_leaf);
                 normal_residual_value <= $signed(quant_normal);
                 midpoint_residual_value <= $signed(quant_midpoint);
                 normal_recon_value <= $signed(recon_normal);

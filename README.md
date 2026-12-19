@@ -4,27 +4,27 @@ DSCE 是显示流压缩编码器（Display Stream Compression Encoder）。它�
 
 ## 双核硬件指标
 
-**标准单元面积 3.825 mm²，5 ns（200 MHz）通过，4 ns（250 MHz）未通过。** 与[上一版](reports/frequency.md)相比，固定帧按通过的时钟周期折算从 6.05 ms 缩短至 5.04 ms，250 MHz 下最差建立违例从 1.881 ns 缩小到 0.860 ns。83 项回归的帧周期数逐项不变。
+**双核 DSCE 在 4 ns（250 MHz）下通过布局前时序检查，标准单元面积 3.797 mm²。** 与[200 MHz 版](reports/ich-rc.md)相比，固定帧仍用 1,008,286 拍，按通过的时钟周期折算从 5.04 ms 缩短至 4.03 ms，耗时减少 20%。
 
 测试配置为 96×64 RGB444、8 bpc、CBR，切片大小为 32×32，开启紧凑 PQR 和行存储。采用 OpenROAD-flow-scripts 的 Nangate45 平台与 NangateOpenCellLibrary 标准单元库，典型角（TT）、1.1 V、25 °C。
 
 | 双核指标 | 发布候选 | 工具与证据 |
 |---|---|---|
-| 标准单元 | 2,191,808 个，含 348,379 个 DFF | Yosys / ABC 映射，OpenROAD [单元统计](reports/evidence/ich-rc/cell_usage.rpt)与[模块面积](reports/evidence/ich-rc/area.csv) |
-| 200 MHz，5 ns | 建立 +0.140 ns，保持 +0.086 ns | OpenSTA [最差路径](reports/evidence/ich-rc/verified-setup.rpt) |
-| 250 MHz，4 ns | 建立 −0.860 ns，保持 +0.086 ns | OpenSTA [最差路径](reports/evidence/ich-rc/250MHz-setup.rpt) |
-| 单帧性能 | 1,008,286 拍，5 ns 下折算 5.04 ms | Verilator [固定帧统计](reports/evidence/ich-rc/frame.json) |
-| 功能验证 | 58 项功能、24 项内部反压、1 项重建实例复位 | Verilator [逐项结果](reports/evidence/ich-rc/rtl-matrix.csv)与[门级回放](reports/evidence/ich-rc/gate.txt) |
+| 标准单元 | 2,173,219 个，含 348,603 个 DFF | Yosys / ABC 映射，OpenROAD [单元统计](reports/evidence/clock-4ns/cell_usage.rpt)与[模块面积](reports/evidence/clock-4ns/area.csv) |
+| 250 MHz，4 ns | 建立 +0.061189 ns，保持 +0.085868 ns | OpenSTA [建立路径](reports/evidence/clock-4ns/250MHz-setup.rpt)与[保持路径](reports/evidence/clock-4ns/250MHz-hold.rpt) |
+| 建立与保持总负裕量 | 均为 0 ns，未约束端点 0 个 | OpenSTA [整机分析](reports/evidence/clock-4ns/timing.json) |
+| 单帧性能 | 1,008,286 拍，4 ns 下折算 4.03 ms | Verilator [固定帧统计](reports/evidence/clock-4ns/frame.json) |
+| 功能验证 | 58 项功能、24 项内部反压、1 项重建实例复位 | Verilator [逐项结果](reports/evidence/clock-4ns/rtl-matrix.csv)与固定帧[零延迟门级回放](reports/evidence/clock-4ns/gate.txt) |
 
-两档时序使用同一份按 4 ns 映射的网表，输入和输出延迟各 2 ns，负载 20 fF。面积只计标准单元，未使用 SRAM 宏。时序分析使用理想时钟，尚未布局布线。[ICH 与码率控制优化报告](reports/ich-rc.md)说明如何利用已有周期分两拍比较候选，以及新的关键路径为何从命令队列延伸到事件存储。
+[4 ns 整机优化报告](reports/clock-4ns.md)给出 ICH 候选比较、码率控制和其余关键路径的改动。输入和输出延迟各 2 ns，负载 20 fF，无时序例外。面积只计标准单元，未使用 SRAM 宏。采用理想时钟，尚未布局布线。码流和帧状态输出采用同步复位，接收端须忽略复位边沿的握手。
 
-[双核性能报告](reports/performance.md)介绍窗口取数和流水化写入。[同实例复位与反压补测](reports/evidence/ich-rc/recovery.json)的 785 个输出拍全部匹配，连续送帧前仍需复位。[无豁免 Verilator 检查](reports/evidence/ich-rc/lint-summary.csv)覆盖 14 组配置与模式组合，没有新增警告。
+[双核性能报告](reports/performance.md)介绍窗口取数和流水化写入。[同实例复位与反压补测](reports/evidence/clock-4ns/recovery.json)的 785 个输出拍全部匹配，连续送帧前仍需复位。[无豁免 Verilator 检查](reports/evidence/clock-4ns/lint-summary.csv)覆盖 14 组配置与模式组合，没有新增警告。
 
 此前基于上一版的 [RTLScout 整机复测](reports/scout-predict.md)显示移位候选仅节省 0.0064% 面积，整机最差时序和吞吐率未变，保留原 RTL。
 
 ### 存储容量与位宽
 
-Yosys 0.68+118 与 slang 对 178 个模块重新统计。双核推断 **RAM 38.227 KiB，ROM 0.234 KiB**，加上 49,406 位独立寄存器，共 364,480 位。[全部阵列规格](reports/evidence/ich-rc/storage-review.csv)按同类型合并，1 KiB 为 8,192 位。
+Yosys 0.68+118 与 slang 对 178 个模块重新统计。双核推断 **RAM 38.227 KiB，ROM 0.234 KiB**，加上 49,654 位独立寄存器，共 364,728 位。[全部阵列规格](reports/evidence/clock-4ns/storage-review.csv)按同类型合并，1 KiB 为 8,192 位。
 
 | 双核主要存储 | 数量 | 每组深度 × 位宽 | 每组逻辑端口 | 合计 |
 |---|---:|---:|---|---:|
@@ -39,7 +39,7 @@ Yosys 0.68+118 与 slang 对 178 个模块重新统计。双核推断 **RAM 38.2
 | 模式提交的 ICH 候选像素 | 2 | 3 × 64 位 | 16 读 5 写 | 384 位 |
 | RC 事件队列（映射前） | 32 | 4 × 40 位 | 1 读 1 写 | 5,120 位 |
 
-[逐字核对映射网表](reports/evidence/ich-rc/rc-event-storage.csv)后，RC 事件队列每字高 4 位均接常零，实际每字使用 36 个触发器，双核共 4,608 个，与上一版相同。
+[逐字核对映射网表](reports/evidence/clock-4ns/rc-event-storage.csv)后，RC 事件队列每字高 4 位均接常零，实际每字使用 36 个触发器，双核共 4,608 个，与上一版相同。
 
 本配置的非通道阵列字宽均不超过 **117 位**，深度超过 16 的阵列均不超过 **64 位**。仍有 68 个短队列保存 144 至 232 位的完整通道消息。[存储优化报告](reports/single-write.md)说明 352 个阵列的统计方法和变化。
 
@@ -55,7 +55,7 @@ Agent 从原始 C 程序和码率配置出发，生成测试输入，先用原�
 2. 勾选 **DSC** 并按页面要求登记。进入下载区后查找 DSC 的 C Model 软件包。公开登记页没有列出历史软件版本，无法确认当前是否仍提供 V1.63。
 3. 解压后检查 `CHANGELOG.TXT` 的版本，再按[输入清单](SPEC/contract/input-manifest.json)核对源码和码率配置。[复现说明](reports/reproduce.md)附有 93 个文件的校验命令。
 
-本快照以开发提交 `42874e3` 为基线，另合入帧输出改版 `d8afa07`、存储改版 `30be5a7` 及后续位宽优化（开发提交 `0eaac6f`）和[双核性能优化](reports/performance.md)（开发提交 `5038181`）及[存储端口优化](reports/ports.md)（开发提交 `c2be5e5`）、[单写端口改版](reports/single-write.md)、[预测与列号优化](reports/frequency.md)和[ICH 与码率控制优化](reports/ich-rc.md)（截至开发提交 `b6a4b2e`），包含 [Chronon 模型](chronon/)、[RTL 工程](rtl/)、[设计契约与实测记录](SPEC/) 和[各模型的 Token 统计](token-usage.json)。运行随附示例无需另行下载原始 C 模型。
+本快照以开发提交 `42874e3` 为基线，另合入帧输出改版 `d8afa07`、存储改版 `30be5a7` 及后续位宽优化（开发提交 `0eaac6f`）和[双核性能优化](reports/performance.md)（开发提交 `5038181`）及[存储端口优化](reports/ports.md)（开发提交 `c2be5e5`）、[单写端口改版](reports/single-write.md)、[预测与列号优化](reports/frequency.md)、[ICH 与码率控制优化](reports/ich-rc.md)和[4 ns 整机优化](reports/clock-4ns.md)（截至开发提交 `996c11a`），包含 [Chronon 模型](chronon/)、[RTL 工程](rtl/)、[设计契约与实测记录](SPEC/) 和[各模型的 Token 统计](token-usage.json)。运行随附示例无需另行下载原始 C 模型。
 
 ## Agent 活跃时间与各模型的 Token 用量
 
@@ -81,7 +81,7 @@ Agent 从原始 C 程序和码率配置出发，生成测试输入，先用原�
 | [Agent 每一步拿到什么，交付什么？](reports/workflow.md) | 从 78 份函数规格整理出 15 类硬件模块、33 个实例和 124 条实例连接。Chronon 与 arch2code 共用这份连接定义。 |
 | [哪些 RTL 由工具生成？](reports/rtl.md) | arch2code 生成模块接口和实例连线。状态机与队列控制在用户代码中实现。12 个算术函数另做 XLS 和手写 RTL 对照，共用 59,686 组输入。 |
 | [如何判断该改模型、RTL 还是测试台？](reports/verification.md) | 最终通过 58 项功能、24 项反压和 1 项三重复位测试。门级零延迟回放另测一帧，6,276 字节全部匹配。 |
-| [存储缩减后还有哪些时序问题？](reports/word-width.md) | 100 MHz 通过，250 MHz 在同步复位和寄存器间路径上均有建立时间违例。 |
+| [双核如何达到 250 MHz？](reports/clock-4ns.md) | [早期设计](reports/word-width.md)在复位与寄存器间路径上都有违例。调整 ICH、RC、PQR 和输出复位后，4 ns 下建立和保持均通过布局前检查。 |
 | [快照能复现哪些实验？](reports/reproduce.md) | 可构建 C++ 与 RTL 并比较一帧输出，也可从工程 YAML 重绘实例图。开发期全量测试与综合结果以记录为准。 |
 
 ## 双核架构与数据流

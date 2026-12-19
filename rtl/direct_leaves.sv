@@ -1620,7 +1620,9 @@ module dsce_find_midpoint_direct(input logic [31:0] cpnt_depth,
   always_comb out = (1 <<< s32(cpnt_depth)) / 2 + s32(left_recon) % (1 <<< s32(qlevel));
 endmodule
 
-module dsce_sample_predict_direct(
+// PQR can overlap filtering with its current-line transaction. Keep the
+// original unfiltered interface as the standalone default.
+module dsce_sample_predict_direct #(parameter bit FILTERED = 0) (
   input logic [31:0] prev_m2, prev_m1, prev_0, prev_p1, prev_p2, prev_p3,
   input logic [31:0] curr_m1, curr_block, hpos, pred_type, qlevel, cpnt_depth,
   input logic [31:0] residual0, residual1, output logic [31:0] out);
@@ -1957,11 +1959,13 @@ module dsce_sample_predict_direct(
     hpos_mod3 = s32(hpos) % 3;
     p = 0;
     if (pred_type == 0) begin
-      bc = c + clamp_i(fc-c, -(div/2), div/2);
-      bb = b + clamp_i(fb-b, -(div/2), div/2);
-      bd = d + clamp_i(fd-d, -(div/2), div/2);
-      be = e + clamp_i(fe-e, -(div/2), div/2);
-      // Signed division truncates toward zero, so hpos / 3 == 0 iff -2 <= hpos <= 2.
+      if (!FILTERED) begin
+        bc = c + clamp_i(fc-c, -(div/2), div/2);
+        bb = b + clamp_i(fb-b, -(div/2), div/2);
+        bd = d + clamp_i(fd-d, -(div/2), div/2);
+        be = e + clamp_i(fe-e, -(div/2), div/2);
+        // Signed division truncates toward zero, so hpos / 3 == 0 iff -2 <= hpos <= 2.
+      end
       if (s32(hpos) >= -2 && s32(hpos) <= 2) bc = a;
       if (hpos_mod3 == 0) p = clamp_i(a+bb-bc, min_i(a,bb), max_i(a,bb));
       else if (hpos_mod3 == 1)

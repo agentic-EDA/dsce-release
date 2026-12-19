@@ -1,0 +1,1614 @@
+Startpoint: rst_n (input port clocked by clk)
+Endpoint: pqr_c0_i0/_23262_ (rising edge-triggered flip-flop clocked by clk)
+Path Group: clk
+Path Type: max
+
+      Delay        Time   Description
+-----------------------------------------------------------------
+   0.000000    0.000000   clock clk (rise edge)
+   0.000000    0.000000   clock network delay (ideal)
+   2.000000    2.000000 ^ input external delay
+   0.016877    2.016877 ^ rst_n (in)
+   0.052744    2.069621 ^ g6_reset_tree_driver/Z (BUF_X8)
+   0.033351    2.102973 ^ g6_reset_tree_buf_7/Z (BUF_X8)
+   0.039734    2.142707 ^ pqr_c0_i0/_11924_/Z (BUF_X1)
+   0.030391    2.173098 v pqr_c0_i0/_12266_/ZN (NAND4_X1)
+   0.059286    2.232384 v pqr_c0_i0/_12267_/ZN (OR2_X1)
+   0.058599    2.290983 v pqr_c0_i0/_12270_/Z (MUX2_X1)
+   0.054411    2.345395 ^ pqr_c0_i0/_12271_/ZN (NOR2_X1)
+   0.071942    2.417337 ^ pqr_c0_i0/_12381_/Z (BUF_X1)
+   0.060348    2.477684 v pqr_c0_i0/_12427_/Z (MUX2_X1)
+   0.030911    2.508595 v pqr_c0_i0/_12428_/Z (BUF_X1)
+   0.016167    2.524762 ^ pqr_c0_i0/u_midpoint/_0576_/ZN (INV_X1)
+   0.018574    2.543336 v pqr_c0_i0/u_midpoint/_0577_/ZN (NAND2_X1)
+   0.083163    2.626499 v pqr_c0_i0/u_midpoint/_0578_/ZN (OR3_X1)
+   0.058028    2.684527 v pqr_c0_i0/u_midpoint/_0579_/ZN (OR2_X1)
+   0.062986    2.747513 ^ pqr_c0_i0/u_midpoint/_0580_/ZN (NOR3_X1)
+   0.020736    2.768248 v pqr_c0_i0/u_midpoint/_0581_/ZN (NAND2_X1)
+   0.058176    2.826424 v pqr_c0_i0/u_midpoint/_0582_/ZN (OR2_X1)
+   0.089617    2.916041 v pqr_c0_i0/u_midpoint/_0641_/ZN (OR3_X1)
+   0.059064    2.975105 ^ pqr_c0_i0/u_midpoint/_0654_/ZN (NOR3_X1)
+   0.019910    2.995015 v pqr_c0_i0/u_midpoint/_0667_/ZN (NAND2_X1)
+   0.055216    3.050231 v pqr_c0_i0/u_midpoint/_0671_/ZN (OR2_X1)
+   0.083404    3.133635 v pqr_c0_i0/u_midpoint/_0687_/ZN (OR3_X1)
+   0.056765    3.190400 v pqr_c0_i0/u_midpoint/_0692_/ZN (OR2_X1)
+   0.083405    3.273805 v pqr_c0_i0/u_midpoint/_0705_/ZN (OR3_X1)
+   0.059444    3.333249 v pqr_c0_i0/u_midpoint/_0710_/ZN (OR2_X1)
+   0.088077    3.421326 v pqr_c0_i0/u_midpoint/_0722_/ZN (OR3_X1)
+   0.085084    3.506410 v pqr_c0_i0/u_midpoint/_0733_/ZN (OR3_X1)
+   0.053380    3.559791 v pqr_c0_i0/u_midpoint/_0740_/ZN (OR2_X1)
+   0.055022    3.614813 v pqr_c0_i0/u_midpoint/_0746_/ZN (OR2_X1)
+   0.083404    3.698217 v pqr_c0_i0/u_midpoint/_0760_/ZN (OR3_X1)
+   0.057923    3.756140 v pqr_c0_i0/u_midpoint/_0775_/ZN (OR2_X1)
+   0.037733    3.793873 ^ pqr_c0_i0/u_midpoint/_0778_/ZN (NOR2_X1)
+   0.021727    3.815600 v pqr_c0_i0/u_midpoint/_0779_/ZN (NAND2_X1)
+   0.113107    3.928708 ^ pqr_c0_i0/u_midpoint/_0782_/ZN (NOR4_X1)
+   0.029837    3.958544 v pqr_c0_i0/u_midpoint/_0786_/ZN (NAND3_X1)
+   0.029303    3.987848 ^ pqr_c0_i0/u_midpoint/_0787_/ZN (AOI21_X1)
+   0.027439    4.015287 v pqr_c0_i0/u_midpoint/_0791_/ZN (OAI211_X1)
+   0.059839    4.075126 v pqr_c0_i0/u_midpoint/_0792_/ZN (OR2_X1)
+   0.041204    4.116330 ^ pqr_c0_i0/u_midpoint/_1021_/ZN (XNOR2_X1)
+   0.063427    4.179757 v pqr_c0_i0/u_midpoint/_1022_/Z (MUX2_X1)
+   0.055524    4.235281 v pqr_c0_i0/u_midpoint/_1023_/Z (XOR2_X1)
+   0.031949    4.267230 ^ pqr_c0_i0/_22582_/ZN (OAI21_X1)
+   0.014348    4.281578 v pqr_c0_i0/_22584_/ZN (AOI21_X1)
+   0.000000    4.281578 v pqr_c0_i0/_23262_/D (DFF_X1)
+               4.281578   data arrival time
+
+   4.000000    4.000000   clock clk (rise edge)
+   0.000000    4.000000   clock network delay (ideal)
+   0.000000    4.000000   clock reconvergence pessimism
+               4.000000 ^ pqr_c0_i0/_23262_/CK (DFF_X1)
+  -0.041977    3.958022   library setup time
+               3.958022   data required time
+-----------------------------------------------------------------
+               3.958022   data required time
+              -4.281578   data arrival time
+-----------------------------------------------------------------
+              -0.323555   slack (VIOLATED)
+
+
+Startpoint: rst_n (input port clocked by clk)
+Endpoint: pqr_c1_i0/_23262_ (rising edge-triggered flip-flop clocked by clk)
+Path Group: clk
+Path Type: max
+
+      Delay        Time   Description
+-----------------------------------------------------------------
+   0.000000    0.000000   clock clk (rise edge)
+   0.000000    0.000000   clock network delay (ideal)
+   2.000000    2.000000 ^ input external delay
+   0.016877    2.016877 ^ rst_n (in)
+   0.052744    2.069621 ^ g6_reset_tree_driver/Z (BUF_X8)
+   0.032120    2.101742 ^ g6_reset_tree_buf_9/Z (BUF_X8)
+   0.039321    2.141062 ^ pqr_c1_i0/_11924_/Z (BUF_X1)
+   0.030391    2.171453 v pqr_c1_i0/_12266_/ZN (NAND4_X1)
+   0.059286    2.230739 v pqr_c1_i0/_12267_/ZN (OR2_X1)
+   0.058599    2.289339 v pqr_c1_i0/_12270_/Z (MUX2_X1)
+   0.054411    2.343750 ^ pqr_c1_i0/_12271_/ZN (NOR2_X1)
+   0.071942    2.415692 ^ pqr_c1_i0/_12381_/Z (BUF_X1)
+   0.060348    2.476040 v pqr_c1_i0/_12427_/Z (MUX2_X1)
+   0.030911    2.506950 v pqr_c1_i0/_12428_/Z (BUF_X1)
+   0.016167    2.523118 ^ pqr_c1_i0/u_midpoint/_0576_/ZN (INV_X1)
+   0.018574    2.541691 v pqr_c1_i0/u_midpoint/_0577_/ZN (NAND2_X1)
+   0.083163    2.624854 v pqr_c1_i0/u_midpoint/_0578_/ZN (OR3_X1)
+   0.058028    2.682882 v pqr_c1_i0/u_midpoint/_0579_/ZN (OR2_X1)
+   0.062986    2.745868 ^ pqr_c1_i0/u_midpoint/_0580_/ZN (NOR3_X1)
+   0.020736    2.766603 v pqr_c1_i0/u_midpoint/_0581_/ZN (NAND2_X1)
+   0.058176    2.824779 v pqr_c1_i0/u_midpoint/_0582_/ZN (OR2_X1)
+   0.089617    2.914396 v pqr_c1_i0/u_midpoint/_0641_/ZN (OR3_X1)
+   0.059064    2.973460 ^ pqr_c1_i0/u_midpoint/_0654_/ZN (NOR3_X1)
+   0.019910    2.993370 v pqr_c1_i0/u_midpoint/_0667_/ZN (NAND2_X1)
+   0.055216    3.048586 v pqr_c1_i0/u_midpoint/_0671_/ZN (OR2_X1)
+   0.083404    3.131990 v pqr_c1_i0/u_midpoint/_0687_/ZN (OR3_X1)
+   0.056765    3.188756 v pqr_c1_i0/u_midpoint/_0692_/ZN (OR2_X1)
+   0.083405    3.272160 v pqr_c1_i0/u_midpoint/_0705_/ZN (OR3_X1)
+   0.059444    3.331605 v pqr_c1_i0/u_midpoint/_0710_/ZN (OR2_X1)
+   0.088077    3.419681 v pqr_c1_i0/u_midpoint/_0722_/ZN (OR3_X1)
+   0.085084    3.504766 v pqr_c1_i0/u_midpoint/_0733_/ZN (OR3_X1)
+   0.053380    3.558146 v pqr_c1_i0/u_midpoint/_0740_/ZN (OR2_X1)
+   0.055022    3.613168 v pqr_c1_i0/u_midpoint/_0746_/ZN (OR2_X1)
+   0.083404    3.696573 v pqr_c1_i0/u_midpoint/_0760_/ZN (OR3_X1)
+   0.057922    3.754495 v pqr_c1_i0/u_midpoint/_0775_/ZN (OR2_X1)
+   0.037733    3.792228 ^ pqr_c1_i0/u_midpoint/_0778_/ZN (NOR2_X1)
+   0.021727    3.813956 v pqr_c1_i0/u_midpoint/_0779_/ZN (NAND2_X1)
+   0.113107    3.927063 ^ pqr_c1_i0/u_midpoint/_0782_/ZN (NOR4_X1)
+   0.029837    3.956899 v pqr_c1_i0/u_midpoint/_0786_/ZN (NAND3_X1)
+   0.029303    3.986202 ^ pqr_c1_i0/u_midpoint/_0787_/ZN (AOI21_X1)
+   0.027439    4.013642 v pqr_c1_i0/u_midpoint/_0791_/ZN (OAI211_X1)
+   0.059839    4.073481 v pqr_c1_i0/u_midpoint/_0792_/ZN (OR2_X1)
+   0.041204    4.114685 ^ pqr_c1_i0/u_midpoint/_1021_/ZN (XNOR2_X1)
+   0.063427    4.178112 v pqr_c1_i0/u_midpoint/_1022_/Z (MUX2_X1)
+   0.055524    4.233636 v pqr_c1_i0/u_midpoint/_1023_/Z (XOR2_X1)
+   0.031949    4.265584 ^ pqr_c1_i0/_22582_/ZN (OAI21_X1)
+   0.014348    4.279932 v pqr_c1_i0/_22584_/ZN (AOI21_X1)
+   0.000000    4.279932 v pqr_c1_i0/_23262_/D (DFF_X1)
+               4.279932   data arrival time
+
+   4.000000    4.000000   clock clk (rise edge)
+   0.000000    4.000000   clock network delay (ideal)
+   0.000000    4.000000   clock reconvergence pessimism
+               4.000000 ^ pqr_c1_i0/_23262_/CK (DFF_X1)
+  -0.041977    3.958022   library setup time
+               3.958022   data required time
+-----------------------------------------------------------------
+               3.958022   data required time
+              -4.279932   data arrival time
+-----------------------------------------------------------------
+              -0.321910   slack (VIOLATED)
+
+
+Startpoint: rst_n (input port clocked by clk)
+Endpoint: pqr_c0_i0/_23261_ (rising edge-triggered flip-flop clocked by clk)
+Path Group: clk
+Path Type: max
+
+      Delay        Time   Description
+-----------------------------------------------------------------
+   0.000000    0.000000   clock clk (rise edge)
+   0.000000    0.000000   clock network delay (ideal)
+   2.000000    2.000000 ^ input external delay
+   0.016877    2.016877 ^ rst_n (in)
+   0.052744    2.069621 ^ g6_reset_tree_driver/Z (BUF_X8)
+   0.033351    2.102973 ^ g6_reset_tree_buf_7/Z (BUF_X8)
+   0.039734    2.142707 ^ pqr_c0_i0/_11924_/Z (BUF_X1)
+   0.030391    2.173098 v pqr_c0_i0/_12266_/ZN (NAND4_X1)
+   0.059286    2.232384 v pqr_c0_i0/_12267_/ZN (OR2_X1)
+   0.058599    2.290983 v pqr_c0_i0/_12270_/Z (MUX2_X1)
+   0.054411    2.345395 ^ pqr_c0_i0/_12271_/ZN (NOR2_X1)
+   0.071942    2.417337 ^ pqr_c0_i0/_12381_/Z (BUF_X1)
+   0.060348    2.477684 v pqr_c0_i0/_12427_/Z (MUX2_X1)
+   0.030911    2.508595 v pqr_c0_i0/_12428_/Z (BUF_X1)
+   0.016167    2.524762 ^ pqr_c0_i0/u_midpoint/_0576_/ZN (INV_X1)
+   0.018574    2.543336 v pqr_c0_i0/u_midpoint/_0577_/ZN (NAND2_X1)
+   0.083163    2.626499 v pqr_c0_i0/u_midpoint/_0578_/ZN (OR3_X1)
+   0.058028    2.684527 v pqr_c0_i0/u_midpoint/_0579_/ZN (OR2_X1)
+   0.062986    2.747513 ^ pqr_c0_i0/u_midpoint/_0580_/ZN (NOR3_X1)
+   0.020736    2.768248 v pqr_c0_i0/u_midpoint/_0581_/ZN (NAND2_X1)
+   0.058176    2.826424 v pqr_c0_i0/u_midpoint/_0582_/ZN (OR2_X1)
+   0.089617    2.916041 v pqr_c0_i0/u_midpoint/_0641_/ZN (OR3_X1)
+   0.059064    2.975105 ^ pqr_c0_i0/u_midpoint/_0654_/ZN (NOR3_X1)
+   0.019910    2.995015 v pqr_c0_i0/u_midpoint/_0667_/ZN (NAND2_X1)
+   0.055216    3.050231 v pqr_c0_i0/u_midpoint/_0671_/ZN (OR2_X1)
+   0.083404    3.133635 v pqr_c0_i0/u_midpoint/_0687_/ZN (OR3_X1)
+   0.056765    3.190400 v pqr_c0_i0/u_midpoint/_0692_/ZN (OR2_X1)
+   0.083405    3.273805 v pqr_c0_i0/u_midpoint/_0705_/ZN (OR3_X1)
+   0.059444    3.333249 v pqr_c0_i0/u_midpoint/_0710_/ZN (OR2_X1)
+   0.088077    3.421326 v pqr_c0_i0/u_midpoint/_0722_/ZN (OR3_X1)
+   0.085084    3.506410 v pqr_c0_i0/u_midpoint/_0733_/ZN (OR3_X1)
+   0.053380    3.559791 v pqr_c0_i0/u_midpoint/_0740_/ZN (OR2_X1)
+   0.055022    3.614813 v pqr_c0_i0/u_midpoint/_0746_/ZN (OR2_X1)
+   0.083404    3.698217 v pqr_c0_i0/u_midpoint/_0760_/ZN (OR3_X1)
+   0.057923    3.756140 v pqr_c0_i0/u_midpoint/_0775_/ZN (OR2_X1)
+   0.037733    3.793873 ^ pqr_c0_i0/u_midpoint/_0778_/ZN (NOR2_X1)
+   0.021727    3.815600 v pqr_c0_i0/u_midpoint/_0779_/ZN (NAND2_X1)
+   0.113107    3.928708 ^ pqr_c0_i0/u_midpoint/_0782_/ZN (NOR4_X1)
+   0.029837    3.958544 v pqr_c0_i0/u_midpoint/_0786_/ZN (NAND3_X1)
+   0.029303    3.987848 ^ pqr_c0_i0/u_midpoint/_0787_/ZN (AOI21_X1)
+   0.027439    4.015287 v pqr_c0_i0/u_midpoint/_0791_/ZN (OAI211_X1)
+   0.059839    4.075126 v pqr_c0_i0/u_midpoint/_0792_/ZN (OR2_X1)
+   0.043941    4.119067 v pqr_c0_i0/u_midpoint/_1021_/ZN (XNOR2_X1)
+   0.058435    4.177501 v pqr_c0_i0/u_midpoint/_1024_/Z (XOR2_X1)
+   0.039444    4.216945 v pqr_c0_i0/u_midpoint/_1025_/ZN (XNOR2_X1)
+   0.032201    4.249146 ^ pqr_c0_i0/_13379_/ZN (OAI21_X1)
+   0.014367    4.263512 v pqr_c0_i0/_13383_/ZN (AOI21_X1)
+   0.000000    4.263512 v pqr_c0_i0/_23261_/D (DFF_X1)
+               4.263512   data arrival time
+
+   4.000000    4.000000   clock clk (rise edge)
+   0.000000    4.000000   clock network delay (ideal)
+   0.000000    4.000000   clock reconvergence pessimism
+               4.000000 ^ pqr_c0_i0/_23261_/CK (DFF_X1)
+  -0.041957    3.958043   library setup time
+               3.958043   data required time
+-----------------------------------------------------------------
+               3.958043   data required time
+              -4.263512   data arrival time
+-----------------------------------------------------------------
+              -0.305469   slack (VIOLATED)
+
+
+Startpoint: rst_n (input port clocked by clk)
+Endpoint: pqr_c1_i0/_23261_ (rising edge-triggered flip-flop clocked by clk)
+Path Group: clk
+Path Type: max
+
+      Delay        Time   Description
+-----------------------------------------------------------------
+   0.000000    0.000000   clock clk (rise edge)
+   0.000000    0.000000   clock network delay (ideal)
+   2.000000    2.000000 ^ input external delay
+   0.016877    2.016877 ^ rst_n (in)
+   0.052744    2.069621 ^ g6_reset_tree_driver/Z (BUF_X8)
+   0.032120    2.101742 ^ g6_reset_tree_buf_9/Z (BUF_X8)
+   0.039321    2.141062 ^ pqr_c1_i0/_11924_/Z (BUF_X1)
+   0.030391    2.171453 v pqr_c1_i0/_12266_/ZN (NAND4_X1)
+   0.059286    2.230739 v pqr_c1_i0/_12267_/ZN (OR2_X1)
+   0.058599    2.289339 v pqr_c1_i0/_12270_/Z (MUX2_X1)
+   0.054411    2.343750 ^ pqr_c1_i0/_12271_/ZN (NOR2_X1)
+   0.071942    2.415692 ^ pqr_c1_i0/_12381_/Z (BUF_X1)
+   0.060348    2.476040 v pqr_c1_i0/_12427_/Z (MUX2_X1)
+   0.030911    2.506950 v pqr_c1_i0/_12428_/Z (BUF_X1)
+   0.016167    2.523118 ^ pqr_c1_i0/u_midpoint/_0576_/ZN (INV_X1)
+   0.018574    2.541691 v pqr_c1_i0/u_midpoint/_0577_/ZN (NAND2_X1)
+   0.083163    2.624854 v pqr_c1_i0/u_midpoint/_0578_/ZN (OR3_X1)
+   0.058028    2.682882 v pqr_c1_i0/u_midpoint/_0579_/ZN (OR2_X1)
+   0.062986    2.745868 ^ pqr_c1_i0/u_midpoint/_0580_/ZN (NOR3_X1)
+   0.020736    2.766603 v pqr_c1_i0/u_midpoint/_0581_/ZN (NAND2_X1)
+   0.058176    2.824779 v pqr_c1_i0/u_midpoint/_0582_/ZN (OR2_X1)
+   0.089617    2.914396 v pqr_c1_i0/u_midpoint/_0641_/ZN (OR3_X1)
+   0.059064    2.973460 ^ pqr_c1_i0/u_midpoint/_0654_/ZN (NOR3_X1)
+   0.019910    2.993370 v pqr_c1_i0/u_midpoint/_0667_/ZN (NAND2_X1)
+   0.055216    3.048586 v pqr_c1_i0/u_midpoint/_0671_/ZN (OR2_X1)
+   0.083404    3.131990 v pqr_c1_i0/u_midpoint/_0687_/ZN (OR3_X1)
+   0.056765    3.188756 v pqr_c1_i0/u_midpoint/_0692_/ZN (OR2_X1)
+   0.083405    3.272160 v pqr_c1_i0/u_midpoint/_0705_/ZN (OR3_X1)
+   0.059444    3.331605 v pqr_c1_i0/u_midpoint/_0710_/ZN (OR2_X1)
+   0.088077    3.419681 v pqr_c1_i0/u_midpoint/_0722_/ZN (OR3_X1)
+   0.085084    3.504766 v pqr_c1_i0/u_midpoint/_0733_/ZN (OR3_X1)
+   0.053380    3.558146 v pqr_c1_i0/u_midpoint/_0740_/ZN (OR2_X1)
+   0.055022    3.613168 v pqr_c1_i0/u_midpoint/_0746_/ZN (OR2_X1)
+   0.083404    3.696573 v pqr_c1_i0/u_midpoint/_0760_/ZN (OR3_X1)
+   0.057922    3.754495 v pqr_c1_i0/u_midpoint/_0775_/ZN (OR2_X1)
+   0.037733    3.792228 ^ pqr_c1_i0/u_midpoint/_0778_/ZN (NOR2_X1)
+   0.021727    3.813956 v pqr_c1_i0/u_midpoint/_0779_/ZN (NAND2_X1)
+   0.113107    3.927063 ^ pqr_c1_i0/u_midpoint/_0782_/ZN (NOR4_X1)
+   0.029837    3.956899 v pqr_c1_i0/u_midpoint/_0786_/ZN (NAND3_X1)
+   0.029303    3.986202 ^ pqr_c1_i0/u_midpoint/_0787_/ZN (AOI21_X1)
+   0.027439    4.013642 v pqr_c1_i0/u_midpoint/_0791_/ZN (OAI211_X1)
+   0.059839    4.073481 v pqr_c1_i0/u_midpoint/_0792_/ZN (OR2_X1)
+   0.043941    4.117422 v pqr_c1_i0/u_midpoint/_1021_/ZN (XNOR2_X1)
+   0.058435    4.175856 v pqr_c1_i0/u_midpoint/_1024_/Z (XOR2_X1)
+   0.039444    4.215300 v pqr_c1_i0/u_midpoint/_1025_/ZN (XNOR2_X1)
+   0.032201    4.247501 ^ pqr_c1_i0/_13379_/ZN (OAI21_X1)
+   0.014367    4.261868 v pqr_c1_i0/_13383_/ZN (AOI21_X1)
+   0.000000    4.261868 v pqr_c1_i0/_23261_/D (DFF_X1)
+               4.261868   data arrival time
+
+   4.000000    4.000000   clock clk (rise edge)
+   0.000000    4.000000   clock network delay (ideal)
+   0.000000    4.000000   clock reconvergence pessimism
+               4.000000 ^ pqr_c1_i0/_23261_/CK (DFF_X1)
+  -0.041957    3.958043   library setup time
+               3.958043   data required time
+-----------------------------------------------------------------
+               3.958043   data required time
+              -4.261868   data arrival time
+-----------------------------------------------------------------
+              -0.303824   slack (VIOLATED)
+
+
+Startpoint: rst_n (input port clocked by clk)
+Endpoint: pqr_c0_i0/_23260_ (rising edge-triggered flip-flop clocked by clk)
+Path Group: clk
+Path Type: max
+
+      Delay        Time   Description
+-----------------------------------------------------------------
+   0.000000    0.000000   clock clk (rise edge)
+   0.000000    0.000000   clock network delay (ideal)
+   2.000000    2.000000 ^ input external delay
+   0.016877    2.016877 ^ rst_n (in)
+   0.052744    2.069621 ^ g6_reset_tree_driver/Z (BUF_X8)
+   0.033351    2.102973 ^ g6_reset_tree_buf_7/Z (BUF_X8)
+   0.039734    2.142707 ^ pqr_c0_i0/_11924_/Z (BUF_X1)
+   0.030391    2.173098 v pqr_c0_i0/_12266_/ZN (NAND4_X1)
+   0.059286    2.232384 v pqr_c0_i0/_12267_/ZN (OR2_X1)
+   0.058599    2.290983 v pqr_c0_i0/_12270_/Z (MUX2_X1)
+   0.054411    2.345395 ^ pqr_c0_i0/_12271_/ZN (NOR2_X1)
+   0.071942    2.417337 ^ pqr_c0_i0/_12381_/Z (BUF_X1)
+   0.060348    2.477684 v pqr_c0_i0/_12427_/Z (MUX2_X1)
+   0.030911    2.508595 v pqr_c0_i0/_12428_/Z (BUF_X1)
+   0.016167    2.524762 ^ pqr_c0_i0/u_midpoint/_0576_/ZN (INV_X1)
+   0.018574    2.543336 v pqr_c0_i0/u_midpoint/_0577_/ZN (NAND2_X1)
+   0.083163    2.626499 v pqr_c0_i0/u_midpoint/_0578_/ZN (OR3_X1)
+   0.058028    2.684527 v pqr_c0_i0/u_midpoint/_0579_/ZN (OR2_X1)
+   0.062986    2.747513 ^ pqr_c0_i0/u_midpoint/_0580_/ZN (NOR3_X1)
+   0.020736    2.768248 v pqr_c0_i0/u_midpoint/_0581_/ZN (NAND2_X1)
+   0.058176    2.826424 v pqr_c0_i0/u_midpoint/_0582_/ZN (OR2_X1)
+   0.089617    2.916041 v pqr_c0_i0/u_midpoint/_0641_/ZN (OR3_X1)
+   0.059064    2.975105 ^ pqr_c0_i0/u_midpoint/_0654_/ZN (NOR3_X1)
+   0.019910    2.995015 v pqr_c0_i0/u_midpoint/_0667_/ZN (NAND2_X1)
+   0.055216    3.050231 v pqr_c0_i0/u_midpoint/_0671_/ZN (OR2_X1)
+   0.083404    3.133635 v pqr_c0_i0/u_midpoint/_0687_/ZN (OR3_X1)
+   0.056765    3.190400 v pqr_c0_i0/u_midpoint/_0692_/ZN (OR2_X1)
+   0.083405    3.273805 v pqr_c0_i0/u_midpoint/_0705_/ZN (OR3_X1)
+   0.059444    3.333249 v pqr_c0_i0/u_midpoint/_0710_/ZN (OR2_X1)
+   0.088077    3.421326 v pqr_c0_i0/u_midpoint/_0722_/ZN (OR3_X1)
+   0.021933    3.443259 ^ pqr_c0_i0/u_midpoint/_0723_/ZN (NAND2_X1)
+   0.044549    3.487808 ^ pqr_c0_i0/u_midpoint/_0724_/Z (XOR2_X1)
+   0.019166    3.506974 v pqr_c0_i0/u_midpoint/_0725_/ZN (AOI211_X1)
+   0.055833    3.562807 v pqr_c0_i0/u_midpoint/_0726_/ZN (OR2_X1)
+   0.019603    3.582410 ^ pqr_c0_i0/u_midpoint/_0859_/ZN (NAND2_X1)
+   0.056078    3.638488 ^ pqr_c0_i0/u_midpoint/_0860_/Z (XOR2_X1)
+   0.061808    3.700296 ^ pqr_c0_i0/u_midpoint/_0862_/Z (XOR2_X1)
+   0.008561    3.708857 v pqr_c0_i0/u_midpoint/_0863_/ZN (INV_X1)
+   0.084294    3.793151 ^ pqr_c0_i0/u_midpoint/_1011_/ZN (OAI33_X1)
+   0.030918    3.824069 v pqr_c0_i0/u_midpoint/_1012_/ZN (AOI21_X1)
+   0.047566    3.871635 ^ pqr_c0_i0/u_midpoint/_1013_/ZN (OAI21_X1)
+   0.023879    3.895514 v pqr_c0_i0/u_midpoint/_1014_/ZN (AOI21_X1)
+   0.040745    3.936259 ^ pqr_c0_i0/u_midpoint/_1017_/ZN (OAI21_X1)
+   0.049088    3.985346 ^ pqr_c0_i0/u_midpoint/_1026_/Z (XOR2_X1)
+   0.019290    4.004636 v pqr_c0_i0/_13384_/ZN (OAI21_X1)
+   0.038376    4.043012 ^ pqr_c0_i0/_13386_/ZN (AOI21_X1)
+   0.000000    4.043012 ^ pqr_c0_i0/_23260_/D (DFF_X1)
+               4.043012   data arrival time
+
+   4.000000    4.000000   clock clk (rise edge)
+   0.000000    4.000000   clock network delay (ideal)
+   0.000000    4.000000   clock reconvergence pessimism
+               4.000000 ^ pqr_c0_i0/_23260_/CK (DFF_X1)
+  -0.034261    3.965739   library setup time
+               3.965739   data required time
+-----------------------------------------------------------------
+               3.965739   data required time
+              -4.043012   data arrival time
+-----------------------------------------------------------------
+              -0.077273   slack (VIOLATED)
+
+
+Startpoint: rst_n (input port clocked by clk)
+Endpoint: pqr_c1_i0/_23260_ (rising edge-triggered flip-flop clocked by clk)
+Path Group: clk
+Path Type: max
+
+      Delay        Time   Description
+-----------------------------------------------------------------
+   0.000000    0.000000   clock clk (rise edge)
+   0.000000    0.000000   clock network delay (ideal)
+   2.000000    2.000000 ^ input external delay
+   0.016877    2.016877 ^ rst_n (in)
+   0.052744    2.069621 ^ g6_reset_tree_driver/Z (BUF_X8)
+   0.032120    2.101742 ^ g6_reset_tree_buf_9/Z (BUF_X8)
+   0.039321    2.141062 ^ pqr_c1_i0/_11924_/Z (BUF_X1)
+   0.030391    2.171453 v pqr_c1_i0/_12266_/ZN (NAND4_X1)
+   0.059286    2.230739 v pqr_c1_i0/_12267_/ZN (OR2_X1)
+   0.058599    2.289339 v pqr_c1_i0/_12270_/Z (MUX2_X1)
+   0.054411    2.343750 ^ pqr_c1_i0/_12271_/ZN (NOR2_X1)
+   0.071942    2.415692 ^ pqr_c1_i0/_12381_/Z (BUF_X1)
+   0.060348    2.476040 v pqr_c1_i0/_12427_/Z (MUX2_X1)
+   0.030911    2.506950 v pqr_c1_i0/_12428_/Z (BUF_X1)
+   0.016167    2.523118 ^ pqr_c1_i0/u_midpoint/_0576_/ZN (INV_X1)
+   0.018574    2.541691 v pqr_c1_i0/u_midpoint/_0577_/ZN (NAND2_X1)
+   0.083163    2.624854 v pqr_c1_i0/u_midpoint/_0578_/ZN (OR3_X1)
+   0.058028    2.682882 v pqr_c1_i0/u_midpoint/_0579_/ZN (OR2_X1)
+   0.062986    2.745868 ^ pqr_c1_i0/u_midpoint/_0580_/ZN (NOR3_X1)
+   0.020736    2.766603 v pqr_c1_i0/u_midpoint/_0581_/ZN (NAND2_X1)
+   0.058176    2.824779 v pqr_c1_i0/u_midpoint/_0582_/ZN (OR2_X1)
+   0.089617    2.914396 v pqr_c1_i0/u_midpoint/_0641_/ZN (OR3_X1)
+   0.059064    2.973460 ^ pqr_c1_i0/u_midpoint/_0654_/ZN (NOR3_X1)
+   0.019910    2.993370 v pqr_c1_i0/u_midpoint/_0667_/ZN (NAND2_X1)
+   0.055216    3.048586 v pqr_c1_i0/u_midpoint/_0671_/ZN (OR2_X1)
+   0.083404    3.131990 v pqr_c1_i0/u_midpoint/_0687_/ZN (OR3_X1)
+   0.056765    3.188756 v pqr_c1_i0/u_midpoint/_0692_/ZN (OR2_X1)
+   0.083405    3.272160 v pqr_c1_i0/u_midpoint/_0705_/ZN (OR3_X1)
+   0.059444    3.331605 v pqr_c1_i0/u_midpoint/_0710_/ZN (OR2_X1)
+   0.088077    3.419681 v pqr_c1_i0/u_midpoint/_0722_/ZN (OR3_X1)
+   0.021933    3.441614 ^ pqr_c1_i0/u_midpoint/_0723_/ZN (NAND2_X1)
+   0.044549    3.486163 ^ pqr_c1_i0/u_midpoint/_0724_/Z (XOR2_X1)
+   0.019166    3.505329 v pqr_c1_i0/u_midpoint/_0725_/ZN (AOI211_X1)
+   0.055833    3.561162 v pqr_c1_i0/u_midpoint/_0726_/ZN (OR2_X1)
+   0.019603    3.580765 ^ pqr_c1_i0/u_midpoint/_0859_/ZN (NAND2_X1)
+   0.056078    3.636843 ^ pqr_c1_i0/u_midpoint/_0860_/Z (XOR2_X1)
+   0.061808    3.698652 ^ pqr_c1_i0/u_midpoint/_0862_/Z (XOR2_X1)
+   0.008561    3.707212 v pqr_c1_i0/u_midpoint/_0863_/ZN (INV_X1)
+   0.084294    3.791506 ^ pqr_c1_i0/u_midpoint/_1011_/ZN (OAI33_X1)
+   0.030918    3.822424 v pqr_c1_i0/u_midpoint/_1012_/ZN (AOI21_X1)
+   0.047566    3.869990 ^ pqr_c1_i0/u_midpoint/_1013_/ZN (OAI21_X1)
+   0.023879    3.893869 v pqr_c1_i0/u_midpoint/_1014_/ZN (AOI21_X1)
+   0.040745    3.934614 ^ pqr_c1_i0/u_midpoint/_1017_/ZN (OAI21_X1)
+   0.049088    3.983701 ^ pqr_c1_i0/u_midpoint/_1026_/Z (XOR2_X1)
+   0.019290    4.002991 v pqr_c1_i0/_13384_/ZN (OAI21_X1)
+   0.038376    4.041367 ^ pqr_c1_i0/_13386_/ZN (AOI21_X1)
+   0.000000    4.041367 ^ pqr_c1_i0/_23260_/D (DFF_X1)
+               4.041367   data arrival time
+
+   4.000000    4.000000   clock clk (rise edge)
+   0.000000    4.000000   clock network delay (ideal)
+   0.000000    4.000000   clock reconvergence pessimism
+               4.000000 ^ pqr_c1_i0/_23260_/CK (DFF_X1)
+  -0.034261    3.965739   library setup time
+               3.965739   data required time
+-----------------------------------------------------------------
+               3.965739   data required time
+              -4.041367   data arrival time
+-----------------------------------------------------------------
+              -0.075628   slack (VIOLATED)
+
+
+Startpoint: rst_n (input port clocked by clk)
+Endpoint: pqr_c0_i0/_23259_ (rising edge-triggered flip-flop clocked by clk)
+Path Group: clk
+Path Type: max
+
+      Delay        Time   Description
+-----------------------------------------------------------------
+   0.000000    0.000000   clock clk (rise edge)
+   0.000000    0.000000   clock network delay (ideal)
+   2.000000    2.000000 ^ input external delay
+   0.016877    2.016877 ^ rst_n (in)
+   0.052744    2.069621 ^ g6_reset_tree_driver/Z (BUF_X8)
+   0.033351    2.102973 ^ g6_reset_tree_buf_7/Z (BUF_X8)
+   0.039734    2.142707 ^ pqr_c0_i0/_11924_/Z (BUF_X1)
+   0.030391    2.173098 v pqr_c0_i0/_12266_/ZN (NAND4_X1)
+   0.059286    2.232384 v pqr_c0_i0/_12267_/ZN (OR2_X1)
+   0.058599    2.290983 v pqr_c0_i0/_12270_/Z (MUX2_X1)
+   0.054411    2.345395 ^ pqr_c0_i0/_12271_/ZN (NOR2_X1)
+   0.071942    2.417337 ^ pqr_c0_i0/_12381_/Z (BUF_X1)
+   0.060348    2.477684 v pqr_c0_i0/_12427_/Z (MUX2_X1)
+   0.030911    2.508595 v pqr_c0_i0/_12428_/Z (BUF_X1)
+   0.016167    2.524762 ^ pqr_c0_i0/u_midpoint/_0576_/ZN (INV_X1)
+   0.018574    2.543336 v pqr_c0_i0/u_midpoint/_0577_/ZN (NAND2_X1)
+   0.083163    2.626499 v pqr_c0_i0/u_midpoint/_0578_/ZN (OR3_X1)
+   0.058028    2.684527 v pqr_c0_i0/u_midpoint/_0579_/ZN (OR2_X1)
+   0.062986    2.747513 ^ pqr_c0_i0/u_midpoint/_0580_/ZN (NOR3_X1)
+   0.020736    2.768248 v pqr_c0_i0/u_midpoint/_0581_/ZN (NAND2_X1)
+   0.058176    2.826424 v pqr_c0_i0/u_midpoint/_0582_/ZN (OR2_X1)
+   0.089617    2.916041 v pqr_c0_i0/u_midpoint/_0641_/ZN (OR3_X1)
+   0.059064    2.975105 ^ pqr_c0_i0/u_midpoint/_0654_/ZN (NOR3_X1)
+   0.019910    2.995015 v pqr_c0_i0/u_midpoint/_0667_/ZN (NAND2_X1)
+   0.055216    3.050231 v pqr_c0_i0/u_midpoint/_0671_/ZN (OR2_X1)
+   0.083404    3.133635 v pqr_c0_i0/u_midpoint/_0687_/ZN (OR3_X1)
+   0.056765    3.190400 v pqr_c0_i0/u_midpoint/_0692_/ZN (OR2_X1)
+   0.083405    3.273805 v pqr_c0_i0/u_midpoint/_0705_/ZN (OR3_X1)
+   0.059444    3.333249 v pqr_c0_i0/u_midpoint/_0710_/ZN (OR2_X1)
+   0.088077    3.421326 v pqr_c0_i0/u_midpoint/_0722_/ZN (OR3_X1)
+   0.021933    3.443259 ^ pqr_c0_i0/u_midpoint/_0723_/ZN (NAND2_X1)
+   0.044549    3.487808 ^ pqr_c0_i0/u_midpoint/_0724_/Z (XOR2_X1)
+   0.019166    3.506974 v pqr_c0_i0/u_midpoint/_0725_/ZN (AOI211_X1)
+   0.055833    3.562807 v pqr_c0_i0/u_midpoint/_0726_/ZN (OR2_X1)
+   0.019603    3.582410 ^ pqr_c0_i0/u_midpoint/_0859_/ZN (NAND2_X1)
+   0.056078    3.638488 ^ pqr_c0_i0/u_midpoint/_0860_/Z (XOR2_X1)
+   0.061808    3.700296 ^ pqr_c0_i0/u_midpoint/_0862_/Z (XOR2_X1)
+   0.008561    3.708857 v pqr_c0_i0/u_midpoint/_0863_/ZN (INV_X1)
+   0.084294    3.793151 ^ pqr_c0_i0/u_midpoint/_1011_/ZN (OAI33_X1)
+   0.030918    3.824069 v pqr_c0_i0/u_midpoint/_1012_/ZN (AOI21_X1)
+   0.047566    3.871635 ^ pqr_c0_i0/u_midpoint/_1013_/ZN (OAI21_X1)
+   0.023879    3.895514 v pqr_c0_i0/u_midpoint/_1014_/ZN (AOI21_X1)
+   0.051825    3.947339 v pqr_c0_i0/u_midpoint/_1027_/Z (XOR2_X1)
+   0.032257    3.979596 ^ pqr_c0_i0/_13387_/ZN (OAI21_X1)
+   0.014367    3.993963 v pqr_c0_i0/_13389_/ZN (AOI21_X1)
+   0.000000    3.993963 v pqr_c0_i0/_23259_/D (DFF_X1)
+               3.993963   data arrival time
+
+   4.000000    4.000000   clock clk (rise edge)
+   0.000000    4.000000   clock network delay (ideal)
+   0.000000    4.000000   clock reconvergence pessimism
+               4.000000 ^ pqr_c0_i0/_23259_/CK (DFF_X1)
+  -0.041957    3.958043   library setup time
+               3.958043   data required time
+-----------------------------------------------------------------
+               3.958043   data required time
+              -3.993963   data arrival time
+-----------------------------------------------------------------
+              -0.035919   slack (VIOLATED)
+
+
+Startpoint: rst_n (input port clocked by clk)
+Endpoint: pqr_c1_i0/_23259_ (rising edge-triggered flip-flop clocked by clk)
+Path Group: clk
+Path Type: max
+
+      Delay        Time   Description
+-----------------------------------------------------------------
+   0.000000    0.000000   clock clk (rise edge)
+   0.000000    0.000000   clock network delay (ideal)
+   2.000000    2.000000 ^ input external delay
+   0.016877    2.016877 ^ rst_n (in)
+   0.052744    2.069621 ^ g6_reset_tree_driver/Z (BUF_X8)
+   0.032120    2.101742 ^ g6_reset_tree_buf_9/Z (BUF_X8)
+   0.039321    2.141062 ^ pqr_c1_i0/_11924_/Z (BUF_X1)
+   0.030391    2.171453 v pqr_c1_i0/_12266_/ZN (NAND4_X1)
+   0.059286    2.230739 v pqr_c1_i0/_12267_/ZN (OR2_X1)
+   0.058599    2.289339 v pqr_c1_i0/_12270_/Z (MUX2_X1)
+   0.054411    2.343750 ^ pqr_c1_i0/_12271_/ZN (NOR2_X1)
+   0.071942    2.415692 ^ pqr_c1_i0/_12381_/Z (BUF_X1)
+   0.060348    2.476040 v pqr_c1_i0/_12427_/Z (MUX2_X1)
+   0.030911    2.506950 v pqr_c1_i0/_12428_/Z (BUF_X1)
+   0.016167    2.523118 ^ pqr_c1_i0/u_midpoint/_0576_/ZN (INV_X1)
+   0.018574    2.541691 v pqr_c1_i0/u_midpoint/_0577_/ZN (NAND2_X1)
+   0.083163    2.624854 v pqr_c1_i0/u_midpoint/_0578_/ZN (OR3_X1)
+   0.058028    2.682882 v pqr_c1_i0/u_midpoint/_0579_/ZN (OR2_X1)
+   0.062986    2.745868 ^ pqr_c1_i0/u_midpoint/_0580_/ZN (NOR3_X1)
+   0.020736    2.766603 v pqr_c1_i0/u_midpoint/_0581_/ZN (NAND2_X1)
+   0.058176    2.824779 v pqr_c1_i0/u_midpoint/_0582_/ZN (OR2_X1)
+   0.089617    2.914396 v pqr_c1_i0/u_midpoint/_0641_/ZN (OR3_X1)
+   0.059064    2.973460 ^ pqr_c1_i0/u_midpoint/_0654_/ZN (NOR3_X1)
+   0.019910    2.993370 v pqr_c1_i0/u_midpoint/_0667_/ZN (NAND2_X1)
+   0.055216    3.048586 v pqr_c1_i0/u_midpoint/_0671_/ZN (OR2_X1)
+   0.083404    3.131990 v pqr_c1_i0/u_midpoint/_0687_/ZN (OR3_X1)
+   0.056765    3.188756 v pqr_c1_i0/u_midpoint/_0692_/ZN (OR2_X1)
+   0.083405    3.272160 v pqr_c1_i0/u_midpoint/_0705_/ZN (OR3_X1)
+   0.059444    3.331605 v pqr_c1_i0/u_midpoint/_0710_/ZN (OR2_X1)
+   0.088077    3.419681 v pqr_c1_i0/u_midpoint/_0722_/ZN (OR3_X1)
+   0.021933    3.441614 ^ pqr_c1_i0/u_midpoint/_0723_/ZN (NAND2_X1)
+   0.044549    3.486163 ^ pqr_c1_i0/u_midpoint/_0724_/Z (XOR2_X1)
+   0.019166    3.505329 v pqr_c1_i0/u_midpoint/_0725_/ZN (AOI211_X1)
+   0.055833    3.561162 v pqr_c1_i0/u_midpoint/_0726_/ZN (OR2_X1)
+   0.019603    3.580765 ^ pqr_c1_i0/u_midpoint/_0859_/ZN (NAND2_X1)
+   0.056078    3.636843 ^ pqr_c1_i0/u_midpoint/_0860_/Z (XOR2_X1)
+   0.061808    3.698652 ^ pqr_c1_i0/u_midpoint/_0862_/Z (XOR2_X1)
+   0.008561    3.707212 v pqr_c1_i0/u_midpoint/_0863_/ZN (INV_X1)
+   0.084294    3.791506 ^ pqr_c1_i0/u_midpoint/_1011_/ZN (OAI33_X1)
+   0.030918    3.822424 v pqr_c1_i0/u_midpoint/_1012_/ZN (AOI21_X1)
+   0.047566    3.869990 ^ pqr_c1_i0/u_midpoint/_1013_/ZN (OAI21_X1)
+   0.023879    3.893869 v pqr_c1_i0/u_midpoint/_1014_/ZN (AOI21_X1)
+   0.051825    3.945694 v pqr_c1_i0/u_midpoint/_1027_/Z (XOR2_X1)
+   0.032257    3.977951 ^ pqr_c1_i0/_13387_/ZN (OAI21_X1)
+   0.014367    3.992318 v pqr_c1_i0/_13389_/ZN (AOI21_X1)
+   0.000000    3.992318 v pqr_c1_i0/_23259_/D (DFF_X1)
+               3.992318   data arrival time
+
+   4.000000    4.000000   clock clk (rise edge)
+   0.000000    4.000000   clock network delay (ideal)
+   0.000000    4.000000   clock reconvergence pessimism
+               4.000000 ^ pqr_c1_i0/_23259_/CK (DFF_X1)
+  -0.041957    3.958043   library setup time
+               3.958043   data required time
+-----------------------------------------------------------------
+               3.958043   data required time
+              -3.992318   data arrival time
+-----------------------------------------------------------------
+              -0.034274   slack (VIOLATED)
+
+
+Startpoint: rst_n (input port clocked by clk)
+Endpoint: pqr_c0_i0/_23258_ (rising edge-triggered flip-flop clocked by clk)
+Path Group: clk
+Path Type: max
+
+      Delay        Time   Description
+-----------------------------------------------------------------
+   0.000000    0.000000   clock clk (rise edge)
+   0.000000    0.000000   clock network delay (ideal)
+   2.000000    2.000000 ^ input external delay
+   0.016877    2.016877 ^ rst_n (in)
+   0.052744    2.069621 ^ g6_reset_tree_driver/Z (BUF_X8)
+   0.033351    2.102973 ^ g6_reset_tree_buf_7/Z (BUF_X8)
+   0.039734    2.142707 ^ pqr_c0_i0/_11924_/Z (BUF_X1)
+   0.030391    2.173098 v pqr_c0_i0/_12266_/ZN (NAND4_X1)
+   0.059286    2.232384 v pqr_c0_i0/_12267_/ZN (OR2_X1)
+   0.058599    2.290983 v pqr_c0_i0/_12270_/Z (MUX2_X1)
+   0.054411    2.345395 ^ pqr_c0_i0/_12271_/ZN (NOR2_X1)
+   0.071942    2.417337 ^ pqr_c0_i0/_12381_/Z (BUF_X1)
+   0.060348    2.477684 v pqr_c0_i0/_12427_/Z (MUX2_X1)
+   0.030911    2.508595 v pqr_c0_i0/_12428_/Z (BUF_X1)
+   0.016167    2.524762 ^ pqr_c0_i0/u_midpoint/_0576_/ZN (INV_X1)
+   0.018574    2.543336 v pqr_c0_i0/u_midpoint/_0577_/ZN (NAND2_X1)
+   0.083163    2.626499 v pqr_c0_i0/u_midpoint/_0578_/ZN (OR3_X1)
+   0.058028    2.684527 v pqr_c0_i0/u_midpoint/_0579_/ZN (OR2_X1)
+   0.062986    2.747513 ^ pqr_c0_i0/u_midpoint/_0580_/ZN (NOR3_X1)
+   0.020736    2.768248 v pqr_c0_i0/u_midpoint/_0581_/ZN (NAND2_X1)
+   0.058176    2.826424 v pqr_c0_i0/u_midpoint/_0582_/ZN (OR2_X1)
+   0.089617    2.916041 v pqr_c0_i0/u_midpoint/_0641_/ZN (OR3_X1)
+   0.059064    2.975105 ^ pqr_c0_i0/u_midpoint/_0654_/ZN (NOR3_X1)
+   0.019910    2.995015 v pqr_c0_i0/u_midpoint/_0667_/ZN (NAND2_X1)
+   0.055216    3.050231 v pqr_c0_i0/u_midpoint/_0671_/ZN (OR2_X1)
+   0.083404    3.133635 v pqr_c0_i0/u_midpoint/_0687_/ZN (OR3_X1)
+   0.056765    3.190400 v pqr_c0_i0/u_midpoint/_0692_/ZN (OR2_X1)
+   0.083405    3.273805 v pqr_c0_i0/u_midpoint/_0705_/ZN (OR3_X1)
+   0.059444    3.333249 v pqr_c0_i0/u_midpoint/_0710_/ZN (OR2_X1)
+   0.088077    3.421326 v pqr_c0_i0/u_midpoint/_0722_/ZN (OR3_X1)
+   0.021933    3.443259 ^ pqr_c0_i0/u_midpoint/_0723_/ZN (NAND2_X1)
+   0.044549    3.487808 ^ pqr_c0_i0/u_midpoint/_0724_/Z (XOR2_X1)
+   0.019166    3.506974 v pqr_c0_i0/u_midpoint/_0725_/ZN (AOI211_X1)
+   0.055833    3.562807 v pqr_c0_i0/u_midpoint/_0726_/ZN (OR2_X1)
+   0.019603    3.582410 ^ pqr_c0_i0/u_midpoint/_0859_/ZN (NAND2_X1)
+   0.056078    3.638488 ^ pqr_c0_i0/u_midpoint/_0860_/Z (XOR2_X1)
+   0.061808    3.700296 ^ pqr_c0_i0/u_midpoint/_0862_/Z (XOR2_X1)
+   0.008561    3.708857 v pqr_c0_i0/u_midpoint/_0863_/ZN (INV_X1)
+   0.084294    3.793151 ^ pqr_c0_i0/u_midpoint/_1011_/ZN (OAI33_X1)
+   0.030918    3.824069 v pqr_c0_i0/u_midpoint/_1012_/ZN (AOI21_X1)
+   0.047566    3.871635 ^ pqr_c0_i0/u_midpoint/_1013_/ZN (OAI21_X1)
+   0.049107    3.920742 ^ pqr_c0_i0/u_midpoint/_1028_/Z (XOR2_X1)
+   0.019290    3.940032 v pqr_c0_i0/_13390_/ZN (OAI21_X1)
+   0.038376    3.978407 ^ pqr_c0_i0/_13392_/ZN (AOI21_X1)
+   0.000000    3.978407 ^ pqr_c0_i0/_23258_/D (DFF_X1)
+               3.978407   data arrival time
+
+   4.000000    4.000000   clock clk (rise edge)
+   0.000000    4.000000   clock network delay (ideal)
+   0.000000    4.000000   clock reconvergence pessimism
+               4.000000 ^ pqr_c0_i0/_23258_/CK (DFF_X1)
+  -0.034261    3.965739   library setup time
+               3.965739   data required time
+-----------------------------------------------------------------
+               3.965739   data required time
+              -3.978407   data arrival time
+-----------------------------------------------------------------
+              -0.012669   slack (VIOLATED)
+
+
+Startpoint: rst_n (input port clocked by clk)
+Endpoint: pqr_c1_i0/_23258_ (rising edge-triggered flip-flop clocked by clk)
+Path Group: clk
+Path Type: max
+
+      Delay        Time   Description
+-----------------------------------------------------------------
+   0.000000    0.000000   clock clk (rise edge)
+   0.000000    0.000000   clock network delay (ideal)
+   2.000000    2.000000 ^ input external delay
+   0.016877    2.016877 ^ rst_n (in)
+   0.052744    2.069621 ^ g6_reset_tree_driver/Z (BUF_X8)
+   0.032120    2.101742 ^ g6_reset_tree_buf_9/Z (BUF_X8)
+   0.039321    2.141062 ^ pqr_c1_i0/_11924_/Z (BUF_X1)
+   0.030391    2.171453 v pqr_c1_i0/_12266_/ZN (NAND4_X1)
+   0.059286    2.230739 v pqr_c1_i0/_12267_/ZN (OR2_X1)
+   0.058599    2.289339 v pqr_c1_i0/_12270_/Z (MUX2_X1)
+   0.054411    2.343750 ^ pqr_c1_i0/_12271_/ZN (NOR2_X1)
+   0.071942    2.415692 ^ pqr_c1_i0/_12381_/Z (BUF_X1)
+   0.060348    2.476040 v pqr_c1_i0/_12427_/Z (MUX2_X1)
+   0.030911    2.506950 v pqr_c1_i0/_12428_/Z (BUF_X1)
+   0.016167    2.523118 ^ pqr_c1_i0/u_midpoint/_0576_/ZN (INV_X1)
+   0.018574    2.541691 v pqr_c1_i0/u_midpoint/_0577_/ZN (NAND2_X1)
+   0.083163    2.624854 v pqr_c1_i0/u_midpoint/_0578_/ZN (OR3_X1)
+   0.058028    2.682882 v pqr_c1_i0/u_midpoint/_0579_/ZN (OR2_X1)
+   0.062986    2.745868 ^ pqr_c1_i0/u_midpoint/_0580_/ZN (NOR3_X1)
+   0.020736    2.766603 v pqr_c1_i0/u_midpoint/_0581_/ZN (NAND2_X1)
+   0.058176    2.824779 v pqr_c1_i0/u_midpoint/_0582_/ZN (OR2_X1)
+   0.089617    2.914396 v pqr_c1_i0/u_midpoint/_0641_/ZN (OR3_X1)
+   0.059064    2.973460 ^ pqr_c1_i0/u_midpoint/_0654_/ZN (NOR3_X1)
+   0.019910    2.993370 v pqr_c1_i0/u_midpoint/_0667_/ZN (NAND2_X1)
+   0.055216    3.048586 v pqr_c1_i0/u_midpoint/_0671_/ZN (OR2_X1)
+   0.083404    3.131990 v pqr_c1_i0/u_midpoint/_0687_/ZN (OR3_X1)
+   0.056765    3.188756 v pqr_c1_i0/u_midpoint/_0692_/ZN (OR2_X1)
+   0.083405    3.272160 v pqr_c1_i0/u_midpoint/_0705_/ZN (OR3_X1)
+   0.059444    3.331605 v pqr_c1_i0/u_midpoint/_0710_/ZN (OR2_X1)
+   0.088077    3.419681 v pqr_c1_i0/u_midpoint/_0722_/ZN (OR3_X1)
+   0.021933    3.441614 ^ pqr_c1_i0/u_midpoint/_0723_/ZN (NAND2_X1)
+   0.044549    3.486163 ^ pqr_c1_i0/u_midpoint/_0724_/Z (XOR2_X1)
+   0.019166    3.505329 v pqr_c1_i0/u_midpoint/_0725_/ZN (AOI211_X1)
+   0.055833    3.561162 v pqr_c1_i0/u_midpoint/_0726_/ZN (OR2_X1)
+   0.019603    3.580765 ^ pqr_c1_i0/u_midpoint/_0859_/ZN (NAND2_X1)
+   0.056078    3.636843 ^ pqr_c1_i0/u_midpoint/_0860_/Z (XOR2_X1)
+   0.061808    3.698652 ^ pqr_c1_i0/u_midpoint/_0862_/Z (XOR2_X1)
+   0.008561    3.707212 v pqr_c1_i0/u_midpoint/_0863_/ZN (INV_X1)
+   0.084294    3.791506 ^ pqr_c1_i0/u_midpoint/_1011_/ZN (OAI33_X1)
+   0.030918    3.822424 v pqr_c1_i0/u_midpoint/_1012_/ZN (AOI21_X1)
+   0.047566    3.869990 ^ pqr_c1_i0/u_midpoint/_1013_/ZN (OAI21_X1)
+   0.049107    3.919097 ^ pqr_c1_i0/u_midpoint/_1028_/Z (XOR2_X1)
+   0.019290    3.938387 v pqr_c1_i0/_13390_/ZN (OAI21_X1)
+   0.038376    3.976763 ^ pqr_c1_i0/_13392_/ZN (AOI21_X1)
+   0.000000    3.976763 ^ pqr_c1_i0/_23258_/D (DFF_X1)
+               3.976763   data arrival time
+
+   4.000000    4.000000   clock clk (rise edge)
+   0.000000    4.000000   clock network delay (ideal)
+   0.000000    4.000000   clock reconvergence pessimism
+               4.000000 ^ pqr_c1_i0/_23258_/CK (DFF_X1)
+  -0.034261    3.965739   library setup time
+               3.965739   data required time
+-----------------------------------------------------------------
+               3.965739   data required time
+              -3.976763   data arrival time
+-----------------------------------------------------------------
+              -0.011024   slack (VIOLATED)
+
+
+Startpoint: rst_n (input port clocked by clk)
+Endpoint: pqr_c0_i0/_23257_ (rising edge-triggered flip-flop clocked by clk)
+Path Group: clk
+Path Type: max
+
+      Delay        Time   Description
+-----------------------------------------------------------------
+   0.000000    0.000000   clock clk (rise edge)
+   0.000000    0.000000   clock network delay (ideal)
+   2.000000    2.000000 ^ input external delay
+   0.016877    2.016877 ^ rst_n (in)
+   0.052744    2.069621 ^ g6_reset_tree_driver/Z (BUF_X8)
+   0.033351    2.102973 ^ g6_reset_tree_buf_7/Z (BUF_X8)
+   0.039734    2.142707 ^ pqr_c0_i0/_11924_/Z (BUF_X1)
+   0.030391    2.173098 v pqr_c0_i0/_12266_/ZN (NAND4_X1)
+   0.059286    2.232384 v pqr_c0_i0/_12267_/ZN (OR2_X1)
+   0.058599    2.290983 v pqr_c0_i0/_12270_/Z (MUX2_X1)
+   0.054411    2.345395 ^ pqr_c0_i0/_12271_/ZN (NOR2_X1)
+   0.071942    2.417337 ^ pqr_c0_i0/_12381_/Z (BUF_X1)
+   0.060348    2.477684 v pqr_c0_i0/_12427_/Z (MUX2_X1)
+   0.030911    2.508595 v pqr_c0_i0/_12428_/Z (BUF_X1)
+   0.016167    2.524762 ^ pqr_c0_i0/u_midpoint/_0576_/ZN (INV_X1)
+   0.018574    2.543336 v pqr_c0_i0/u_midpoint/_0577_/ZN (NAND2_X1)
+   0.083163    2.626499 v pqr_c0_i0/u_midpoint/_0578_/ZN (OR3_X1)
+   0.058028    2.684527 v pqr_c0_i0/u_midpoint/_0579_/ZN (OR2_X1)
+   0.062986    2.747513 ^ pqr_c0_i0/u_midpoint/_0580_/ZN (NOR3_X1)
+   0.020736    2.768248 v pqr_c0_i0/u_midpoint/_0581_/ZN (NAND2_X1)
+   0.058176    2.826424 v pqr_c0_i0/u_midpoint/_0582_/ZN (OR2_X1)
+   0.089617    2.916041 v pqr_c0_i0/u_midpoint/_0641_/ZN (OR3_X1)
+   0.059064    2.975105 ^ pqr_c0_i0/u_midpoint/_0654_/ZN (NOR3_X1)
+   0.019910    2.995015 v pqr_c0_i0/u_midpoint/_0667_/ZN (NAND2_X1)
+   0.055216    3.050231 v pqr_c0_i0/u_midpoint/_0671_/ZN (OR2_X1)
+   0.083404    3.133635 v pqr_c0_i0/u_midpoint/_0687_/ZN (OR3_X1)
+   0.056765    3.190400 v pqr_c0_i0/u_midpoint/_0692_/ZN (OR2_X1)
+   0.083405    3.273805 v pqr_c0_i0/u_midpoint/_0705_/ZN (OR3_X1)
+   0.059444    3.333249 v pqr_c0_i0/u_midpoint/_0710_/ZN (OR2_X1)
+   0.088077    3.421326 v pqr_c0_i0/u_midpoint/_0722_/ZN (OR3_X1)
+   0.021933    3.443259 ^ pqr_c0_i0/u_midpoint/_0723_/ZN (NAND2_X1)
+   0.044549    3.487808 ^ pqr_c0_i0/u_midpoint/_0724_/Z (XOR2_X1)
+   0.019166    3.506974 v pqr_c0_i0/u_midpoint/_0725_/ZN (AOI211_X1)
+   0.055833    3.562807 v pqr_c0_i0/u_midpoint/_0726_/ZN (OR2_X1)
+   0.019603    3.582410 ^ pqr_c0_i0/u_midpoint/_0859_/ZN (NAND2_X1)
+   0.056078    3.638488 ^ pqr_c0_i0/u_midpoint/_0860_/Z (XOR2_X1)
+   0.061808    3.700296 ^ pqr_c0_i0/u_midpoint/_0862_/Z (XOR2_X1)
+   0.008561    3.708857 v pqr_c0_i0/u_midpoint/_0863_/ZN (INV_X1)
+   0.084294    3.793151 ^ pqr_c0_i0/u_midpoint/_1011_/ZN (OAI33_X1)
+   0.030918    3.824069 v pqr_c0_i0/u_midpoint/_1012_/ZN (AOI21_X1)
+   0.058872    3.882941 v pqr_c0_i0/u_midpoint/_1029_/Z (XOR2_X1)
+   0.032046    3.914987 ^ pqr_c0_i0/_13393_/ZN (OAI21_X1)
+   0.014367    3.929354 v pqr_c0_i0/_13395_/ZN (AOI21_X1)
+   0.000000    3.929354 v pqr_c0_i0/_23257_/D (DFF_X1)
+               3.929354   data arrival time
+
+   4.000000    4.000000   clock clk (rise edge)
+   0.000000    4.000000   clock network delay (ideal)
+   0.000000    4.000000   clock reconvergence pessimism
+               4.000000 ^ pqr_c0_i0/_23257_/CK (DFF_X1)
+  -0.041957    3.958043   library setup time
+               3.958043   data required time
+-----------------------------------------------------------------
+               3.958043   data required time
+              -3.929354   data arrival time
+-----------------------------------------------------------------
+               0.028689   slack (MET)
+
+
+Startpoint: rst_n (input port clocked by clk)
+Endpoint: pqr_c1_i0/_23257_ (rising edge-triggered flip-flop clocked by clk)
+Path Group: clk
+Path Type: max
+
+      Delay        Time   Description
+-----------------------------------------------------------------
+   0.000000    0.000000   clock clk (rise edge)
+   0.000000    0.000000   clock network delay (ideal)
+   2.000000    2.000000 ^ input external delay
+   0.016877    2.016877 ^ rst_n (in)
+   0.052744    2.069621 ^ g6_reset_tree_driver/Z (BUF_X8)
+   0.032120    2.101742 ^ g6_reset_tree_buf_9/Z (BUF_X8)
+   0.039321    2.141062 ^ pqr_c1_i0/_11924_/Z (BUF_X1)
+   0.030391    2.171453 v pqr_c1_i0/_12266_/ZN (NAND4_X1)
+   0.059286    2.230739 v pqr_c1_i0/_12267_/ZN (OR2_X1)
+   0.058599    2.289339 v pqr_c1_i0/_12270_/Z (MUX2_X1)
+   0.054411    2.343750 ^ pqr_c1_i0/_12271_/ZN (NOR2_X1)
+   0.071942    2.415692 ^ pqr_c1_i0/_12381_/Z (BUF_X1)
+   0.060348    2.476040 v pqr_c1_i0/_12427_/Z (MUX2_X1)
+   0.030911    2.506950 v pqr_c1_i0/_12428_/Z (BUF_X1)
+   0.016167    2.523118 ^ pqr_c1_i0/u_midpoint/_0576_/ZN (INV_X1)
+   0.018574    2.541691 v pqr_c1_i0/u_midpoint/_0577_/ZN (NAND2_X1)
+   0.083163    2.624854 v pqr_c1_i0/u_midpoint/_0578_/ZN (OR3_X1)
+   0.058028    2.682882 v pqr_c1_i0/u_midpoint/_0579_/ZN (OR2_X1)
+   0.062986    2.745868 ^ pqr_c1_i0/u_midpoint/_0580_/ZN (NOR3_X1)
+   0.020736    2.766603 v pqr_c1_i0/u_midpoint/_0581_/ZN (NAND2_X1)
+   0.058176    2.824779 v pqr_c1_i0/u_midpoint/_0582_/ZN (OR2_X1)
+   0.089617    2.914396 v pqr_c1_i0/u_midpoint/_0641_/ZN (OR3_X1)
+   0.059064    2.973460 ^ pqr_c1_i0/u_midpoint/_0654_/ZN (NOR3_X1)
+   0.019910    2.993370 v pqr_c1_i0/u_midpoint/_0667_/ZN (NAND2_X1)
+   0.055216    3.048586 v pqr_c1_i0/u_midpoint/_0671_/ZN (OR2_X1)
+   0.083404    3.131990 v pqr_c1_i0/u_midpoint/_0687_/ZN (OR3_X1)
+   0.056765    3.188756 v pqr_c1_i0/u_midpoint/_0692_/ZN (OR2_X1)
+   0.083405    3.272160 v pqr_c1_i0/u_midpoint/_0705_/ZN (OR3_X1)
+   0.059444    3.331605 v pqr_c1_i0/u_midpoint/_0710_/ZN (OR2_X1)
+   0.088077    3.419681 v pqr_c1_i0/u_midpoint/_0722_/ZN (OR3_X1)
+   0.021933    3.441614 ^ pqr_c1_i0/u_midpoint/_0723_/ZN (NAND2_X1)
+   0.044549    3.486163 ^ pqr_c1_i0/u_midpoint/_0724_/Z (XOR2_X1)
+   0.019166    3.505329 v pqr_c1_i0/u_midpoint/_0725_/ZN (AOI211_X1)
+   0.055833    3.561162 v pqr_c1_i0/u_midpoint/_0726_/ZN (OR2_X1)
+   0.019603    3.580765 ^ pqr_c1_i0/u_midpoint/_0859_/ZN (NAND2_X1)
+   0.056078    3.636843 ^ pqr_c1_i0/u_midpoint/_0860_/Z (XOR2_X1)
+   0.061808    3.698652 ^ pqr_c1_i0/u_midpoint/_0862_/Z (XOR2_X1)
+   0.008561    3.707212 v pqr_c1_i0/u_midpoint/_0863_/ZN (INV_X1)
+   0.084294    3.791506 ^ pqr_c1_i0/u_midpoint/_1011_/ZN (OAI33_X1)
+   0.030918    3.822424 v pqr_c1_i0/u_midpoint/_1012_/ZN (AOI21_X1)
+   0.058872    3.881296 v pqr_c1_i0/u_midpoint/_1029_/Z (XOR2_X1)
+   0.032046    3.913342 ^ pqr_c1_i0/_13393_/ZN (OAI21_X1)
+   0.014367    3.927709 v pqr_c1_i0/_13395_/ZN (AOI21_X1)
+   0.000000    3.927709 v pqr_c1_i0/_23257_/D (DFF_X1)
+               3.927709   data arrival time
+
+   4.000000    4.000000   clock clk (rise edge)
+   0.000000    4.000000   clock network delay (ideal)
+   0.000000    4.000000   clock reconvergence pessimism
+               4.000000 ^ pqr_c1_i0/_23257_/CK (DFF_X1)
+  -0.041957    3.958043   library setup time
+               3.958043   data required time
+-----------------------------------------------------------------
+               3.958043   data required time
+              -3.927709   data arrival time
+-----------------------------------------------------------------
+               0.030334   slack (MET)
+
+
+Startpoint: rst_n (input port clocked by clk)
+Endpoint: pqr_c0_i0/_23256_ (rising edge-triggered flip-flop clocked by clk)
+Path Group: clk
+Path Type: max
+
+      Delay        Time   Description
+-----------------------------------------------------------------
+   0.000000    0.000000   clock clk (rise edge)
+   0.000000    0.000000   clock network delay (ideal)
+   2.000000    2.000000 ^ input external delay
+   0.016877    2.016877 ^ rst_n (in)
+   0.052744    2.069621 ^ g6_reset_tree_driver/Z (BUF_X8)
+   0.033351    2.102973 ^ g6_reset_tree_buf_7/Z (BUF_X8)
+   0.039734    2.142707 ^ pqr_c0_i0/_11924_/Z (BUF_X1)
+   0.030391    2.173098 v pqr_c0_i0/_12266_/ZN (NAND4_X1)
+   0.059286    2.232384 v pqr_c0_i0/_12267_/ZN (OR2_X1)
+   0.058599    2.290983 v pqr_c0_i0/_12270_/Z (MUX2_X1)
+   0.054411    2.345395 ^ pqr_c0_i0/_12271_/ZN (NOR2_X1)
+   0.071942    2.417337 ^ pqr_c0_i0/_12381_/Z (BUF_X1)
+   0.060348    2.477684 v pqr_c0_i0/_12427_/Z (MUX2_X1)
+   0.030911    2.508595 v pqr_c0_i0/_12428_/Z (BUF_X1)
+   0.016167    2.524762 ^ pqr_c0_i0/u_midpoint/_0576_/ZN (INV_X1)
+   0.018574    2.543336 v pqr_c0_i0/u_midpoint/_0577_/ZN (NAND2_X1)
+   0.083163    2.626499 v pqr_c0_i0/u_midpoint/_0578_/ZN (OR3_X1)
+   0.058028    2.684527 v pqr_c0_i0/u_midpoint/_0579_/ZN (OR2_X1)
+   0.062986    2.747513 ^ pqr_c0_i0/u_midpoint/_0580_/ZN (NOR3_X1)
+   0.020736    2.768248 v pqr_c0_i0/u_midpoint/_0581_/ZN (NAND2_X1)
+   0.058176    2.826424 v pqr_c0_i0/u_midpoint/_0582_/ZN (OR2_X1)
+   0.089617    2.916041 v pqr_c0_i0/u_midpoint/_0641_/ZN (OR3_X1)
+   0.059064    2.975105 ^ pqr_c0_i0/u_midpoint/_0654_/ZN (NOR3_X1)
+   0.019910    2.995015 v pqr_c0_i0/u_midpoint/_0667_/ZN (NAND2_X1)
+   0.055216    3.050231 v pqr_c0_i0/u_midpoint/_0671_/ZN (OR2_X1)
+   0.083404    3.133635 v pqr_c0_i0/u_midpoint/_0687_/ZN (OR3_X1)
+   0.056765    3.190400 v pqr_c0_i0/u_midpoint/_0692_/ZN (OR2_X1)
+   0.083405    3.273805 v pqr_c0_i0/u_midpoint/_0705_/ZN (OR3_X1)
+   0.059444    3.333249 v pqr_c0_i0/u_midpoint/_0710_/ZN (OR2_X1)
+   0.088077    3.421326 v pqr_c0_i0/u_midpoint/_0722_/ZN (OR3_X1)
+   0.021933    3.443259 ^ pqr_c0_i0/u_midpoint/_0723_/ZN (NAND2_X1)
+   0.044549    3.487808 ^ pqr_c0_i0/u_midpoint/_0724_/Z (XOR2_X1)
+   0.019166    3.506974 v pqr_c0_i0/u_midpoint/_0725_/ZN (AOI211_X1)
+   0.055833    3.562807 v pqr_c0_i0/u_midpoint/_0726_/ZN (OR2_X1)
+   0.019603    3.582410 ^ pqr_c0_i0/u_midpoint/_0859_/ZN (NAND2_X1)
+   0.056078    3.638488 ^ pqr_c0_i0/u_midpoint/_0860_/Z (XOR2_X1)
+   0.061808    3.700296 ^ pqr_c0_i0/u_midpoint/_0862_/Z (XOR2_X1)
+   0.008561    3.708857 v pqr_c0_i0/u_midpoint/_0863_/ZN (INV_X1)
+   0.084294    3.793151 ^ pqr_c0_i0/u_midpoint/_1011_/ZN (OAI33_X1)
+   0.055613    3.848764 ^ pqr_c0_i0/u_midpoint/_1030_/Z (XOR2_X1)
+   0.019366    3.868130 v pqr_c0_i0/_13396_/ZN (OAI21_X1)
+   0.038376    3.906506 ^ pqr_c0_i0/_13398_/ZN (AOI21_X1)
+   0.000000    3.906506 ^ pqr_c0_i0/_23256_/D (DFF_X1)
+               3.906506   data arrival time
+
+   4.000000    4.000000   clock clk (rise edge)
+   0.000000    4.000000   clock network delay (ideal)
+   0.000000    4.000000   clock reconvergence pessimism
+               4.000000 ^ pqr_c0_i0/_23256_/CK (DFF_X1)
+  -0.034261    3.965739   library setup time
+               3.965739   data required time
+-----------------------------------------------------------------
+               3.965739   data required time
+              -3.906506   data arrival time
+-----------------------------------------------------------------
+               0.059233   slack (MET)
+
+
+Startpoint: rst_n (input port clocked by clk)
+Endpoint: pqr_c1_i0/_23256_ (rising edge-triggered flip-flop clocked by clk)
+Path Group: clk
+Path Type: max
+
+      Delay        Time   Description
+-----------------------------------------------------------------
+   0.000000    0.000000   clock clk (rise edge)
+   0.000000    0.000000   clock network delay (ideal)
+   2.000000    2.000000 ^ input external delay
+   0.016877    2.016877 ^ rst_n (in)
+   0.052744    2.069621 ^ g6_reset_tree_driver/Z (BUF_X8)
+   0.032120    2.101742 ^ g6_reset_tree_buf_9/Z (BUF_X8)
+   0.039321    2.141062 ^ pqr_c1_i0/_11924_/Z (BUF_X1)
+   0.030391    2.171453 v pqr_c1_i0/_12266_/ZN (NAND4_X1)
+   0.059286    2.230739 v pqr_c1_i0/_12267_/ZN (OR2_X1)
+   0.058599    2.289339 v pqr_c1_i0/_12270_/Z (MUX2_X1)
+   0.054411    2.343750 ^ pqr_c1_i0/_12271_/ZN (NOR2_X1)
+   0.071942    2.415692 ^ pqr_c1_i0/_12381_/Z (BUF_X1)
+   0.060348    2.476040 v pqr_c1_i0/_12427_/Z (MUX2_X1)
+   0.030911    2.506950 v pqr_c1_i0/_12428_/Z (BUF_X1)
+   0.016167    2.523118 ^ pqr_c1_i0/u_midpoint/_0576_/ZN (INV_X1)
+   0.018574    2.541691 v pqr_c1_i0/u_midpoint/_0577_/ZN (NAND2_X1)
+   0.083163    2.624854 v pqr_c1_i0/u_midpoint/_0578_/ZN (OR3_X1)
+   0.058028    2.682882 v pqr_c1_i0/u_midpoint/_0579_/ZN (OR2_X1)
+   0.062986    2.745868 ^ pqr_c1_i0/u_midpoint/_0580_/ZN (NOR3_X1)
+   0.020736    2.766603 v pqr_c1_i0/u_midpoint/_0581_/ZN (NAND2_X1)
+   0.058176    2.824779 v pqr_c1_i0/u_midpoint/_0582_/ZN (OR2_X1)
+   0.089617    2.914396 v pqr_c1_i0/u_midpoint/_0641_/ZN (OR3_X1)
+   0.059064    2.973460 ^ pqr_c1_i0/u_midpoint/_0654_/ZN (NOR3_X1)
+   0.019910    2.993370 v pqr_c1_i0/u_midpoint/_0667_/ZN (NAND2_X1)
+   0.055216    3.048586 v pqr_c1_i0/u_midpoint/_0671_/ZN (OR2_X1)
+   0.083404    3.131990 v pqr_c1_i0/u_midpoint/_0687_/ZN (OR3_X1)
+   0.056765    3.188756 v pqr_c1_i0/u_midpoint/_0692_/ZN (OR2_X1)
+   0.083405    3.272160 v pqr_c1_i0/u_midpoint/_0705_/ZN (OR3_X1)
+   0.059444    3.331605 v pqr_c1_i0/u_midpoint/_0710_/ZN (OR2_X1)
+   0.088077    3.419681 v pqr_c1_i0/u_midpoint/_0722_/ZN (OR3_X1)
+   0.021933    3.441614 ^ pqr_c1_i0/u_midpoint/_0723_/ZN (NAND2_X1)
+   0.044549    3.486163 ^ pqr_c1_i0/u_midpoint/_0724_/Z (XOR2_X1)
+   0.019166    3.505329 v pqr_c1_i0/u_midpoint/_0725_/ZN (AOI211_X1)
+   0.055833    3.561162 v pqr_c1_i0/u_midpoint/_0726_/ZN (OR2_X1)
+   0.019603    3.580765 ^ pqr_c1_i0/u_midpoint/_0859_/ZN (NAND2_X1)
+   0.056078    3.636843 ^ pqr_c1_i0/u_midpoint/_0860_/Z (XOR2_X1)
+   0.061808    3.698652 ^ pqr_c1_i0/u_midpoint/_0862_/Z (XOR2_X1)
+   0.008561    3.707212 v pqr_c1_i0/u_midpoint/_0863_/ZN (INV_X1)
+   0.084294    3.791506 ^ pqr_c1_i0/u_midpoint/_1011_/ZN (OAI33_X1)
+   0.055613    3.847120 ^ pqr_c1_i0/u_midpoint/_1030_/Z (XOR2_X1)
+   0.019366    3.866485 v pqr_c1_i0/_13396_/ZN (OAI21_X1)
+   0.038376    3.904861 ^ pqr_c1_i0/_13398_/ZN (AOI21_X1)
+   0.000000    3.904861 ^ pqr_c1_i0/_23256_/D (DFF_X1)
+               3.904861   data arrival time
+
+   4.000000    4.000000   clock clk (rise edge)
+   0.000000    4.000000   clock network delay (ideal)
+   0.000000    4.000000   clock reconvergence pessimism
+               4.000000 ^ pqr_c1_i0/_23256_/CK (DFF_X1)
+  -0.034261    3.965739   library setup time
+               3.965739   data required time
+-----------------------------------------------------------------
+               3.965739   data required time
+              -3.904861   data arrival time
+-----------------------------------------------------------------
+               0.060878   slack (MET)
+
+
+Startpoint: channel_052/_2815_ (rising edge-triggered flip-flop clocked by clk)
+Endpoint: rate_control_c0_i0/_50703_
+          (rising edge-triggered flip-flop clocked by clk)
+Path Group: clk
+Path Type: max
+
+      Delay        Time   Description
+-----------------------------------------------------------------
+   0.000000    0.000000   clock clk (rise edge)
+   0.000000    0.000000   clock network delay (ideal)
+   0.000000    0.000000 ^ channel_052/_2815_/CK (DFF_X1)
+   0.083707    0.083707 ^ channel_052/_2815_/Q (DFF_X1)
+   0.031585    0.115292 ^ channel_052/_1319_/Z (BUF_X1)
+   0.044458    0.159750 ^ channel_052/_1384_/Z (BUF_X1)
+   0.069192    0.228942 ^ channel_052/_1469_/Z (BUF_X1)
+   0.060347    0.289288 v channel_052/_1486_/Z (MUX2_X1)
+   0.025115    0.314404 v channel_052/_1487_/Z (BUF_X1)
+   0.043800    0.358204 v rate_control_c0_i0/_26882_/Z (BUF_X1)
+   0.116213    0.474417 ^ rate_control_c0_i0/_26883_/ZN (NOR4_X1)
+   0.019915    0.494332 v rate_control_c0_i0/_26884_/ZN (NAND2_X1)
+   0.033926    0.528258 ^ rate_control_c0_i0/_26885_/ZN (NOR2_X1)
+   0.057122    0.585380 ^ rate_control_c0_i0/_26900_/ZN (AND3_X1)
+   0.026377    0.611756 v rate_control_c0_i0/_27827_/ZN (NAND2_X1)
+   0.060016    0.671772 ^ rate_control_c0_i0/_27828_/ZN (NOR3_X1)
+   0.039193    0.710965 v rate_control_c0_i0/_27829_/ZN (NAND4_X1)
+   0.073261    0.784226 ^ rate_control_c0_i0/_27830_/ZN (NOR3_X1)
+   0.042317    0.826544 ^ rate_control_c0_i0/_27855_/ZN (OR3_X1)
+   0.063971    0.890515 ^ rate_control_c0_i0/_27857_/ZN (AND3_X1)
+   0.090050    0.980564 ^ rate_control_c0_i0/_29924_/Z (XOR2_X1)
+   0.078808    1.059372 ^ rate_control_c0_i0/_29946_/Z (XOR2_X1)
+   0.032421    1.091793 v rate_control_c0_i0/_29947_/ZN (AOI21_X1)
+   0.055412    1.147205 ^ rate_control_c0_i0/_29949_/ZN (AOI21_X1)
+   0.033993    1.181198 v rate_control_c0_i0/_29950_/ZN (AOI21_X1)
+   0.058726    1.239924 ^ rate_control_c0_i0/_29951_/ZN (OAI21_X1)
+   0.032411    1.272335 v rate_control_c0_i0/_29954_/ZN (AOI21_X1)
+   0.055416    1.327752 ^ rate_control_c0_i0/_29956_/ZN (AOI21_X1)
+   0.033993    1.361745 v rate_control_c0_i0/_29957_/ZN (AOI21_X1)
+   0.066285    1.428030 ^ rate_control_c0_i0/_29958_/ZN (OAI21_X1)
+   0.024622    1.452651 v rate_control_c0_i0/_29959_/ZN (AOI211_X1)
+   0.104569    1.557220 ^ rate_control_c0_i0/_29960_/ZN (OAI33_X1)
+   0.037064    1.594284 v rate_control_c0_i0/_29961_/ZN (AOI21_X1)
+   0.037079    1.631363 ^ rate_control_c0_i0/_29963_/ZN (NOR2_X1)
+   0.023425    1.654788 v rate_control_c0_i0/_29966_/ZN (AOI21_X1)
+   0.029555    1.684343 ^ rate_control_c0_i0/_29967_/ZN (NOR2_X1)
+   0.017365    1.701708 v rate_control_c0_i0/_29968_/ZN (AOI21_X1)
+   0.043041    1.744749 ^ rate_control_c0_i0/_29970_/ZN (OAI21_X1)
+   0.023902    1.768651 v rate_control_c0_i0/_29971_/ZN (AOI21_X1)
+   0.041147    1.809798 ^ rate_control_c0_i0/_29973_/ZN (AOI21_X1)
+   0.024890    1.834688 v rate_control_c0_i0/_29974_/ZN (AOI21_X1)
+   0.029814    1.864502 ^ rate_control_c0_i0/_29975_/ZN (NOR2_X1)
+   0.015314    1.879816 v rate_control_c0_i0/_29976_/ZN (NOR2_X1)
+   0.050840    1.930656 ^ rate_control_c0_i0/_29977_/ZN (OAI21_X1)
+   0.022538    1.953194 v rate_control_c0_i0/_29979_/ZN (OAI211_X1)
+   0.037287    1.990481 v rate_control_c0_i0/_29980_/ZN (AND2_X1)
+   0.038332    2.028813 ^ rate_control_c0_i0/_29982_/ZN (OAI21_X1)
+   0.082329    2.111141 ^ rate_control_c0_i0/_29996_/Z (XOR2_X1)
+   0.031105    2.142246 v rate_control_c0_i0/_35352_/ZN (NAND2_X1)
+   0.043593    2.185839 ^ rate_control_c0_i0/_35464_/ZN (XNOR2_X1)
+   0.016496    2.202335 v rate_control_c0_i0/_35760_/ZN (NOR3_X1)
+   0.077093    2.279428 v rate_control_c0_i0/_35763_/ZN (OR3_X1)
+   0.033949    2.313377 v rate_control_c0_i0/_35764_/ZN (AND2_X1)
+   0.076661    2.390038 v rate_control_c0_i0/_35768_/ZN (OR3_X1)
+   0.036055    2.426093 v rate_control_c0_i0/_35769_/ZN (AND2_X1)
+   0.042214    2.468307 v rate_control_c0_i0/_35783_/ZN (XNOR2_X1)
+   0.059804    2.528111 v rate_control_c0_i0/_35784_/Z (XOR2_X1)
+   0.044818    2.572929 v rate_control_c0_i0/_35785_/ZN (XNOR2_X1)
+   0.061700    2.634628 v rate_control_c0_i0/_35786_/Z (XOR2_X1)
+   0.061041    2.695669 v rate_control_c0_i0/_35787_/Z (XOR2_X1)
+   0.045907    2.741576 v rate_control_c0_i0/_35788_/ZN (XNOR2_X1)
+   0.062301    2.803877 v rate_control_c0_i0/_35789_/Z (XOR2_X1)
+   0.045937    2.849814 v rate_control_c0_i0/_35790_/ZN (XNOR2_X1)
+   0.043898    2.893713 v rate_control_c0_i0/_35791_/ZN (XNOR2_X1)
+   0.081562    2.975275 v rate_control_c0_i0/_35794_/ZN (OR3_X1)
+   0.024519    2.999794 ^ rate_control_c0_i0/_35795_/ZN (NAND2_X1)
+   0.057901    3.057696 ^ rate_control_c0_i0/_35796_/Z (XOR2_X1)
+   0.062558    3.120254 ^ rate_control_c0_i0/_37525_/Z (XOR2_X1)
+   0.008725    3.128979 v rate_control_c0_i0/_37526_/ZN (INV_X1)
+   0.033312    3.162291 ^ rate_control_c0_i0/_37527_/ZN (AOI21_X1)
+   0.052570    3.214860 ^ rate_control_c0_i0/_37674_/ZN (XNOR2_X1)
+   0.020827    3.235687 v rate_control_c0_i0/_37675_/ZN (INV_X1)
+   0.019260    3.254948 ^ rate_control_c0_i0/_37741_/ZN (NAND2_X1)
+   0.021222    3.276170 v rate_control_c0_i0/_38285_/ZN (OAI21_X1)
+   0.048076    3.324246 v rate_control_c0_i0/_38293_/ZN (XNOR2_X1)
+   0.021673    3.345918 ^ rate_control_c0_i0/_38308_/ZN (NAND2_X1)
+   0.052774    3.398692 v rate_control_c0_i0/_38310_/ZN (OAI211_X1)
+   0.030007    3.428699 ^ rate_control_c0_i0/_46466_/ZN (NAND2_X1)
+   0.026313    3.455012 v rate_control_c0_i0/_46467_/ZN (NAND3_X1)
+   0.034333    3.489344 ^ rate_control_c0_i0/_46761_/ZN (OAI21_X1)
+   0.019223    3.508568 v rate_control_c0_i0/_49244_/ZN (OAI21_X1)
+   0.023211    3.531779 ^ rate_control_c0_i0/_49246_/ZN (NAND2_X1)
+   0.034269    3.566048 v rate_control_c0_i0/_50057_/ZN (NAND3_X1)
+   0.170127    3.736176 ^ rate_control_c0_i0/_50250_/ZN (NOR3_X1)
+   0.077953    3.814129 ^ rate_control_c0_i0/_50289_/Z (BUF_X1)
+   0.060365    3.874494 v rate_control_c0_i0/_50310_/Z (MUX2_X1)
+   0.025529    3.900023 v rate_control_c0_i0/_50311_/Z (BUF_X1)
+   0.000000    3.900023 v rate_control_c0_i0/_50703_/D (DFF_X1)
+               3.900023   data arrival time
+
+   4.000000    4.000000   clock clk (rise edge)
+   0.000000    4.000000   clock network delay (ideal)
+   0.000000    4.000000   clock reconvergence pessimism
+               4.000000 ^ rate_control_c0_i0/_50703_/CK (DFF_X1)
+  -0.038787    3.961212   library setup time
+               3.961212   data required time
+-----------------------------------------------------------------
+               3.961212   data required time
+              -3.900023   data arrival time
+-----------------------------------------------------------------
+               0.061189   slack (MET)
+
+
+Startpoint: channel_052/_2815_ (rising edge-triggered flip-flop clocked by clk)
+Endpoint: rate_control_c0_i0/_50705_
+          (rising edge-triggered flip-flop clocked by clk)
+Path Group: clk
+Path Type: max
+
+      Delay        Time   Description
+-----------------------------------------------------------------
+   0.000000    0.000000   clock clk (rise edge)
+   0.000000    0.000000   clock network delay (ideal)
+   0.000000    0.000000 ^ channel_052/_2815_/CK (DFF_X1)
+   0.083707    0.083707 ^ channel_052/_2815_/Q (DFF_X1)
+   0.031585    0.115292 ^ channel_052/_1319_/Z (BUF_X1)
+   0.044458    0.159750 ^ channel_052/_1384_/Z (BUF_X1)
+   0.069192    0.228942 ^ channel_052/_1469_/Z (BUF_X1)
+   0.060347    0.289288 v channel_052/_1486_/Z (MUX2_X1)
+   0.025115    0.314404 v channel_052/_1487_/Z (BUF_X1)
+   0.043800    0.358204 v rate_control_c0_i0/_26882_/Z (BUF_X1)
+   0.116213    0.474417 ^ rate_control_c0_i0/_26883_/ZN (NOR4_X1)
+   0.019915    0.494332 v rate_control_c0_i0/_26884_/ZN (NAND2_X1)
+   0.033926    0.528258 ^ rate_control_c0_i0/_26885_/ZN (NOR2_X1)
+   0.057122    0.585380 ^ rate_control_c0_i0/_26900_/ZN (AND3_X1)
+   0.026377    0.611756 v rate_control_c0_i0/_27827_/ZN (NAND2_X1)
+   0.060016    0.671772 ^ rate_control_c0_i0/_27828_/ZN (NOR3_X1)
+   0.039193    0.710965 v rate_control_c0_i0/_27829_/ZN (NAND4_X1)
+   0.073261    0.784226 ^ rate_control_c0_i0/_27830_/ZN (NOR3_X1)
+   0.042317    0.826544 ^ rate_control_c0_i0/_27855_/ZN (OR3_X1)
+   0.063971    0.890515 ^ rate_control_c0_i0/_27857_/ZN (AND3_X1)
+   0.090050    0.980564 ^ rate_control_c0_i0/_29924_/Z (XOR2_X1)
+   0.078808    1.059372 ^ rate_control_c0_i0/_29946_/Z (XOR2_X1)
+   0.032421    1.091793 v rate_control_c0_i0/_29947_/ZN (AOI21_X1)
+   0.055412    1.147205 ^ rate_control_c0_i0/_29949_/ZN (AOI21_X1)
+   0.033993    1.181198 v rate_control_c0_i0/_29950_/ZN (AOI21_X1)
+   0.058726    1.239924 ^ rate_control_c0_i0/_29951_/ZN (OAI21_X1)
+   0.032411    1.272335 v rate_control_c0_i0/_29954_/ZN (AOI21_X1)
+   0.055416    1.327752 ^ rate_control_c0_i0/_29956_/ZN (AOI21_X1)
+   0.033993    1.361745 v rate_control_c0_i0/_29957_/ZN (AOI21_X1)
+   0.066285    1.428030 ^ rate_control_c0_i0/_29958_/ZN (OAI21_X1)
+   0.024622    1.452651 v rate_control_c0_i0/_29959_/ZN (AOI211_X1)
+   0.104569    1.557220 ^ rate_control_c0_i0/_29960_/ZN (OAI33_X1)
+   0.037064    1.594284 v rate_control_c0_i0/_29961_/ZN (AOI21_X1)
+   0.037079    1.631363 ^ rate_control_c0_i0/_29963_/ZN (NOR2_X1)
+   0.023425    1.654788 v rate_control_c0_i0/_29966_/ZN (AOI21_X1)
+   0.029555    1.684343 ^ rate_control_c0_i0/_29967_/ZN (NOR2_X1)
+   0.017365    1.701708 v rate_control_c0_i0/_29968_/ZN (AOI21_X1)
+   0.043041    1.744749 ^ rate_control_c0_i0/_29970_/ZN (OAI21_X1)
+   0.023902    1.768651 v rate_control_c0_i0/_29971_/ZN (AOI21_X1)
+   0.041147    1.809798 ^ rate_control_c0_i0/_29973_/ZN (AOI21_X1)
+   0.024890    1.834688 v rate_control_c0_i0/_29974_/ZN (AOI21_X1)
+   0.029814    1.864502 ^ rate_control_c0_i0/_29975_/ZN (NOR2_X1)
+   0.015314    1.879816 v rate_control_c0_i0/_29976_/ZN (NOR2_X1)
+   0.050840    1.930656 ^ rate_control_c0_i0/_29977_/ZN (OAI21_X1)
+   0.022538    1.953194 v rate_control_c0_i0/_29979_/ZN (OAI211_X1)
+   0.037287    1.990481 v rate_control_c0_i0/_29980_/ZN (AND2_X1)
+   0.038332    2.028813 ^ rate_control_c0_i0/_29982_/ZN (OAI21_X1)
+   0.082329    2.111141 ^ rate_control_c0_i0/_29996_/Z (XOR2_X1)
+   0.031105    2.142246 v rate_control_c0_i0/_35352_/ZN (NAND2_X1)
+   0.043593    2.185839 ^ rate_control_c0_i0/_35464_/ZN (XNOR2_X1)
+   0.016496    2.202335 v rate_control_c0_i0/_35760_/ZN (NOR3_X1)
+   0.077093    2.279428 v rate_control_c0_i0/_35763_/ZN (OR3_X1)
+   0.033949    2.313377 v rate_control_c0_i0/_35764_/ZN (AND2_X1)
+   0.076661    2.390038 v rate_control_c0_i0/_35768_/ZN (OR3_X1)
+   0.036055    2.426093 v rate_control_c0_i0/_35769_/ZN (AND2_X1)
+   0.042214    2.468307 v rate_control_c0_i0/_35783_/ZN (XNOR2_X1)
+   0.059804    2.528111 v rate_control_c0_i0/_35784_/Z (XOR2_X1)
+   0.044818    2.572929 v rate_control_c0_i0/_35785_/ZN (XNOR2_X1)
+   0.061700    2.634628 v rate_control_c0_i0/_35786_/Z (XOR2_X1)
+   0.061041    2.695669 v rate_control_c0_i0/_35787_/Z (XOR2_X1)
+   0.045907    2.741576 v rate_control_c0_i0/_35788_/ZN (XNOR2_X1)
+   0.062301    2.803877 v rate_control_c0_i0/_35789_/Z (XOR2_X1)
+   0.045937    2.849814 v rate_control_c0_i0/_35790_/ZN (XNOR2_X1)
+   0.043898    2.893713 v rate_control_c0_i0/_35791_/ZN (XNOR2_X1)
+   0.081562    2.975275 v rate_control_c0_i0/_35794_/ZN (OR3_X1)
+   0.024519    2.999794 ^ rate_control_c0_i0/_35795_/ZN (NAND2_X1)
+   0.057901    3.057696 ^ rate_control_c0_i0/_35796_/Z (XOR2_X1)
+   0.062558    3.120254 ^ rate_control_c0_i0/_37525_/Z (XOR2_X1)
+   0.008725    3.128979 v rate_control_c0_i0/_37526_/ZN (INV_X1)
+   0.033312    3.162291 ^ rate_control_c0_i0/_37527_/ZN (AOI21_X1)
+   0.052570    3.214860 ^ rate_control_c0_i0/_37674_/ZN (XNOR2_X1)
+   0.020827    3.235687 v rate_control_c0_i0/_37675_/ZN (INV_X1)
+   0.019260    3.254948 ^ rate_control_c0_i0/_37741_/ZN (NAND2_X1)
+   0.021222    3.276170 v rate_control_c0_i0/_38285_/ZN (OAI21_X1)
+   0.048076    3.324246 v rate_control_c0_i0/_38293_/ZN (XNOR2_X1)
+   0.021673    3.345918 ^ rate_control_c0_i0/_38308_/ZN (NAND2_X1)
+   0.052774    3.398692 v rate_control_c0_i0/_38310_/ZN (OAI211_X1)
+   0.030007    3.428699 ^ rate_control_c0_i0/_46466_/ZN (NAND2_X1)
+   0.026313    3.455012 v rate_control_c0_i0/_46467_/ZN (NAND3_X1)
+   0.034333    3.489344 ^ rate_control_c0_i0/_46761_/ZN (OAI21_X1)
+   0.019223    3.508568 v rate_control_c0_i0/_49244_/ZN (OAI21_X1)
+   0.023211    3.531779 ^ rate_control_c0_i0/_49246_/ZN (NAND2_X1)
+   0.034269    3.566048 v rate_control_c0_i0/_50057_/ZN (NAND3_X1)
+   0.170127    3.736176 ^ rate_control_c0_i0/_50250_/ZN (NOR3_X1)
+   0.077953    3.814129 ^ rate_control_c0_i0/_50289_/Z (BUF_X1)
+   0.060365    3.874494 v rate_control_c0_i0/_50306_/Z (MUX2_X1)
+   0.025529    3.900023 v rate_control_c0_i0/_50307_/Z (BUF_X1)
+   0.000000    3.900023 v rate_control_c0_i0/_50705_/D (DFF_X1)
+               3.900023   data arrival time
+
+   4.000000    4.000000   clock clk (rise edge)
+   0.000000    4.000000   clock network delay (ideal)
+   0.000000    4.000000   clock reconvergence pessimism
+               4.000000 ^ rate_control_c0_i0/_50705_/CK (DFF_X1)
+  -0.038787    3.961212   library setup time
+               3.961212   data required time
+-----------------------------------------------------------------
+               3.961212   data required time
+              -3.900023   data arrival time
+-----------------------------------------------------------------
+               0.061189   slack (MET)
+
+
+Startpoint: channel_052/_2815_ (rising edge-triggered flip-flop clocked by clk)
+Endpoint: rate_control_c0_i0/_50706_
+          (rising edge-triggered flip-flop clocked by clk)
+Path Group: clk
+Path Type: max
+
+      Delay        Time   Description
+-----------------------------------------------------------------
+   0.000000    0.000000   clock clk (rise edge)
+   0.000000    0.000000   clock network delay (ideal)
+   0.000000    0.000000 ^ channel_052/_2815_/CK (DFF_X1)
+   0.083707    0.083707 ^ channel_052/_2815_/Q (DFF_X1)
+   0.031585    0.115292 ^ channel_052/_1319_/Z (BUF_X1)
+   0.044458    0.159750 ^ channel_052/_1384_/Z (BUF_X1)
+   0.069192    0.228942 ^ channel_052/_1469_/Z (BUF_X1)
+   0.060347    0.289288 v channel_052/_1486_/Z (MUX2_X1)
+   0.025115    0.314404 v channel_052/_1487_/Z (BUF_X1)
+   0.043800    0.358204 v rate_control_c0_i0/_26882_/Z (BUF_X1)
+   0.116213    0.474417 ^ rate_control_c0_i0/_26883_/ZN (NOR4_X1)
+   0.019915    0.494332 v rate_control_c0_i0/_26884_/ZN (NAND2_X1)
+   0.033926    0.528258 ^ rate_control_c0_i0/_26885_/ZN (NOR2_X1)
+   0.057122    0.585380 ^ rate_control_c0_i0/_26900_/ZN (AND3_X1)
+   0.026377    0.611756 v rate_control_c0_i0/_27827_/ZN (NAND2_X1)
+   0.060016    0.671772 ^ rate_control_c0_i0/_27828_/ZN (NOR3_X1)
+   0.039193    0.710965 v rate_control_c0_i0/_27829_/ZN (NAND4_X1)
+   0.073261    0.784226 ^ rate_control_c0_i0/_27830_/ZN (NOR3_X1)
+   0.042317    0.826544 ^ rate_control_c0_i0/_27855_/ZN (OR3_X1)
+   0.063971    0.890515 ^ rate_control_c0_i0/_27857_/ZN (AND3_X1)
+   0.090050    0.980564 ^ rate_control_c0_i0/_29924_/Z (XOR2_X1)
+   0.078808    1.059372 ^ rate_control_c0_i0/_29946_/Z (XOR2_X1)
+   0.032421    1.091793 v rate_control_c0_i0/_29947_/ZN (AOI21_X1)
+   0.055412    1.147205 ^ rate_control_c0_i0/_29949_/ZN (AOI21_X1)
+   0.033993    1.181198 v rate_control_c0_i0/_29950_/ZN (AOI21_X1)
+   0.058726    1.239924 ^ rate_control_c0_i0/_29951_/ZN (OAI21_X1)
+   0.032411    1.272335 v rate_control_c0_i0/_29954_/ZN (AOI21_X1)
+   0.055416    1.327752 ^ rate_control_c0_i0/_29956_/ZN (AOI21_X1)
+   0.033993    1.361745 v rate_control_c0_i0/_29957_/ZN (AOI21_X1)
+   0.066285    1.428030 ^ rate_control_c0_i0/_29958_/ZN (OAI21_X1)
+   0.024622    1.452651 v rate_control_c0_i0/_29959_/ZN (AOI211_X1)
+   0.104569    1.557220 ^ rate_control_c0_i0/_29960_/ZN (OAI33_X1)
+   0.037064    1.594284 v rate_control_c0_i0/_29961_/ZN (AOI21_X1)
+   0.037079    1.631363 ^ rate_control_c0_i0/_29963_/ZN (NOR2_X1)
+   0.023425    1.654788 v rate_control_c0_i0/_29966_/ZN (AOI21_X1)
+   0.029555    1.684343 ^ rate_control_c0_i0/_29967_/ZN (NOR2_X1)
+   0.017365    1.701708 v rate_control_c0_i0/_29968_/ZN (AOI21_X1)
+   0.043041    1.744749 ^ rate_control_c0_i0/_29970_/ZN (OAI21_X1)
+   0.023902    1.768651 v rate_control_c0_i0/_29971_/ZN (AOI21_X1)
+   0.041147    1.809798 ^ rate_control_c0_i0/_29973_/ZN (AOI21_X1)
+   0.024890    1.834688 v rate_control_c0_i0/_29974_/ZN (AOI21_X1)
+   0.029814    1.864502 ^ rate_control_c0_i0/_29975_/ZN (NOR2_X1)
+   0.015314    1.879816 v rate_control_c0_i0/_29976_/ZN (NOR2_X1)
+   0.050840    1.930656 ^ rate_control_c0_i0/_29977_/ZN (OAI21_X1)
+   0.022538    1.953194 v rate_control_c0_i0/_29979_/ZN (OAI211_X1)
+   0.037287    1.990481 v rate_control_c0_i0/_29980_/ZN (AND2_X1)
+   0.038332    2.028813 ^ rate_control_c0_i0/_29982_/ZN (OAI21_X1)
+   0.082329    2.111141 ^ rate_control_c0_i0/_29996_/Z (XOR2_X1)
+   0.031105    2.142246 v rate_control_c0_i0/_35352_/ZN (NAND2_X1)
+   0.043593    2.185839 ^ rate_control_c0_i0/_35464_/ZN (XNOR2_X1)
+   0.016496    2.202335 v rate_control_c0_i0/_35760_/ZN (NOR3_X1)
+   0.077093    2.279428 v rate_control_c0_i0/_35763_/ZN (OR3_X1)
+   0.033949    2.313377 v rate_control_c0_i0/_35764_/ZN (AND2_X1)
+   0.076661    2.390038 v rate_control_c0_i0/_35768_/ZN (OR3_X1)
+   0.036055    2.426093 v rate_control_c0_i0/_35769_/ZN (AND2_X1)
+   0.042214    2.468307 v rate_control_c0_i0/_35783_/ZN (XNOR2_X1)
+   0.059804    2.528111 v rate_control_c0_i0/_35784_/Z (XOR2_X1)
+   0.044818    2.572929 v rate_control_c0_i0/_35785_/ZN (XNOR2_X1)
+   0.061700    2.634628 v rate_control_c0_i0/_35786_/Z (XOR2_X1)
+   0.061041    2.695669 v rate_control_c0_i0/_35787_/Z (XOR2_X1)
+   0.045907    2.741576 v rate_control_c0_i0/_35788_/ZN (XNOR2_X1)
+   0.062301    2.803877 v rate_control_c0_i0/_35789_/Z (XOR2_X1)
+   0.045937    2.849814 v rate_control_c0_i0/_35790_/ZN (XNOR2_X1)
+   0.043898    2.893713 v rate_control_c0_i0/_35791_/ZN (XNOR2_X1)
+   0.081562    2.975275 v rate_control_c0_i0/_35794_/ZN (OR3_X1)
+   0.024519    2.999794 ^ rate_control_c0_i0/_35795_/ZN (NAND2_X1)
+   0.057901    3.057696 ^ rate_control_c0_i0/_35796_/Z (XOR2_X1)
+   0.062558    3.120254 ^ rate_control_c0_i0/_37525_/Z (XOR2_X1)
+   0.008725    3.128979 v rate_control_c0_i0/_37526_/ZN (INV_X1)
+   0.033312    3.162291 ^ rate_control_c0_i0/_37527_/ZN (AOI21_X1)
+   0.052570    3.214860 ^ rate_control_c0_i0/_37674_/ZN (XNOR2_X1)
+   0.020827    3.235687 v rate_control_c0_i0/_37675_/ZN (INV_X1)
+   0.019260    3.254948 ^ rate_control_c0_i0/_37741_/ZN (NAND2_X1)
+   0.021222    3.276170 v rate_control_c0_i0/_38285_/ZN (OAI21_X1)
+   0.048076    3.324246 v rate_control_c0_i0/_38293_/ZN (XNOR2_X1)
+   0.021673    3.345918 ^ rate_control_c0_i0/_38308_/ZN (NAND2_X1)
+   0.052774    3.398692 v rate_control_c0_i0/_38310_/ZN (OAI211_X1)
+   0.030007    3.428699 ^ rate_control_c0_i0/_46466_/ZN (NAND2_X1)
+   0.026313    3.455012 v rate_control_c0_i0/_46467_/ZN (NAND3_X1)
+   0.034333    3.489344 ^ rate_control_c0_i0/_46761_/ZN (OAI21_X1)
+   0.019223    3.508568 v rate_control_c0_i0/_49244_/ZN (OAI21_X1)
+   0.023211    3.531779 ^ rate_control_c0_i0/_49246_/ZN (NAND2_X1)
+   0.034269    3.566048 v rate_control_c0_i0/_50057_/ZN (NAND3_X1)
+   0.170127    3.736176 ^ rate_control_c0_i0/_50250_/ZN (NOR3_X1)
+   0.077953    3.814129 ^ rate_control_c0_i0/_50289_/Z (BUF_X1)
+   0.060365    3.874494 v rate_control_c0_i0/_50304_/Z (MUX2_X1)
+   0.025529    3.900023 v rate_control_c0_i0/_50305_/Z (BUF_X1)
+   0.000000    3.900023 v rate_control_c0_i0/_50706_/D (DFF_X1)
+               3.900023   data arrival time
+
+   4.000000    4.000000   clock clk (rise edge)
+   0.000000    4.000000   clock network delay (ideal)
+   0.000000    4.000000   clock reconvergence pessimism
+               4.000000 ^ rate_control_c0_i0/_50706_/CK (DFF_X1)
+  -0.038787    3.961212   library setup time
+               3.961212   data required time
+-----------------------------------------------------------------
+               3.961212   data required time
+              -3.900023   data arrival time
+-----------------------------------------------------------------
+               0.061189   slack (MET)
+
+
+Startpoint: channel_052/_2815_ (rising edge-triggered flip-flop clocked by clk)
+Endpoint: rate_control_c0_i0/_50707_
+          (rising edge-triggered flip-flop clocked by clk)
+Path Group: clk
+Path Type: max
+
+      Delay        Time   Description
+-----------------------------------------------------------------
+   0.000000    0.000000   clock clk (rise edge)
+   0.000000    0.000000   clock network delay (ideal)
+   0.000000    0.000000 ^ channel_052/_2815_/CK (DFF_X1)
+   0.083707    0.083707 ^ channel_052/_2815_/Q (DFF_X1)
+   0.031585    0.115292 ^ channel_052/_1319_/Z (BUF_X1)
+   0.044458    0.159750 ^ channel_052/_1384_/Z (BUF_X1)
+   0.069192    0.228942 ^ channel_052/_1469_/Z (BUF_X1)
+   0.060347    0.289288 v channel_052/_1486_/Z (MUX2_X1)
+   0.025115    0.314404 v channel_052/_1487_/Z (BUF_X1)
+   0.043800    0.358204 v rate_control_c0_i0/_26882_/Z (BUF_X1)
+   0.116213    0.474417 ^ rate_control_c0_i0/_26883_/ZN (NOR4_X1)
+   0.019915    0.494332 v rate_control_c0_i0/_26884_/ZN (NAND2_X1)
+   0.033926    0.528258 ^ rate_control_c0_i0/_26885_/ZN (NOR2_X1)
+   0.057122    0.585380 ^ rate_control_c0_i0/_26900_/ZN (AND3_X1)
+   0.026377    0.611756 v rate_control_c0_i0/_27827_/ZN (NAND2_X1)
+   0.060016    0.671772 ^ rate_control_c0_i0/_27828_/ZN (NOR3_X1)
+   0.039193    0.710965 v rate_control_c0_i0/_27829_/ZN (NAND4_X1)
+   0.073261    0.784226 ^ rate_control_c0_i0/_27830_/ZN (NOR3_X1)
+   0.042317    0.826544 ^ rate_control_c0_i0/_27855_/ZN (OR3_X1)
+   0.063971    0.890515 ^ rate_control_c0_i0/_27857_/ZN (AND3_X1)
+   0.090050    0.980564 ^ rate_control_c0_i0/_29924_/Z (XOR2_X1)
+   0.078808    1.059372 ^ rate_control_c0_i0/_29946_/Z (XOR2_X1)
+   0.032421    1.091793 v rate_control_c0_i0/_29947_/ZN (AOI21_X1)
+   0.055412    1.147205 ^ rate_control_c0_i0/_29949_/ZN (AOI21_X1)
+   0.033993    1.181198 v rate_control_c0_i0/_29950_/ZN (AOI21_X1)
+   0.058726    1.239924 ^ rate_control_c0_i0/_29951_/ZN (OAI21_X1)
+   0.032411    1.272335 v rate_control_c0_i0/_29954_/ZN (AOI21_X1)
+   0.055416    1.327752 ^ rate_control_c0_i0/_29956_/ZN (AOI21_X1)
+   0.033993    1.361745 v rate_control_c0_i0/_29957_/ZN (AOI21_X1)
+   0.066285    1.428030 ^ rate_control_c0_i0/_29958_/ZN (OAI21_X1)
+   0.024622    1.452651 v rate_control_c0_i0/_29959_/ZN (AOI211_X1)
+   0.104569    1.557220 ^ rate_control_c0_i0/_29960_/ZN (OAI33_X1)
+   0.037064    1.594284 v rate_control_c0_i0/_29961_/ZN (AOI21_X1)
+   0.037079    1.631363 ^ rate_control_c0_i0/_29963_/ZN (NOR2_X1)
+   0.023425    1.654788 v rate_control_c0_i0/_29966_/ZN (AOI21_X1)
+   0.029555    1.684343 ^ rate_control_c0_i0/_29967_/ZN (NOR2_X1)
+   0.017365    1.701708 v rate_control_c0_i0/_29968_/ZN (AOI21_X1)
+   0.043041    1.744749 ^ rate_control_c0_i0/_29970_/ZN (OAI21_X1)
+   0.023902    1.768651 v rate_control_c0_i0/_29971_/ZN (AOI21_X1)
+   0.041147    1.809798 ^ rate_control_c0_i0/_29973_/ZN (AOI21_X1)
+   0.024890    1.834688 v rate_control_c0_i0/_29974_/ZN (AOI21_X1)
+   0.029814    1.864502 ^ rate_control_c0_i0/_29975_/ZN (NOR2_X1)
+   0.015314    1.879816 v rate_control_c0_i0/_29976_/ZN (NOR2_X1)
+   0.050840    1.930656 ^ rate_control_c0_i0/_29977_/ZN (OAI21_X1)
+   0.022538    1.953194 v rate_control_c0_i0/_29979_/ZN (OAI211_X1)
+   0.037287    1.990481 v rate_control_c0_i0/_29980_/ZN (AND2_X1)
+   0.038332    2.028813 ^ rate_control_c0_i0/_29982_/ZN (OAI21_X1)
+   0.082329    2.111141 ^ rate_control_c0_i0/_29996_/Z (XOR2_X1)
+   0.031105    2.142246 v rate_control_c0_i0/_35352_/ZN (NAND2_X1)
+   0.043593    2.185839 ^ rate_control_c0_i0/_35464_/ZN (XNOR2_X1)
+   0.016496    2.202335 v rate_control_c0_i0/_35760_/ZN (NOR3_X1)
+   0.077093    2.279428 v rate_control_c0_i0/_35763_/ZN (OR3_X1)
+   0.033949    2.313377 v rate_control_c0_i0/_35764_/ZN (AND2_X1)
+   0.076661    2.390038 v rate_control_c0_i0/_35768_/ZN (OR3_X1)
+   0.036055    2.426093 v rate_control_c0_i0/_35769_/ZN (AND2_X1)
+   0.042214    2.468307 v rate_control_c0_i0/_35783_/ZN (XNOR2_X1)
+   0.059804    2.528111 v rate_control_c0_i0/_35784_/Z (XOR2_X1)
+   0.044818    2.572929 v rate_control_c0_i0/_35785_/ZN (XNOR2_X1)
+   0.061700    2.634628 v rate_control_c0_i0/_35786_/Z (XOR2_X1)
+   0.061041    2.695669 v rate_control_c0_i0/_35787_/Z (XOR2_X1)
+   0.045907    2.741576 v rate_control_c0_i0/_35788_/ZN (XNOR2_X1)
+   0.062301    2.803877 v rate_control_c0_i0/_35789_/Z (XOR2_X1)
+   0.045937    2.849814 v rate_control_c0_i0/_35790_/ZN (XNOR2_X1)
+   0.043898    2.893713 v rate_control_c0_i0/_35791_/ZN (XNOR2_X1)
+   0.081562    2.975275 v rate_control_c0_i0/_35794_/ZN (OR3_X1)
+   0.024519    2.999794 ^ rate_control_c0_i0/_35795_/ZN (NAND2_X1)
+   0.057901    3.057696 ^ rate_control_c0_i0/_35796_/Z (XOR2_X1)
+   0.062558    3.120254 ^ rate_control_c0_i0/_37525_/Z (XOR2_X1)
+   0.008725    3.128979 v rate_control_c0_i0/_37526_/ZN (INV_X1)
+   0.033312    3.162291 ^ rate_control_c0_i0/_37527_/ZN (AOI21_X1)
+   0.052570    3.214860 ^ rate_control_c0_i0/_37674_/ZN (XNOR2_X1)
+   0.020827    3.235687 v rate_control_c0_i0/_37675_/ZN (INV_X1)
+   0.019260    3.254948 ^ rate_control_c0_i0/_37741_/ZN (NAND2_X1)
+   0.021222    3.276170 v rate_control_c0_i0/_38285_/ZN (OAI21_X1)
+   0.048076    3.324246 v rate_control_c0_i0/_38293_/ZN (XNOR2_X1)
+   0.021673    3.345918 ^ rate_control_c0_i0/_38308_/ZN (NAND2_X1)
+   0.052774    3.398692 v rate_control_c0_i0/_38310_/ZN (OAI211_X1)
+   0.030007    3.428699 ^ rate_control_c0_i0/_46466_/ZN (NAND2_X1)
+   0.026313    3.455012 v rate_control_c0_i0/_46467_/ZN (NAND3_X1)
+   0.034333    3.489344 ^ rate_control_c0_i0/_46761_/ZN (OAI21_X1)
+   0.019223    3.508568 v rate_control_c0_i0/_49244_/ZN (OAI21_X1)
+   0.023211    3.531779 ^ rate_control_c0_i0/_49246_/ZN (NAND2_X1)
+   0.034269    3.566048 v rate_control_c0_i0/_50057_/ZN (NAND3_X1)
+   0.170127    3.736176 ^ rate_control_c0_i0/_50250_/ZN (NOR3_X1)
+   0.077953    3.814129 ^ rate_control_c0_i0/_50289_/Z (BUF_X1)
+   0.060365    3.874494 v rate_control_c0_i0/_50302_/Z (MUX2_X1)
+   0.025529    3.900023 v rate_control_c0_i0/_50303_/Z (BUF_X1)
+   0.000000    3.900023 v rate_control_c0_i0/_50707_/D (DFF_X1)
+               3.900023   data arrival time
+
+   4.000000    4.000000   clock clk (rise edge)
+   0.000000    4.000000   clock network delay (ideal)
+   0.000000    4.000000   clock reconvergence pessimism
+               4.000000 ^ rate_control_c0_i0/_50707_/CK (DFF_X1)
+  -0.038787    3.961212   library setup time
+               3.961212   data required time
+-----------------------------------------------------------------
+               3.961212   data required time
+              -3.900023   data arrival time
+-----------------------------------------------------------------
+               0.061189   slack (MET)
+
+
+Startpoint: channel_052/_2815_ (rising edge-triggered flip-flop clocked by clk)
+Endpoint: rate_control_c0_i0/_50708_
+          (rising edge-triggered flip-flop clocked by clk)
+Path Group: clk
+Path Type: max
+
+      Delay        Time   Description
+-----------------------------------------------------------------
+   0.000000    0.000000   clock clk (rise edge)
+   0.000000    0.000000   clock network delay (ideal)
+   0.000000    0.000000 ^ channel_052/_2815_/CK (DFF_X1)
+   0.083707    0.083707 ^ channel_052/_2815_/Q (DFF_X1)
+   0.031585    0.115292 ^ channel_052/_1319_/Z (BUF_X1)
+   0.044458    0.159750 ^ channel_052/_1384_/Z (BUF_X1)
+   0.069192    0.228942 ^ channel_052/_1469_/Z (BUF_X1)
+   0.060347    0.289288 v channel_052/_1486_/Z (MUX2_X1)
+   0.025115    0.314404 v channel_052/_1487_/Z (BUF_X1)
+   0.043800    0.358204 v rate_control_c0_i0/_26882_/Z (BUF_X1)
+   0.116213    0.474417 ^ rate_control_c0_i0/_26883_/ZN (NOR4_X1)
+   0.019915    0.494332 v rate_control_c0_i0/_26884_/ZN (NAND2_X1)
+   0.033926    0.528258 ^ rate_control_c0_i0/_26885_/ZN (NOR2_X1)
+   0.057122    0.585380 ^ rate_control_c0_i0/_26900_/ZN (AND3_X1)
+   0.026377    0.611756 v rate_control_c0_i0/_27827_/ZN (NAND2_X1)
+   0.060016    0.671772 ^ rate_control_c0_i0/_27828_/ZN (NOR3_X1)
+   0.039193    0.710965 v rate_control_c0_i0/_27829_/ZN (NAND4_X1)
+   0.073261    0.784226 ^ rate_control_c0_i0/_27830_/ZN (NOR3_X1)
+   0.042317    0.826544 ^ rate_control_c0_i0/_27855_/ZN (OR3_X1)
+   0.063971    0.890515 ^ rate_control_c0_i0/_27857_/ZN (AND3_X1)
+   0.090050    0.980564 ^ rate_control_c0_i0/_29924_/Z (XOR2_X1)
+   0.078808    1.059372 ^ rate_control_c0_i0/_29946_/Z (XOR2_X1)
+   0.032421    1.091793 v rate_control_c0_i0/_29947_/ZN (AOI21_X1)
+   0.055412    1.147205 ^ rate_control_c0_i0/_29949_/ZN (AOI21_X1)
+   0.033993    1.181198 v rate_control_c0_i0/_29950_/ZN (AOI21_X1)
+   0.058726    1.239924 ^ rate_control_c0_i0/_29951_/ZN (OAI21_X1)
+   0.032411    1.272335 v rate_control_c0_i0/_29954_/ZN (AOI21_X1)
+   0.055416    1.327752 ^ rate_control_c0_i0/_29956_/ZN (AOI21_X1)
+   0.033993    1.361745 v rate_control_c0_i0/_29957_/ZN (AOI21_X1)
+   0.066285    1.428030 ^ rate_control_c0_i0/_29958_/ZN (OAI21_X1)
+   0.024622    1.452651 v rate_control_c0_i0/_29959_/ZN (AOI211_X1)
+   0.104569    1.557220 ^ rate_control_c0_i0/_29960_/ZN (OAI33_X1)
+   0.037064    1.594284 v rate_control_c0_i0/_29961_/ZN (AOI21_X1)
+   0.037079    1.631363 ^ rate_control_c0_i0/_29963_/ZN (NOR2_X1)
+   0.023425    1.654788 v rate_control_c0_i0/_29966_/ZN (AOI21_X1)
+   0.029555    1.684343 ^ rate_control_c0_i0/_29967_/ZN (NOR2_X1)
+   0.017365    1.701708 v rate_control_c0_i0/_29968_/ZN (AOI21_X1)
+   0.043041    1.744749 ^ rate_control_c0_i0/_29970_/ZN (OAI21_X1)
+   0.023902    1.768651 v rate_control_c0_i0/_29971_/ZN (AOI21_X1)
+   0.041147    1.809798 ^ rate_control_c0_i0/_29973_/ZN (AOI21_X1)
+   0.024890    1.834688 v rate_control_c0_i0/_29974_/ZN (AOI21_X1)
+   0.029814    1.864502 ^ rate_control_c0_i0/_29975_/ZN (NOR2_X1)
+   0.015314    1.879816 v rate_control_c0_i0/_29976_/ZN (NOR2_X1)
+   0.050840    1.930656 ^ rate_control_c0_i0/_29977_/ZN (OAI21_X1)
+   0.022538    1.953194 v rate_control_c0_i0/_29979_/ZN (OAI211_X1)
+   0.037287    1.990481 v rate_control_c0_i0/_29980_/ZN (AND2_X1)
+   0.038332    2.028813 ^ rate_control_c0_i0/_29982_/ZN (OAI21_X1)
+   0.082329    2.111141 ^ rate_control_c0_i0/_29996_/Z (XOR2_X1)
+   0.031105    2.142246 v rate_control_c0_i0/_35352_/ZN (NAND2_X1)
+   0.043593    2.185839 ^ rate_control_c0_i0/_35464_/ZN (XNOR2_X1)
+   0.016496    2.202335 v rate_control_c0_i0/_35760_/ZN (NOR3_X1)
+   0.077093    2.279428 v rate_control_c0_i0/_35763_/ZN (OR3_X1)
+   0.033949    2.313377 v rate_control_c0_i0/_35764_/ZN (AND2_X1)
+   0.076661    2.390038 v rate_control_c0_i0/_35768_/ZN (OR3_X1)
+   0.036055    2.426093 v rate_control_c0_i0/_35769_/ZN (AND2_X1)
+   0.042214    2.468307 v rate_control_c0_i0/_35783_/ZN (XNOR2_X1)
+   0.059804    2.528111 v rate_control_c0_i0/_35784_/Z (XOR2_X1)
+   0.044818    2.572929 v rate_control_c0_i0/_35785_/ZN (XNOR2_X1)
+   0.061700    2.634628 v rate_control_c0_i0/_35786_/Z (XOR2_X1)
+   0.061041    2.695669 v rate_control_c0_i0/_35787_/Z (XOR2_X1)
+   0.045907    2.741576 v rate_control_c0_i0/_35788_/ZN (XNOR2_X1)
+   0.062301    2.803877 v rate_control_c0_i0/_35789_/Z (XOR2_X1)
+   0.045937    2.849814 v rate_control_c0_i0/_35790_/ZN (XNOR2_X1)
+   0.043898    2.893713 v rate_control_c0_i0/_35791_/ZN (XNOR2_X1)
+   0.081562    2.975275 v rate_control_c0_i0/_35794_/ZN (OR3_X1)
+   0.024519    2.999794 ^ rate_control_c0_i0/_35795_/ZN (NAND2_X1)
+   0.057901    3.057696 ^ rate_control_c0_i0/_35796_/Z (XOR2_X1)
+   0.062558    3.120254 ^ rate_control_c0_i0/_37525_/Z (XOR2_X1)
+   0.008725    3.128979 v rate_control_c0_i0/_37526_/ZN (INV_X1)
+   0.033312    3.162291 ^ rate_control_c0_i0/_37527_/ZN (AOI21_X1)
+   0.052570    3.214860 ^ rate_control_c0_i0/_37674_/ZN (XNOR2_X1)
+   0.020827    3.235687 v rate_control_c0_i0/_37675_/ZN (INV_X1)
+   0.019260    3.254948 ^ rate_control_c0_i0/_37741_/ZN (NAND2_X1)
+   0.021222    3.276170 v rate_control_c0_i0/_38285_/ZN (OAI21_X1)
+   0.048076    3.324246 v rate_control_c0_i0/_38293_/ZN (XNOR2_X1)
+   0.021673    3.345918 ^ rate_control_c0_i0/_38308_/ZN (NAND2_X1)
+   0.052774    3.398692 v rate_control_c0_i0/_38310_/ZN (OAI211_X1)
+   0.030007    3.428699 ^ rate_control_c0_i0/_46466_/ZN (NAND2_X1)
+   0.026313    3.455012 v rate_control_c0_i0/_46467_/ZN (NAND3_X1)
+   0.034333    3.489344 ^ rate_control_c0_i0/_46761_/ZN (OAI21_X1)
+   0.019223    3.508568 v rate_control_c0_i0/_49244_/ZN (OAI21_X1)
+   0.023211    3.531779 ^ rate_control_c0_i0/_49246_/ZN (NAND2_X1)
+   0.034269    3.566048 v rate_control_c0_i0/_50057_/ZN (NAND3_X1)
+   0.170127    3.736176 ^ rate_control_c0_i0/_50250_/ZN (NOR3_X1)
+   0.077953    3.814129 ^ rate_control_c0_i0/_50289_/Z (BUF_X1)
+   0.060365    3.874494 v rate_control_c0_i0/_50300_/Z (MUX2_X1)
+   0.025529    3.900023 v rate_control_c0_i0/_50301_/Z (BUF_X1)
+   0.000000    3.900023 v rate_control_c0_i0/_50708_/D (DFF_X1)
+               3.900023   data arrival time
+
+   4.000000    4.000000   clock clk (rise edge)
+   0.000000    4.000000   clock network delay (ideal)
+   0.000000    4.000000   clock reconvergence pessimism
+               4.000000 ^ rate_control_c0_i0/_50708_/CK (DFF_X1)
+  -0.038787    3.961212   library setup time
+               3.961212   data required time
+-----------------------------------------------------------------
+               3.961212   data required time
+              -3.900023   data arrival time
+-----------------------------------------------------------------
+               0.061189   slack (MET)
+
+
+Startpoint: channel_052/_2815_ (rising edge-triggered flip-flop clocked by clk)
+Endpoint: rate_control_c0_i0/_50709_
+          (rising edge-triggered flip-flop clocked by clk)
+Path Group: clk
+Path Type: max
+
+      Delay        Time   Description
+-----------------------------------------------------------------
+   0.000000    0.000000   clock clk (rise edge)
+   0.000000    0.000000   clock network delay (ideal)
+   0.000000    0.000000 ^ channel_052/_2815_/CK (DFF_X1)
+   0.083707    0.083707 ^ channel_052/_2815_/Q (DFF_X1)
+   0.031585    0.115292 ^ channel_052/_1319_/Z (BUF_X1)
+   0.044458    0.159750 ^ channel_052/_1384_/Z (BUF_X1)
+   0.069192    0.228942 ^ channel_052/_1469_/Z (BUF_X1)
+   0.060347    0.289288 v channel_052/_1486_/Z (MUX2_X1)
+   0.025115    0.314404 v channel_052/_1487_/Z (BUF_X1)
+   0.043800    0.358204 v rate_control_c0_i0/_26882_/Z (BUF_X1)
+   0.116213    0.474417 ^ rate_control_c0_i0/_26883_/ZN (NOR4_X1)
+   0.019915    0.494332 v rate_control_c0_i0/_26884_/ZN (NAND2_X1)
+   0.033926    0.528258 ^ rate_control_c0_i0/_26885_/ZN (NOR2_X1)
+   0.057122    0.585380 ^ rate_control_c0_i0/_26900_/ZN (AND3_X1)
+   0.026377    0.611756 v rate_control_c0_i0/_27827_/ZN (NAND2_X1)
+   0.060016    0.671772 ^ rate_control_c0_i0/_27828_/ZN (NOR3_X1)
+   0.039193    0.710965 v rate_control_c0_i0/_27829_/ZN (NAND4_X1)
+   0.073261    0.784226 ^ rate_control_c0_i0/_27830_/ZN (NOR3_X1)
+   0.042317    0.826544 ^ rate_control_c0_i0/_27855_/ZN (OR3_X1)
+   0.063971    0.890515 ^ rate_control_c0_i0/_27857_/ZN (AND3_X1)
+   0.090050    0.980564 ^ rate_control_c0_i0/_29924_/Z (XOR2_X1)
+   0.078808    1.059372 ^ rate_control_c0_i0/_29946_/Z (XOR2_X1)
+   0.032421    1.091793 v rate_control_c0_i0/_29947_/ZN (AOI21_X1)
+   0.055412    1.147205 ^ rate_control_c0_i0/_29949_/ZN (AOI21_X1)
+   0.033993    1.181198 v rate_control_c0_i0/_29950_/ZN (AOI21_X1)
+   0.058726    1.239924 ^ rate_control_c0_i0/_29951_/ZN (OAI21_X1)
+   0.032411    1.272335 v rate_control_c0_i0/_29954_/ZN (AOI21_X1)
+   0.055416    1.327752 ^ rate_control_c0_i0/_29956_/ZN (AOI21_X1)
+   0.033993    1.361745 v rate_control_c0_i0/_29957_/ZN (AOI21_X1)
+   0.066285    1.428030 ^ rate_control_c0_i0/_29958_/ZN (OAI21_X1)
+   0.024622    1.452651 v rate_control_c0_i0/_29959_/ZN (AOI211_X1)
+   0.104569    1.557220 ^ rate_control_c0_i0/_29960_/ZN (OAI33_X1)
+   0.037064    1.594284 v rate_control_c0_i0/_29961_/ZN (AOI21_X1)
+   0.037079    1.631363 ^ rate_control_c0_i0/_29963_/ZN (NOR2_X1)
+   0.023425    1.654788 v rate_control_c0_i0/_29966_/ZN (AOI21_X1)
+   0.029555    1.684343 ^ rate_control_c0_i0/_29967_/ZN (NOR2_X1)
+   0.017365    1.701708 v rate_control_c0_i0/_29968_/ZN (AOI21_X1)
+   0.043041    1.744749 ^ rate_control_c0_i0/_29970_/ZN (OAI21_X1)
+   0.023902    1.768651 v rate_control_c0_i0/_29971_/ZN (AOI21_X1)
+   0.041147    1.809798 ^ rate_control_c0_i0/_29973_/ZN (AOI21_X1)
+   0.024890    1.834688 v rate_control_c0_i0/_29974_/ZN (AOI21_X1)
+   0.029814    1.864502 ^ rate_control_c0_i0/_29975_/ZN (NOR2_X1)
+   0.015314    1.879816 v rate_control_c0_i0/_29976_/ZN (NOR2_X1)
+   0.050840    1.930656 ^ rate_control_c0_i0/_29977_/ZN (OAI21_X1)
+   0.022538    1.953194 v rate_control_c0_i0/_29979_/ZN (OAI211_X1)
+   0.037287    1.990481 v rate_control_c0_i0/_29980_/ZN (AND2_X1)
+   0.038332    2.028813 ^ rate_control_c0_i0/_29982_/ZN (OAI21_X1)
+   0.082329    2.111141 ^ rate_control_c0_i0/_29996_/Z (XOR2_X1)
+   0.031105    2.142246 v rate_control_c0_i0/_35352_/ZN (NAND2_X1)
+   0.043593    2.185839 ^ rate_control_c0_i0/_35464_/ZN (XNOR2_X1)
+   0.016496    2.202335 v rate_control_c0_i0/_35760_/ZN (NOR3_X1)
+   0.077093    2.279428 v rate_control_c0_i0/_35763_/ZN (OR3_X1)
+   0.033949    2.313377 v rate_control_c0_i0/_35764_/ZN (AND2_X1)
+   0.076661    2.390038 v rate_control_c0_i0/_35768_/ZN (OR3_X1)
+   0.036055    2.426093 v rate_control_c0_i0/_35769_/ZN (AND2_X1)
+   0.042214    2.468307 v rate_control_c0_i0/_35783_/ZN (XNOR2_X1)
+   0.059804    2.528111 v rate_control_c0_i0/_35784_/Z (XOR2_X1)
+   0.044818    2.572929 v rate_control_c0_i0/_35785_/ZN (XNOR2_X1)
+   0.061700    2.634628 v rate_control_c0_i0/_35786_/Z (XOR2_X1)
+   0.061041    2.695669 v rate_control_c0_i0/_35787_/Z (XOR2_X1)
+   0.045907    2.741576 v rate_control_c0_i0/_35788_/ZN (XNOR2_X1)
+   0.062301    2.803877 v rate_control_c0_i0/_35789_/Z (XOR2_X1)
+   0.045937    2.849814 v rate_control_c0_i0/_35790_/ZN (XNOR2_X1)
+   0.043898    2.893713 v rate_control_c0_i0/_35791_/ZN (XNOR2_X1)
+   0.081562    2.975275 v rate_control_c0_i0/_35794_/ZN (OR3_X1)
+   0.024519    2.999794 ^ rate_control_c0_i0/_35795_/ZN (NAND2_X1)
+   0.057901    3.057696 ^ rate_control_c0_i0/_35796_/Z (XOR2_X1)
+   0.062558    3.120254 ^ rate_control_c0_i0/_37525_/Z (XOR2_X1)
+   0.008725    3.128979 v rate_control_c0_i0/_37526_/ZN (INV_X1)
+   0.033312    3.162291 ^ rate_control_c0_i0/_37527_/ZN (AOI21_X1)
+   0.052570    3.214860 ^ rate_control_c0_i0/_37674_/ZN (XNOR2_X1)
+   0.020827    3.235687 v rate_control_c0_i0/_37675_/ZN (INV_X1)
+   0.019260    3.254948 ^ rate_control_c0_i0/_37741_/ZN (NAND2_X1)
+   0.021222    3.276170 v rate_control_c0_i0/_38285_/ZN (OAI21_X1)
+   0.048076    3.324246 v rate_control_c0_i0/_38293_/ZN (XNOR2_X1)
+   0.021673    3.345918 ^ rate_control_c0_i0/_38308_/ZN (NAND2_X1)
+   0.052774    3.398692 v rate_control_c0_i0/_38310_/ZN (OAI211_X1)
+   0.030007    3.428699 ^ rate_control_c0_i0/_46466_/ZN (NAND2_X1)
+   0.026313    3.455012 v rate_control_c0_i0/_46467_/ZN (NAND3_X1)
+   0.034333    3.489344 ^ rate_control_c0_i0/_46761_/ZN (OAI21_X1)
+   0.019223    3.508568 v rate_control_c0_i0/_49244_/ZN (OAI21_X1)
+   0.023211    3.531779 ^ rate_control_c0_i0/_49246_/ZN (NAND2_X1)
+   0.034269    3.566048 v rate_control_c0_i0/_50057_/ZN (NAND3_X1)
+   0.170127    3.736176 ^ rate_control_c0_i0/_50250_/ZN (NOR3_X1)
+   0.077953    3.814129 ^ rate_control_c0_i0/_50289_/Z (BUF_X1)
+   0.060365    3.874494 v rate_control_c0_i0/_50298_/Z (MUX2_X1)
+   0.025529    3.900023 v rate_control_c0_i0/_50299_/Z (BUF_X1)
+   0.000000    3.900023 v rate_control_c0_i0/_50709_/D (DFF_X1)
+               3.900023   data arrival time
+
+   4.000000    4.000000   clock clk (rise edge)
+   0.000000    4.000000   clock network delay (ideal)
+   0.000000    4.000000   clock reconvergence pessimism
+               4.000000 ^ rate_control_c0_i0/_50709_/CK (DFF_X1)
+  -0.038787    3.961212   library setup time
+               3.961212   data required time
+-----------------------------------------------------------------
+               3.961212   data required time
+              -3.900023   data arrival time
+-----------------------------------------------------------------
+               0.061189   slack (MET)

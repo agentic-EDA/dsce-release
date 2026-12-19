@@ -59,7 +59,7 @@ integer bp_sads [0:BP_RANGE-1];
 integer recon_value, previous_value, pred_value, diff_value;
 integer modified_abs_diff;
 integer cursamp, pixel_mod_cnt;
-integer sad3x1, min_err, min_pred;
+integer sad3x1, min_pred;
 integer bp_count_next, last_edge_next;
 logic edge_next;
 logic [7:0] selected_pred;
@@ -121,14 +121,17 @@ always_comb begin : bp_score
         bp_sads[cv] = bp_sads[cv] >> 3;
     end
 
-    // Strict improvement preserves the first candidate on a tie.
-    min_err = bp_sads[0];
+    // Compare all challengers in parallel. A lower index wins ties,
+    // including candidate 0 (the default). Candidate 1 is not scored.
     min_pred = 0;
     for (cv = 2; cv <= 9; ++cv) begin
-        if (min_err > bp_sads[cv]) begin
-            min_err = bp_sads[cv];
-            min_pred = cv + 2;
-        end
+        automatic logic wins;
+        wins = bp_sads[cv] < bp_sads[0];
+        for (int other = 2; other <= 9; ++other)
+            if ((other < cv && bp_sads[other] <= bp_sads[cv]) ||
+                (other > cv && bp_sads[other] < bp_sads[cv]))
+                wins = 0;
+        if (wins) min_pred |= cv + 2;
     end
     bp_count_next = bp_count;
     if (DSC_BLOCK_PRED_ENABLE != 0 && prediction.block_index >= 3)

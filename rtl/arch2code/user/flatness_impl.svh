@@ -72,11 +72,13 @@ function automatic int signed flat_quant_divisor(input int signed qlevel);
 endfunction
 
 function automatic int signed flat_check_orig(input int signed primary_qp,
-                                               input int signed hpos);
+                                               input int signed distance);
+    int signed hpos;
     int signed thresh [0:3];
     int signed i, cpnt, max_value, min_value, sample, adjusted_qp, vf_thresh;
     int signed somewhat_flat, very_flat;
     begin
+        hpos = $signed(flat_request.arg0) + distance;
         adjusted_qp = primary_qp - FLATNESS_SOMEWHAT_FLAT_QP_DELTA;
         if (adjusted_qp < 0) adjusted_qp = 0;
         for (i = 0; i < 4; ++i)
@@ -93,7 +95,7 @@ function automatic int signed flat_check_orig(input int signed primary_qp,
                 max_value = -1;
                 min_value = 99999;
                 for (i = 0; i < 4; ++i) begin
-                    sample = int'(flat_orig[cpnt][FLAT_PADDING_LEFT + hpos + i - flat_base]);
+                    sample = int'(flat_orig[cpnt][distance + i]);
                     if (max_value < sample) max_value = sample;
                     if (min_value > sample) min_value = sample;
                 end
@@ -119,7 +121,7 @@ function automatic int signed flat_check_orig(input int signed primary_qp,
                 max_value = -1;
                 min_value = 99999;
                 for (i = 1; i < 7; ++i) begin
-                    sample = int'(flat_orig[cpnt][FLAT_PADDING_LEFT + hpos + i - flat_base]);
+                    sample = int'(flat_orig[cpnt][distance + i]);
                     if (max_value < sample) max_value = sample;
                     if (min_value > sample) min_value = sample;
                 end
@@ -172,7 +174,7 @@ always_comb begin
             if (flat_detection_done == 0) begin
                 flat_detected_type = flat_check_orig(
                     $signed(flat_request.arg1),
-                    $signed(flat_request.arg0) + (flat_detect_index + 1) * 3);
+                    (flat_detect_index + 1) * 3);
                 if (flat_n_prev_is_flat == 0 && flat_detected_type != 0) begin
                     flat_n_prev_first_flat = flat_detect_index;
                     flat_n_prev_flatness_type = flat_detected_type - 1;
@@ -233,8 +235,7 @@ always_comb begin
                          (flat_n_st_qp & 32'hff);
     flat_result_value1 = ((flat_n_prev_flatness_type & 32'hff) << 8) |
                          (flat_n_prev_first_flat + 1);
-    flat_result_value2 = flat_check_orig($signed(flat_request.arg1),
-                                         $signed(flat_request.arg0));
+    flat_result_value2 = flat_check_orig($signed(flat_request.arg1), 0);
 end
 
 always_comb begin

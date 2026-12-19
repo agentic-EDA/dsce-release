@@ -8,7 +8,7 @@ module rc_compare;
   rdy_vld_if #(module_response_st) r(), s();
   rdy_vld_if #(qp_broadcast_st) q(), t();
   dsce_rate_control dut(q,c,r,clk,rst_n);
-  dsce_rate_old ref0(t,d,s,clk,rst_n);
+  dsce_rate_control_old ref0(t,d,s,clk,rst_n);
   assign d.data=c.data;
   assign d.vld=c.vld;
   assign s.rdy=r.rdy;

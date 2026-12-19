@@ -67,7 +67,7 @@ integer mc_ng_midpoint [0:3][0:2];
 integer mc_ng_max_error [0:3];
 integer mc_ng_max_mid_error [0:3];
 integer mc_ng_max_ich_error [0:3];
-integer mc_eff_residual [0:3][0:2];
+integer mc_eff_size [0:3][0:2];
 integer mc_eff_midpoint [0:3][0:2];
 integer mc_eff_max_error [0:3];
 integer mc_eff_max_mid_error [0:3];
@@ -143,20 +143,17 @@ function automatic integer mc_abs(input integer value);
 endfunction
 
 function automatic integer mc_ceil_log2(input integer value);
-    logic [31:0] remaining;
-    integer shift, index;
+    // A suffix reduction identifies the most significant set bit. The
+    // disjoint outputs can be OR-encoded, including bit 31 and zero.
+    logic [31:0] bits;
+    integer result;
     begin
-        // The reference counts logical shifts to zero (bit length).
-        // Search for the highest set bit, including the sign bit.
-        remaining = value;
-        index = 0;
-        for (shift = 16; shift > 0; shift = shift / 2) begin
-            if ((remaining >> shift) != 0) begin
-                index = index + shift;
-                remaining = remaining >> shift;
-            end
-        end
-        mc_ceil_log2 = (value == 0) ? 0 : index + 1;
+        bits = value;
+        result = 0;
+        for (int n = 0; n < 32; ++n)
+            if (bits[n] && !(|(bits >> (n + 1))))
+                result |= n + 1;
+        mc_ceil_log2 = result;
     end
 endfunction
 
@@ -232,8 +229,8 @@ function automatic integer mc_using_midpoint(input integer unit);
         qlevel = mc_map_qp(mc_eff_qp, cpnt);
         max_size = 0;
         for (sample = 0; sample < 3; ++sample) begin
-            if (mc_residual_size(mc_eff_residual[unit][sample]) > max_size)
-                max_size = mc_residual_size(mc_eff_residual[unit][sample]);
+            if (mc_eff_size[unit][sample] > max_size)
+                max_size = mc_eff_size[unit][sample];
         end
         mc_using_midpoint = (max_size >= MODE_COMMIT_CPNT_BIT_DEPTH[cpnt] - qlevel);
     end
@@ -242,6 +239,7 @@ endfunction
 function automatic integer mc_estimate_bits;
     integer max_size [0:3];
     integer total_size;
+    integer unit_bits [0:3];
     integer unit;
     integer sample;
     integer cpnt;
@@ -251,13 +249,16 @@ function automatic integer mc_estimate_bits;
     integer maximum;
     begin
         total_size = 0;
-        for (unit = 0; unit < 4; ++unit) max_size[unit] = 0;
+        for (unit = 0; unit < 4; ++unit) begin
+            max_size[unit] = 0;
+            unit_bits[unit] = 0;
+        end
         for (unit = 0; unit < 4; ++unit) begin
             if (unit < MODE_COMMIT_UNITS_PER_GROUP) begin
                 for (sample = 0; sample < 3; ++sample) begin
                     hpos = mc_eff_hpos + sample - 2 + MODE_COMMIT_UNIT_START_HPOS[unit];
                     if (hpos < MODE_COMMIT_SLICE_WIDTH) begin
-                        size = mc_residual_size(mc_eff_residual[unit][sample]);
+                        size = mc_eff_size[unit][sample];
                         if (size > max_size[unit]) max_size[unit] = size;
                     end
                 end
@@ -270,14 +271,16 @@ function automatic integer mc_estimate_bits;
                 cpnt = MODE_COMMIT_UNIT_CTYPE[unit];
                 predicted = mc_qp_adj_pred_size(unit);
                 maximum = mc_max_residual_size(cpnt, mc_eff_qp);
+                // Compute each unit independently. Only the prefix bit
+                // differs for a saturated chroma unit.
                 if (max_size[unit] < predicted)
-                    total_size = total_size + 1 + 3 * predicted;
-                else if ((max_size[unit] == maximum) && (unit != 0))
-                    total_size = total_size + max_size[unit] - predicted + 3 * max_size[unit];
+                    unit_bits[unit] = 1 + 3 * predicted;
                 else
-                    total_size = total_size + 1 + max_size[unit] - predicted + 3 * max_size[unit];
+                    unit_bits[unit] = 4 * max_size[unit] - predicted +
+                                      int'(unit == 0 || max_size[unit] != maximum);
             end
         end
+        total_size = unit_bits[0] + unit_bits[1] + unit_bits[2] + unit_bits[3];
         if ((max_size[0] < mc_max_residual_size(0, mc_eff_qp)) && (mc_state_ich != 0))
             total_size = total_size + 1;
         mc_estimate_bits = total_size;
@@ -331,6 +334,7 @@ integer mc_dec_ich_disallow;
 integer mc_dec_qlevel [0:3];
 integer mc_dec_adj_pred [0:3];
 integer mc_dec_midpoint [0:3];
+integer mc_midpoint_candidate [0:3];
 integer mc_dec_rc_size [0:3];
 integer mc_dec_predicted [0:3];
 integer mc_dec_required [0:3][0:2];
@@ -404,6 +408,11 @@ always_comb begin
     // A zero leaf represents an unused result. Keep the signed comparison
     // against zero, as mc_abs(INT_MIN) can wrap in the 32-bit ABI.
     integer maxima[0:3][0:2][0:MC_MAX_RESULTS-1];
+    // Delay the unit/sample selection until after the per-result sizes
+    // have been calculated. The newly accepted result has highest priority.
+    logic [MC_MAX_RESULTS:0] matches_slot [0:3][0:2];
+    integer slot_bits [0:MC_MAX_RESULTS];
+    integer log_input [0:3][0:2];
     integer i, kind, span;
     integer k, unit, sample, cpnt, original, error, mid_error, ich_error;
     logic [31:0] residual;
@@ -418,11 +427,17 @@ always_comb begin
     residual = '0;
     current = '0;
     mc_use_next = cmd.vld && cmd.rdy && (cmd.data.opcode == 8'd2);
+    for (k = 0; k < MC_MAX_RESULTS; ++k)
+        slot_bits[k] = mc_residual_size($signed(mc_info[k].normal_residual));
+    slot_bits[MC_MAX_RESULTS] = mc_residual_size($signed(mc_in_info.normal_residual));
     for (k = 0; k < 4; ++k) begin
-        for (kind = 0; kind < 3; ++kind)
+        for (kind = 0; kind < 3; ++kind) begin
+            log_input[k][kind] = 0;
             for (i = 0; i < MC_MAX_RESULTS; ++i)
                 maxima[k][kind][i] = 0;
+        end
         for (sample = 0; sample < 3; ++sample) begin
+            matches_slot[k][sample] = '0;
             mc_ng_residual[k][sample] = 0;
             mc_ng_midpoint[k][sample] = 0;
         end
@@ -436,6 +451,7 @@ always_comb begin
             sample = $signed((k < mc_result_count) ? mc_info[k].sample : mc_in_info.sample);
             if ((unit >= 0) && (unit < MODE_COMMIT_UNITS_PER_GROUP) &&
                 (sample >= 0) && (sample < 3)) begin
+                matches_slot[unit][sample][k] = k < mc_result_count;
                 mc_ng_residual[unit][sample] = $signed(residual);
                 mc_ng_midpoint[unit][sample] = int'(current.midpoint_recon);
                 cpnt = MODE_COMMIT_UNIT_CTYPE[unit];
@@ -461,6 +477,11 @@ always_comb begin
         end
     end
     for (k = 0; k < 4; ++k) begin
+        // Bit length of the largest nonnegative error equals the bit
+        // length of their OR. Keep the exact maxima for the saved state.
+        for (kind = 0; kind < 3; ++kind)
+            for (i = 0; i < MC_MAX_RESULTS; ++i)
+                log_input[k][kind] |= maxima[k][kind][i];
         // Only the three maxima commute. Residual and midpoint slot
         // assignments above retain their original last-writer priority.
         for (kind = 0; kind < 3; ++kind)
@@ -472,9 +493,9 @@ always_comb begin
         mc_ng_max_mid_error[k] = maxima[k][1][0];
         mc_ng_max_ich_error[k] = maxima[k][2][0];
         if (mc_use_next) begin
-            mc_eff_max_error[k] = mc_ng_max_error[k];
-            mc_eff_max_mid_error[k] = mc_ng_max_mid_error[k];
-            mc_eff_max_ich_error[k] = mc_ng_max_ich_error[k];
+            mc_eff_max_error[k] = log_input[k][0];
+            mc_eff_max_mid_error[k] = log_input[k][1];
+            mc_eff_max_ich_error[k] = log_input[k][2];
         end else begin
             mc_eff_max_error[k] = mc_group_max_error[k];
             mc_eff_max_mid_error[k] = mc_group_max_mid_error[k];
@@ -482,10 +503,16 @@ always_comb begin
         end
         for (sample = 0; sample < 3; ++sample) begin
             if (mc_use_next) begin
-                mc_eff_residual[k][sample] = mc_ng_residual[k][sample];
+                matches_slot[k][sample][MC_MAX_RESULTS] = mc_accept_pqr &&
+                    mc_result_count < MC_MAX_RESULTS &&
+                    mc_in_info.unit == 8'(k) && mc_in_info.sample == 8'(sample);
+                mc_eff_size[k][sample] = 0;
+                for (i = 0; i <= MC_MAX_RESULTS; ++i)
+                    if (matches_slot[k][sample][i] && !(|(matches_slot[k][sample] >> (i+1))))
+                        mc_eff_size[k][sample] |= slot_bits[i];
                 mc_eff_midpoint[k][sample] = mc_ng_midpoint[k][sample];
             end else begin
-                mc_eff_residual[k][sample] = int'($signed(mc_group_residual[k][sample]));
+                mc_eff_size[k][sample] = mc_residual_size(int'($signed(mc_group_residual[k][sample])));
                 mc_eff_midpoint[k][sample] = int'(mc_group_midpoint[k][sample]);
             end
         end
@@ -538,13 +565,11 @@ always_comb begin
         mc_dec_max_size[mc_dec_i] = 0;
         for (mc_dec_j = 0; mc_dec_j < 3; ++mc_dec_j)
             mc_dec_required[mc_dec_i][mc_dec_j] = 0;
-        if (mc_dec_ich != 0) begin
-            if (mc_dec_i == 0)
-                mc_dec_rc_size[mc_dec_i] = MODE_COMMIT_ICH_INDICES_IN_GROUP * 5 + 1;
-        end else if (mc_dec_i < MODE_COMMIT_UNITS_PER_GROUP) begin
+        // Evaluate non-ICH candidates independently of the cost comparison.
+        if (mc_dec_i < MODE_COMMIT_UNITS_PER_GROUP) begin
             mc_dec_depth = MODE_COMMIT_CPNT_BIT_DEPTH[MODE_COMMIT_UNIT_CTYPE[mc_dec_i]];
             for (mc_dec_j = 0; mc_dec_j < 3; ++mc_dec_j) begin
-                mc_dec_required[mc_dec_i][mc_dec_j] = mc_residual_size(mc_eff_residual[mc_dec_i][mc_dec_j]);
+                mc_dec_required[mc_dec_i][mc_dec_j] = mc_eff_size[mc_dec_i][mc_dec_j];
                 if (mc_dec_required[mc_dec_i][mc_dec_j] > mc_dec_max_size[mc_dec_i])
                     mc_dec_max_size[mc_dec_i] = mc_dec_required[mc_dec_i][mc_dec_j];
             end
@@ -579,6 +604,12 @@ always_comb begin
                                       mc_dec_required[mc_dec_i][1] +
                                       2 * mc_dec_required[mc_dec_i][2]) >> 2;
         end
+        mc_midpoint_candidate[mc_dec_i] = mc_dec_midpoint[mc_dec_i];
+        if (mc_dec_ich != 0) begin
+            mc_dec_midpoint[mc_dec_i] = 0;
+            mc_dec_rc_size[mc_dec_i] = mc_dec_i == 0 ? MODE_COMMIT_ICH_INDICES_IN_GROUP * 5 + 1 : 0;
+            mc_dec_predicted[mc_dec_i] = mc_group_predicted[mc_dec_i];
+        end
     end
 end
 
@@ -608,7 +639,7 @@ always_comb begin
             mc_dec_width_samples = mc_dec_width_samples + 1;
     mc_dec_midpoint_units = 0;
     for (mc_dw_j = 0; mc_dw_j < 4; ++mc_dw_j)
-        if ((mc_dw_j < MODE_COMMIT_UNITS_PER_GROUP) && (mc_dec_midpoint[mc_dw_j] != 0))
+        if ((mc_dw_j < MODE_COMMIT_UNITS_PER_GROUP) && (mc_midpoint_candidate[mc_dw_j] != 0))
             mc_dec_midpoint_units = mc_dec_midpoint_units + 1;
     if (mc_dec_ich != 0) mc_dec_write_count = 3 * MODE_COMMIT_NUM_COMPONENTS;
     else mc_dec_write_count = mc_dec_width_samples * mc_dec_midpoint_units;
@@ -664,7 +695,7 @@ always_comb begin
                     if ((mc_left_k == 0 || mc_start_hpos + mc_left_k <= MODE_COMMIT_SLICE_WIDTH) &&
                         (mc_left_j < MODE_COMMIT_UNITS_PER_GROUP) &&
                         (MODE_COMMIT_UNIT_CTYPE[mc_left_j] == mc_left_i) &&
-                        (mc_dec_midpoint[mc_left_j] != 0) &&
+                        (mc_midpoint_candidate[mc_left_j] != 0) &&
                         (mc_start_hpos + MODE_COMMIT_UNIT_START_HPOS[mc_left_j] +
                          mc_left_k + 5 == mc_left_index))
                         mc_dec_left[mc_left_i] = mc_eff_midpoint[mc_left_j][mc_left_k];

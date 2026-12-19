@@ -46,5 +46,6 @@ with tempfile.TemporaryDirectory() as tmp:
                         "-Wno-fatal", inc, *sources, str(here / "frame_test.sv")], cwd=work, check=True)
         subprocess.run(["obj_dir/Vframe_test"], cwd=work, check=True)
         subprocess.run(["obj_dir/Vframe_test", "+dual_meta"], cwd=work, check=True)
+        subprocess.run(["obj_dir/Vframe_test", "+reset_output"], cwd=work, check=True)
         if not mode:
             subprocess.run(["obj_dir/Vframe_test", "+dual_meta", "+bad_size"], cwd=work, check=True)

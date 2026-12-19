@@ -1,0 +1,13 @@
+version,netlist_sha256,core,signal,lsb,msb,dff_bits
+before,2fcc9a4f89f82a2d37c83ba5747ce64f147cfc5167c44912fb70055e3a9a1785,0,rc_delay_debit,14,31,18
+before,2fcc9a4f89f82a2d37c83ba5747ce64f147cfc5167c44912fb70055e3a9a1785,0,rc_throttle_frac,0,10,11
+before,2fcc9a4f89f82a2d37c83ba5747ce64f147cfc5167c44912fb70055e3a9a1785,1,rc_delay_debit,14,31,18
+before,2fcc9a4f89f82a2d37c83ba5747ce64f147cfc5167c44912fb70055e3a9a1785,1,rc_throttle_frac,0,10,11
+after,1f60384794a1719b8fd1e9674a21a11fc0d21aabdd113a31e5f6eecc6bca8d84,0,rc_delay_debit,0,31,32
+after,1f60384794a1719b8fd1e9674a21a11fc0d21aabdd113a31e5f6eecc6bca8d84,0,rc_row[0].xform,0,31,32
+after,1f60384794a1719b8fd1e9674a21a11fc0d21aabdd113a31e5f6eecc6bca8d84,0,rc_row[2].xform,0,31,32
+after,1f60384794a1719b8fd1e9674a21a11fc0d21aabdd113a31e5f6eecc6bca8d84,0,rc_throttle_frac,0,31,32
+after,1f60384794a1719b8fd1e9674a21a11fc0d21aabdd113a31e5f6eecc6bca8d84,1,rc_delay_debit,0,31,32
+after,1f60384794a1719b8fd1e9674a21a11fc0d21aabdd113a31e5f6eecc6bca8d84,1,rc_row[0].xform,0,31,32
+after,1f60384794a1719b8fd1e9674a21a11fc0d21aabdd113a31e5f6eecc6bca8d84,1,rc_row[2].xform,0,31,32
+after,1f60384794a1719b8fd1e9674a21a11fc0d21aabdd113a31e5f6eecc6bca8d84,1,rc_throttle_frac,0,31,32

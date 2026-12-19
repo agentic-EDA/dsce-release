@@ -128,6 +128,44 @@ function automatic int signed rc_delay_term(input int signed pixels, advance);
     end
 endfunction
 
+// CalcFullnessOffset has only three row classes. Prepare the model
+// contribution at the preceding update so the next command only selects
+// a word before multiplication. A new command may arrive every cycle.
+function automatic int signed rc_prepare_offset(
+    input int signed row_class, xform, fraction, pixels, debit, clamped, second_applied);
+    int signed increment, next_offset;
+    begin
+        increment = row_class == 0 ? -(RC_FIRST_LINE_BPG_OFS <<< RC_OFFSET_FRACTIONAL_BITS) :
+                                     RC_NFL_BPG_OFFSET;
+        if (row_class == 1) begin
+            increment -= RC_SECOND_LINE_BPG_OFS <<< RC_OFFSET_FRACTIONAL_BITS;
+            if (second_applied == 0)
+                xform -= RC_SECOND_LINE_OFS_ADJ;
+        end else
+            increment += RC_NSL_BPG_OFFSET;
+        if (pixels < RC_INITIAL_XMIT_DELAY)
+            increment -= debit;
+        next_offset = xform + ((fraction + increment + RC_SLICE_BPG_OFFSET) >>>
+                              RC_OFFSET_FRACTIONAL_BITS);
+        if (clamped != 0 && next_offset > RC_FINAL_OFFSET)
+            next_offset = RC_FINAL_OFFSET;
+        return next_offset;
+    end
+endfunction
+
+for (genvar r = 0; r < 3; ++r) begin : rc_row
+    int signed xform;
+    wire signed [31:0] model_offset = xform - RC_MODEL_SIZE;
+    always_ff @(posedge clk)
+        if (!rst_n)
+            xform <= rc_prepare_offset(r, RC_INITIAL_OFFSET + RC_SECOND_LINE_OFS_ADJ,
+                                               0, 0, rc_delay_term(0, 0), 0, 0);
+        else if (rc_command_accept && (cmd.data.opcode == 1 || cmd.data.opcode == 3))
+            xform <= rc_prepare_offset(r, rc_n_xform_offset, rc_n_throttle_frac,
+                                               rc_n_pixel_count, rc_n_delay_debit,
+                                               rc_n_offset_clamp_enable, rc_n_second_offset_applied);
+end
+
 int signed rc_current_bpg_target, rc_increment;
 logic [7:0] rc_final_event;
 int signed rc_final_value;
@@ -335,16 +373,16 @@ always_comb begin
                                     (RC_SLICE_BPG_OFFSET >>> RC_OFFSET_FRACTIONAL_BITS);
             rc_increment = rc_increment + RC_SLICE_BPG_OFFSET;
             rc_n_throttle_frac = rc_n_throttle_frac + rc_increment;
-            rc_n_xform_offset = rc_n_xform_offset +
-                                (rc_n_throttle_frac >>> RC_OFFSET_FRACTIONAL_BITS);
+            // This is the same clamped offset used for the model. A clamp
+            // newly enabled by a value below FINAL_OFFSET cannot alter it.
+            rc_n_xform_offset = cmd.data.arg0 == 0 ? rc_row[0].xform :
+                                cmd.data.arg0 == 1 ? rc_row[1].xform : rc_row[2].xform;
             rc_n_throttle_frac = rc_n_throttle_frac & 2047;
             if (rc_n_xform_offset < RC_FINAL_OFFSET &&
                 rc_n_offset_clamp_enable == 0) begin
                 rc_n_offset_clamp_enable = 1;
                 rc_emit(RC_EV_OFFSET_CLAMP_ENABLE, 0);
             end
-            if (rc_n_offset_clamp_enable != 0 && rc_n_xform_offset > RC_FINAL_OFFSET)
-                rc_n_xform_offset = RC_FINAL_OFFSET;
             rc_calc_scale = rc_n_current_scale;
             rc_calc_bpg_offset = rc_current_bpg_target;
             rc_update_event_start = int'(rc_new_event_count);
@@ -416,7 +454,9 @@ always_comb begin
                 for (rc_loop = 0; rc_loop < 4; ++rc_loop)
                     if (rc_loop < RC_UNITS_PER_GROUP)
                         rc_size_sum = rc_size_sum + rc_group_rc_size_unit[rc_loop];
-                rc_throttle_offset_local = rc_n_xform_offset - RC_MODEL_SIZE;
+                rc_throttle_offset_local = cmd.data.arg0 == 0 ? rc_row[0].model_offset :
+                                           cmd.data.arg0 == 1 ? rc_row[1].model_offset :
+                                                               rc_row[2].model_offset;
                 rc_model_buffer_fullness =
                     (rc_calc_scale * (rc_n_buffer_fullness + rc_throttle_offset_local)) >>>
                     RC_SCALE_BINARY_POINT;

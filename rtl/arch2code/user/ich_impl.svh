@@ -48,6 +48,7 @@ logic [31:0] ich_pixels [0:3];
 logic [6:0]  ich_lookup_index;
 
 module_command_st ich_request;
+logic ich_is_first;
 module_response_st ich_response;
 module_response_st ich_init_response;
 logic ich_response_pending;
@@ -59,6 +60,26 @@ integer ich_i, ich_j;
 
 function automatic integer ich_abs(input integer value);
     ich_abs = value < 0 ? -value : value;
+endfunction
+
+// Compact frame samples and reconstructed history are unsigned, at
+// most 16 bits, including reversible chroma. The standalone ABI retains
+// its original signed 32-bit distance for arbitrary injected samples.
+function automatic integer ich_distance(input integer a, b);
+`ifdef DSCE_COMPACT_LINE_STORE
+    logic [15:0] x, y;
+    begin
+`ifdef VERILATOR
+        if (|a[31:16] || |b[31:16])
+            $fatal(1, "ICH distance requires compact unsigned samples");
+`endif
+        x = 16'(a);
+        y = 16'(b);
+        return x < y ? int'(y) - int'(x) : int'(x) - int'(y);
+    end
+`else
+    return ich_abs(a - b);
+`endif
 endfunction
 
 function automatic logic ich_first_line(input integer vpos);
@@ -131,7 +152,7 @@ function automatic [127:0] ich_lookup_pixels(input integer entry,
     begin
         if ((entry < 0) || (entry >= ICH_SIZE)) entry = 0;
         p = '0;
-        first_line = ich_first_line(vpos);
+        first_line = ich_is_first;
         if ((first_line == 0) && (entry >= ICH_RESERVED)) begin
             offset = (entry - ICH_RESERVED + 1) >> 1;
             if (ICH_NATIVE_420 != 0) begin
@@ -173,14 +194,9 @@ function automatic [127:0] ich_lookup_pixels(input integer entry,
     end
 endfunction
 
-function automatic logic ich_effective_valid(input integer entry,
-                                                 input integer hpos,
-                                                 input integer vpos);
-    begin
-        ich_effective_valid = ich_valid[entry] ||
-            ((entry >= ICH_RESERVED) && !ich_first_line(vpos) &&
-             !((hpos == 0) && (vpos == 0)));
-    end
+// The request decoder has already included vpos == 0 in ich_is_first.
+function automatic logic ich_effective_valid(input integer entry);
+    return ich_valid[entry] || ((entry >= ICH_RESERVED) && !ich_is_first);
 endfunction
 
 function automatic logic ich_scan_hit(input integer hpos,
@@ -211,7 +227,7 @@ function automatic logic ich_scan_hit(input integer hpos,
             // boundary are unchanged; the hpos/vpos == 0 case stays zero.
             hit_vector = '0;
             for (entry = 0; entry < ICH_SIZE; ++entry) begin
-                if (ich_effective_valid(entry, hpos, vpos)) begin
+                if (ich_effective_valid(entry)) begin
                     candidate = ich_lookup_pixels(entry, vpos);
                     hit = 1;
                     for (cpnt = 0; cpnt < 4; ++cpnt) begin
@@ -230,14 +246,14 @@ function automatic logic ich_scan_hit(input integer hpos,
 endfunction
 
 // The final ORIG response is available one cycle before ADVANCE_PHASE.
-// Save four ordered subtree minima on that otherwise idle boundary.
+// Save eight ordered subtree minima on that otherwise idle boundary.
 typedef struct packed {
     logic signed [31:0] sad;
     logic [6:0] idx;
 } ich_winner_t;
-localparam int ICH_GROUP_SIZE = ICH_SIZE / 4;
+localparam int ICH_GROUP_SIZE = 4;
 
-function automatic ich_winner_t ich_group_best(input integer first, hpos, vpos);
+function automatic ich_winner_t ich_group_best(input integer first, vpos);
     logic [127:0] candidate;
     integer entry;
     integer level;
@@ -249,20 +265,20 @@ function automatic ich_winner_t ich_group_best(input integer first, hpos, vpos);
     begin
         for (index = 0; index < ICH_GROUP_SIZE; ++index) begin
             entry = first + index;
-            if (ich_effective_valid(entry, hpos, vpos)) begin
+            if (ich_effective_valid(entry)) begin
                 candidate = ich_lookup_pixels(entry, vpos);
-                diff0 = $signed(candidate[31:0]) - $signed(ich_orig[0]);
-                diff1 = $signed(candidate[63:32]) - $signed(ich_orig[1]);
-                diff2 = $signed(candidate[95:64]) - $signed(ich_orig[2]);
-                diff3 = $signed(candidate[127:96]) - $signed(ich_orig[3]);
+                diff0 = ich_distance($signed(candidate[31:0]), $signed(ich_orig[0]));
+                diff1 = ich_distance($signed(candidate[63:32]), $signed(ich_orig[1]));
+                diff2 = ich_distance($signed(candidate[95:64]), $signed(ich_orig[2]));
+                diff3 = ich_distance($signed(candidate[127:96]), $signed(ich_orig[3]));
                 if (ICH_NATIVE_422 != 0)
-                    weighted_sad = 2*ich_abs(diff0) + ich_abs(diff1) +
-                                   ich_abs(diff2) + 2*ich_abs(diff3);
+                    weighted_sad = 2*diff0 + diff1 +
+                                   diff2 + 2*diff3;
                 else if ((ICH_NATIVE_420 == 0) ||
                          (ICH_DSC_VERSION_MINOR == 1))
-                    weighted_sad = 2*ich_abs(diff0) + ich_abs(diff1) + ich_abs(diff2);
+                    weighted_sad = 2*diff0 + diff1 + diff2;
                 else
-                    weighted_sad = ich_abs(diff0) + ich_abs(diff1) + ich_abs(diff2);
+                    weighted_sad = diff0 + diff1 + diff2;
                 sad_vec[index] = weighted_sad;
                 idx_vec[index] = entry;
             end else begin
@@ -296,12 +312,11 @@ endfunction
 
 wire ich_capture_best = ich_state == ICH_ADVANCE && ich_phase_saved == ICH_ORIG &&
                         ich_component + 1 == ICH_NUM_COMPONENTS;
-for (genvar g = 0; g < 4; ++g) begin : ich_lane
+for (genvar g = 0; g < ICH_SIZE/ICH_GROUP_SIZE; ++g) begin : ich_lane
     ich_winner_t best;
     always_ff @(posedge clk)
         if (ich_capture_best)
-            best <= ich_group_best(g * ICH_GROUP_SIZE, $signed(ich_request.arg0),
-                                   $signed(ich_request.arg1));
+            best <= ich_group_best(g * ICH_GROUP_SIZE, $signed(ich_request.arg1));
 end
 
 // Working copies for the one-tick subc_ich_update() emulation.
@@ -310,43 +325,26 @@ logic [31:0] ich_w_valid;
 integer ich_update_hpos_w;
 integer ich_w_cleared, ich_w_updated;
 
-function automatic integer ich_w_update_location(input integer sample_hpos);
-    integer reserved;
-    integer entry;
-    integer cpnt;
-    integer location;
-    logic selected;
+// A move to the front shifts each entry up to and including the first
+// invalid or matching slot. A prefix OR gives this mask directly, avoiding
+// three cascaded priority encoders and index decoders per group update.
+function automatic logic [ICH_SIZE-1:0] ich_shift_mask(input logic [1:0] sample);
+    logic [ICH_SIZE-1:0] stop, shift;
     logic hit;
     begin
-        reserved = ich_first_line($signed(ich_request.arg1)) ? ICH_SIZE : ICH_RESERVED;
-        location = reserved - 1;
-        selected = 0;
-        for (entry = 0; entry < ICH_SIZE; ++entry) begin
-            if ((entry < reserved) && !selected) begin
-                if (!ich_w_valid[entry]) begin
-                    location = entry;
-                    selected = 1;
-                end else begin
-                    // Every scanned entry is below `reserved`, so the update
-                    // lookup always reads the working history table: on the
-                    // first line all 32 entries take the history branch, and on
-                    // later lines reserved is ICH_RESERVED (25).  Comparing the
-                    // history word directly removes the hpos/divide/clamp and
-                    // previous-line address mux from this scan without changing
-                    // the comparison it performs.
-                    hit = 1;
-                    for (cpnt = 0; cpnt < 4; ++cpnt)
-                        if ((cpnt < ICH_NUM_COMPONENTS) &&
-                            (ich_w_hist[cpnt][entry] != ich_curr[cpnt][sample_hpos - $signed(ich_request.arg0)]))
-                            hit = 0;
-                    if (hit && (ich_request.arg3 != 0)) begin
-                        location = entry;
-                        selected = 1;
-                    end
-                end
-            end
+        stop = '0;
+        for (int e = 0; e < ICH_SIZE; ++e) begin
+            hit = ich_request.arg3 != 0;
+            for (int c = 0; c < ICH_NUM_COMPONENTS; ++c)
+                if (ich_w_hist[c][e] != ich_curr[c][sample])
+                    hit = 0;
+            stop[e] = !ich_w_valid[e] || hit ||
+                      (e == ICH_RESERVED-1 && !ich_is_first);
         end
-        ich_w_update_location = location;
+        // Bit zero is always inserted, even if the first slot matches.
+        for (int e = 0; e < ICH_SIZE; ++e)
+            shift[e] = !(|(stop & ((32'd1 << e) - 1)));
+        return shift;
     end
 endfunction
 
@@ -354,7 +352,8 @@ endfunction
 // working state, then one register commit.  This is the finish tick of the
 // Chronon Curr phase, so the response latency matches IchUnit exactly.
 task automatic ich_update_all;
-    integer s, cp, j, loc;
+    integer s, cp, j;
+    logic [ICH_SIZE-1:0] shift;
     begin
         ich_w_valid = ich_valid;
         for (cp = 0; cp < 4; ++cp)
@@ -370,15 +369,15 @@ task automatic ich_update_all;
                 ich_w_cleared = 1;
             end
             if (ich_update_hpos_w >= 3) begin
-                loc = ich_w_update_location(ich_update_hpos_w);
+                shift = ich_shift_mask(s[1:0]);
                 for (cp = 0; cp < 4; ++cp) begin
                     if (cp < ICH_NUM_COMPONENTS) begin
                         for (j = ICH_SIZE-1; j > 0; --j)
-                            if (j <= loc) ich_w_hist[cp][j] = ich_w_hist[cp][j-1];
+                            if (shift[j]) ich_w_hist[cp][j] = ich_w_hist[cp][j-1];
                         ich_w_hist[cp][0] = ich_curr[cp][s];
                     end
                 end
-                ich_w_valid[loc] = 1'b1;
+                ich_w_valid = ich_w_valid | (shift & ~(shift >> 1));
                 ich_w_valid[0] = 1'b1;
                 ich_w_updated = ich_w_updated + 1;
             end
@@ -398,13 +397,20 @@ endtask
 // Declared before the task that reads them; SystemVerilog requires the
 // declaration to precede any use, including inside automatic tasks.
 logic ich_scan_hit_c;
+wire ich_winner_t ich_round2 [0:3], ich_round3 [0:1];
+for (genvar g = 0; g < 4; ++g) begin : ich_reduce
+    assign ich_round2[g] = ich_min(ich_lane[2*g].best, ich_lane[2*g+1].best);
+    if (g < 2) begin : level3
+        assign ich_round3[g] = ich_min(ich_round2[2*g], ich_round2[2*g+1]);
+    end
+end
 ich_winner_t ich_left, ich_right;
 integer ich_pick_best_c;
 logic [127:0] ich_picked_pixels_c;
 
 task automatic ich_finish_lookup;
     begin
-        if (!ich_first_line($signed(ich_request.arg1)) &&
+        if (!ich_is_first &&
             !(($signed(ich_request.arg0) == 0) && ($signed(ich_request.arg1) == 0)))
             ich_valid[31:25] <= '1;
         if (ich_scan_hit_c) begin
@@ -433,8 +439,8 @@ always_ff @(posedge clk)
                                        $signed(ich_request.arg2));
 
 always_comb begin
-    ich_left = ich_min(ich_lane[0].best, ich_lane[1].best);
-    ich_right = ich_min(ich_lane[2].best, ich_lane[3].best);
+    ich_left = ich_round3[0];
+    ich_right = ich_round3[1];
     ich_pick_best_c = $signed(ich_left.sad) <= $signed(ich_right.sad) ?
                       int'(ich_left.idx) : int'(ich_right.idx);
     ich_picked_pixels_c = ich_lookup_pixels(ich_pick_best_c,
@@ -487,6 +493,7 @@ always_ff @(posedge clk) begin
         ich_response_pending <= 1'b0;
         ich_response <= '0;
         ich_request <= '0;
+        ich_is_first <= 1'b1;
         ich_lookup_center <= 0;
         ich_component <= 0;
         ich_read_index <= 0;
@@ -507,6 +514,7 @@ always_ff @(posedge clk) begin
             case (cmd.data.opcode)
               8'd2, 8'd3: begin
                   ich_request <= cmd.data;
+                  ich_is_first <= ich_first_line($signed(cmd.data.arg1));
                   ich_lookup_center <= ich_center($signed(cmd.data.arg0));
                   ich_state <= ICH_PREV;
                   ich_component <= 0;
@@ -531,6 +539,12 @@ always_ff @(posedge clk) begin
         if (orig_req.vld && orig_req.rdy) ich_awaiting <= 1'b1;
 
         if (ich_awaiting && line_resp.vld && line_resp.rdy) begin
+`ifdef DSCE_COMPACT_LINE_STORE
+`ifdef VERILATOR
+            if (|line_resp.data.sample[31:16])
+                $fatal(1, "ICH compact line_resp sample exceeds unsigned 16 bits");
+`endif
+`endif
             if (ich_state == ICH_PREV) begin
                 if (ich_read_index >= ich_lookup_center + 2 && ich_read_index <= ich_lookup_center + 8)
                     ich_prev[ich_component][ich_read_index - ich_lookup_center - 2] <= ICH_PREV_BITS'(line_resp.data.sample);
@@ -550,6 +564,12 @@ always_ff @(posedge clk) begin
         end
 
         if (ich_awaiting && orig_resp.vld && orig_resp.rdy) begin
+`ifdef DSCE_COMPACT_LINE_STORE
+`ifdef VERILATOR
+            if (|orig_resp.data.sample[31:16])
+                $fatal(1, "ICH compact orig_resp sample exceeds unsigned 16 bits");
+`endif
+`endif
             if (ich_read_index == $signed(ich_request.arg0) + 5)
                 ich_orig[ich_component] <= orig_resp.data.sample;
             ich_awaiting <= 1'b0;

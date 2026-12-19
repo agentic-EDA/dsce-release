@@ -73,9 +73,10 @@ def check_run(folder, array_count, targets, ram_bits=312642):
     return timing, matrix
 
 
-def check_frequency(prefix, timing, folder=FREQUENCY):
+def check_frequency(prefix, timing, folder=FREQUENCY, *, closed=False):
     reference = (PORTS / "250MHz.sdc").read_text().splitlines()
-    for point, status in (("250MHz", "FAIL"), ("verified", "PASS")):
+    targets = (("250MHz", "PASS"),) if closed else (("250MHz", "FAIL"), ("verified", "PASS"))
+    for point, status in targets:
         r = timing[point]
         same(r["timing_status"], status)
         same(r["flow_status"], "PASS")
@@ -99,13 +100,54 @@ def check_frequency(prefix, timing, folder=FREQUENCY):
                 metric = key.removesuffix("_slack_ns")
                 text = (folder / f"{prefix}{point}-{metric}.rpt").read_text()
                 same(f"{slack:.6f}   slack (" in text, True)
-    same(timing["250MHz"]["checks"]["cell_counts"], timing["verified"]["checks"]["cell_counts"])
+    if closed:
+        same(timing["overall_status"], "PASS")
+        same(r["functional_status"], "PASS")
+        for key in ("setup", "hold"):
+            same(r["metrics"][key + "_tns_ns"], 0)
+            same(r[key + "_slack_ns"] >= 0, True)
+        groups = r["checks"]["reported_path_groups"]
+        same(groups["io_setup"], {"paths": 0, "worst_slack_ns": None})
+        same((folder / "250MHz-io_setup.rpt").read_text().strip(), "No paths found.")
+        for key in ("setup", "hold", "reg2reg_setup", "input_setup", "output_setup",
+                    "input_hold", "output_hold"):
+            same(groups[key]["paths"] > 0, True)
+            same(groups[key]["worst_slack_ns"] >= 0, True)
+            same(groups[key]["worst_slack_ns"], r[key + "_slack_ns"])
+    else:
+        same(timing["250MHz"]["checks"]["cell_counts"], timing["verified"]["checks"]["cell_counts"])
 
 
-def check_ich_rc(previous, baseline):
-    folder = ROOT / "ich-rc"
-    timing, matrix = check_run(folder, 352, ("verified", "250MHz"), ram_bits=313154)
-    check_frequency("", timing, folder)
+def check_reset_and_offsets(folder, previous, timing):
+    paths = (folder / "before-pqr-setup.rpt").read_text().split("Startpoint:")[1:]
+    violations = [path for path in paths if "slack (VIOLATED)" in path]
+    same(len(violations), 10)
+    same(all(p.startswith(" rst_n ") and "Endpoint: pqr_c" in p for p in violations), True)
+    transitions = rows(folder / "pqr-transition.csv")
+    same(sorted(int(r["core"]) for r in transitions), [0, 1])
+    for row in transitions:
+        same((row["state_ports"], row["result"]), ("75", "PASS"))
+        same(row["previous_pqr_rtlil_sha256"] != row["current_pqr_rtlil_sha256"], True)
+
+    offsets = rows(folder / "rc-offset-storage.csv")
+    before = {"rc_delay_debit": (14, 31), "rc_throttle_frac": (0, 10)}
+    after = dict.fromkeys((*before, "rc_row[0].xform", "rc_row[2].xform"), (0, 31))
+    same(len(offsets), 2 * (len(before) + len(after)))
+    for version, data, expected in (("before", previous, before), ("after", timing, after)):
+        for core in ("0", "1"):
+            group = [r for r in offsets if r["version"] == version and r["core"] == core]
+            same({r["signal"]: (int(r["lsb"]), int(r["msb"])) for r in group}, expected)
+            for row in group:
+                same(row["netlist_sha256"], data["netlist_sha256"])
+                same(int(row["dff_bits"]), int(row["msb"]) - int(row["lsb"]) + 1)
+    return sum(int(r["dff_bits"]) * (1 if r["version"] == "after" else -1) for r in offsets)
+
+
+def check_ich_rc(previous, baseline, *, closed=False):
+    folder = ROOT / ("clock-4ns" if closed else "ich-rc")
+    targets = ("250MHz",) if closed else ("verified", "250MHz")
+    timing, matrix = check_run(folder, 352, targets, ram_bits=313154)
+    check_frequency("", timing, folder, closed=closed)
     same(timing["liberty_sha256"], previous["liberty_sha256"])
     same(timing["gate"]["netlist_sha256"], timing["netlist_sha256"])
     same(timing["gate"]["functional_status"], "PASS")
@@ -118,12 +160,21 @@ def check_ich_rc(previous, baseline):
                          ("multi", 4258), ("invalid", 12446)):
         same(sum(int(r[field]) for r in comparisons), total)
     same({r["result"] for r in comparisons}, {"PASS"})
-    for module in ("ich", "rate_control"):
-        for version in ("before", "after"):
-            path = (folder / f"{module}-{version}.rpt").read_text()
-            same("5.000000" in path, True)
-            slack = float(re.search(r"([-+.\d]+)\s+slack \(", path)[1])
-            same(slack > 0, version == "after")
+    if closed:
+        mux = rows(folder / "mux-compare.csv")
+        same(len(mux), 3)
+        same({r["case"] for r in mux}, {r["case"] for r in comparisons})
+        same({r["result"] for r in mux}, {"PASS"})
+        same(sum(int(r["cycles"]) for r in mux), 141687)
+        for field in ("groups", "overflow", "underflow", "retries", "beats"):
+            same(all(int(r[field]) > 0 for r in mux), True)
+    else:
+        for module in ("ich", "rate_control"):
+            for version in ("before", "after"):
+                path = (folder / f"{module}-{version}.rpt").read_text()
+                same("5.000000" in path, True)
+                slack = float(re.search(r"([-+.\d]+)\s+slack \(", path)[1])
+                same(slack > 0, version == "after")
     for name, count in (("first-subset.csv", 8), ("rtl-matrix.csv", 83)):
         cases = rows(folder / name)
         same(len({r["case"] for r in cases}), count)
@@ -144,7 +195,7 @@ def check_ich_rc(previous, baseline):
     same(inventory("before"), inventory("after"))
     words = rows(folder / "rc-event-storage.csv")
     same(len(words), 256)
-    for version, data, width in (("before", previous, 36), ("after", timing, 40)):
+    for version, data, width in (("before", previous, 40 if closed else 36), ("after", timing, 40)):
         banks = [r for r in arrays if r["version"] == version and r["array"] == "event_bank[].entries"]
         same(len(banks), 1)
         same([int(banks[0][k]) for k in ("count", "depth", "width", "reads", "writes")],
@@ -156,17 +207,33 @@ def check_ich_rc(previous, baseline):
             same(r["netlist_sha256"], data["netlist_sha256"])
             same([int(r[k]) for k in ("wire_width", "tied_zero_bits", "dff_bits")],
                  [width, width-36, 36])
-    for row in rows(folder / "storage-modules.csv"):
-        extra = 314 if row["module"] == "ich" else 0
+    budgets = {"ich": 314}
+    modules = rows(folder / "storage-modules.csv")
+    if closed:
+        budgets["rate_control"] = check_reset_and_offsets(folder, previous, timing)
+        same(sum(int(r["after_ff_bits"]) for r in modules), 49654)
+        same(sum(int(r["instances"]) for r in modules), 178)
+        old = {r["module"]: r for r in rows(ROOT / "ich-rc/storage-modules.csv")}
+        same({r["module"] for r in modules}, set(old))
+        for r in modules:
+            for key in ("ram_bits", "rom_bits", "ff_bits"):
+                same(r["before_" + key], old[r["module"]]["after_" + key])
+            for key in ("ram_bits", "rom_bits"):
+                same(r["before_" + key], r["after_" + key])
+    for row in modules:
+        extra = budgets.get(row["module"], 0)
         same(int(row["after_ff_bits"]) <= int(row["before_ff_bits"]) + extra, True)
-    same(timing["verified"]["metrics"]["clock_period_ns"], 5)
-    endpoints = {r["instance_or_port"]: float(r["setup_slack_ns_at_5ns"])
+    accepted = timing[targets[0]]
+    period = 4 if closed else 5
+    same(accepted["metrics"]["clock_period_ns"], period)
+    endpoints = {r["instance_or_port"]: float(r[f"setup_slack_ns_at_{period}ns"])
                  for r in rows(folder / "endpoint-slack.csv")}
     same(len(endpoints), 168)
-    same(min(endpoints.values()), timing["verified"]["setup_slack_ns"])
+    same(min(endpoints.values()), accepted["setup_slack_ns"])
     for core in ("c0", "c1"):
         for module in ("ich", "rate_control"):
             same(endpoints[f"{module}_{core}_i0"] >= 0, True)
+    return timing
 
 
 def check():
@@ -191,7 +258,8 @@ def check():
             same(int(row["cycles"]), baseline[row["case"]])
             for field in ("rtl_lint", "dsc", "reconstruction", "chronon_events"):
                 same(row[field], "PASS")
-    check_ich_rc(new, matrix)
+    prior = check_ich_rc(new, matrix)
+    check_ich_rc(prior, matrix, closed=True)
     print("Hardware evidence checks passed")
 
 

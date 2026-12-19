@@ -25,11 +25,11 @@ class LookupRate(unittest.TestCase):
         rtl = (RTL / "ich_impl.svh").read_text()
         # Drive the actual candidate and register logic with history entries
         # on the first line. Exercise ties on both sides of every tree split.
-        simulate("""
+        source = ("""
 module tb;
     localparam int ICH_NATIVE_420=0, ICH_NATIVE_422=0, ICH_SLICE_WIDTH=32,
                    ICH_DSC_VERSION_MINOR=2, ICH_NUM_COMPONENTS=3;
-    bit clk;
+    bit clk, ich_is_first=1;
     integer ich_component;
     struct packed {integer arg0, arg1;} ich_request;
 """ + fragment(rtl, "localparam int ICH_SIZE", "// Preserve the complete") + """
@@ -38,7 +38,7 @@ module tb;
     + fragment(rtl, "function automatic integer ich_center", "// Read just")
     + fragment(rtl, "function automatic [127:0] ich_lookup_pixels", "function automatic logic ich_scan_hit")
     + fragment(rtl, "typedef struct packed {", "// Working copies")
-    + fragment(rtl, "ich_winner_t ich_left", "task automatic ich_finish_lookup")
+    + fragment(rtl, "wire ich_winner_t ich_round2", "task automatic ich_finish_lookup")
     + fragment(rtl, "always_comb begin\n    ich_left", "always_comb begin\n    commit") + """
     integer h, center, best, score, minimum;
     initial begin
@@ -80,6 +80,9 @@ module tb;
 endmodule
 """)
 
+        simulate(source)
+        simulate("`define DSCE_COMPACT_LINE_STORE\n" + source)
+
     def test_rate_control(self):
         rtl = (RTL / "rate_control_impl.svh").read_text()
         # Compare all group positions around the delay and every chunk phase
@@ -93,7 +96,8 @@ module tb;
 """ + fragment(rtl, "localparam int RC_SCALE_BINARY_POINT", "// subc_rc_state_t")
     + fragment(rtl, "localparam int RC_PTR_BITS", "// Blocking next-state")
     + fragment(rtl, "task automatic rc_emit", "function automatic int signed rc_force_mpp")
-    + fragment(rtl, "function automatic int signed rc_delay_term", "int signed rc_calc_scale") + """
+    + fragment(rtl, "function automatic int signed rc_delay_term", "// CalcFullnessOffset has")
+    + fragment(rtl, "int signed rc_current_bpg_target", "int signed rc_calc_scale") + """
     int rc_pixel_count, rc_chunk_pixel_times, rc_buffer_fullness, rc_chunk_count;
     int rc_n_pixel_count, rc_n_chunk_pixel_times, rc_n_buffer_fullness;
     int rc_n_chunk_count, rc_n_num_bits_chunk, rc_n_error_occurred, rc_n_bits_clamped;

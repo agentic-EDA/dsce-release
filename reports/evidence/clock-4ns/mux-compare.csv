@@ -1,0 +1,4 @@
+case,cycles,groups,overflow,underflow,retries,beats,result
+base-rgb444-8bpc-cbr,46393,3106,9037,193,280,2560,PASS
+base-rgb444-16bpc-vbr,46393,3884,8028,429,280,2560,PASS
+base-native422-8bpc-cbr,48901,3607,8342,204,280,4480,PASS

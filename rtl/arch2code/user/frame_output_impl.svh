@@ -89,18 +89,24 @@ function automatic frame_write_t frame_plan_write(
     return plan;
 endfunction
 
+// Plan both writes from the current state. Apply synchronous reset only
+// to the final enables, outside the offset and sparse-byte calculations.
+wire frame_can_take = !frame_draining && frame_receive_enable && frame_state == FRAME_COLLECT;
 logic [31:0] frame_preceding;
-assign frame_preceding = (chunk_c0.vld && chunk_c0.rdy &&
+assign frame_preceding = (chunk_c0.vld && frame_can_take &&
                            chunk_c0.data.slice_id == chunk_c1.data.slice_id) ?
                           frame_count_enabled(chunk_c0.data.byte_enable) : 0;
 assign frame_wr0 = frame_plan_write(int'(chunk_c0.data.slice_id), chunk_c0.data.byte_enable,
-                                    chunk_c0.data.data, chunk_c0.vld && chunk_c0.rdy, 0);
+                                    chunk_c0.data.data, chunk_c0.vld && frame_can_take, 0);
 assign frame_wr1 = frame_plan_write(int'(chunk_c1.data.slice_id), chunk_c1.data.byte_enable,
-                                    chunk_c1.data.data, chunk_c1.vld && chunk_c1.rdy, frame_preceding);
+                                    chunk_c1.data.data, chunk_c1.vld && frame_can_take, frame_preceding);
 
 // A VBR chunk starts with two size bytes. The first beat therefore reads
 // payload bytes 0..5 and the next starts at byte 6.
-assign frame_first_byte = frame_read_offsets[frame_out_slice] + frame_out_offset -
+// Each completed CBR row consumes exactly DSC_CHUNK_SIZE bytes per
+// slice. Use its row number directly, without selecting a slice counter.
+assign frame_first_byte = DSC_VBR_ENABLE == 0 ? frame_out_y * DSC_CHUNK_SIZE + frame_out_offset :
+                          frame_read_offsets[frame_out_slice] + frame_out_offset -
                           ((DSC_VBR_ENABLE != 0 && frame_out_offset != 0) ? 2 : 0);
 // Even and odd slices have independent byte banks. Only a same-parity
 // overlap needs a second cycle. Retain the already computed byte addresses
@@ -136,7 +142,7 @@ for (genvar bank = 0; bank < 8; ++bank) begin : frame_payload_bank
                               wr0 ? frame_wr0.bytes[bank] : frame_wr1.bytes[bank];
             assign bank_rd[group] = storage[rd_addr[AW-1:0]];
             always_ff @(posedge clk)
-                if (replay || wr0 || wr1) storage[addr[AW-1:0]] <= data;
+                if (rst_n && (replay || wr0 || wr1)) storage[addr[AW-1:0]] <= data;
         end else begin : empty
             assign bank_rd[group] = '0;
         end
@@ -164,7 +170,10 @@ function automatic logic [7:0] frame_payload_byte(input int unsigned index);
             frame_payload_byte = frame_chunk_sizes[frame_out_slice * FRAME_ROWS + frame_out_y][7:0];
         end else begin
             payload_index = index - (DSC_VBR_ENABLE ? 2 : 0);
-            frame_payload_byte = frame_rd[(frame_read_offsets[frame_out_slice] + payload_index) % 8];
+            if (DSC_VBR_ENABLE == 0)
+                frame_payload_byte = frame_rd[(frame_out_y * DSC_CHUNK_SIZE + payload_index) % 8];
+            else
+                frame_payload_byte = frame_rd[(frame_read_offsets[frame_out_slice] + payload_index) % 8];
         end
     end
 endfunction
@@ -204,8 +213,8 @@ always_comb begin
                            ((STALL_MODULUS == 0) || (frame_stall_phase != 0));
 
     task_port.rdy = rst_n;
-    chunk_c0.rdy = rst_n && !frame_draining && frame_receive_enable && frame_state == FRAME_COLLECT;
-    chunk_c1.rdy = rst_n && !frame_draining && frame_receive_enable && frame_state == FRAME_COLLECT;
+    chunk_c0.rdy = rst_n && frame_can_take;
+    chunk_c1.rdy = rst_n && frame_can_take;
     metadata_c0.rdy = rst_n && frame_receive_enable && frame_state == FRAME_COLLECT;
     metadata_c1.rdy = rst_n && frame_receive_enable && frame_state == FRAME_COLLECT;
     status_c0.rdy = rst_n && frame_receive_enable && frame_state == FRAME_COLLECT;
@@ -224,8 +233,10 @@ always_comb begin
         frame_out_beat_bytes = 0;
     end
 
-    dsc_out.vld = rst_n && (frame_state == FRAME_HEADER ||
-                  (frame_state == FRAME_PAYLOAD && frame_out_total_bytes != 0));
+    // Both sources of valid are cleared on the synchronous reset edge.
+    // A sink ignores transfers at that edge, including a held final beat.
+    dsc_out.vld = frame_state == FRAME_HEADER ||
+                  (frame_state == FRAME_PAYLOAD && frame_out_total_bytes != 0);
     dsc_out.data = '0;
     dsc_out.data.band = frame_state == FRAME_PAYLOAD ? frame_out_band[15:0] : 0;
     dsc_out.data.x = frame_state == FRAME_PAYLOAD ? frame_out_x[15:0] : 0;
@@ -247,7 +258,7 @@ always_comb begin
         frame_out_offset + frame_out_beat_bytes == frame_out_total_bytes)
         dsc_out.data.last = 8'd1;
 
-    status.vld = rst_n && frame_status_pending;
+    status.vld = frame_status_pending;
     status.data = '0;
     status.data.done = 8'd1;
     status.data.error = frame_error;

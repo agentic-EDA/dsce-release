@@ -57,7 +57,7 @@ always_comb begin : bp_arithmetic_comb
     recon_value = lines[int'(cpnt_proc) * MODEL_INTERNAL_WIDTH + int'(hpos)];
     previous_value = 32'd1 << (MODEL_CPNT_DEPTH[cpnt_proc] - 1);
     if (hpos > 0)
-        previous_value = history[cpnt_proc][0];
+        previous_value = history[$clog2(BP_PLANES)'(cpnt_proc)][0];
 
     diff_value = recon_value - previous_value;
     if (diff_value < 0)
@@ -75,7 +75,7 @@ always_comb begin : bp_arithmetic_comb
     for (cv = 0; cv < BP_RANGE; ++cv) begin
         pred_value = 32'd1 << (MODEL_CPNT_DEPTH[cpnt_proc] - 1);
         if (int'(hpos) > cv)
-            pred_value = history[cpnt_proc][cv];
+            pred_value = history[$clog2(BP_PLANES)'(cpnt_proc)][cv];
         diff_value = recon_value - pred_value;
         if (diff_value < 0)
             diff_value = -diff_value;
@@ -243,8 +243,8 @@ always_ff @(posedge clk) begin : bp_sequential
                     last_err <= '0;
                 end
                 for (cv = BP_RANGE-1; cv > 0; --cv)
-                    history[cpnt_proc][cv] <= history[cpnt_proc][cv-1];
-                history[cpnt_proc][0] <= recon_value;
+                    history[$clog2(BP_PLANES)'(cpnt_proc)][cv] <= history[$clog2(BP_PLANES)'(cpnt_proc)][cv-1];
+                history[$clog2(BP_PLANES)'(cpnt_proc)][0] <= recon_value;
                 edge_detected <= edge_next;
                 last_edge_count <= last_edge_next;
                 pred_err[cpnt_proc] <= bp_next_vector;

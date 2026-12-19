@@ -4,22 +4,22 @@ DSCE 是显示流压缩编码器（Display Stream Compression Encoder）。它�
 
 ## 发布候选的硬件指标
 
-**RTL 回归 83/83 通过，门级固定帧 6,276 字节全部匹配。双核标准单元面积为 5.961 mm²，100 MHz 通过，250 MHz 未通过。** 与帧输出分组前的[验收网表](reports/timing.md)相比，面积减少 41.45%，100 MHz 建立裕量减少 0.443 ns。
+**RTL 回归 83/83 通过，门级固定帧 6,276 字节全部匹配。双核标准单元面积为 5.745 mm²，100 MHz 通过，250 MHz 未通过。** 与帧输出分组前的[验收网表](reports/timing.md)相比，面积减少 43.56%，100 MHz 建立裕量减少 0.444 ns。本轮相对[上一版](reports/release-validation.md)再减少 3.62% 的面积。
 
 测试配置为 96×64 RGB444、8 bpc、CBR，切片大小为 32×32，开启紧凑 PQR 和行存储。采用 OpenROAD-flow-scripts 的 Nangate45 平台与 NangateOpenCellLibrary 标准单元库，典型角（TT）、1.1 V、25 °C。
 
 | 双核指标 | 发布候选 | 工具与证据 |
 |---|---|---|
-| 标准单元 | 3,491,782 个，含 511,436 个 DFF | Yosys / ABC 映射，OpenROAD [单元统计](reports/evidence/release/cell_usage.rpt) |
-| 100 MHz，10 ns | 建立 +1.064 ns，保持 +0.087 ns | OpenSTA [时序与联合验收](reports/evidence/release/timing.json) |
-| 250 MHz，4 ns | 建立 −4.936 ns，保持 +0.087 ns | OpenSTA [最差路径](reports/evidence/release/250MHz-setup.rpt) |
-| 功能验证 | 58 项功能、24 项反压、1 项复位 | Verilator [逐项结果](reports/evidence/release/rtl-matrix.csv)及独立[门级回放](reports/evidence/release/gate.txt) |
+| 标准单元 | 3,327,674 个，含 502,106 个 DFF | Yosys / ABC 映射，OpenROAD [单元统计](reports/evidence/width/cell_usage.rpt) |
+| 100 MHz，10 ns | 建立 +1.064 ns，保持 +0.082 ns | OpenSTA [时序与联合验收](reports/evidence/width/timing.json) |
+| 250 MHz，4 ns | 建立 −4.936 ns，保持 +0.082 ns | OpenSTA [最差路径](reports/evidence/width/250MHz-setup.rpt) |
+| 功能验证 | 58 项功能、24 项反压、1 项复位 | Verilator [逐项结果](reports/evidence/width/rtl-matrix.csv)及独立[门级回放](reports/evidence/width/gate.txt) |
 
-两档时序均使用同一份按 10 ns 映射的网表，输入和输出延迟各 2 ns，负载 20 fF。分析采用理想互连，尚未布局布线。面积仅统计标准单元，未使用 SRAM 宏。[查看改动、面积对照及 250 MHz 失败原因](reports/release-validation.md)
+两档时序均使用同一份按 10 ns 映射的网表，输入和输出延迟各 2 ns，负载 20 fF。分析采用理想互连，尚未布局布线。面积仅统计标准单元，未使用 SRAM 宏。[查看改动、面积对照及 250 MHz 失败原因](reports/word-width.md)
 
 ### 存储容量与位宽
 
-Yosys 0.68+118 与 slang 对 178 个模块执行映射前统计。双核推断 **RAM 58.346 KiB，ROM 0.234 KiB**。含独立触发器共 528,655 位，比帧输出已分组的 `d8afa07` 减少 11.76%。[全部阵列规格](reports/evidence/release/storage-review.csv)按同类型合并，1 KiB 为 8,192 位。
+Yosys 0.68+118 与 slang 对 178 个模块执行映射前统计。双核推断 **RAM 56.597 KiB，ROM 0.234 KiB**。含独立触发器共 514,323 位，比帧输出已分组的 `d8afa07` 减少 14.15%。[全部阵列规格](reports/evidence/width/storage-review.csv)按同类型合并，1 KiB 为 8,192 位。
 
 | 双核主要存储 | 数量 | 每组深度 × 位宽 | 每组逻辑端口 | 合计 |
 |---|---:|---:|---|---:|
@@ -29,7 +29,9 @@ Yosys 0.68+118 与 slang 对 178 个模块执行映射前统计。双核推断 *
 | 比特平衡缓冲 | 6 | 47 × 64 位 | 4 读 2 写 | 2.203 KiB |
 | 模式提交重建行 | 6 | 32 × 32 位 | 1 读 1 写 | 0.750 KiB |
 
-像素前端每核仍需并读 768 位，帧载荷和比特平衡缓冲还有双写需求。上表列出逻辑端口，尚未验证对应的 SRAM 宏。详见[分组和缩窗](reports/storage-review.md)与[最新事件表改动](reports/release-validation.md)。
+本配置的非通道阵列字宽均不超过 **128 位**，深度超过 16 的阵列均不超过 **64 位**。仍有 68 个短队列保存 144 至 232 位的完整通道消息。[位宽优化报告](reports/word-width.md)列出每项改动及例外。
+
+像素前端每核仍需并读 768 位，帧载荷和比特平衡缓冲还有双写需求。上表列出逻辑端口，尚未验证对应的 SRAM 宏。详见[分组和缩窗](reports/storage-review.md)与[事件表改动](reports/release-validation.md)。
 
 ## C Model 基线与下载方式
 
@@ -41,7 +43,7 @@ Agent 从原始 C 程序和码率配置出发，生成测试输入，先用原�
 2. 勾选 **DSC** 并按页面要求登记。进入下载区后查找 DSC 的 C Model 软件包。公开登记页没有列出历史软件版本，无法确认当前是否仍提供 V1.63。
 3. 解压后检查 `CHANGELOG.TXT` 的版本，再按[输入清单](SPEC/contract/input-manifest.json)核对源码和码率配置。[复现说明](reports/reproduce.md)附有 93 个文件的校验命令。
 
-本快照以开发提交 `42874e3` 为基线，另合入帧输出改版 `d8afa07`、存储改版 `30be5a7` 和发布候选 `f4acf78`，包含 [Chronon 模型](chronon/)、[RTL 工程](rtl/)、[设计契约与实测记录](SPEC/) 和[各模型的 Token 统计](token-usage.json)。运行随附示例无需另行下载原始 C 模型。
+本快照以开发提交 `42874e3` 为基线，另合入帧输出改版 `d8afa07`、存储改版 `30be5a7` 及后续位宽优化（开发提交 `0eaac6f`），包含 [Chronon 模型](chronon/)、[RTL 工程](rtl/)、[设计契约与实测记录](SPEC/) 和[各模型的 Token 统计](token-usage.json)。运行随附示例无需另行下载原始 C 模型。
 
 ## Agent 活跃时间与各模型的 Token 用量
 
@@ -67,7 +69,7 @@ Agent 从原始 C 程序和码率配置出发，生成测试输入，先用原�
 | [Agent 每一步拿到什么，交付什么？](reports/workflow.md) | 从 78 份函数规格整理出 15 类硬件模块、33 个实例和 124 条实例连接。Chronon 与 arch2code 共用这份连接定义。 |
 | [哪些 RTL 由工具生成？](reports/rtl.md) | arch2code 生成模块接口和实例连线。状态机与队列控制在用户代码中实现。12 个算术函数另做 XLS 和手写 RTL 对照，共用 59,686 组输入。 |
 | [如何判断该改模型、RTL 还是测试台？](reports/verification.md) | 最终通过 58 项功能、24 项反压和 1 项三重复位测试。门级零延迟回放另测一帧，6,276 字节全部匹配。 |
-| [存储缩减后还有哪些时序问题？](reports/release-validation.md) | 100 MHz 通过，250 MHz 在同步复位和寄存器间路径上均有建立时间违例。 |
+| [存储缩减后还有哪些时序问题？](reports/word-width.md) | 100 MHz 通过，250 MHz 在同步复位和寄存器间路径上均有建立时间违例。 |
 | [快照能复现哪些实验？](reports/reproduce.md) | 可构建 C++ 与 RTL 并比较一帧输出，也可从工程 YAML 重绘实例图。开发期全量测试与综合结果以记录为准。 |
 
 ## 双核架构与数据流

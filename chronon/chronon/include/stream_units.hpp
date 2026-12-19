@@ -75,7 +75,7 @@ public:
             }
             return;
         }
-        const int size = cfg_.internal_width + 15;
+        const int size = std::min(cfg_.internal_width + 15, int(request_.arg0) + 5 + 19);
         if (read_index_ < size) {
             LineReadReq request{};
             request.slice_id = request_.slice_id;
@@ -86,7 +86,7 @@ public:
             return;
         }
         if (++cpnt_ < cfg_.num_components) {
-            read_index_ = 0;
+            read_index_ = request_.arg0 + 5;
             return;
         }
         subc_flat_qp_suggestion_t suggestion{};
@@ -121,7 +121,7 @@ private:
         group_ = request.group_id;
         previous_qp_ = request.arg3;
         cpnt_ = 0;
-        read_index_ = 0;
+        read_index_ = request_.arg0 + 5;
         awaiting_ = false;
         active_ = true;
         for (auto& line : orig_) line.fill(0);

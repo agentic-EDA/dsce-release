@@ -51,19 +51,28 @@ endfunction
 if (PF_RGB_ROWS) begin : rgb_store
     assign pf_raw[0] = '0;
     localparam int N = pf_bank_samples();
-    localparam int DEPTH = PF_ROW_WORDS * PF_HEIGHT;
+    // SliceCtrl starts at CORE_ID and visits every second raster slice.
+    // Only partition complete bands. Partial bands retain the original addressing.
+    localparam int H = SLICE_GRID_SLICE_HEIGHT;
+    localparam bit SPLIT = PF_HEIGHT % H == 0 && SLICE_GRID_SLICE_COUNT >= 2;
+    localparam int LOCAL_SLICES = (SLICE_GRID_SLICE_COUNT + 1 - CORE_ID) / 2;
+    localparam int DEPTH = SPLIT ? LOCAL_SLICES * H : PF_ROW_WORDS * PF_HEIGHT;
     localparam int BANK_BITS = N * PF_SAMPLE_BITS;
     wire [31:0] sample_pos = int'(pixel.data.component) * MODEL_SLICE_WIDTH +
                              int'(pixel.data.x) % MODEL_SLICE_WIDTH;
     localparam int ADDR_BITS = DEPTH > 1 ? $clog2(DEPTH) : 1;
-    wire [ADDR_BITS-1:0] rd = ADDR_BITS'((cmd.data.arg2 + cmd.data.arg0) * PF_ROW_WORDS +
-                                         cmd.data.arg1 / MODEL_SLICE_WIDTH);
-    wire [ADDR_BITS-1:0] wr = ADDR_BITS'(pixel.data.y * PF_ROW_WORDS + int'(pixel.data.x) / MODEL_SLICE_WIDTH);
+    wire [ADDR_BITS-1:0] rd = SPLIT ?
+        ADDR_BITS'((int'(cmd.data.slice_id) / 2) * H + cmd.data.arg0) :
+        ADDR_BITS'((cmd.data.arg2 + cmd.data.arg0) * PF_ROW_WORDS + cmd.data.arg1 / MODEL_SLICE_WIDTH);
+    wire [ADDR_BITS-1:0] wr = SPLIT ?
+        ADDR_BITS'((int'(pixel.data.slice_id) / 2) * H + int'(pixel.data.y) % H) :
+        ADDR_BITS'(pixel.data.y * PF_ROW_WORDS + int'(pixel.data.x) / MODEL_SLICE_WIDTH);
+    wire owned = !SPLIT || pixel.data.slice_id[0] == CORE_ID[0];
     for (genvar i = 0; i < PF_WORD_SAMPLES/N; ++i) begin : plane_bank
         logic [BANK_BITS-1:0] samples [0:DEPTH-1];
         assign pf_rgb_line[i*BANK_BITS +: BANK_BITS] = samples[rd];
         always_ff @(posedge clk)
-            if (rst_n && pf_pixel_write && sample_pos/N == i)
+            if (rst_n && pf_pixel_write && owned && sample_pos/N == i)
                 samples[wr][(sample_pos%N)*PF_SAMPLE_BITS +: PF_SAMPLE_BITS]
                     <= pixel.data.sample[PF_SAMPLE_BITS-1:0];
     end

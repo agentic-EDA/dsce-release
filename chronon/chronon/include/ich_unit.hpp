@@ -45,6 +45,8 @@ public:
                 active_, awaiting_, response_pending_, orig_sends_, orig_receives_};
     }
 
+    bool debug_read_complete() const { return read_index_ >= read_end(); }
+
     explicit IchUnit(const ParameterSet* params)
         : AutoRegisteredUnit("ich"), cfg_(load_model_config(params->config_file.value(), params->rc_file.value())),
           config_(make_ich_config(cfg_)), output_dir_(params->output_dir.value()),
@@ -118,7 +120,7 @@ public:
             next_phase();
             return;
         }
-        if (read_index_ < cfg_.internal_width + 15) {
+        if (read_index_ < read_end()) {
             LineReadReq request{};
             request.slice_id = request_.slice_id;
             request.component = cpnt_;
@@ -135,11 +137,27 @@ public:
             return;
         }
         ++cpnt_;
-        read_index_ = 0;
+        read_index_ = read_start();
     }
 
 private:
     enum class Phase { Prev, Curr, Orig, Done };
+
+    int read_start() const {
+        const int x = request_.arg0;
+        if (phase_ == Phase::Curr) return x + 2;
+        if (phase_ == Phase::Orig) return x + 5;
+        // The final advance leaves the last window base on the idle address bus.
+        if (phase_ == Phase::Done) return x + (request_.opcode == 2 ? 2 : 5);
+        const int radius = cfg_.dsc.native_420 || cfg_.dsc.native_422 ? 2 : 3;
+        const int center = std::min(std::max((x / 3) * 3 + 1, radius),
+                                    cfg_.internal_width - radius - 1);
+        return center + 2;
+    }
+
+    int read_end() const {
+        return read_start() + (phase_ == Phase::Prev ? 7 : phase_ == Phase::Curr ? 3 : 1);
+    }
 
     void next_phase() {
         if (phase_ == Phase::Prev) {
@@ -148,7 +166,7 @@ private:
             phase_ = Phase::Done;
         }
         cpnt_ = 0;
-        read_index_ = 0;
+        read_index_ = read_start();
         if (phase_ == Phase::Done) finish();
     }
 
@@ -207,7 +225,7 @@ private:
         awaiting_ = false;
         phase_ = Phase::Prev;
         cpnt_ = 0;
-        read_index_ = 0;
+        read_index_ = read_start();
         for (auto& line : prev_) line.fill(1 << (cfg_.cpnt_depth[0] - 1));
         for (auto& line : curr_) line.fill(1 << (cfg_.cpnt_depth[0] - 1));
         for (auto& line : orig_) line.fill(1 << (cfg_.cpnt_depth[0] - 1));

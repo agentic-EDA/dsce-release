@@ -13,8 +13,7 @@ import dsce_case_config_pkg::*;
 
 localparam int ICH_SIZE = 32;
 localparam int ICH_RESERVED = 25;
-localparam int ICH_LINE_SIZE = ICH_SLICE_WIDTH + 15;
-localparam int ICH_LAST_READ = ICH_LINE_SIZE - 1;
+
 
 typedef enum logic [2:0] {
     ICH_IDLE, ICH_PREV, ICH_CURR, ICH_ORIG, ICH_UPDATE, ICH_LOOKUP,
@@ -109,9 +108,11 @@ function automatic integer ich_center(input integer hpos);
     end
 endfunction
 
-// The accepted request stays stable through PREV and ORIG. Capture the
-// clamped center while reading PREV so the final lookup needs no division.
+// Read just the padded coordinates consumed by each phase.
 integer ich_lookup_center;
+wire signed [31:0] ich_prev_start = ich_lookup_center + 2;
+wire signed [31:0] ich_curr_start = $signed(ich_request.arg0) + 2;
+wire signed [31:0] ich_orig_start = $signed(ich_request.arg0) + 5;
 
 // Return {component3,component2,component1,component0}.
 function automatic [127:0] ich_lookup_pixels(input integer entry,
@@ -464,8 +465,6 @@ always_ff @(posedge clk) begin
                 ich_history[ich_i][ich_j] <= DERIVED_COMPONENT_INIT_VALUE[ich_i];
         end
     end else begin
-        if (ich_state == ICH_PREV)
-            ich_lookup_center <= ich_center($signed(ich_request.arg0));
         if (resp.vld && resp.rdy) ich_response_pending <= 1'b0;
         if (cmd.vld && cmd.rdy) begin
             ich_response <= '0;
@@ -475,9 +474,10 @@ always_ff @(posedge clk) begin
             case (cmd.data.opcode)
               8'd2, 8'd3: begin
                   ich_request <= cmd.data;
+                  ich_lookup_center <= ich_center($signed(cmd.data.arg0));
                   ich_state <= ICH_PREV;
                   ich_component <= 0;
-                  ich_read_index <= 0;
+                  ich_read_index <= ich_center($signed(cmd.data.arg0)) + 2;
                   ich_awaiting <= 1'b0;
                   // All used taps are overwritten before ICH_ADVANCE_PHASE.
               end
@@ -507,7 +507,7 @@ always_ff @(posedge clk) begin
                         ich_curr[ich_component][tap] <= line_resp.data.sample;
             end
             ich_awaiting <= 1'b0;
-            if (ich_read_index == ICH_LAST_READ) begin
+            if (ich_read_index == (ich_state == ICH_PREV ? ich_prev_start + 6 : ich_curr_start + 2)) begin
                 // Chronon spends one tick incrementing the component index.
                 ich_phase_saved <= ich_state;
                 ich_state <= ICH_ADVANCE;
@@ -520,18 +520,15 @@ always_ff @(posedge clk) begin
             if (ich_read_index == $signed(ich_request.arg0) + 5)
                 ich_orig[ich_component] <= orig_resp.data.sample;
             ich_awaiting <= 1'b0;
-            if (ich_read_index == ICH_LAST_READ) begin
-                ich_phase_saved <= ich_state;
-                ich_state <= ICH_ADVANCE;
-            end else begin
-                ich_read_index <= ich_read_index + 1;
-            end
+            ich_phase_saved <= ich_state;
+            ich_state <= ICH_ADVANCE;
         end
 
         if (ich_state == ICH_ADVANCE) begin
             if (ich_component + 1 < ich_components_for(ich_phase_saved)) begin
                 ich_component <= ich_component + 1;
-                ich_read_index <= 0;
+                ich_read_index <= ich_phase_saved == ICH_PREV ? ich_prev_start :
+                                  ich_phase_saved == ICH_CURR ? ich_curr_start : ich_orig_start;
                 ich_state <= ich_phase_saved;
             end else begin
                 ich_state <= ICH_ADVANCE_PHASE;
@@ -540,7 +537,7 @@ always_ff @(posedge clk) begin
 
         if (ich_state == ICH_ADVANCE_PHASE) begin
             ich_component <= 0;
-            ich_read_index <= 0;
+            ich_read_index <= ich_request.opcode == 2 ? ich_curr_start : ich_orig_start;
             case (ich_phase_saved)
               ICH_PREV: ich_state <= ich_request.opcode == 8'd2 ? ICH_CURR : ICH_ORIG;
               ICH_CURR: ich_update_all();

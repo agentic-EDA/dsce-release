@@ -248,7 +248,7 @@ always_comb begin
     resp.data = flat_response_pending ? flat_response : flat_init_response;
     orig_resp.rdy = flat_active && flat_awaiting;
     orig_req.vld = flat_active && !flat_awaiting &&
-                   flat_read_index < DERIVED_LINE_READ_SAMPLES;
+                   flat_read_index < DERIVED_LINE_READ_SAMPLES && flat_slot < FLAT_TAPS;
     orig_req.data = '0;
     orig_req.data.slice_id = flat_request.slice_id;
     orig_req.data.component = flat_cpnt[7:0];
@@ -281,7 +281,7 @@ always_ff @(posedge clk) begin
                 flat_request <= cmd.data;
                 flat_previous_qp <= $signed(cmd.data.arg3);
                 flat_cpnt <= 0;
-                flat_read_index <= 0;
+                flat_read_index <= $signed(cmd.data.arg0) + FLAT_PADDING_LEFT;
                 flat_awaiting <= 0;
                 flat_active <= 1;
             end else begin
@@ -311,12 +311,12 @@ always_ff @(posedge clk) begin
                     flat_read_index <= flat_read_index + 1;
                     flat_awaiting <= 0;
                 end
-            end else if (flat_read_index < DERIVED_LINE_READ_SAMPLES) begin
+            end else if (flat_read_index < DERIVED_LINE_READ_SAMPLES && flat_slot < FLAT_TAPS) begin
                 if (orig_req.rdy)
                     flat_awaiting <= 1;
             end else if (flat_cpnt + 1 < FLATNESS_NUM_COMPONENTS) begin
                 flat_cpnt <= flat_cpnt + 1;
-                flat_read_index <= 0;
+                flat_read_index <= flat_base;
             end else begin
                 flat_first_flat <= flat_n_first_flat;
                 flat_prev_first_flat <= flat_n_prev_first_flat;

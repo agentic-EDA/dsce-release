@@ -359,27 +359,45 @@ endfunction
 // The posting loop advances pm_bits by exactly the number of bytes
 // accepted, including a partial last SSP on an error. A burst spans
 // at most two rows; banks below the initial bank use the next row.
+// Register the burst before bank selection. Each byte has a unique bank
+// within this bounded burst, so parallel one-hot selection needs no priority.
+logic [MUX_MAX_FEED-1:0] post_enable;
+logic [MUX_MAX_FEED-1:0][PM_SHIFT-1:0] post_dest;
+logic [MUX_MAX_FEED-1:0][7:0] post_data;
+logic [31:0] post_base;
+always_ff @(posedge clk) begin
+    post_base <= mux_postmux_numbits;
+    for (int i = 0; i < MUX_MAX_FEED; ++i) begin
+        post_enable[i] <= rst_n && mux_p_run && mux_p_pm_write[i];
+        post_dest[i] <= mux_p_pm_pos[i][PM_SHIFT+2:3];
+        post_data[i] <= mux_p_pm_byte[i];
+    end
+end
+
 always_comb begin
     pm_valid = '0;
     pm_data = '0;
-    for (int i = 0; i < MUX_MAX_FEED; ++i)
-        if (mux_p_pm_write[i]) begin
-            pm_valid[mux_p_pm_pos[i][PM_SHIFT+2:3]] = 1'b1;
-            pm_data[mux_p_pm_pos[i][PM_SHIFT+2:3]] = mux_p_pm_byte[i];
-        end
+    for (int bank = 0; bank < PM_BANKS; ++bank)
+        for (int i = 0; i < MUX_MAX_FEED; ++i)
+            if (post_enable[i] && post_dest[i] == PM_SHIFT'(bank)) begin
+                pm_valid[bank] = 1'b1;
+                pm_data[bank] |= post_data[i];
+            end
 end
 
 for (genvar bank = 0; bank < PM_BANKS; ++bank) begin : post_bank
     localparam int DEPTH = (MUX_CFG_POSTMUX_BYTES + PM_BANKS-1-bank) / PM_BANKS;
     if (DEPTH > 0) begin : active
         logic [7:0] bytes [0:DEPTH-1];
-        wire [31:0] wr = (mux_postmux_numbits >> (PM_SHIFT+3)) +
-                         (bank < mux_postmux_numbits[PM_SHIFT+2:3] ? 1 : 0);
+        wire [31:0] wr = (post_base >> (PM_SHIFT+3)) +
+                         (bank < post_base[PM_SHIFT+2:3] ? 1 : 0);
         wire [31:0] rd = (mux_chunk_offset >> PM_SHIFT) +
                          (bank < mux_chunk_offset[PM_SHIFT-1:0] ? 1 : 0);
-        assign pm_read[bank] = rd < DEPTH ? bytes[rd] : 8'd0;
+        // Forward a pending write to preserve the original read latency.
+        assign pm_read[bank] = rd >= DEPTH ? 8'd0 :
+            (pm_valid[bank] && wr == rd ? pm_data[bank] : bytes[rd]);
         always_ff @(posedge clk)
-            if (rst_n && mux_p_run && pm_valid[bank] && wr < DEPTH) bytes[wr] <= pm_data[bank];
+            if (rst_n && pm_valid[bank] && wr < DEPTH) bytes[wr] <= pm_data[bank];
     end else begin : empty
         assign pm_read[bank] = 8'd0;
     end

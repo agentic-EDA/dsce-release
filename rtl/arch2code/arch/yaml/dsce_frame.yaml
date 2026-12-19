@@ -532,6 +532,8 @@ blocks:
     hasMdl: false
     hasVl: false
     hasTb: false
+    params:
+    - CORE_ID
   line_store:
     desc: Frozen line_store unit; implementation is added in user RTL
     hasRtl: true
@@ -839,9 +841,11 @@ instances:
   pixel_frontend_c0_i0:
     container: dsce_frame
     instanceType: pixel_frontend
+    variant: core0
   pixel_frontend_c1_i0:
     container: dsce_frame
     instanceType: pixel_frontend
+    variant: core1
   line_store_c0_i0:
     container: dsce_frame
     instanceType: line_store
@@ -3343,6 +3347,11 @@ parameters:
     stall0:
       STALL_MODULUS: 0
       STALL_SEED: 0
+  pixel_frontend:
+    core0:
+      CORE_ID: 0
+    core1:
+      CORE_ID: 1
   slice_ctrl:
     core0:
       CORE_ID: 0

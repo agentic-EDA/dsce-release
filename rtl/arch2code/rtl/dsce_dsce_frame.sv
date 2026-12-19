@@ -378,7 +378,7 @@ dsce_slice_ctrl #(.CORE_ID(1)) slice_ctrl_c1_i0 (
     .rst_n (rst_n)
 );
 
-dsce_pixel_frontend pixel_frontend_c0_i0 (
+dsce_pixel_frontend #(.CORE_ID(0)) pixel_frontend_c0_i0 (
     .pixel (out_0_pixel_sample_if__channel),
     .orig_req_pqr (orig_req_0__channel),
     .orig_resp_pqr (orig_resp_pqr_0),
@@ -392,7 +392,7 @@ dsce_pixel_frontend pixel_frontend_c0_i0 (
     .rst_n (rst_n)
 );
 
-dsce_pixel_frontend pixel_frontend_c1_i0 (
+dsce_pixel_frontend #(.CORE_ID(1)) pixel_frontend_c1_i0 (
     .pixel (out_1_pixel_sample_if__channel),
     .orig_req_pqr (orig_req_3__channel),
     .orig_resp_pqr (orig_resp_pqr_1),

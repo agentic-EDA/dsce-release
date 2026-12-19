@@ -6,6 +6,9 @@
 module dsce_pixel_frontend
 // Generated Import package statement(s)
 import dsce_dsce_frame_package::*;
+#(
+    parameter int unsigned CORE_ID = 32'h0000_0000
+)
 (
     rdy_vld_if.dst pixel,
     rdy_vld_if.dst orig_req_pqr,

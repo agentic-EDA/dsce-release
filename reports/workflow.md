@@ -20,7 +20,7 @@
 | G3 周期模型 | 模块接口、子 C 函数调用约定（ABI）、复位与反压规则 | 生成 YAML、CMake 和 C++ 骨架，补充每拍执行逻辑，运行 Chronon | [可执行模型](../chronon/chronon/)、[子 C 实现](../chronon/subc/)和供 RTL 比较的收发轨迹 |
 | G4 局部算术 | 已审核的子函数、输入位宽和边界值 | XLScc、XLS 优化与代码生成、Verilator 差分、Yosys 结构检查 | 12 个函数的两种实现对照，整机采用[直接 RTL](../rtl/direct_leaves.sv) |
 | G5 RTL | 实例连线、数据类型、周期行为和预期轨迹 | arch2code 生成结构，接入状态机，Verilator 运行整帧测试 | [RTL 源码](../rtl/arch2code/)、[测试台](../rtl/arch2code/user/dsce_frame_tb.cpp)和[回归结论](verification.md) |
-| G6 综合 | 通过回归的设计、固定配置、标准单元库和时钟约束 | Yosys 与 ABC 映射，门级回放，OpenSTA 分析 | [10 ns 联合验收](../SPEC/G6-compact-final/gate-01/sta_with_oracle.json)和 [4 ns 关键路径](../SPEC/G6-250MHz/README.md) |
+| G6 综合 | 通过回归的设计、固定配置、标准单元库和时钟约束 | Yosys 与 ABC 映射，门级回放，OpenSTA 分析 | [10 ns 联合验收](evidence/width/timing.json)和 [4 ns 关键路径](evidence/width/250MHz-setup.rpt) |
 | G7 物理实现 | 映射网表、工艺和物理约束 | 计划布局、时钟树、布线与寄生参数提取 | 尚未开展，暂无布线后时序或功耗结论 |
 
 ## 为什么 78 份函数规格只对应 15 种模块

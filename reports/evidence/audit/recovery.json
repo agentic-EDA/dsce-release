@@ -1,0 +1,18 @@
+{
+  "attempts": 4,
+  "completed": true,
+  "error": false,
+  "cycles": 5618031,
+  "pixels_accepted": 18432,
+  "control_channels": 26,
+  "reset_cycles": [
+    9000,
+    2808352,
+    5617000
+  ],
+  "partial_beats": 198,
+  "dsc_stalls": 588,
+  "status_stalls": 5,
+  "matched_beats": 785,
+  "frame_sha256": "d8fc8e256887717d07292a2d4e301e9a68676025816189c978f13ce5de25035b"
+}

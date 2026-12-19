@@ -13,9 +13,12 @@ DSCE 是显示流压缩编码器（Display Stream Compression Encoder）。它�
 | 标准单元 | 3,327,674 个，含 502,106 个 DFF | Yosys / ABC 映射，OpenROAD [单元统计](reports/evidence/width/cell_usage.rpt) |
 | 100 MHz，10 ns | 建立 +1.064 ns，保持 +0.082 ns | OpenSTA [时序与联合验收](reports/evidence/width/timing.json) |
 | 250 MHz，4 ns | 建立 −4.936 ns，保持 +0.082 ns | OpenSTA [最差路径](reports/evidence/width/250MHz-setup.rpt) |
-| 功能验证 | 58 项功能、24 项反压、1 项复位 | Verilator [逐项结果](reports/evidence/width/rtl-matrix.csv)及独立[门级回放](reports/evidence/width/gate.txt) |
+| 单帧性能 | 5,617,438 拍，100 MHz 下折算 56.17 ms | Verilator [逐核等待时间与吞吐分析](reports/hardware-audit.md) |
+| 功能验证 | 58 项功能、24 项内部反压、1 项重建实例复位 | Verilator [逐项结果](reports/evidence/width/rtl-matrix.csv)及独立[门级回放](reports/evidence/width/gate.txt) |
 
 两档时序均使用同一份按 10 ns 映射的网表，输入和输出延迟各 2 ns，负载 20 fF。分析采用理想互连，尚未布局布线。面积仅统计标准单元，未使用 SRAM 宏。[查看改动、面积对照及 250 MHz 失败原因](reports/word-width.md)
+
+当前设计每帧结束后需要复位。样例中每核约 94.5% 的帧时间用于等待 ICH 和平坦度检测响应，像素前端占标准单元面积的 48.39%。[硬件审查](reports/hardware-audit.md)给出分模块面积、端口时序、两种活动假设下的功耗估算，以及同一实例三次复位和外部反压的独立补测结果。
 
 ### 存储容量与位宽
 

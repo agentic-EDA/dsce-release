@@ -1,0 +1,13 @@
+{
+  "attempts": 1,
+  "completed": true,
+  "error": false,
+  "cycles": 5617438,
+  "pixels_accepted": 18432,
+  "control_channels": 26,
+  "first_output": 5616652,
+  "last_output": 5617436,
+  "beats": 785,
+  "frame_bytes": 6276,
+  "frame_sha256": "d8fc8e256887717d07292a2d4e301e9a68676025816189c978f13ce5de25035b"
+}

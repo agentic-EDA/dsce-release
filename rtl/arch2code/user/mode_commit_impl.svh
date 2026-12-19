@@ -20,8 +20,25 @@ typedef struct packed {
     logic [31:0] value;
 } mc_override_st;
 
-pqr_result_st mc_results [0:MC_MAX_RESULTS-1];
-pqr_result_st mc_committed [0:MC_MAX_RESULTS-1];
+// Keep the channel ABI intact. The decision and drain stages never
+// consume slice, vpos, qp or midpoint_residual. Store only the inputs
+// they use, preserving all arithmetic fields at their original precision.
+typedef struct packed {
+    logic [15:0] hpos;
+    logic [7:0] sample, unit;
+    logic [31:0] normal_residual;
+} mc_info_t;
+typedef struct packed {
+    logic [31:0] normal_recon, midpoint_recon, original;
+} mc_pixels_t;
+mc_info_t mc_info [0:MC_MAX_RESULTS-1];
+mc_pixels_t mc_results [0:MC_MAX_RESULTS-1];
+mc_info_t mc_committed_info [0:MC_MAX_RESULTS-1];
+mc_pixels_t mc_committed [0:MC_MAX_RESULTS-1];
+wire mc_info_t mc_in_info = {pqr_result.data.hpos, pqr_result.data.sample,
+                             pqr_result.data.unit, pqr_result.data.normal_residual};
+wire mc_pixels_t mc_in_pixels = {pqr_result.data.normal_recon,
+                                 pqr_result.data.midpoint_recon, pqr_result.data.original};
 integer mc_result_count;
 integer mc_committed_count;
 integer mc_build_index;
@@ -329,7 +346,8 @@ function automatic integer mc_eff_curr(input integer cpnt, input integer index);
     integer value_l2 [0:2];
     integer valid_low, valid_high;
     integer value_low, value_high;
-    pqr_result_st current;
+    logic [15:0] column;
+    logic [31:0] recon_value;
     begin
         // Form one candidate per result slot, then reduce them as a balanced
         // priority tree. Higher slots still overwrite lower slots exactly as
@@ -337,16 +355,16 @@ function automatic integer mc_eff_curr(input integer cpnt, input integer index);
         for (k = 0; k < MC_MAX_RESULTS; ++k) begin
             valid[k] = 0;
             value[k] = 0;
-            current = '0;
             if (mc_use_next && ((k < mc_result_count) ||
                                 (mc_accept_pqr && (k == mc_result_count)))) begin
-                current = (k < mc_result_count) ? mc_results[k] : pqr_result.data;
-                unit = $signed(current.unit);
+                unit = $signed((k < mc_result_count) ? mc_info[k].unit : mc_in_info.unit);
+                column = (k < mc_result_count) ? mc_info[k].hpos : mc_in_info.hpos;
+                recon_value = (k < mc_result_count) ? mc_results[k].normal_recon : mc_in_pixels.normal_recon;
                 if ((unit >= 0) && (unit < 4) &&
                     (MODE_COMMIT_UNIT_CTYPE[unit] == cpnt) &&
-                    (($signed(current.hpos) + 5) == index)) begin
+                    (($signed(column) + 5) == index)) begin
                     valid[k] = 1;
-                    value[k] = $signed(current.normal_recon);
+                    value[k] = $signed(recon_value);
                 end
             end
         end
@@ -378,7 +396,8 @@ always_comb begin
     integer maxima[0:3][0:2][0:MC_MAX_RESULTS-1];
     integer i, kind, span;
     integer k, unit, sample, cpnt, original, error, mid_error, ich_error;
-    pqr_result_st current;
+    logic [31:0] residual;
+    mc_pixels_t current;
     unit = 0;
     sample = 0;
     cpnt = 0;
@@ -386,6 +405,7 @@ always_comb begin
     error = 0;
     mid_error = 0;
     ich_error = 0;
+    residual = '0;
     current = '0;
     mc_use_next = cmd.vld && cmd.rdy && (cmd.data.opcode == 8'd2);
     for (k = 0; k < 4; ++k) begin
@@ -400,12 +420,13 @@ always_comb begin
     for (k = 0; k < MC_MAX_RESULTS; ++k) begin
         if (mc_use_next && ((k < mc_result_count) ||
                             (mc_accept_pqr && (k == mc_result_count)))) begin
-            current = (k < mc_result_count) ? mc_results[k] : pqr_result.data;
-            unit = $signed(current.unit);
-            sample = $signed(current.sample);
+            residual = (k < mc_result_count) ? mc_info[k].normal_residual : mc_in_info.normal_residual;
+            current = (k < mc_result_count) ? mc_results[k] : mc_in_pixels;
+            unit = $signed((k < mc_result_count) ? mc_info[k].unit : mc_in_info.unit);
+            sample = $signed((k < mc_result_count) ? mc_info[k].sample : mc_in_info.sample);
             if ((unit >= 0) && (unit < MODE_COMMIT_UNITS_PER_GROUP) &&
                 (sample >= 0) && (sample < 3)) begin
-                mc_ng_residual[unit][sample] = $signed(current.normal_residual);
+                mc_ng_residual[unit][sample] = $signed(residual);
                 mc_ng_midpoint[unit][sample] = $signed(current.midpoint_recon);
                 cpnt = MODE_COMMIT_UNIT_CTYPE[unit];
                 original = $signed(current.original);
@@ -654,8 +675,8 @@ integer mc_build_sample;
 integer mc_build_cpnt;
 
 always_comb begin
-    mc_build_unit = $signed(mc_committed[mc_build_index].unit);
-    mc_build_sample = $signed(mc_committed[mc_build_index].sample);
+    mc_build_unit = $signed(mc_committed_info[mc_build_index].unit);
+    mc_build_sample = $signed(mc_committed_info[mc_build_index].sample);
     mc_build_cpnt = (mc_build_unit >= 0 && mc_build_unit < 4) ?
                     MODE_COMMIT_UNIT_CTYPE[mc_build_unit] : 0;
     mc_original_c = $signed(mc_committed[mc_build_index].original);
@@ -729,8 +750,8 @@ always_comb begin
     line_write.data = '0;
     line_write.data.slice_id = mc_slice_id;
     if (mc_state == MC_WRITE_BASE) begin
-        line_write.data.component = 8'(MODE_COMMIT_UNIT_CTYPE[mc_committed[mc_base_index].unit]);
-        line_write.data.address = mc_committed[mc_base_index].hpos + 16'd5;
+        line_write.data.component = 8'(MODE_COMMIT_UNIT_CTYPE[mc_committed_info[mc_base_index].unit]);
+        line_write.data.address = mc_committed_info[mc_base_index].hpos + 16'd5;
         line_write.data.sample = mc_committed[mc_base_index].normal_recon;
     end else begin
         line_write.data.component = mc_result_writes[mc_override_index].cpnt;
@@ -857,7 +878,8 @@ always_ff @(posedge clk) begin
         if (resp.vld && resp.rdy) mc_response_pending <= 1'b0;
 
         if (pqr_result.vld && pqr_result.rdy) begin
-            mc_results[mc_result_count] <= pqr_result.data;
+            mc_info[mc_result_count] <= mc_in_info;
+            mc_results[mc_result_count] <= mc_in_pixels;
             mc_result_count <= mc_result_count + 1;
         end
 
@@ -886,10 +908,10 @@ always_ff @(posedge clk) begin
                       mc_group_id <= cmd.data.group_id;
                       mc_committed_count <= mc_eff_result_count;
                       for (mc_i = 0; mc_i < MC_MAX_RESULTS; ++mc_i) begin
-                          if (mc_i < mc_result_count)
-                              mc_committed[mc_i] <= mc_results[mc_i];
-                          else if (mc_accept_pqr && (mc_i == mc_result_count))
-                              mc_committed[mc_i] <= pqr_result.data;
+                          if (mc_i < mc_eff_result_count) begin
+                              mc_committed_info[mc_i] <= (mc_i < mc_result_count) ? mc_info[mc_i] : mc_in_info;
+                              mc_committed[mc_i] <= (mc_i < mc_result_count) ? mc_results[mc_i] : mc_in_pixels;
+                          end
                       end
                       for (mc_i = 0; mc_i < 4; ++mc_i) begin
                           mc_group_max_error[mc_i] <= mc_ng_max_error[mc_i];
@@ -903,8 +925,8 @@ always_ff @(posedge clk) begin
 `ifndef DSCE_COMPACT_LINE_STORE
                       for (mc_i = 0; mc_i < MC_MAX_RESULTS; ++mc_i) begin
                           if (mc_i < mc_result_count) begin
-                              mc_curr[MODE_COMMIT_UNIT_CTYPE[$signed(mc_results[mc_i].unit)]]
-                                     [$signed(mc_results[mc_i].hpos)+5] <=
+                              mc_curr[MODE_COMMIT_UNIT_CTYPE[$signed(mc_info[mc_i].unit)]]
+                                     [$signed(mc_info[mc_i].hpos)+5] <=
                                   mc_results[mc_i].normal_recon;
                           end else if (mc_accept_pqr && (mc_i == mc_result_count)) begin
                               mc_curr[MODE_COMMIT_UNIT_CTYPE[$signed(pqr_result.data.unit)]]
@@ -1014,11 +1036,11 @@ always_ff @(posedge clk) begin
             if ((mc_build_unit >= 0) && (mc_build_unit < MODE_COMMIT_UNITS_PER_GROUP) &&
                 (mc_build_sample >= 0) && (mc_build_sample < 3)) begin
                 mc_group_residual[mc_build_unit][mc_build_sample]
-                    <= $signed(mc_committed[mc_build_index].normal_residual);
+                    <= $signed(mc_committed_info[mc_build_index].normal_residual);
                 mc_group_midpoint[mc_build_unit][mc_build_sample]
                     <= $signed(mc_committed[mc_build_index].midpoint_recon);
 `ifndef DSCE_COMPACT_LINE_STORE
-                mc_curr[mc_build_cpnt][$signed(mc_committed[mc_build_index].hpos)+5]
+                mc_curr[mc_build_cpnt][$signed(mc_committed_info[mc_build_index].hpos)+5]
                     <= mc_committed[mc_build_index].normal_recon;
 `endif
                 if (mc_adjusted_error_c > mc_group_max_error[mc_build_unit])

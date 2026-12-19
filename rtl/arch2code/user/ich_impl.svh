@@ -28,7 +28,21 @@ logic [31:0] ich_history [0:3][0:ICH_SIZE-1];
 // Preserve the complete read protocol, but only capture the taps
 // selected by the request. PREV covers center+2 through center+8 in
 // padded coordinates, CURR covers three updates, ORIG one lookup.
-logic [31:0] ich_prev [0:3][0:6];
+// Matches line_store's previous-line clamp and restoration shift.
+// Keep full-width samples for standalone response injection.
+`ifdef DSCE_COMPACT_LINE_STORE
+function automatic int ich_prev_bits();
+    int bits;
+    bits = DSC_LINEBUF_DEPTH;
+    for (int c = 0; c < MODEL_NUM_COMPONENTS; ++c)
+        if (MODEL_CPNT_DEPTH[c] > bits) bits = MODEL_CPNT_DEPTH[c];
+    return bits;
+endfunction
+localparam int ICH_PREV_BITS = ich_prev_bits();
+`else
+localparam int ICH_PREV_BITS = 32;
+`endif
+logic [ICH_PREV_BITS-1:0] ich_prev [0:3][0:6];
 logic [31:0] ich_curr [0:3][0:2];
 logic [31:0] ich_orig [0:3];
 logic [31:0] ich_pixels [0:3];
@@ -116,32 +130,32 @@ function automatic [127:0] ich_lookup_pixels(input integer entry,
             if (ICH_NATIVE_420 != 0) begin
                 if ((entry - ICH_RESERVED) & 1) begin
                     index = offset + 1;
-                    p[31:0] = ich_prev[0][index];
-                    p[63:32] = ich_prev[1][index];
-                    p[95:64] = ich_prev[2 + (vpos & 1)][index];
+                    p[31:0] = 32'(ich_prev[0][index]);
+                    p[63:32] = 32'(ich_prev[1][index]);
+                    p[95:64] = 32'(ich_prev[2 + (vpos & 1)][index]);
                 end else begin
-                    p[31:0] = ich_prev[1][offset + 1];
-                    p[63:32] = ich_prev[0][offset + 2];
-                    p[95:64] = ich_prev[2 + (vpos & 1)][offset + 2];
+                    p[31:0] = 32'(ich_prev[1][offset + 1]);
+                    p[63:32] = 32'(ich_prev[0][offset + 2]);
+                    p[95:64] = 32'(ich_prev[2 + (vpos & 1)][offset + 2]);
                 end
             end else if (ICH_NATIVE_422 != 0) begin
                 if ((entry - ICH_RESERVED) & 1) begin
                     index = offset + 1;
-                    p[31:0] = ich_prev[0][index];
-                    p[63:32] = ich_prev[1][index];
-                    p[95:64] = ich_prev[2][index];
-                    p[127:96] = ich_prev[3][index];
+                    p[31:0] = 32'(ich_prev[0][index]);
+                    p[63:32] = 32'(ich_prev[1][index]);
+                    p[95:64] = 32'(ich_prev[2][index]);
+                    p[127:96] = 32'(ich_prev[3][index]);
                 end else begin
-                    p[31:0] = ich_prev[3][offset + 1];
-                    p[63:32] = ich_prev[1][offset + 2];
-                    p[95:64] = ich_prev[2][offset + 2];
-                    p[127:96] = ich_prev[0][offset + 2];
+                    p[31:0] = 32'(ich_prev[3][offset + 1]);
+                    p[63:32] = 32'(ich_prev[1][offset + 2]);
+                    p[95:64] = 32'(ich_prev[2][offset + 2]);
+                    p[127:96] = 32'(ich_prev[0][offset + 2]);
                 end
             end else begin
                 index = entry - ICH_RESERVED;
-                p[31:0] = ich_prev[0][index];
-                p[63:32] = ich_prev[1][index];
-                p[95:64] = ich_prev[2][index];
+                p[31:0] = 32'(ich_prev[0][index]);
+                p[63:32] = 32'(ich_prev[1][index]);
+                p[95:64] = 32'(ich_prev[2][index]);
             end
         end else begin
             for (cpnt = 0; cpnt < 4; ++cpnt)
@@ -486,7 +500,7 @@ always_ff @(posedge clk) begin
         if (ich_awaiting && line_resp.vld && line_resp.rdy) begin
             if (ich_state == ICH_PREV) begin
                 if (ich_read_index >= ich_lookup_center + 2 && ich_read_index <= ich_lookup_center + 8)
-                    ich_prev[ich_component][ich_read_index - ich_lookup_center - 2] <= line_resp.data.sample;
+                    ich_prev[ich_component][ich_read_index - ich_lookup_center - 2] <= ICH_PREV_BITS'(line_resp.data.sample);
             end else begin
                 for (int tap = 0; tap < 3; ++tap)
                     if (ich_read_index == $signed(ich_request.arg0) + 2 + tap)

@@ -25,8 +25,22 @@ logic [15:0] slice_id;
 // Process only visible columns. One scalar read advances a per-component
 // shift register; hpos gates stale taps at the beginning of each line.
 localparam int BP_PLANES = DSC_NATIVE_420 != 0 ? 2 : BP_NUM_COMPONENTS;
-logic [31:0] lines [0:BP_PLANES*MODEL_INTERNAL_WIDTH-1];
-logic [31:0] history [0:BP_PLANES-1][0:BP_RANGE-1];
+// Matches line_store's previous-line clamp and restoration shift.
+// Keep full-width samples for standalone response injection.
+`ifdef DSCE_COMPACT_LINE_STORE
+function automatic int bp_prev_bits();
+    int bits;
+    bits = DSC_LINEBUF_DEPTH;
+    for (int c = 0; c < MODEL_NUM_COMPONENTS; ++c)
+        if (MODEL_CPNT_DEPTH[c] > bits) bits = MODEL_CPNT_DEPTH[c];
+    return bits;
+endfunction
+localparam int BP_PREV_BITS = bp_prev_bits();
+`else
+localparam int BP_PREV_BITS = 32;
+`endif
+logic [BP_PREV_BITS-1:0] lines [0:BP_PLANES*MODEL_INTERNAL_WIDTH-1];
+logic [BP_PREV_BITS-1:0] history [0:BP_PLANES-1][0:BP_RANGE-1];
 module_response_st command_response;
 module_response_st init_response;
 pred_map_st prediction;
@@ -54,10 +68,10 @@ logic process_commit;
 
 always_comb begin : bp_arithmetic_comb
     integer cv, block_pos, component_pos;
-    recon_value = lines[int'(cpnt_proc) * MODEL_INTERNAL_WIDTH + int'(hpos)];
+    recon_value = int'(lines[int'(cpnt_proc) * MODEL_INTERNAL_WIDTH + int'(hpos)]);
     previous_value = 32'd1 << (MODEL_CPNT_DEPTH[cpnt_proc] - 1);
     if (hpos > 0)
-        previous_value = history[$clog2(BP_PLANES)'(cpnt_proc)][0];
+        previous_value = int'(history[$clog2(BP_PLANES)'(cpnt_proc)][0]);
 
     diff_value = recon_value - previous_value;
     if (diff_value < 0)
@@ -75,7 +89,7 @@ always_comb begin : bp_arithmetic_comb
     for (cv = 0; cv < BP_RANGE; ++cv) begin
         pred_value = 32'd1 << (MODEL_CPNT_DEPTH[cpnt_proc] - 1);
         if (int'(hpos) > cv)
-            pred_value = history[$clog2(BP_PLANES)'(cpnt_proc)][cv];
+            pred_value = int'(history[$clog2(BP_PLANES)'(cpnt_proc)][cv]);
         diff_value = recon_value - pred_value;
         if (diff_value < 0)
             diff_value = -diff_value;
@@ -222,7 +236,7 @@ always_ff @(posedge clk) begin : bp_sequential
                 if (int'(cpnt_read) < BP_PLANES && int'(read_index) >= BP_PADDING_LEFT &&
                     int'(read_index) < BP_PADDING_LEFT + MODEL_INTERNAL_WIDTH)
                     lines[int'(cpnt_read)*MODEL_INTERNAL_WIDTH + int'(read_index) - BP_PADDING_LEFT]
-                        <= line_resp.data.sample;
+                        <= BP_PREV_BITS'(line_resp.data.sample);
                 read_index <= read_index + 1'b1;
                 awaiting <= 1'b0;
             end
@@ -244,7 +258,7 @@ always_ff @(posedge clk) begin : bp_sequential
                 end
                 for (cv = BP_RANGE-1; cv > 0; --cv)
                     history[$clog2(BP_PLANES)'(cpnt_proc)][cv] <= history[$clog2(BP_PLANES)'(cpnt_proc)][cv-1];
-                history[$clog2(BP_PLANES)'(cpnt_proc)][0] <= recon_value;
+                history[$clog2(BP_PLANES)'(cpnt_proc)][0] <= BP_PREV_BITS'(recon_value);
                 edge_detected <= edge_next;
                 last_edge_count <= last_edge_next;
                 pred_err[cpnt_proc] <= bp_next_vector;

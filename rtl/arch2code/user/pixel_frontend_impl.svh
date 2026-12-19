@@ -24,7 +24,7 @@ localparam int PF_ORIG_BITS = DSC_CONVERT_RGB == 0 ? DSC_BITS_PER_COMPONENT :
 logic [PF_SAMPLE_BITS-1:0] pf_raw [0:(PF_RGB_ROWS ? 1 : 3*PF_FRAME_PIXELS)-1];
 wire [PF_WORD_BITS-1:0] pf_rgb_line;
 typedef logic [PF_LINE_SAMPLES-1:0][PF_ORIG_BITS-1:0] pf_row_t;
-pf_row_t pf_orig [0:3];
+wire pf_row_t pf_orig [0:3];
 
 module_response_st pf_response;
 module_response_st pf_response_comb;
@@ -75,7 +75,6 @@ end else begin : scalar_store
                 <= pixel.data.sample[PF_SAMPLE_BITS-1:0];
 end
 
-integer pf_reset_component;
 
 
 function automatic int pf_clamp(input int value, input int low, input int high);
@@ -309,14 +308,35 @@ function automatic int pf_orig_value_cmd(input module_command_st command,
     return pf_converted_at(source_component, y_index, source_col);
 endfunction
 
-// One write per plane publishes the entire new row atomically.
-function automatic pf_row_t pf_make_row(input module_command_st command, input int component);
-    pf_row_t samples;
-    samples = '0;
-    for (int i = 0; i < MODEL_INTERNAL_WIDTH + DERIVED_PADDING_RIGHT; ++i)
-        samples[i + DERIVED_PADDING_LEFT] = PF_ORIG_BITS'(pf_orig_value_cmd(command, component, i));
-    return samples;
-endfunction
+// Left padding always reads zero. Only active planes and stored
+// columns need storage. Fetch still publishes the entire row at once.
+localparam int PF_LANES = 8;
+wire pf_load_row = cmd.vld && cmd.rdy && cmd.data.opcode == 8'd2 &&
+    (pf_is_prepared || int'(pf_received) + (pf_pixel_write ? 1 : 0) == PF_EXPECTED);
+for (genvar c = 0; c < 4; ++c) begin : plane
+    if (c >= MODEL_NUM_COMPONENTS) begin : unused_plane
+        assign pf_orig[c] = '0;
+    end else begin : active_plane
+        assign pf_orig[c][0 +: DERIVED_PADDING_LEFT] = '0;
+    end
+end
+for (genvar b = DERIVED_PADDING_LEFT; b < PF_LINE_SAMPLES; b += PF_LANES) begin : orig_bank
+    localparam int N = PF_LINE_SAMPLES-b < PF_LANES ? PF_LINE_SAMPLES-b : PF_LANES;
+    logic [N-1:0][PF_ORIG_BITS-1:0] samples [0:MODEL_NUM_COMPONENTS-1];
+    for (genvar c = 0; c < MODEL_NUM_COMPONENTS; ++c) begin : component
+        logic [N-1:0][PF_ORIG_BITS-1:0] values;
+        always_comb begin
+            for (int i = 0; i < N; ++i)
+                values[i] = PF_ORIG_BITS'(pf_orig_value_cmd(cmd.data, c, b+i-DERIVED_PADDING_LEFT));
+        end
+        always_ff @(posedge clk)
+            if (!rst_n || (cmd.vld && cmd.rdy && cmd.data.opcode == 8'd1))
+                samples[c] <= '0;
+            else if (pf_load_row)
+                samples[c] <= values;
+        assign pf_orig[c][b +: N] = samples[c];
+    end
+end
 
 function automatic module_response_st pf_make_response(
     input module_command_st command,
@@ -390,8 +410,6 @@ always_ff @(posedge clk) begin
         pf_pqr_pending <= 1'b0;
         pf_ich_pending <= 1'b0;
         pf_flat_pending <= 1'b0;
-        for (pf_reset_component = 0; pf_reset_component < 4; ++pf_reset_component)
-            pf_orig[pf_reset_component] <= '0;
     end else begin
         if (pf_pixel_write) pf_received <= pf_received + 1;
 
@@ -426,8 +444,6 @@ always_ff @(posedge clk) begin
         if (pf_response_pending && resp.rdy) pf_response_pending <= 1'b0;
         if (cmd.vld && cmd.rdy) begin
             if (cmd.data.opcode == 8'd1) begin
-                for (pf_reset_component = 0; pf_reset_component < 4; ++pf_reset_component)
-                    pf_orig[pf_reset_component] <= '0;
                 pf_response <= pf_make_response(cmd.data, 8'd0, 32'd0, 32'd0);
                 pf_response_pending <= !resp.rdy;
             end else if (cmd.data.opcode == 8'd2) begin
@@ -437,8 +453,6 @@ always_ff @(posedge clk) begin
                     pf_response_pending <= !resp.rdy;
                 end else begin
                     pf_is_prepared <= 1'b1;
-                    for (pf_reset_component = 0; pf_reset_component < MODEL_NUM_COMPONENTS; ++pf_reset_component)
-                        pf_orig[pf_reset_component] <= pf_make_row(cmd.data, pf_reset_component);
                     pf_response <= pf_make_response(cmd.data, 8'd0, 32'd0, 32'd0);
                     pf_response_pending <= !resp.rdy;
                 end

@@ -37,7 +37,7 @@ localparam int LS_PREV_BITS = ls_prev_bits();
 // Edge padding repeats existing samples. Clamp on read, so only the
 // visible columns have to be committed to previous-line storage.
 typedef logic [MODEL_INTERNAL_WIDTH-1:0][LS_PREV_BITS-1:0] ls_row_t;
-ls_row_t prev_mem [0:3];
+wire ls_row_t prev_mem [0:3];
 function automatic int ls_visible_column(input int address);
     if (address < LS_PADDING_LEFT) return 0;
     if (address > LS_LAST_SRC) return MODEL_INTERNAL_WIDTH - 1;
@@ -118,6 +118,21 @@ always_comb begin
     commit_response_comb.opcode = cmd.data.opcode;
     commit_response_comb.value0 = ls_commit_writes;
     // The diagnostic checksum is computed only by the sub-C differential driver.
+end
+
+// Commit eight visible columns per bank in parallel. The final bank
+// has exactly the remaining columns, including for partial slice widths.
+localparam int LS_LANES = 8;
+for (genvar b = 0; b < MODEL_INTERNAL_WIDTH; b += LS_LANES) begin : prev_bank
+    localparam int N = MODEL_INTERNAL_WIDTH-b < LS_LANES ? MODEL_INTERNAL_WIDTH-b : LS_LANES;
+    logic [N-1:0][LS_PREV_BITS-1:0] samples [0:3];
+    always_ff @(posedge clk)
+        if (rst_n && cmd.vld && cmd.rdy && cmd.data.opcode == 8'd2)
+            for (int c = 0; c < LS_NUM_COMPONENTS; ++c)
+                samples[ls_commit_dst[c]] <= ls_commit_store[c][b +: N];
+    for (genvar c = 0; c < 4; ++c) begin : component
+        assign prev_mem[c][b +: N] = samples[c];
+    end
 end
 
 integer init_cpnt;
@@ -251,7 +266,6 @@ always_ff @(posedge clk) begin
                 command_response <= commit_response_comb;
                 for (init_cpnt = 0; init_cpnt < LS_NUM_COMPONENTS; ++init_cpnt) begin
                     prev_valid[ls_commit_dst[init_cpnt]] <= 1'b1;
-                    prev_mem[ls_commit_dst[init_cpnt]] <= ls_commit_store[init_cpnt];
                 end
                 response_pending <= !resp.rdy;
             end else begin

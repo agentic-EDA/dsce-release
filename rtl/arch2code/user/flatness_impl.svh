@@ -12,7 +12,15 @@ module_response_st flat_init_response;
 // The current check and four lookahead checks start three pixels apart, each inspecting at most seven
 // samples. All participating taps are loaded before flat_active ends.
 localparam int FLAT_TAPS = 3 * FLAT_GROUPS_PER_SUPERGROUP + 7;
-int signed flat_orig [0:FLATNESS_NUM_COMPONENTS-1][0:FLAT_TAPS-1];
+// Pixel frontend returns unsigned original samples, including the
+// extra reversible chroma bit. Standalone tests retain the full ABI.
+`ifdef DSCE_COMPACT_LINE_STORE
+localparam int FLAT_BITS = DSC_CONVERT_RGB == 0 ? DSC_BITS_PER_COMPONENT :
+    (INPUT_BITS_PER_COMPONENT == 16 ? 16 : INPUT_BITS_PER_COMPONENT + 1);
+`else
+localparam int FLAT_BITS = 32;
+`endif
+wire [FLAT_BITS-1:0] flat_orig [0:FLATNESS_NUM_COMPONENTS-1][0:FLAT_TAPS-1];
 int signed flat_first_flat, flat_prev_first_flat;
 int signed flat_flatness_type, flat_prev_flatness_type;
 int signed flat_orig_is_flat, flat_prev_is_flat;
@@ -20,6 +28,22 @@ int signed flat_cpnt, flat_read_index, flat_previous_qp;
 logic flat_active, flat_awaiting, flat_response_pending;
 
 wire signed [31:0] flat_base = $signed(flat_request.arg0) + FLAT_PADDING_LEFT;
+
+// Fill one slot per accepted response. Each check can see all banks.
+localparam int FLAT_LANES = 8;
+wire signed [31:0] flat_slot = flat_read_index - flat_base;
+for (genvar b = 0; b < FLAT_TAPS; b += FLAT_LANES) begin : tap_bank
+    localparam int N = (FLAT_TAPS-b < FLAT_LANES) ? FLAT_TAPS-b : FLAT_LANES;
+    logic [N-1:0][FLAT_BITS-1:0] taps [0:FLATNESS_NUM_COMPONENTS-1];
+    always_ff @(posedge clk)
+        if (rst_n && orig_resp.vld && orig_resp.rdy && flat_slot >= b && flat_slot < b+N)
+            taps[flat_cpnt][flat_slot-b] <= FLAT_BITS'(orig_resp.data.sample);
+    for (genvar c = 0; c < FLATNESS_NUM_COMPONENTS; ++c) begin : component
+        for (genvar i = 0; i < N; ++i) begin : sample
+            assign flat_orig[c][b+i] = taps[c][i];
+        end
+    end
+end
 
 function automatic int signed flat_map_qp_to_qlevel(input int signed qp_value,
                                                      input int signed cpnt);
@@ -69,7 +93,7 @@ function automatic int signed flat_check_orig(input int signed primary_qp,
                 max_value = -1;
                 min_value = 99999;
                 for (i = 0; i < 4; ++i) begin
-                    sample = flat_orig[cpnt][FLAT_PADDING_LEFT + hpos + i - flat_base];
+                    sample = int'(flat_orig[cpnt][FLAT_PADDING_LEFT + hpos + i - flat_base]);
                     if (max_value < sample) max_value = sample;
                     if (min_value > sample) min_value = sample;
                 end
@@ -95,7 +119,7 @@ function automatic int signed flat_check_orig(input int signed primary_qp,
                 max_value = -1;
                 min_value = 99999;
                 for (i = 1; i < 7; ++i) begin
-                    sample = flat_orig[cpnt][FLAT_PADDING_LEFT + hpos + i - flat_base];
+                    sample = int'(flat_orig[cpnt][FLAT_PADDING_LEFT + hpos + i - flat_base]);
                     if (max_value < sample) max_value = sample;
                     if (min_value > sample) min_value = sample;
                 end
@@ -284,8 +308,6 @@ always_ff @(posedge clk) begin
         end else if (flat_active) begin
             if (flat_awaiting) begin
                 if (orig_resp.vld) begin
-                    if (flat_read_index >= flat_base && flat_read_index < flat_base + FLAT_TAPS)
-                        flat_orig[flat_cpnt][flat_read_index - flat_base] <= $signed(orig_resp.data.sample);
                     flat_read_index <= flat_read_index + 1;
                     flat_awaiting <= 0;
                 end

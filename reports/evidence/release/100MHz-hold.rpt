@@ -1,0 +1,27 @@
+Startpoint: channel_018/_935_ (rising edge-triggered flip-flop clocked by clk)
+Endpoint: line_store_c0_i0/_107425_
+          (rising edge-triggered flip-flop clocked by clk)
+Path Group: clk
+Path Type: min
+
+      Delay        Time   Description
+-----------------------------------------------------------------
+   0.000000    0.000000   clock clk (rise edge)
+   0.000000    0.000000   clock network delay (ideal)
+   0.000000    0.000000 ^ channel_018/_935_/CK (DFF_X1)
+   0.073964    0.073964 ^ channel_018/_935_/QN (DFF_X1)
+   0.014923    0.088887 v line_store_c0_i0/_105880_/ZN (AOI21_X1)
+   0.000000    0.088887 v line_store_c0_i0/_107425_/D (DFF_X1)
+               0.088887   data arrival time
+
+   0.000000    0.000000   clock clk (rise edge)
+   0.000000    0.000000   clock network delay (ideal)
+   0.000000    0.000000   clock reconvergence pessimism
+               0.000000 ^ line_store_c0_i0/_107425_/CK (DFF_X1)
+   0.001690    0.001690   library hold time
+               0.001690   data required time
+-----------------------------------------------------------------
+               0.001690   data required time
+              -0.088887   data arrival time
+-----------------------------------------------------------------
+               0.087197   slack (MET)

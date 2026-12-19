@@ -2,9 +2,24 @@
 
 DSCE 是显示流压缩编码器（Display Stream Compression Encoder）。它接收像素和编码参数，把图像切成可独立编码的矩形区域（slice），交给两个切片核处理，最后按规定的顺序输出压缩码流。
 
-## 最新 RTL 的硬件指标
+## 发布候选的硬件指标
 
-**双核推断 RAM 59.690 KiB，ROM 0.234 KiB。** 加上独立触发器，存储从 599,093 位降到 536,191 位，减少 **10.50%**。Yosys 0.68+118 与 slang 在工艺映射前统计了 96×64 RGB444、8 bpc、CBR 紧凑版的 178 个模块。对照版本已经完成[帧输出分组](reports/frame-bank.md)。
+**RTL 回归 83/83 通过，门级固定帧 6,276 字节全部匹配。双核标准单元面积为 5.961 mm²，100 MHz 通过，250 MHz 未通过。** 与帧输出分组前的[验收网表](reports/timing.md)相比，面积减少 41.45%，100 MHz 建立裕量减少 0.443 ns。
+
+测试配置为 96×64 RGB444、8 bpc、CBR，切片大小为 32×32，开启紧凑 PQR 和行存储。采用 OpenROAD-flow-scripts 的 Nangate45 平台与 NangateOpenCellLibrary 标准单元库，典型角（TT）、1.1 V、25 °C。
+
+| 双核指标 | 发布候选 | 工具与证据 |
+|---|---|---|
+| 标准单元 | 3,491,782 个，含 511,436 个 DFF | Yosys / ABC 映射，OpenROAD [单元统计](reports/evidence/release/cell_usage.rpt) |
+| 100 MHz，10 ns | 建立 +1.064 ns，保持 +0.087 ns | OpenSTA [时序与联合验收](reports/evidence/release/timing.json) |
+| 250 MHz，4 ns | 建立 −4.936 ns，保持 +0.087 ns | OpenSTA [最差路径](reports/evidence/release/250MHz-setup.rpt) |
+| 功能验证 | 58 项功能、24 项反压、1 项复位 | Verilator [逐项结果](reports/evidence/release/rtl-matrix.csv)及独立[门级回放](reports/evidence/release/gate.txt) |
+
+两档时序均使用同一份按 10 ns 映射的网表，输入和输出延迟各 2 ns，负载 20 fF。分析采用理想互连，尚未布局布线。面积仅统计标准单元，未使用 SRAM 宏。[查看改动、面积对照及 250 MHz 失败原因](reports/release-validation.md)
+
+### 存储容量与位宽
+
+Yosys 0.68+118 与 slang 对 178 个模块执行映射前统计。双核推断 **RAM 58.346 KiB，ROM 0.234 KiB**。含独立触发器共 528,655 位，比帧输出已分组的 `d8afa07` 减少 11.76%。[全部阵列规格](reports/evidence/release/storage-review.csv)按同类型合并，1 KiB 为 8,192 位。
 
 | 双核主要存储 | 数量 | 每组深度 × 位宽 | 每组逻辑端口 | 合计 |
 |---|---:|---:|---|---:|
@@ -14,23 +29,7 @@ DSCE 是显示流压缩编码器（Display Stream Compression Encoder）。它�
 | 比特平衡缓冲 | 6 | 47 × 64 位 | 4 读 2 写 | 2.203 KiB |
 | 模式提交重建行 | 6 | 32 × 32 位 | 1 读 1 写 | 0.750 KiB |
 
-七个整帧用例与历史基准逐文件一致，覆盖反压、复位和五种像素格式。RGB 前端每核仍需并读 768 位，浅表中最宽的平坦度窗口为 608 位。新结构尚未验证 SRAM 宏适配、面积和时序。[查看全部规格、设计取舍与测试记录](reports/storage-review.md)
-
-## 改版前的硬件指标
-
-下表记录原版验收结果。新版尚未重跑全量回归、工艺映射和时序分析。
-
-**RTL 回归通过 83/83 项。紧凑版网表在 100 MHz 下通过时序检查，250 MHz 下未通过。** 测试配置为 96×64、RGB444、每分量 8 位、恒定码率（CBR）。使用 OpenROAD-flow-scripts 的 Nangate45 平台和 NangateOpenCellLibrary 标准单元库，典型工艺角（TT）、1.1 V、25 °C。
-
-| 指标 | 双核结果 | 测量工具与阶段 |
-|---|---|---|
-| 标准单元面积 | **10.180 mm²**，共 6,698,769 个单元，含 564,579 个触发器 | Yosys / ABC 映射，OpenROAD 统计[最终网表](reports/evidence/cell_usage.rpt) |
-| 推断存储 | RAM **68.885 KiB**，ROM **0.234 KiB**，合计 **69.119 KiB** | Yosys，M15 映射前[模块清单](reports/evidence/storage-m15.json) |
-| 100 MHz，10 ns | 建立裕量 +1.508 ns，保持裕量 +0.087 ns | OpenSTA，[全顶层验收](SPEC/G6-compact-final/gate-01/sta_with_oracle.json) |
-| 250 MHz，4 ns | 建立裕量 −4.492 ns，保持裕量 +0.087 ns | OpenSTA，[同一网表复测](SPEC/G6-250MHz/README.md) |
-| 门级功能 | 固定一帧，6,276 字节全部匹配 | [零延迟仿真记录](SPEC/G6-compact-final/gate-01/sim.txt) |
-
-两个像素前端合计占用 **36.37 KiB**，约占推断 RAM 的 53%。帧输出占 6.80 KiB，两个子码流复用模块合计占 5.31 KiB。存储容量取自较早的 M15 版本，按 1 KiB = 1,024 字节换算。最终网表未使用 SRAM 宏。两次时序分析均采用理想互连，尚未布局布线，表中面积仅统计标准单元。[查看各模块容量、面积计算与关键路径](reports/timing.md)
+像素前端每核仍需并读 768 位，帧载荷和比特平衡缓冲还有双写需求。上表列出逻辑端口，尚未验证对应的 SRAM 宏。详见[分组和缩窗](reports/storage-review.md)与[最新事件表改动](reports/release-validation.md)。
 
 ## C Model 基线与下载方式
 
@@ -42,7 +41,7 @@ Agent 从原始 C 程序和码率配置出发，生成测试输入，先用原�
 2. 勾选 **DSC** 并按页面要求登记。进入下载区后查找 DSC 的 C Model 软件包。公开登记页没有列出历史软件版本，无法确认当前是否仍提供 V1.63。
 3. 解压后检查 `CHANGELOG.TXT` 的版本，再按[输入清单](SPEC/contract/input-manifest.json)核对源码和码率配置。[复现说明](reports/reproduce.md)附有 93 个文件的校验命令。
 
-本快照以开发提交 `42874e3` 为基线，另合入帧输出改版 `d8afa07` 和存储改版 `30be5a7`，包含 [Chronon 模型](chronon/)、[RTL 工程](rtl/)、[设计契约与实测记录](SPEC/) 和[各模型的 Token 统计](token-usage.json)。运行随附示例无需另行下载原始 C 模型。
+本快照以开发提交 `42874e3` 为基线，另合入帧输出改版 `d8afa07`、存储改版 `30be5a7` 和发布候选 `f4acf78`，包含 [Chronon 模型](chronon/)、[RTL 工程](rtl/)、[设计契约与实测记录](SPEC/) 和[各模型的 Token 统计](token-usage.json)。运行随附示例无需另行下载原始 C 模型。
 
 ## Agent 活跃时间与各模型的 Token 用量
 
@@ -51,7 +50,7 @@ Agent 从原始 C 程序和码率配置出发，生成测试输入，先用原�
 - 有回合计时或配对工具调用记录的区间合计约 **86.93 小时**。长时间运行的工具按调用到返回计时。
 - 对缺少计时的部分，仅补入同一会话中以模型响应或调用报错结束、相邻事件间隔不超过 5 分钟的区间，新增约 **9.94 小时**。阈值改为 3 分钟或 10 分钟时，总量分别约为 96.8 和 97.7 小时。未标记的审批等待可能混入，未留记录的后台运行也可能漏计。
 
-统计覆盖 2026 年 11 月 27 日至 12 月 14 日（UTC）。同一段上下文每次从缓存读取都会计入读取量。缓存写入量缺失，表中仅列出有记录的三项。[下载按模型统计的数据](token-usage.json)。
+统计覆盖 2026 年 11 月 27 日至 12 月 14 日（UTC），后续存储改版和发布复测未计入。同一段上下文每次从缓存读取都会计入读取量。缓存写入量缺失，表中仅列出有记录的三项。[下载按模型统计的数据](token-usage.json)。
 
 | 模型 | 输入 | 输出 | 缓存读取 |
 |---|---:|---:|---:|
@@ -68,7 +67,7 @@ Agent 从原始 C 程序和码率配置出发，生成测试输入，先用原�
 | [Agent 每一步拿到什么，交付什么？](reports/workflow.md) | 从 78 份函数规格整理出 15 类硬件模块、33 个实例和 124 条实例连接。Chronon 与 arch2code 共用这份连接定义。 |
 | [哪些 RTL 由工具生成？](reports/rtl.md) | arch2code 生成模块接口和实例连线。状态机与队列控制在用户代码中实现。12 个算术函数另做 XLS 和手写 RTL 对照，共用 59,686 组输入。 |
 | [如何判断该改模型、RTL 还是测试台？](reports/verification.md) | 最终通过 58 项功能、24 项反压和 1 项三重复位测试。门级零延迟回放另测一帧，6,276 字节全部匹配。 |
-| [存储缩减后还有哪些时序问题？](reports/timing.md) | 双核推断可写 RAM 位数减少约 71%。同一网表在 100 MHz 下通过，在 250 MHz 下建立时间不足。尚未布局布线。 |
+| [存储缩减后还有哪些时序问题？](reports/release-validation.md) | 100 MHz 通过，250 MHz 在同步复位和寄存器间路径上均有建立时间违例。 |
 | [快照能复现哪些实验？](reports/reproduce.md) | 可构建 C++ 与 RTL 并比较一帧输出，也可从工程 YAML 重绘实例图。开发期全量测试与综合结果以记录为准。 |
 
 ## 双核架构与数据流

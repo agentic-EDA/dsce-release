@@ -1,0 +1,74 @@
+[
+  {
+    "case": "functional--base-rgb444-8bpc-cbr",
+    "attempts": 1,
+    "completed": true,
+    "error": false,
+    "cycles": 1008286,
+    "pixels_accepted": 18432,
+    "control_channels": 26
+  },
+  {
+    "case": "functional--base-rgb444-16bpc-vbr",
+    "attempts": 1,
+    "completed": true,
+    "error": false,
+    "cycles": 1020440,
+    "pixels_accepted": 18432,
+    "control_channels": 26
+  },
+  {
+    "case": "functional--base-yuv444-12bpc-cbr",
+    "attempts": 1,
+    "completed": true,
+    "error": false,
+    "cycles": 1008910,
+    "pixels_accepted": 18432,
+    "control_channels": 26
+  },
+  {
+    "case": "functional--base-native420-10bpc-cbr",
+    "attempts": 1,
+    "completed": true,
+    "error": false,
+    "cycles": 759745,
+    "pixels_accepted": 18432,
+    "control_channels": 26
+  },
+  {
+    "case": "functional--base-native422-8bpc-cbr",
+    "attempts": 1,
+    "completed": true,
+    "error": false,
+    "cycles": 934394,
+    "pixels_accepted": 18432,
+    "control_channels": 26
+  },
+  {
+    "case": "functional--directed-residual_simple422_10bpc_vbr",
+    "attempts": 1,
+    "completed": true,
+    "error": false,
+    "cycles": 1014590,
+    "pixels_accepted": 14400,
+    "control_channels": 26
+  },
+  {
+    "case": "backpressure--directed-bpoff_rgb444_16bpc_vbr--seed-20261206",
+    "attempts": 1,
+    "completed": true,
+    "error": false,
+    "cycles": 1020567,
+    "pixels_accepted": 18432,
+    "control_channels": 26
+  },
+  {
+    "case": "reset--triple--base-rgb444-8bpc-cbr",
+    "attempts": 4,
+    "completed": true,
+    "error": false,
+    "cycles": 1008286,
+    "pixels_accepted": 18432,
+    "control_channels": 26
+  }
+]

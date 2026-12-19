@@ -1,0 +1,20 @@
+--- a/rtl/direct_leaves.sv
++++ b/rtl/direct_leaves.sv
+@@ -1966,13 +1966,13 @@
+       if (hpos_mod3 == 0) p = clamp_i(a+bb-bc, min_i(a,bb), max_i(a,bb));
+       else if (hpos_mod3 == 1)
+-        p = clamp_i(a+bd-bc+s32(residual0)*div, min_i(min_i(a,bb),bd), max_i(max_i(a,bb),bd));
++        p = clamp_i(a+bd-bc+(s32(residual0) <<< (qlevel <= 32'd16 ? qlevel[4:0] : 5'd0)), min_i(min_i(a,bb),bd), max_i(max_i(a,bb),bd));
+       else
+-        p = clamp_i(a+be-bc+(s32(residual0)+s32(residual1))*div,
++        p = clamp_i(a+be-bc+((s32(residual0)+s32(residual1)) <<< (qlevel <= 32'd16 ? qlevel[4:0] : 5'd0)),
+                     min_i(min_i(a,bb),min_i(bd,be)), max_i(max_i(a,bb),max_i(bd,be)));
+     end else if (pred_type == 1) begin
+       p = a;
+-      if (hpos_mod3 == 1) p = clamp_i(a+s32(residual0)*div, 0, (1<<<s32(cpnt_depth))-1);
++      if (hpos_mod3 == 1) p = clamp_i(a+(s32(residual0) <<< (qlevel <= 32'd16 ? qlevel[4:0] : 5'd0)), 0, (1<<<s32(cpnt_depth))-1);
+       else if (hpos_mod3 == 2)
+-        p = clamp_i(a+(s32(residual0)+s32(residual1))*div, 0, (1<<<s32(cpnt_depth))-1);
++        p = clamp_i(a+((s32(residual0)+s32(residual1)) <<< (qlevel <= 32'd16 ? qlevel[4:0] : 5'd0)), 0, (1<<<s32(cpnt_depth))-1);
+     end else p = s32(curr_block);
+     out = p;

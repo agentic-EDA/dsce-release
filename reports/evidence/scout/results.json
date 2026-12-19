@@ -1,0 +1,55 @@
+{
+  "candidates": [
+    {
+      "candidate_id": "base",
+      "stage": "S2",
+      "domain": "dsce_predict_fixture",
+      "status": "admitted",
+      "metrics": {
+        "area_um2": 12976.278,
+        "reg_budget_ns": 7.958292,
+        "setup_wns_ns": 2.041708,
+        "hold_wns_ns": 0.110608
+      }
+    },
+    {
+      "candidate_id": "base_fast",
+      "stage": "S2",
+      "domain": "dsce_predict_fixture",
+      "status": "risk",
+      "metrics": {
+        "area_um2": 22997.03,
+        "reg_budget_ns": 13.691896,
+        "setup_wns_ns": -3.691896,
+        "hold_wns_ns": 0.128506
+      }
+    },
+    {
+      "candidate_id": "shift",
+      "stage": "S2",
+      "domain": "dsce_predict_fixture",
+      "status": "admitted",
+      "metrics": {
+        "area_um2": 11875.836,
+        "reg_budget_ns": 6.726483,
+        "setup_wns_ns": 3.273517,
+        "hold_wns_ns": 0.113155
+      }
+    },
+    {
+      "candidate_id": "shift_fast",
+      "stage": "S2",
+      "domain": "dsce_predict_fixture",
+      "status": "risk",
+      "metrics": {
+        "area_um2": 16647.344,
+        "reg_budget_ns": 15.485678,
+        "setup_wns_ns": -5.485678,
+        "hold_wns_ns": 0.140355
+      }
+    }
+  ],
+  "frontier": [
+    "shift"
+  ]
+}

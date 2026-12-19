@@ -38,6 +38,8 @@ Yosys 与 slang 对 178 个模块统计得到 [356 个阵列](evidence/performan
 - [同一实例的独立补测](evidence/performance/recovery.json)在输入、处理和已输出 199 拍时分别复位。最后一帧经历 588 拍外部码流停顿和 5 拍状态停顿，阻塞期间载荷稳定，耗时 1,008,879 拍。785 个输出拍及 6,276 字节与旧版一致。
 - [无豁免 Verilator 检查](width-diagnostics.md)覆盖 7 份配置包的普通和紧凑模式。14 组均无新增诊断。原有截断、扩展和多驱动警告仍需在扩展配置或改动相应任务时复查。
 
+后续[RTLScout 预测器试验](scout-predict.md)单独评估了移位实现，下列整机数据仍对应本页开头的验收版本。
+
 ## 同一网表上的面积与时序
 
 Yosys 与 ABC 采用 10 ns 目标映射到 Nangate45 平台的 NangateOpenCellLibrary，典型角为 1.1 V、25 °C。OpenROAD [单元统计](evidence/performance/cell_usage.rpt)与[模块汇总](evidence/performance/area.csv)逐项相符。整机从 3,327,674 个单元减至 2,581,362 个，DFF 从 502,106 个减至 355,176 个。标准单元面积由 5.745095 降至 **4.322756 mm²，减少 24.76%**。

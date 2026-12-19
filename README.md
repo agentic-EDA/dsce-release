@@ -4,29 +4,30 @@ DSCE 是显示流压缩编码器（Display Stream Compression Encoder）。它�
 
 ## 发布候选的硬件指标
 
-**RTL 回归 83/83 通过，门级固定帧 6,276 字节全部匹配。双核标准单元面积为 5.745 mm²，100 MHz 通过，250 MHz 未通过。** 与帧输出分组前的[验收网表](reports/timing.md)相比，面积减少 43.56%，100 MHz 建立裕量减少 0.444 ns。本轮相对[上一版](reports/release-validation.md)再减少 3.62% 的面积。
+**双核标准单元面积 4.323 mm²，8.5 ns（约 117.65 MHz）通过，250 MHz 未通过。** 与[上一版](reports/hardware-audit.md)相比，面积减少 24.76%，固定帧加速 5.57 倍。RTL 回归 83/83 通过，固定帧门级回放 6,276 字节全部匹配。
 
 测试配置为 96×64 RGB444、8 bpc、CBR，切片大小为 32×32，开启紧凑 PQR 和行存储。采用 OpenROAD-flow-scripts 的 Nangate45 平台与 NangateOpenCellLibrary 标准单元库，典型角（TT）、1.1 V、25 °C。
 
 | 双核指标 | 发布候选 | 工具与证据 |
 |---|---|---|
-| 标准单元 | 3,327,674 个，含 502,106 个 DFF | Yosys / ABC 映射，OpenROAD [单元统计](reports/evidence/width/cell_usage.rpt) |
-| 100 MHz，10 ns | 建立 +1.064 ns，保持 +0.082 ns | OpenSTA [时序与联合验收](reports/evidence/width/timing.json) |
-| 250 MHz，4 ns | 建立 −4.936 ns，保持 +0.082 ns | OpenSTA [最差路径](reports/evidence/width/250MHz-setup.rpt) |
-| 单帧性能 | 5,617,438 拍，100 MHz 下折算 56.17 ms | Verilator [逐核等待时间与吞吐分析](reports/hardware-audit.md) |
-| 功能验证 | 58 项功能、24 项内部反压、1 项重建实例复位 | Verilator [逐项结果](reports/evidence/width/rtl-matrix.csv)及独立[门级回放](reports/evidence/width/gate.txt) |
+| 标准单元 | 2,581,362 个，含 355,176 个 DFF | Yosys / ABC 映射，OpenROAD [单元统计](reports/evidence/performance/cell_usage.rpt) |
+| 100 MHz，10 ns | 建立 +1.666 ns，保持 +0.086 ns | OpenSTA [时序与联合验收](reports/evidence/performance/timing.json) |
+| 约 117.65 MHz，8.5 ns | 建立 +0.166 ns，保持 +0.086 ns | OpenSTA [最差路径](reports/evidence/performance/8p5ns-setup.rpt) |
+| 250 MHz，4 ns | 建立 −4.334 ns，保持 +0.086 ns | OpenSTA [最差路径](reports/evidence/performance/250MHz-setup.rpt) |
+| 单帧性能 | 1,008,286 拍，100 MHz 下折算 10.08 ms | Verilator [逐核等待时间与吞吐分析](reports/performance.md) |
+| 功能验证 | 58 项功能、24 项内部反压、1 项重建实例复位 | Verilator [逐项结果](reports/evidence/performance/rtl-matrix.csv)及独立[门级回放](reports/evidence/performance/gate.txt) |
 
-两档时序均使用同一份按 10 ns 映射的网表，输入和输出延迟各 2 ns，负载 20 fF。分析采用理想互连，尚未布局布线。面积仅统计标准单元，未使用 SRAM 宏。[查看改动、面积对照及 250 MHz 失败原因](reports/word-width.md)
+三档时序均使用同一份按 10 ns 映射的网表，输入和输出延迟各 2 ns，负载 20 fF。分析采用理想互连，尚未布局布线。面积仅统计标准单元，未使用 SRAM 宏。[查看改动、面积对照及 250 MHz 失败原因](reports/performance.md)
 
-当前设计每帧结束后需要复位。样例中每核约 94.5% 的帧时间用于等待 ICH 和平坦度检测响应，像素前端占标准单元面积的 48.39%。[硬件审查](reports/hardware-audit.md)给出分模块面积、端口时序、两种活动假设下的功耗估算，以及同一实例三次复位和外部反压的独立补测结果。
+[双核性能报告](reports/performance.md)说明如何按窗口取数、按切片分配原图和流水化复用器写入。固定帧中 ICH 和平坦度检测等待仍占每核帧时间的 69.50%，连续送帧前需要复位。[无豁免 Verilator 检查](reports/width-diagnostics.md)覆盖 14 组配置与模式组合，未新增警告。
 
 ### 存储容量与位宽
 
-Yosys 0.68+118 与 slang 对 178 个模块执行映射前统计。双核推断 **RAM 56.597 KiB，ROM 0.234 KiB**。含独立触发器共 514,323 位，比帧输出已分组的 `d8afa07` 减少 14.15%。[全部阵列规格](reports/evidence/width/storage-review.csv)按同类型合并，1 KiB 为 8,192 位。
+Yosys 0.68+118 与 slang 对 178 个模块执行映射前统计。双核推断 **RAM 38.597 KiB，ROM 0.234 KiB**。含独立触发器共 367,417 位，比上一版减少 28.56%。[全部阵列规格](reports/evidence/performance/storage-review.csv)按同类型合并，1 KiB 为 8,192 位。
 
 | 双核主要存储 | 数量 | 每组深度 × 位宽 | 每组逻辑端口 | 合计 |
 |---|---:|---:|---|---:|
-| RGB 原图 | 24 | 192 × 64 位 | 1 读 1 写 | 36 KiB |
+| RGB 原图 | 24 | 96 × 64 位 | 1 读 1 写 | 18 KiB |
 | 帧输出载荷 | 8 | 816 × 8 位 | 1 读 2 写 | 6.375 KiB |
 | 子码流输出 | 64 | 34 × 8 位 | 1 读 1 写 | 2.125 KiB |
 | 比特平衡缓冲 | 6 | 47 × 64 位 | 4 读 2 写 | 2.203 KiB |
@@ -46,7 +47,7 @@ Agent 从原始 C 程序和码率配置出发，生成测试输入，先用原�
 2. 勾选 **DSC** 并按页面要求登记。进入下载区后查找 DSC 的 C Model 软件包。公开登记页没有列出历史软件版本，无法确认当前是否仍提供 V1.63。
 3. 解压后检查 `CHANGELOG.TXT` 的版本，再按[输入清单](SPEC/contract/input-manifest.json)核对源码和码率配置。[复现说明](reports/reproduce.md)附有 93 个文件的校验命令。
 
-本快照以开发提交 `42874e3` 为基线，另合入帧输出改版 `d8afa07`、存储改版 `30be5a7` 及后续位宽优化（开发提交 `0eaac6f`），包含 [Chronon 模型](chronon/)、[RTL 工程](rtl/)、[设计契约与实测记录](SPEC/) 和[各模型的 Token 统计](token-usage.json)。运行随附示例无需另行下载原始 C 模型。
+本快照以开发提交 `42874e3` 为基线，另合入帧输出改版 `d8afa07`、存储改版 `30be5a7` 及后续位宽优化（开发提交 `0eaac6f`）和[双核性能优化](reports/performance.md)（开发提交 `5038181`），包含 [Chronon 模型](chronon/)、[RTL 工程](rtl/)、[设计契约与实测记录](SPEC/) 和[各模型的 Token 统计](token-usage.json)。运行随附示例无需另行下载原始 C 模型。
 
 ## Agent 活跃时间与各模型的 Token 用量
 

@@ -1,0 +1,15 @@
+case,compact,total,new,WIDTHTRUNC,WIDTHEXPAND,WIDTHCONCAT,SELRANGE,MULTIDRIVEN,UNUSEDSIGNAL
+backpressure--directed-bpoff_rgb444_16bpc_vbr--seed-20261206,0,199,0,70,50,0,0,6,67
+backpressure--directed-bpoff_rgb444_16bpc_vbr--seed-20261206,1,195,0,66,50,0,0,6,67
+functional--base-native420-10bpc-cbr,0,199,0,70,50,0,0,6,67
+functional--base-native420-10bpc-cbr,1,195,0,66,50,0,0,6,67
+functional--base-native422-8bpc-cbr,0,199,0,70,50,0,0,6,67
+functional--base-native422-8bpc-cbr,1,195,0,66,50,0,0,6,67
+functional--base-rgb444-16bpc-vbr,0,199,0,70,50,0,0,6,67
+functional--base-rgb444-16bpc-vbr,1,195,0,66,50,0,0,6,67
+functional--base-rgb444-8bpc-cbr,0,199,0,70,50,0,0,6,67
+functional--base-rgb444-8bpc-cbr,1,195,0,66,50,0,0,6,67
+functional--base-yuv444-12bpc-cbr,0,199,0,70,50,0,0,6,67
+functional--base-yuv444-12bpc-cbr,1,195,0,66,50,0,0,6,67
+functional--directed-residual_simple422_10bpc_vbr,0,199,0,70,50,0,0,6,67
+functional--directed-residual_simple422_10bpc_vbr,1,195,0,66,50,0,0,6,67

@@ -1,0 +1,373 @@
+compact,rule,file,source,message,before,after
+0,DECLFILENAME,direct_leaves.sv,"module dsce_quantize_residual_direct(input logic [31:0] e, input logic [31:0] qlevel,",Filename 'direct_leaves' does not match MODULE name: 'dsce_quantize_residual_direct',1,1
+0,DEFPARAM,dsce_frame_tb_wrapper.sv,defparam dut.pqr_c0_i0.PQR_NATIVE_420 = (DSC_NATIVE_420 != 0);,defparam is deprecated (IEEE 1800-2023 C.4.1),1,1
+0,DEFPARAM,dsce_frame_tb_wrapper.sv,defparam dut.pqr_c1_i0.PQR_NATIVE_420 = (DSC_NATIVE_420 != 0);,defparam is deprecated (IEEE 1800-2023 C.4.1),1,1
+0,IMPORTSTAR,dsce_frame_tb_wrapper.sv,import dsce_case_config_pkg::*;,'import::*' in $unit scope may pollute global namespace,1,1
+0,IMPORTSTAR,dsce_frame_tb_wrapper.sv,import dsce_dsce_frame_package::*;,'import::*' in $unit scope may pollute global namespace,1,1
+0,MULTIDRIVEN,frame_output_impl.svh,frame_out_slice <= 0;,Variable written to in always_ff also written by other process (IEEE 1800-2023 9.2.2.4): 'frame_out_slice',1,1
+0,MULTIDRIVEN,frame_output_impl.svh,frame_out_x <= 0;,Variable written to in always_ff also written by other process (IEEE 1800-2023 9.2.2.4): 'frame_out_x',1,1
+0,MULTIDRIVEN,frame_output_impl.svh,frame_out_y <= 0;,Variable written to in always_ff also written by other process (IEEE 1800-2023 9.2.2.4): 'frame_out_y',1,1
+0,MULTIDRIVEN,ich_impl.svh,for (ich_i = 0; ich_i < 4; ++ich_i) begin,Variable written to in always_ff also written by other process (IEEE 1800-2023 9.2.2.4): 'ich_i',1,1
+0,MULTIDRIVEN,ich_impl.svh,ich_response_pending <= 1'b0;,Variable written to in always_ff also written by other process (IEEE 1800-2023 9.2.2.4): 'ich_response_pending',1,1
+0,MULTIDRIVEN,ich_impl.svh,ich_state <= ICH_IDLE;,Variable written to in always_ff also written by other process (IEEE 1800-2023 9.2.2.4): 'ich_state',1,1
+0,UNSIGNED,frame_output_impl.svh,else if (frame_stall_phase + 1 >= STALL_MODULUS),Comparison is constant due to unsigned arithmetic,1,1
+0,UNUSEDSIGNAL,dsce_config__fanout_config_read_response.sv,"input clk, rst_n",Signal is not used: 'clk',1,1
+0,UNUSEDSIGNAL,dsce_config__fanout_config_read_response.sv,"input clk, rst_n",Signal is not used: 'rst_n',1,1
+0,UNUSEDSIGNAL,dsce_frame_input__fanout_pixel.sv,"input clk, rst_n",Signal is not used: 'clk',1,1
+0,UNUSEDSIGNAL,dsce_frame_input__fanout_pixel.sv,"input clk, rst_n",Signal is not used: 'rst_n',1,1
+0,UNUSEDSIGNAL,dsce_frame_tb_wrapper.sv,"input logic [15:0] debug_recon_x, debug_recon_y,",Bits of signal are not used: 'debug_recon_x'[15:5],1,1
+0,UNUSEDSIGNAL,dsce_frame_tb_wrapper.sv,"input logic [15:0] debug_recon_x, debug_recon_y,",Bits of signal are not used: 'debug_recon_y'[15:5],1,1
+0,UNUSEDSIGNAL,dsce_frame_tb_wrapper.sv,"input logic debug_recon_core,",Signal is not used: 'debug_recon_core',1,1
+0,UNUSEDSIGNAL,dsce_frame_tb_wrapper.sv,module_command_st cmd_data;,Bits of signal are not used: 'cmd_data'[7:0],1,1
+0,UNUSEDSIGNAL,dsce_frame_tb_wrapper.sv,pqr_request_st pqr_req_data;,Bits of signal are not used: 'pqr_req_data'[95:0],1,1
+0,UNUSEDSIGNAL,dsce_pqr_c0_i0__fanout_result.sv,"input clk, rst_n",Signal is not used: 'clk',1,1
+0,UNUSEDSIGNAL,dsce_pqr_c0_i0__fanout_result.sv,"input clk, rst_n",Signal is not used: 'rst_n',1,1
+0,UNUSEDSIGNAL,dsce_pqr_c1_i0__fanout_result.sv,"input clk, rst_n",Signal is not used: 'clk',1,1
+0,UNUSEDSIGNAL,dsce_pqr_c1_i0__fanout_result.sv,"input clk, rst_n",Signal is not used: 'rst_n',1,1
+0,UNUSEDSIGNAL,dsce_substream_mux_c0_i0__fanout_chunk.sv,"input clk, rst_n",Signal is not used: 'clk',1,1
+0,UNUSEDSIGNAL,dsce_substream_mux_c0_i0__fanout_chunk.sv,"input clk, rst_n",Signal is not used: 'rst_n',1,1
+0,UNUSEDSIGNAL,dsce_substream_mux_c0_i0__fanout_metadata.sv,"input clk, rst_n",Signal is not used: 'clk',1,1
+0,UNUSEDSIGNAL,dsce_substream_mux_c0_i0__fanout_metadata.sv,"input clk, rst_n",Signal is not used: 'rst_n',1,1
+0,UNUSEDSIGNAL,dsce_substream_mux_c1_i0__fanout_chunk.sv,"input clk, rst_n",Signal is not used: 'clk',1,1
+0,UNUSEDSIGNAL,dsce_substream_mux_c1_i0__fanout_chunk.sv,"input clk, rst_n",Signal is not used: 'rst_n',1,1
+0,UNUSEDSIGNAL,dsce_substream_mux_c1_i0__fanout_metadata.sv,"input clk, rst_n",Signal is not used: 'clk',1,1
+0,UNUSEDSIGNAL,dsce_substream_mux_c1_i0__fanout_metadata.sv,"input clk, rst_n",Signal is not used: 'rst_n',1,1
+0,UNUSEDSIGNAL,entropy_impl.svh,"function automatic integer ent_residual(input integer unit, input integer sample, input integer midpoint);",Bits of function variable are not used: 'sample'[31:2],1,1
+0,UNUSEDSIGNAL,entropy_impl.svh,"function automatic integer ent_residual(input integer unit, input integer sample, input integer midpoint);",Bits of function variable are not used: 'unit'[31:2],1,1
+0,UNUSEDSIGNAL,entropy_impl.svh,integer ent_group_id;,Bits of signal are not used: 'ent_group_id'[31:16],1,1
+0,UNUSEDSIGNAL,entropy_impl.svh,integer ent_slice_id;,Bits of signal are not used: 'ent_slice_id'[31:16],1,1
+0,UNUSEDSIGNAL,entropy_impl.svh,integer ent_ssp_bits;,Signal is not used: 'ent_ssp_bits',1,1
+0,UNUSEDSIGNAL,entropy_impl.svh,integer qp_index;,Bits of function variable are not used: 'qp_index'[31:4],1,1
+0,UNUSEDSIGNAL,flatness_impl.svh,"function automatic int signed flat_map_qp_to_qlevel(input int signed qp_value,",Bits of function variable are not used: 'qp_value'[31:4],1,1
+0,UNUSEDSIGNAL,flatness_impl.svh,module_command_st flat_request;,Bits of signal are not used: 'flat_request'[39:0],1,1
+0,UNUSEDSIGNAL,ich_impl.svh,"function automatic integer ich_map_qp(input integer qp, input integer cpnt);",Bits of function variable are not used: 'qp'[31:4],1,1
+0,UNUSEDSIGNAL,ich_impl.svh,integer index;,Bits of function variable are not used: 'index'[31:3],1,1
+0,UNUSEDSIGNAL,ich_impl.svh,integer left;,Bits of function variable are not used: 'left'[31:5],1,1
+0,UNUSEDSIGNAL,ich_impl.svh,integer right;,Bits of function variable are not used: 'right'[31:5],1,1
+0,UNUSEDSIGNAL,ich_impl.svh,module_command_st ich_request;,"Bits of signal are not used: 'ich_request'[159:144,7:0]",1,1
+0,UNUSEDSIGNAL,line_store_impl.svh,function automatic logic [31:0] ls_read_value(input line_read_req_st request);,Bits of function variable are not used: 'request'[47:32],1,1
+0,UNUSEDSIGNAL,mode_commit_impl.svh,"function automatic integer mc_map_qp(input integer qp, input integer cpnt);",Bits of function variable are not used: 'qp'[31:4],1,1
+0,UNUSEDSIGNAL,mode_commit_impl.svh,function automatic integer mc_qp_adj_pred_size(input integer unit);,Bits of function variable are not used: 'unit'[31:2],1,1
+0,UNUSEDSIGNAL,mode_commit_impl.svh,function automatic integer mc_using_midpoint(input integer unit);,Bits of function variable are not used: 'unit'[31:2],1,1
+0,UNUSEDSIGNAL,mode_commit_impl.svh,"integer k, unit, sample, cpnt, original, error, mid_error, ich_error;",Bits of signal are not used: 'cpnt'[31:2],1,1
+0,UNUSEDSIGNAL,mode_commit_impl.svh,integer mc_group_count;,Signal is not used: 'mc_group_count',1,1
+0,UNUSEDSIGNAL,mode_commit_impl.svh,integer mc_group_sample_count;,Signal is not used: 'mc_group_sample_count',1,1
+0,UNUSEDSIGNAL,mode_commit_impl.svh,integer mc_result_predicted [0:3];,Signal is not used: 'mc_result_predicted',1,1
+0,UNUSEDSIGNAL,mode_commit_impl.svh,integer mc_result_rc_size [0:3];,Signal is not used: 'mc_result_rc_size',1,1
+0,UNUSEDSIGNAL,mode_commit_impl.svh,integer mc_state_prev_ich;,Signal is not used: 'mc_state_prev_ich',1,1
+0,UNUSEDSIGNAL,mode_commit_impl.svh,integer mc_state_rc_size [0:3];,Signal is not used: 'mc_state_rc_size',1,1
+0,UNUSEDSIGNAL,mode_commit_impl.svh,integer mc_vpos;,Bits of signal are not used: 'mc_vpos'[31:16],1,1
+0,UNUSEDSIGNAL,mode_commit_impl.svh,logic [31:0] mc_ich_lookup [0:2];,Signal is not used: 'mc_ich_lookup',1,1
+0,UNUSEDSIGNAL,mode_commit_impl.svh,logic mc_commit_done;,Signal is not used: 'mc_commit_done',1,1
+0,UNUSEDSIGNAL,mode_commit_impl.svh,logic mc_simple_valid;,Signal is not used: 'mc_simple_valid',1,1
+0,UNUSEDSIGNAL,pixel_frontend_impl.svh,"function automatic int pf_orig_value_cmd(input module_command_st command,","Bits of function variable are not used: 'command'[175:136,39:0]",1,1
+0,UNUSEDSIGNAL,pixel_frontend_impl.svh,"input module_command_st command,",Bits of function variable are not used: 'command'[135:0],1,1
+0,UNUSEDSIGNAL,pqr_impl.svh,"int signed predicted_value, midpoint_value;",Signal is not used: 'predicted_value',1,1
+0,UNUSEDSIGNAL,pqr_impl.svh,pqr_request_st active_request;,Bits of signal are not used: 'active_request'[111:0],1,1
+0,UNUSEDSIGNAL,rate_control_impl.svh,"int signed rc_group_vpos, rc_group_size;",Signal is not used: 'rc_group_size',1,1
+0,UNUSEDSIGNAL,rate_control_impl.svh,"int signed rc_group_vpos, rc_group_size;",Signal is not used: 'rc_group_vpos',1,1
+0,UNUSEDSIGNAL,rate_control_impl.svh,"int signed rc_overflow_avoid, rc_selected_range, rc_bpg;",Bits of signal are not used: 'rc_selected_range'[31:4],1,1
+0,UNUSEDSIGNAL,slice_ctrl_impl.svh,"input int signed opcode,",Bits of function variable are not used: 'opcode'[31:8],1,1
+0,UNUSEDSIGNAL,slice_ctrl_impl.svh,"input int signed qp_value,",Bits of function variable are not used: 'qp_value'[31:4],1,1
+0,UNUSEDSIGNAL,slice_ctrl_impl.svh,int signed error;,Bits of signal are not used: 'error'[31:8],1,1
+0,UNUSEDSIGNAL,slice_output_impl.svh,"input module_command_st request,",Bits of function variable are not used: 'request'[135:0],1,1
+0,UNUSEDSIGNAL,slice_output_impl.svh,module_response_st slice_init_response;,Signal is not used: 'slice_init_response',1,1
+0,UNUSEDSIGNAL,substream_mux_impl.svh,integer mux_p_group_status;,Bits of signal are not used: 'mux_p_group_status'[31:8],1,1
+0,UNUSEDSIGNAL,substream_mux_impl.svh,integer mux_se_size_warnings;,Signal is not used: 'mux_se_size_warnings',1,1
+0,UNUSEDSIGNAL,substream_mux_impl.svh,integer mux_shifter_underflows;,Signal is not used: 'mux_shifter_underflows',1,1
+0,UNUSEDSIGNAL,substream_mux_impl.svh,"task automatic mux_intake(input integer port, input syntax_element_st item);",Bits of function variable are not used: 'item'[79:48],1,1
+0,UNUSEDSIGNAL,substream_mux_impl.svh,"task automatic mux_intake(input integer port, input syntax_element_st item);",Bits of function variable are not used: 'port'[31:2],1,1
+0,UNUSEDSIGNAL,substream_mux_impl.svh,"task automatic mux_receive_event(input syntax_element_st item, input logic fits);",Bits of function variable are not used: 'item'[79:48],1,1
+0,WIDTHEXPAND,entropy_impl.svh,(ent_result_count < ENT_MAX_RESULTS || pqr_result.data.unit >= ENT_UNITS));,"Operator GTE expects 32 bits on the LHS, but LHS's SEL generates 8 bits.",1,1
+0,WIDTHEXPAND,entropy_impl.svh,ent_group_id <= cmd.data.group_id;,"Operator ASSIGNDLY expects 32 bits on the Assign RHS, but Assign RHS's SEL generates 16 bits.",1,1
+0,WIDTHEXPAND,entropy_impl.svh,"ent_resp_comb.value0 = {ent_last_midpoint[3][0], ent_last_midpoint[2][0],","Operator ASSIGN expects 32 bits on the Assign RHS, but Assign RHS's REPLICATE generates 4 bits.",1,1
+0,WIDTHEXPAND,entropy_impl.svh,"ent_response.value0 <= {ent_last_midpoint[3][0], ent_last_midpoint[2][0],","Operator ASSIGNDLY expects 32 bits on the Assign RHS, but Assign RHS's REPLICATE generates 4 bits.",1,1
+0,WIDTHEXPAND,entropy_impl.svh,ent_slice_id <= cmd.data.slice_id;,"Operator ASSIGNDLY expects 32 bits on the Assign RHS, but Assign RHS's SEL generates 16 bits.",1,1
+0,WIDTHEXPAND,entropy_impl.svh,if (ENT_ACTIVE && pqr_result.vld && pqr_result.rdy && pqr_result.data.unit < ENT_UNITS) begin,"Operator LT expects 32 bits on the LHS, but LHS's SEL generates 8 bits.",1,1
+0,WIDTHEXPAND,frame_output_impl.svh,frame_out_chunk_bytes = DSC_VBR_ENABLE ?,"Operator COND expects 32 bits on the Conditional True, but Conditional True's ARRAYSEL generates 16 bits.",1,1
+0,WIDTHEXPAND,frame_output_impl.svh,if (status_c0.data.slice_id >= FRAME_SLICE_COUNT ||,"Operator GTE expects 32 bits on the LHS, but LHS's SEL generates 16 bits.",1,1
+0,WIDTHEXPAND,frame_output_impl.svh,if (status_c1.data.slice_id >= FRAME_SLICE_COUNT ||,"Operator GTE expects 32 bits on the LHS, but LHS's SEL generates 16 bits.",1,1
+0,WIDTHEXPAND,frame_output_impl.svh,slice = chunk_c0.data.slice_id;,"Operator ASSIGN expects 32 bits on the Assign RHS, but Assign RHS's SEL generates 16 bits.",1,1
+0,WIDTHEXPAND,frame_output_impl.svh,slice = chunk_c1.data.slice_id;,"Operator ASSIGN expects 32 bits on the Assign RHS, but Assign RHS's SEL generates 16 bits.",1,1
+0,WIDTHEXPAND,frame_output_impl.svh,slice = metadata_c0.data.slice_id;,"Operator ASSIGN expects 32 bits on the Assign RHS, but Assign RHS's SEL generates 16 bits.",1,1
+0,WIDTHEXPAND,frame_output_impl.svh,slice = metadata_c1.data.slice_id;,"Operator ASSIGN expects 32 bits on the Assign RHS, but Assign RHS's SEL generates 16 bits.",1,1
+0,WIDTHEXPAND,line_store_impl.svh,(write.data.address == ls_commit_src)),"Operator EQ expects 32 bits on the LHS, but LHS's SEL generates 16 bits.",1,1
+0,WIDTHEXPAND,line_store_impl.svh,if (ls_write_legal && (write.data.component == ls_c) &&,"Operator EQ expects 32 bits on the LHS, but LHS's SEL generates 8 bits.",1,1
+0,WIDTHEXPAND,mode_commit_impl.svh,(($signed(column) + 5) == index)) begin,"Operator ADD expects 32 bits on the LHS, but LHS's SIGNED generates 16 bits.",1,1
+0,WIDTHEXPAND,mode_commit_impl.svh,mc_build_sample = $signed(mc_committed_info[mc_build_index].sample);,"Operator ASSIGN expects 32 bits on the Assign RHS, but Assign RHS's SIGNED generates 8 bits.",1,1
+0,WIDTHEXPAND,mode_commit_impl.svh,mc_build_unit = $signed(mc_committed_info[mc_build_index].unit);,"Operator ASSIGN expects 32 bits on the Assign RHS, but Assign RHS's SIGNED generates 8 bits.",1,1
+0,WIDTHEXPAND,mode_commit_impl.svh,mc_dec_midpoint[mc_dec_i] =,"Operator ASSIGN expects 32 bits on the Assign RHS, but Assign RHS's EQ generates 1 bits.",1,1
+0,WIDTHEXPAND,mode_commit_impl.svh,mc_group_count <= $signed(cmd.data.group_id);,"Operator ASSIGNDLY expects 32 bits on the Assign RHS, but Assign RHS's SIGNED generates 16 bits.",1,1
+0,WIDTHEXPAND,mode_commit_impl.svh,mc_group_orig_within[cmd.data.arg0] <= (cmd.data.arg1 != 0);,"Operator ASSIGNDLY expects 32 bits on the Assign RHS, but Assign RHS's NEQ generates 1 bits.",1,1
+0,WIDTHEXPAND,mode_commit_impl.svh,mc_ich_decision = (ich_cost < p_cost);,"Operator ASSIGN expects 32 bits on the Assign RHS, but Assign RHS's LTS generates 1 bits.",1,1
+0,WIDTHEXPAND,mode_commit_impl.svh,mc_ich_decision = (log_ich <= log_p) && (ich_cost < p_cost);,"Operator ASSIGN expects 32 bits on the Assign RHS, but Assign RHS's LOGAND generates 1 bits.",1,1
+0,WIDTHEXPAND,mode_commit_impl.svh,mc_using_midpoint = (max_size >= MODE_COMMIT_CPNT_BIT_DEPTH[cpnt] - qlevel);,"Operator ASSIGN expects 32 bits on the Assign RHS, but Assign RHS's GTES generates 1 bits.",1,1
+0,WIDTHEXPAND,mode_commit_impl.svh,sample = $signed((k < mc_result_count) ? mc_info[k].sample : mc_in_info.sample);,"Operator ASSIGN expects 32 bits on the Assign RHS, but Assign RHS's SIGNED generates 8 bits.",1,1
+0,WIDTHEXPAND,mode_commit_impl.svh,unit = $signed((k < mc_result_count) ? mc_info[k].unit : mc_in_info.unit);,"Operator ASSIGN expects 32 bits on the Assign RHS, but Assign RHS's SIGNED generates 8 bits.",2,2
+0,WIDTHEXPAND,pixel_frontend_impl.svh,if (INPUT_BIT_DEPTH_CONV_ROUNDING != 0) numerator = numerator + in_maximum;,"Operator ADD expects 64 bits on the RHS, but RHS's VARREF 'in_maximum' generates 32 bits.",1,1
+0,WIDTHEXPAND,pixel_frontend_impl.svh,if (orig_req_flat.data.component < 4 && orig_req_flat.data.address < PF_LINE_SAMPLES),"Operator LT expects 32 bits on the LHS, but LHS's SEL generates 16 bits.",1,1
+0,WIDTHEXPAND,pixel_frontend_impl.svh,if (orig_req_ich.data.component < 4 && orig_req_ich.data.address < PF_LINE_SAMPLES),"Operator LT expects 32 bits on the LHS, but LHS's SEL generates 16 bits.",1,1
+0,WIDTHEXPAND,pixel_frontend_impl.svh,if (orig_req_pqr.data.component < 4 && orig_req_pqr.data.address < PF_LINE_SAMPLES),"Operator LT expects 32 bits on the LHS, but LHS's SEL generates 16 bits.",1,1
+0,WIDTHEXPAND,pixel_frontend_impl.svh,pf_pixel_write = pixel.vld && pixel.data.x < PF_WIDTH && pixel.data.y < PF_HEIGHT,"Operator LT expects 32 bits on the LHS, but LHS's SEL generates 16 bits.",2,2
+0,WIDTHEXPAND,rate_control_impl.svh,(cmd.data.arg0 >> (rc_init_index * 8)) & 8'hff;,"Operator AND expects 32 bits on the RHS, but RHS's CONST '8'hff' generates 8 bits.",1,1
+0,WIDTHEXPAND,rate_control_impl.svh,(cmd.data.arg1 >> (rc_init_index * 8)) & 8'hff;,"Operator AND expects 32 bits on the RHS, but RHS's CONST '8'hff' generates 8 bits.",1,1
+0,WIDTHEXPAND,slice_output_impl.svh,if (recon.data.component < 4 && recon.data.x < SLICE_OUT_WIDTH),"Operator LT expects 32 bits on the LHS, but LHS's SEL generates 16 bits.",1,1
+0,WIDTHEXPAND,slice_output_impl.svh,slice_vbr_accum_bytes = slice_vbr_accum_bytes + slice_chunk_sizes[row];,"Operator ADD expects 32 bits on the RHS, but RHS's ARRAYSEL generates 16 bits.",1,1
+0,WIDTHEXPAND,substream_mux_impl.svh,(cmd.data.group_id > MUX_CFG_WORD_SIZE + MUX_MAX_SE_MACRO - 3));,"Operator GT expects 32 bits on the LHS, but LHS's SEL generates 16 bits.",1,1
+0,WIDTHEXPAND,substream_mux_impl.svh,chunk.data.last = mux_chunk_offset+mux_chunk_count >= mux_total_bytes;,"Operator ASSIGN expects 8 bits on the Assign RHS, but Assign RHS's GTES generates 1 bits.",1,1
+0,WIDTHEXPAND,substream_mux_impl.svh,if (item.ssp < MUX_SSPS) begin,"Operator LT expects 32 bits on the LHS, but LHS's SEL generates 8 bits.",1,1
+0,WIDTHEXPAND,substream_mux_impl.svh,if (mux_syn_full[s] + item.nbits <= MUX_BALANCE_BITS) begin,"Operator ADD expects 32 bits on the RHS, but RHS's SEL generates 8 bits.",1,1
+0,WIDTHEXPAND,substream_mux_impl.svh,metadata.data.last = mux_metadata_index+1 == mux_row_count;,"Operator ASSIGN expects 8 bits on the Assign RHS, but Assign RHS's EQ generates 1 bits.",1,1
+0,WIDTHEXPAND,substream_mux_impl.svh,mux_balance_fullness[item.ssp] <= mux_balance_fullness[item.ssp] + item.nbits;,"Operator ADD expects 32 bits on the RHS, but RHS's SEL generates 8 bits.",1,1
+0,WIDTHEXPAND,substream_mux_impl.svh,mux_direct_opcode = (opcode == 8'd1) || (opcode == 8'd2) || (opcode == 8'd3) ||,"Operator ASSIGN expects 8 bits on the Assign RHS, but Assign RHS's LOGOR generates 1 bits.",1,1
+0,WIDTHEXPAND,substream_mux_impl.svh,mux_resp_comb.value0 = mux_p_pending;,"Operator ASSIGN expects 32 bits on the Assign RHS, but Assign RHS's VARREF 'mux_p_pending' generates 1 bits.",1,1
+0,WIDTHEXPAND,substream_mux_impl.svh,mux_slice_id <= cmd.data.slice_id;,"Operator ASSIGNDLY expects 32 bits on the Assign RHS, but Assign RHS's SEL generates 16 bits.",2,2
+0,WIDTHEXPAND,substream_mux_impl.svh,mux_syn_full[s] = mux_syn_full[s] + item.nbits;,"Operator ADD expects 32 bits on the RHS, but RHS's SEL generates 8 bits.",1,1
+0,WIDTHEXPAND,substream_mux_impl.svh,mux_syn_len[s] = mux_syn_len[s] + item.nbits;,"Operator ADD expects 32 bits on the RHS, but RHS's SEL generates 8 bits.",1,1
+0,WIDTHEXPAND,substream_mux_impl.svh,s = item.ssp[1:0];,"Operator ASSIGN expects 32 bits on the Assign RHS, but Assign RHS's SEL generates 2 bits.",1,1
+0,WIDTHTRUNC,entropy_impl.svh,calc_event_nbits[calc_event_count] = nbits;,"Operator ASSIGN expects 8 bits on the Assign RHS, but Assign RHS's VARREF 'nbits' generates 32 bits.",1,1
+0,WIDTHTRUNC,entropy_impl.svh,ent_midpoint_residual[pqr_result.data.unit][pqr_result.data.sample] <= pqr_result.data.midpoint_residual;,"Bit extraction of array[2:0] requires 2 bit index, not 8 bits.",1,1
+0,WIDTHTRUNC,entropy_impl.svh,ent_midpoint_residual[pqr_result.data.unit][pqr_result.data.sample] <= pqr_result.data.midpoint_residual;,"Bit extraction of array[3:0] requires 2 bit index, not 8 bits.",1,1
+0,WIDTHTRUNC,entropy_impl.svh,ent_normal_residual[pqr_result.data.unit][pqr_result.data.sample] <= pqr_result.data.normal_residual;,"Bit extraction of array[2:0] requires 2 bit index, not 8 bits.",1,1
+0,WIDTHTRUNC,entropy_impl.svh,ent_normal_residual[pqr_result.data.unit][pqr_result.data.sample] <= pqr_result.data.normal_residual;,"Bit extraction of array[3:0] requires 2 bit index, not 8 bits.",1,1
+0,WIDTHTRUNC,entropy_impl.svh,ent_result_valid[pqr_result.data.unit][pqr_result.data.sample] <= 1'b1;,"Bit extraction of array[2:0] requires 2 bit index, not 8 bits.",1,1
+0,WIDTHTRUNC,entropy_impl.svh,ent_result_valid[pqr_result.data.unit][pqr_result.data.sample] <= 1'b1;,"Bit extraction of array[3:0] requires 2 bit index, not 8 bits.",1,1
+0,WIDTHTRUNC,entropy_impl.svh,syntax.data.group_id = ent_group_id;,"Operator ASSIGN expects 16 bits on the Assign RHS, but Assign RHS's VARREF 'ent_group_id' generates 32 bits.",1,1
+0,WIDTHTRUNC,entropy_impl.svh,syntax.data.slice_id = ent_slice_id;,"Operator ASSIGN expects 16 bits on the Assign RHS, but Assign RHS's VARREF 'ent_slice_id' generates 32 bits.",1,1
+0,WIDTHTRUNC,entropy_impl.svh,syntax.data.ssp = SSP_ID;,"Operator ASSIGN expects 8 bits on the Assign RHS, but Assign RHS's VARREF 'SSP_ID' generates 32 bits.",1,1
+0,WIDTHTRUNC,frame_input_impl.svh,frame_input_pixel_data.slice_id = ((int'(frame_input_y) / SLICE_GRID_SLICE_HEIGHT) * SLICE_GRID_SLICES_PER_LINE),"Operator ASSIGN expects 16 bits on the Assign RHS, but Assign RHS's ADD generates 32 bits.",1,1
+0,WIDTHTRUNC,frame_output_impl.svh,!status_c0.data.done || status_c0.data.error != 0),"Logical operator LOGNOT expects 1 bit on the LHS, but LHS's SEL generates 8 bits.",1,1
+0,WIDTHTRUNC,frame_output_impl.svh,!status_c1.data.done || status_c1.data.error != 0),"Logical operator LOGNOT expects 1 bit on the LHS, but LHS's SEL generates 8 bits.",1,1
+0,WIDTHTRUNC,frame_output_impl.svh,end else if (DSC_VBR_ENABLE && index == 1) begin,"Logical operator LOGAND expects 1 bit on the LHS, but LHS's VARREF 'DSC_VBR_ENABLE' generates 32 bits.",1,1
+0,WIDTHTRUNC,frame_output_impl.svh,frame_completed[status_c0.data.slice_id] <= 1'b1;,"Bit extraction of var[5:0] requires 3 bit index, not 16 bits.",1,1
+0,WIDTHTRUNC,frame_output_impl.svh,frame_completed[status_c1.data.slice_id] <= 1'b1;,"Bit extraction of var[5:0] requires 3 bit index, not 16 bits.",1,1
+0,WIDTHTRUNC,frame_output_impl.svh,frame_out_chunk_bytes = DSC_VBR_ENABLE ?,"Logical operator COND expects 1 bit on the Conditional Test, but Conditional Test's VARREF 'DSC_VBR_ENABLE' generates 32 bits.",1,1
+0,WIDTHTRUNC,frame_output_impl.svh,frame_out_total_bytes = frame_out_chunk_bytes + (DSC_VBR_ENABLE ? 2 : 0);,"Logical operator COND expects 1 bit on the Conditional Test, but Conditional Test's VARREF 'DSC_VBR_ENABLE' generates 32 bits.",1,1
+0,WIDTHTRUNC,frame_output_impl.svh,if (DSC_VBR_ENABLE && index == 0) begin,"Logical operator LOGAND expects 1 bit on the LHS, but LHS's VARREF 'DSC_VBR_ENABLE' generates 32 bits.",1,1
+0,WIDTHTRUNC,frame_output_impl.svh,if (chunk_c0.data.last) frame_chunk_last[slice] <= 1'b1;,"Logical operator IF expects 1 bit on the If, but If's SEL generates 8 bits.",1,1
+0,WIDTHTRUNC,frame_output_impl.svh,if (chunk_c1.data.last) frame_chunk_last[slice] <= 1'b1;,"Logical operator IF expects 1 bit on the If, but If's SEL generates 8 bits.",1,1
+0,WIDTHTRUNC,frame_output_impl.svh,if (metadata_c0.data.last) frame_metadata_last[slice] <= 1'b1;,"Logical operator IF expects 1 bit on the If, but If's SEL generates 8 bits.",1,1
+0,WIDTHTRUNC,frame_output_impl.svh,if (metadata_c1.data.last) frame_metadata_last[slice] <= 1'b1;,"Logical operator IF expects 1 bit on the If, but If's SEL generates 8 bits.",1,1
+0,WIDTHTRUNC,frame_output_impl.svh,payload_index = index - (DSC_VBR_ENABLE ? 2 : 0);,"Logical operator COND expects 1 bit on the Conditional Test, but Conditional Test's VARREF 'DSC_VBR_ENABLE' generates 32 bits.",1,1
+0,WIDTHTRUNC,ich_impl.svh,if ((entry - ICH_RESERVED) & 1) begin,"Logical operator IF expects 1 bit on the If, but If's AND generates 32 bits.",2,2
+0,WIDTHTRUNC,mode_commit_impl.svh,if (mc_using_midpoint(unit)),"Logical operator IF expects 1 bit on the If, but If's FUNCREF 'mc_using_midpoint' generates 32 bits.",1,1
+0,WIDTHTRUNC,mode_commit_impl.svh,line_write.data.component = 8'(MODE_COMMIT_UNIT_CTYPE[mc_committed_info[mc_base_index].unit]);,"Bit extraction of array[3:0] requires 2 bit index, not 8 bits.",1,1
+0,WIDTHTRUNC,mode_commit_impl.svh,mc_curr[MODE_COMMIT_UNIT_CTYPE[$signed(mc_info[mc_i].unit)]],"Bit extraction of array[3:0] requires 2 bit index, not 8 bits.",1,1
+0,WIDTHTRUNC,mode_commit_impl.svh,mc_curr[MODE_COMMIT_UNIT_CTYPE[$signed(pqr_result.data.unit)]],"Bit extraction of array[3:0] requires 2 bit index, not 8 bits.",1,1
+0,WIDTHTRUNC,mode_commit_impl.svh,mc_curr[mc_result_writes[mc_i].cpnt][mc_result_writes[mc_i].index],"Bit extraction of array[3:0] requires 2 bit index, not 8 bits.",1,1
+0,WIDTHTRUNC,mode_commit_impl.svh,mc_curr[mc_result_writes[mc_i].cpnt][mc_result_writes[mc_i].index],"Bit extraction of array[46:0] requires 6 bit index, not 16 bits.",1,1
+0,WIDTHTRUNC,pixel_frontend_impl.svh,picture_width = DSC_NATIVE_420 ? PF_WIDTH / 2 : PF_WIDTH;,"Logical operator COND expects 1 bit on the Conditional Test, but Conditional Test's VARREF 'DSC_NATIVE_420' generates 32 bits.",1,1
+0,WIDTHTRUNC,pixel_frontend_impl.svh,return numerator / (2 * in_maximum);,"Operator ASSIGN expects 32 bits on the Assign RHS, but Assign RHS's DIVS generates 64 bits.",1,1
+0,WIDTHTRUNC,rate_control_impl.svh,"rc_emit(RC_EV_CBR_UNDERFLOW, rc_n_buffer_fullness);","Operator TASKREF 'rc_emit' expects 8 bits on the Function Argument, but Function Argument's VARREF 'RC_EV_CBR_UNDERFLOW' generates 32 bits.",1,1
+0,WIDTHTRUNC,rate_control_impl.svh,"rc_emit(RC_EV_CHUNK_COMPLETE, RC_CHUNK_SIZE);","Operator TASKREF 'rc_emit' expects 8 bits on the Function Argument, but Function Argument's VARREF 'RC_EV_CHUNK_COMPLETE' generates 32 bits.",2,2
+0,WIDTHTRUNC,rate_control_impl.svh,"rc_emit(RC_EV_CHUNK_COMPLETE, rc_chunk_bytes);","Operator TASKREF 'rc_emit' expects 8 bits on the Function Argument, but Function Argument's VARREF 'RC_EV_CHUNK_COMPLETE' generates 32 bits.",2,2
+0,WIDTHTRUNC,rate_control_impl.svh,"rc_emit(RC_EV_OFFSET_CLAMP_ENABLE, 0);","Operator TASKREF 'rc_emit' expects 8 bits on the Function Argument, but Function Argument's VARREF 'RC_EV_OFFSET_CLAMP_ENABLE' generates 32 bits.",1,1
+0,WIDTHTRUNC,rate_control_impl.svh,"rc_emit(RC_EV_RCB_OVERFLOW, rc_n_buffer_fullness);","Operator TASKREF 'rc_emit' expects 8 bits on the Function Argument, but Function Argument's VARREF 'RC_EV_RCB_OVERFLOW' generates 32 bits.",2,2
+0,WIDTHTRUNC,rate_control_impl.svh,"rc_emit(RC_EV_RC_MODEL_OVERFLOW, rc_model_buffer_fullness);","Operator TASKREF 'rc_emit' expects 8 bits on the Function Argument, but Function Argument's VARREF 'RC_EV_RC_MODEL_OVERFLOW' generates 32 bits.",1,1
+0,WIDTHTRUNC,rate_control_impl.svh,"rc_emit(RC_EV_SCALE_INCREMENT_START, 0);","Operator TASKREF 'rc_emit' expects 8 bits on the Function Argument, but Function Argument's VARREF 'RC_EV_SCALE_INCREMENT_START' generates 32 bits.",1,1
+0,WIDTHTRUNC,rate_control_impl.svh,"rc_emit(RC_EV_SECOND_OFFSET_APPLIED, 0);","Operator TASKREF 'rc_emit' expects 8 bits on the Function Argument, but Function Argument's VARREF 'RC_EV_SECOND_OFFSET_APPLIED' generates 32 bits.",1,1
+0,WIDTHTRUNC,rate_control_impl.svh,"rc_emit(RC_EV_VBR_CLAMP, -rc_n_buffer_fullness);","Operator TASKREF 'rc_emit' expects 8 bits on the Function Argument, but Function Argument's VARREF 'RC_EV_VBR_CLAMP' generates 32 bits.",1,1
+0,WIDTHTRUNC,slice_output_impl.svh,end else if (DSC_NATIVE_420) begin,"Logical operator IF expects 1 bit on the If, but If's VARREF 'DSC_NATIVE_420' generates 32 bits.",2,2
+0,WIDTHTRUNC,slice_output_impl.svh,if (DSC_NATIVE_422) begin,"Logical operator IF expects 1 bit on the If, but If's VARREF 'DSC_NATIVE_422' generates 32 bits.",2,2
+0,WIDTHTRUNC,slice_output_impl.svh,if (DSC_VBR_ENABLE) begin,"Logical operator IF expects 1 bit on the If, but If's VARREF 'DSC_VBR_ENABLE' generates 32 bits.",1,1
+0,WIDTHTRUNC,slice_output_impl.svh,localparam int SLICE_RECON_WIDTH = DSC_NATIVE_422 ? 2 * SLICE_OUT_WIDTH : SLICE_OUT_WIDTH;,"Logical operator COND expects 1 bit on the Conditional Test, but Conditional Test's VARREF 'DSC_NATIVE_422' generates 32 bits.",1,1
+0,WIDTHTRUNC,slice_output_impl.svh,slice_chunk_sizes[SLICE_OUT_HEIGHT-1] <=,"Operator ASSIGNDLY expects 16 bits on the Assign RHS, but Assign RHS's SUB generates 32 bits.",1,1
+0,WIDTHTRUNC,slice_output_impl.svh,slice_recon_line[recon.data.component][recon.data.x] <= recon.data.sample;,"Bit extraction of array[31:0] requires 5 bit index, not 16 bits.",1,1
+0,WIDTHTRUNC,slice_output_impl.svh,slice_recon_line[recon.data.component][recon.data.x] <= recon.data.sample;,"Bit extraction of array[3:0] requires 2 bit index, not 8 bits.",1,1
+0,WIDTHTRUNC,substream_mux_impl.svh,(cmd.vld && cmd.rdy && mux_direct_opcode(cmd.data.opcode));,"Logical operator LOGAND expects 1 bit on the RHS, but RHS's FUNCREF 'mux_direct_opcode' generates 8 bits.",1,1
+0,WIDTHTRUNC,substream_mux_impl.svh,chunk.data.band = mux_row_band[mux_chunk_row];,"Operator ASSIGN expects 16 bits on the Assign RHS, but Assign RHS's ARRAYSEL generates 32 bits.",1,1
+0,WIDTHTRUNC,substream_mux_impl.svh,chunk.data.slice_id = mux_slice_id;,"Operator ASSIGN expects 16 bits on the Assign RHS, but Assign RHS's VARREF 'mux_slice_id' generates 32 bits.",1,1
+0,WIDTHTRUNC,substream_mux_impl.svh,chunk.data.x = mux_slice_id % MUX_COLUMNS;,"Operator ASSIGN expects 16 bits on the Assign RHS, but Assign RHS's MODDIVS generates 32 bits.",1,1
+0,WIDTHTRUNC,substream_mux_impl.svh,chunk.data.y = mux_row_position[mux_chunk_row];,"Operator ASSIGN expects 16 bits on the Assign RHS, but Assign RHS's ARRAYSEL generates 32 bits.",1,1
+0,WIDTHTRUNC,substream_mux_impl.svh,metadata.data.size = dsce_case_config_pkg::SLICE_IO_VBR_ENABLE != 0 ?,"Operator ASSIGN expects 16 bits on the Assign RHS, but Assign RHS's COND generates 32 bits.",1,1
+0,WIDTHTRUNC,substream_mux_impl.svh,metadata.data.slice_id = mux_slice_id;,"Operator ASSIGN expects 16 bits on the Assign RHS, but Assign RHS's VARREF 'mux_slice_id' generates 32 bits.",1,1
+0,WIDTHTRUNC,substream_mux_impl.svh,mux_balance_fullness[item.ssp] <= mux_balance_fullness[item.ssp] + item.nbits;,"Bit extraction of array[3:0] requires 2 bit index, not 8 bits.",2,2
+0,WIDTHTRUNC,substream_mux_impl.svh,mux_balance_write_ptr[item.ssp] <= mux_ptr_add(,"Bit extraction of array[3:0] requires 2 bit index, not 8 bits.",1,1
+0,WIDTHTRUNC,substream_mux_impl.svh,"mux_balance_write_ptr[item.ssp], 32'(item.nbits), BAL_RING);","Bit extraction of array[3:0] requires 2 bit index, not 8 bits.",1,1
+0,WIDTHTRUNC,substream_mux_impl.svh,mux_expected[item.ssp] <= item.data;,"Bit extraction of array[3:0] requires 2 bit index, not 8 bits.",1,1
+0,WIDTHTRUNC,substream_mux_impl.svh,mux_response_pending <= (mux_direct_opcode(cmd.data.opcode)) ? !resp.rdy : 1'b1;,"Logical operator COND expects 1 bit on the Conditional Test, but Conditional Test's FUNCREF 'mux_direct_opcode' generates 8 bits.",1,1
+0,WIDTHTRUNC,substream_mux_impl.svh,mux_seen[item.ssp] <= mux_seen[item.ssp]+1;,"Bit extraction of array[3:0] requires 2 bit index, not 8 bits.",2,2
+1,DECLFILENAME,direct_leaves.sv,"module dsce_quantize_residual_direct(input logic [31:0] e, input logic [31:0] qlevel,",Filename 'direct_leaves' does not match MODULE name: 'dsce_quantize_residual_direct',1,1
+1,DEFPARAM,dsce_frame_tb_wrapper.sv,defparam dut.pqr_c0_i0.PQR_NATIVE_420 = (DSC_NATIVE_420 != 0);,defparam is deprecated (IEEE 1800-2023 C.4.1),1,1
+1,DEFPARAM,dsce_frame_tb_wrapper.sv,defparam dut.pqr_c1_i0.PQR_NATIVE_420 = (DSC_NATIVE_420 != 0);,defparam is deprecated (IEEE 1800-2023 C.4.1),1,1
+1,IMPORTSTAR,dsce_frame_tb_wrapper.sv,import dsce_case_config_pkg::*;,'import::*' in $unit scope may pollute global namespace,1,1
+1,IMPORTSTAR,dsce_frame_tb_wrapper.sv,import dsce_dsce_frame_package::*;,'import::*' in $unit scope may pollute global namespace,1,1
+1,MULTIDRIVEN,frame_output_impl.svh,frame_out_slice <= 0;,Variable written to in always_ff also written by other process (IEEE 1800-2023 9.2.2.4): 'frame_out_slice',1,1
+1,MULTIDRIVEN,frame_output_impl.svh,frame_out_x <= 0;,Variable written to in always_ff also written by other process (IEEE 1800-2023 9.2.2.4): 'frame_out_x',1,1
+1,MULTIDRIVEN,frame_output_impl.svh,frame_out_y <= 0;,Variable written to in always_ff also written by other process (IEEE 1800-2023 9.2.2.4): 'frame_out_y',1,1
+1,MULTIDRIVEN,ich_impl.svh,for (ich_i = 0; ich_i < 4; ++ich_i) begin,Variable written to in always_ff also written by other process (IEEE 1800-2023 9.2.2.4): 'ich_i',1,1
+1,MULTIDRIVEN,ich_impl.svh,ich_response_pending <= 1'b0;,Variable written to in always_ff also written by other process (IEEE 1800-2023 9.2.2.4): 'ich_response_pending',1,1
+1,MULTIDRIVEN,ich_impl.svh,ich_state <= ICH_IDLE;,Variable written to in always_ff also written by other process (IEEE 1800-2023 9.2.2.4): 'ich_state',1,1
+1,UNSIGNED,frame_output_impl.svh,else if (frame_stall_phase + 1 >= STALL_MODULUS),Comparison is constant due to unsigned arithmetic,1,1
+1,UNUSEDSIGNAL,dsce_config__fanout_config_read_response.sv,"input clk, rst_n",Signal is not used: 'clk',1,1
+1,UNUSEDSIGNAL,dsce_config__fanout_config_read_response.sv,"input clk, rst_n",Signal is not used: 'rst_n',1,1
+1,UNUSEDSIGNAL,dsce_frame_input__fanout_pixel.sv,"input clk, rst_n",Signal is not used: 'clk',1,1
+1,UNUSEDSIGNAL,dsce_frame_input__fanout_pixel.sv,"input clk, rst_n",Signal is not used: 'rst_n',1,1
+1,UNUSEDSIGNAL,dsce_frame_tb_wrapper.sv,"input logic [15:0] debug_recon_x, debug_recon_y,",Bits of signal are not used: 'debug_recon_x'[15:5],1,1
+1,UNUSEDSIGNAL,dsce_frame_tb_wrapper.sv,"input logic [15:0] debug_recon_x, debug_recon_y,",Bits of signal are not used: 'debug_recon_y'[15:5],1,1
+1,UNUSEDSIGNAL,dsce_frame_tb_wrapper.sv,"input logic debug_recon_core,",Signal is not used: 'debug_recon_core',1,1
+1,UNUSEDSIGNAL,dsce_frame_tb_wrapper.sv,module_command_st cmd_data;,Bits of signal are not used: 'cmd_data'[7:0],1,1
+1,UNUSEDSIGNAL,dsce_frame_tb_wrapper.sv,pqr_request_st pqr_req_data;,Bits of signal are not used: 'pqr_req_data'[95:0],1,1
+1,UNUSEDSIGNAL,dsce_pqr_c0_i0__fanout_result.sv,"input clk, rst_n",Signal is not used: 'clk',1,1
+1,UNUSEDSIGNAL,dsce_pqr_c0_i0__fanout_result.sv,"input clk, rst_n",Signal is not used: 'rst_n',1,1
+1,UNUSEDSIGNAL,dsce_pqr_c1_i0__fanout_result.sv,"input clk, rst_n",Signal is not used: 'clk',1,1
+1,UNUSEDSIGNAL,dsce_pqr_c1_i0__fanout_result.sv,"input clk, rst_n",Signal is not used: 'rst_n',1,1
+1,UNUSEDSIGNAL,dsce_substream_mux_c0_i0__fanout_chunk.sv,"input clk, rst_n",Signal is not used: 'clk',1,1
+1,UNUSEDSIGNAL,dsce_substream_mux_c0_i0__fanout_chunk.sv,"input clk, rst_n",Signal is not used: 'rst_n',1,1
+1,UNUSEDSIGNAL,dsce_substream_mux_c0_i0__fanout_metadata.sv,"input clk, rst_n",Signal is not used: 'clk',1,1
+1,UNUSEDSIGNAL,dsce_substream_mux_c0_i0__fanout_metadata.sv,"input clk, rst_n",Signal is not used: 'rst_n',1,1
+1,UNUSEDSIGNAL,dsce_substream_mux_c1_i0__fanout_chunk.sv,"input clk, rst_n",Signal is not used: 'clk',1,1
+1,UNUSEDSIGNAL,dsce_substream_mux_c1_i0__fanout_chunk.sv,"input clk, rst_n",Signal is not used: 'rst_n',1,1
+1,UNUSEDSIGNAL,dsce_substream_mux_c1_i0__fanout_metadata.sv,"input clk, rst_n",Signal is not used: 'clk',1,1
+1,UNUSEDSIGNAL,dsce_substream_mux_c1_i0__fanout_metadata.sv,"input clk, rst_n",Signal is not used: 'rst_n',1,1
+1,UNUSEDSIGNAL,entropy_impl.svh,"function automatic integer ent_residual(input integer unit, input integer sample, input integer midpoint);",Bits of function variable are not used: 'sample'[31:2],1,1
+1,UNUSEDSIGNAL,entropy_impl.svh,"function automatic integer ent_residual(input integer unit, input integer sample, input integer midpoint);",Bits of function variable are not used: 'unit'[31:2],1,1
+1,UNUSEDSIGNAL,entropy_impl.svh,integer ent_group_id;,Bits of signal are not used: 'ent_group_id'[31:16],1,1
+1,UNUSEDSIGNAL,entropy_impl.svh,integer ent_slice_id;,Bits of signal are not used: 'ent_slice_id'[31:16],1,1
+1,UNUSEDSIGNAL,entropy_impl.svh,integer ent_ssp_bits;,Signal is not used: 'ent_ssp_bits',1,1
+1,UNUSEDSIGNAL,entropy_impl.svh,integer qp_index;,Bits of function variable are not used: 'qp_index'[31:4],1,1
+1,UNUSEDSIGNAL,flatness_impl.svh,"function automatic int signed flat_map_qp_to_qlevel(input int signed qp_value,",Bits of function variable are not used: 'qp_value'[31:4],1,1
+1,UNUSEDSIGNAL,flatness_impl.svh,module_command_st flat_request;,Bits of signal are not used: 'flat_request'[39:0],1,1
+1,UNUSEDSIGNAL,ich_impl.svh,"function automatic integer ich_map_qp(input integer qp, input integer cpnt);",Bits of function variable are not used: 'qp'[31:4],1,1
+1,UNUSEDSIGNAL,ich_impl.svh,integer index;,Bits of function variable are not used: 'index'[31:3],1,1
+1,UNUSEDSIGNAL,ich_impl.svh,integer left;,Bits of function variable are not used: 'left'[31:5],1,1
+1,UNUSEDSIGNAL,ich_impl.svh,integer right;,Bits of function variable are not used: 'right'[31:5],1,1
+1,UNUSEDSIGNAL,ich_impl.svh,module_command_st ich_request;,"Bits of signal are not used: 'ich_request'[159:144,7:0]",1,1
+1,UNUSEDSIGNAL,line_store_impl.svh,function automatic logic [31:0] ls_read_value(input line_read_req_st request);,Bits of function variable are not used: 'request'[47:32],1,1
+1,UNUSEDSIGNAL,mode_commit_impl.svh,"function automatic integer mc_map_qp(input integer qp, input integer cpnt);",Bits of function variable are not used: 'qp'[31:4],1,1
+1,UNUSEDSIGNAL,mode_commit_impl.svh,function automatic integer mc_qp_adj_pred_size(input integer unit);,Bits of function variable are not used: 'unit'[31:2],1,1
+1,UNUSEDSIGNAL,mode_commit_impl.svh,function automatic integer mc_using_midpoint(input integer unit);,Bits of function variable are not used: 'unit'[31:2],1,1
+1,UNUSEDSIGNAL,mode_commit_impl.svh,"integer k, unit, sample, cpnt, original, error, mid_error, ich_error;",Bits of signal are not used: 'cpnt'[31:2],1,1
+1,UNUSEDSIGNAL,mode_commit_impl.svh,integer mc_group_count;,Signal is not used: 'mc_group_count',1,1
+1,UNUSEDSIGNAL,mode_commit_impl.svh,integer mc_group_sample_count;,Signal is not used: 'mc_group_sample_count',1,1
+1,UNUSEDSIGNAL,mode_commit_impl.svh,integer mc_result_predicted [0:3];,Signal is not used: 'mc_result_predicted',1,1
+1,UNUSEDSIGNAL,mode_commit_impl.svh,integer mc_result_rc_size [0:3];,Signal is not used: 'mc_result_rc_size',1,1
+1,UNUSEDSIGNAL,mode_commit_impl.svh,integer mc_state_prev_ich;,Signal is not used: 'mc_state_prev_ich',1,1
+1,UNUSEDSIGNAL,mode_commit_impl.svh,integer mc_state_rc_size [0:3];,Signal is not used: 'mc_state_rc_size',1,1
+1,UNUSEDSIGNAL,mode_commit_impl.svh,integer mc_vpos;,Bits of signal are not used: 'mc_vpos'[31:16],1,1
+1,UNUSEDSIGNAL,mode_commit_impl.svh,logic [31:0] mc_ich_lookup [0:2];,Signal is not used: 'mc_ich_lookup',1,1
+1,UNUSEDSIGNAL,mode_commit_impl.svh,logic mc_commit_done;,Signal is not used: 'mc_commit_done',1,1
+1,UNUSEDSIGNAL,mode_commit_impl.svh,logic mc_simple_valid;,Signal is not used: 'mc_simple_valid',1,1
+1,UNUSEDSIGNAL,pixel_frontend_impl.svh,"function automatic int pf_orig_value_cmd(input module_command_st command,","Bits of function variable are not used: 'command'[175:136,39:0]",1,1
+1,UNUSEDSIGNAL,pixel_frontend_impl.svh,"input module_command_st command,",Bits of function variable are not used: 'command'[135:0],1,1
+1,UNUSEDSIGNAL,pqr_impl.svh,"int signed predicted_value, midpoint_value;",Signal is not used: 'predicted_value',1,1
+1,UNUSEDSIGNAL,pqr_impl.svh,pqr_request_st active_request;,Bits of signal are not used: 'active_request'[111:0],1,1
+1,UNUSEDSIGNAL,rate_control_impl.svh,"int signed rc_group_vpos, rc_group_size;",Signal is not used: 'rc_group_size',1,1
+1,UNUSEDSIGNAL,rate_control_impl.svh,"int signed rc_group_vpos, rc_group_size;",Signal is not used: 'rc_group_vpos',1,1
+1,UNUSEDSIGNAL,rate_control_impl.svh,"int signed rc_overflow_avoid, rc_selected_range, rc_bpg;",Bits of signal are not used: 'rc_selected_range'[31:4],1,1
+1,UNUSEDSIGNAL,slice_ctrl_impl.svh,"input int signed opcode,",Bits of function variable are not used: 'opcode'[31:8],1,1
+1,UNUSEDSIGNAL,slice_ctrl_impl.svh,"input int signed qp_value,",Bits of function variable are not used: 'qp_value'[31:4],1,1
+1,UNUSEDSIGNAL,slice_ctrl_impl.svh,int signed error;,Bits of signal are not used: 'error'[31:8],1,1
+1,UNUSEDSIGNAL,slice_output_impl.svh,"input module_command_st request,",Bits of function variable are not used: 'request'[135:0],1,1
+1,UNUSEDSIGNAL,slice_output_impl.svh,module_response_st slice_init_response;,Signal is not used: 'slice_init_response',1,1
+1,UNUSEDSIGNAL,substream_mux_impl.svh,integer mux_p_group_status;,Bits of signal are not used: 'mux_p_group_status'[31:8],1,1
+1,UNUSEDSIGNAL,substream_mux_impl.svh,integer mux_se_size_warnings;,Signal is not used: 'mux_se_size_warnings',1,1
+1,UNUSEDSIGNAL,substream_mux_impl.svh,integer mux_shifter_underflows;,Signal is not used: 'mux_shifter_underflows',1,1
+1,UNUSEDSIGNAL,substream_mux_impl.svh,"task automatic mux_intake(input integer port, input syntax_element_st item);",Bits of function variable are not used: 'item'[79:48],1,1
+1,UNUSEDSIGNAL,substream_mux_impl.svh,"task automatic mux_intake(input integer port, input syntax_element_st item);",Bits of function variable are not used: 'port'[31:2],1,1
+1,UNUSEDSIGNAL,substream_mux_impl.svh,"task automatic mux_receive_event(input syntax_element_st item, input logic fits);",Bits of function variable are not used: 'item'[79:48],1,1
+1,WIDTHEXPAND,entropy_impl.svh,(ent_result_count < ENT_MAX_RESULTS || pqr_result.data.unit >= ENT_UNITS));,"Operator GTE expects 32 bits on the LHS, but LHS's SEL generates 8 bits.",1,1
+1,WIDTHEXPAND,entropy_impl.svh,ent_group_id <= cmd.data.group_id;,"Operator ASSIGNDLY expects 32 bits on the Assign RHS, but Assign RHS's SEL generates 16 bits.",1,1
+1,WIDTHEXPAND,entropy_impl.svh,"ent_resp_comb.value0 = {ent_last_midpoint[3][0], ent_last_midpoint[2][0],","Operator ASSIGN expects 32 bits on the Assign RHS, but Assign RHS's REPLICATE generates 4 bits.",1,1
+1,WIDTHEXPAND,entropy_impl.svh,"ent_response.value0 <= {ent_last_midpoint[3][0], ent_last_midpoint[2][0],","Operator ASSIGNDLY expects 32 bits on the Assign RHS, but Assign RHS's REPLICATE generates 4 bits.",1,1
+1,WIDTHEXPAND,entropy_impl.svh,ent_slice_id <= cmd.data.slice_id;,"Operator ASSIGNDLY expects 32 bits on the Assign RHS, but Assign RHS's SEL generates 16 bits.",1,1
+1,WIDTHEXPAND,entropy_impl.svh,if (ENT_ACTIVE && pqr_result.vld && pqr_result.rdy && pqr_result.data.unit < ENT_UNITS) begin,"Operator LT expects 32 bits on the LHS, but LHS's SEL generates 8 bits.",1,1
+1,WIDTHEXPAND,frame_output_impl.svh,frame_out_chunk_bytes = DSC_VBR_ENABLE ?,"Operator COND expects 32 bits on the Conditional True, but Conditional True's ARRAYSEL generates 16 bits.",1,1
+1,WIDTHEXPAND,frame_output_impl.svh,if (status_c0.data.slice_id >= FRAME_SLICE_COUNT ||,"Operator GTE expects 32 bits on the LHS, but LHS's SEL generates 16 bits.",1,1
+1,WIDTHEXPAND,frame_output_impl.svh,if (status_c1.data.slice_id >= FRAME_SLICE_COUNT ||,"Operator GTE expects 32 bits on the LHS, but LHS's SEL generates 16 bits.",1,1
+1,WIDTHEXPAND,frame_output_impl.svh,slice = chunk_c0.data.slice_id;,"Operator ASSIGN expects 32 bits on the Assign RHS, but Assign RHS's SEL generates 16 bits.",1,1
+1,WIDTHEXPAND,frame_output_impl.svh,slice = chunk_c1.data.slice_id;,"Operator ASSIGN expects 32 bits on the Assign RHS, but Assign RHS's SEL generates 16 bits.",1,1
+1,WIDTHEXPAND,frame_output_impl.svh,slice = metadata_c0.data.slice_id;,"Operator ASSIGN expects 32 bits on the Assign RHS, but Assign RHS's SEL generates 16 bits.",1,1
+1,WIDTHEXPAND,frame_output_impl.svh,slice = metadata_c1.data.slice_id;,"Operator ASSIGN expects 32 bits on the Assign RHS, but Assign RHS's SEL generates 16 bits.",1,1
+1,WIDTHEXPAND,line_store_impl.svh,(write.data.address == ls_commit_src)),"Operator EQ expects 32 bits on the LHS, but LHS's SEL generates 16 bits.",1,1
+1,WIDTHEXPAND,line_store_impl.svh,if (ls_write_legal && (write.data.component == ls_c) &&,"Operator EQ expects 32 bits on the LHS, but LHS's SEL generates 8 bits.",1,1
+1,WIDTHEXPAND,mode_commit_impl.svh,(($signed(column) + 5) == index)) begin,"Operator ADD expects 32 bits on the LHS, but LHS's SIGNED generates 16 bits.",1,1
+1,WIDTHEXPAND,mode_commit_impl.svh,mc_build_sample = $signed(mc_committed_info[mc_build_index].sample);,"Operator ASSIGN expects 32 bits on the Assign RHS, but Assign RHS's SIGNED generates 8 bits.",1,1
+1,WIDTHEXPAND,mode_commit_impl.svh,mc_build_unit = $signed(mc_committed_info[mc_build_index].unit);,"Operator ASSIGN expects 32 bits on the Assign RHS, but Assign RHS's SIGNED generates 8 bits.",1,1
+1,WIDTHEXPAND,mode_commit_impl.svh,mc_dec_midpoint[mc_dec_i] =,"Operator ASSIGN expects 32 bits on the Assign RHS, but Assign RHS's EQ generates 1 bits.",1,1
+1,WIDTHEXPAND,mode_commit_impl.svh,mc_group_count <= $signed(cmd.data.group_id);,"Operator ASSIGNDLY expects 32 bits on the Assign RHS, but Assign RHS's SIGNED generates 16 bits.",1,1
+1,WIDTHEXPAND,mode_commit_impl.svh,mc_group_orig_within[cmd.data.arg0] <= (cmd.data.arg1 != 0);,"Operator ASSIGNDLY expects 32 bits on the Assign RHS, but Assign RHS's NEQ generates 1 bits.",1,1
+1,WIDTHEXPAND,mode_commit_impl.svh,mc_ich_decision = (ich_cost < p_cost);,"Operator ASSIGN expects 32 bits on the Assign RHS, but Assign RHS's LTS generates 1 bits.",1,1
+1,WIDTHEXPAND,mode_commit_impl.svh,mc_ich_decision = (log_ich <= log_p) && (ich_cost < p_cost);,"Operator ASSIGN expects 32 bits on the Assign RHS, but Assign RHS's LOGAND generates 1 bits.",1,1
+1,WIDTHEXPAND,mode_commit_impl.svh,mc_using_midpoint = (max_size >= MODE_COMMIT_CPNT_BIT_DEPTH[cpnt] - qlevel);,"Operator ASSIGN expects 32 bits on the Assign RHS, but Assign RHS's GTES generates 1 bits.",1,1
+1,WIDTHEXPAND,mode_commit_impl.svh,sample = $signed((k < mc_result_count) ? mc_info[k].sample : mc_in_info.sample);,"Operator ASSIGN expects 32 bits on the Assign RHS, but Assign RHS's SIGNED generates 8 bits.",1,1
+1,WIDTHEXPAND,mode_commit_impl.svh,unit = $signed((k < mc_result_count) ? mc_info[k].unit : mc_in_info.unit);,"Operator ASSIGN expects 32 bits on the Assign RHS, but Assign RHS's SIGNED generates 8 bits.",2,2
+1,WIDTHEXPAND,pixel_frontend_impl.svh,if (INPUT_BIT_DEPTH_CONV_ROUNDING != 0) numerator = numerator + in_maximum;,"Operator ADD expects 64 bits on the RHS, but RHS's VARREF 'in_maximum' generates 32 bits.",1,1
+1,WIDTHEXPAND,pixel_frontend_impl.svh,if (orig_req_flat.data.component < 4 && orig_req_flat.data.address < PF_LINE_SAMPLES),"Operator LT expects 32 bits on the LHS, but LHS's SEL generates 16 bits.",1,1
+1,WIDTHEXPAND,pixel_frontend_impl.svh,if (orig_req_ich.data.component < 4 && orig_req_ich.data.address < PF_LINE_SAMPLES),"Operator LT expects 32 bits on the LHS, but LHS's SEL generates 16 bits.",1,1
+1,WIDTHEXPAND,pixel_frontend_impl.svh,if (orig_req_pqr.data.component < 4 && orig_req_pqr.data.address < PF_LINE_SAMPLES),"Operator LT expects 32 bits on the LHS, but LHS's SEL generates 16 bits.",1,1
+1,WIDTHEXPAND,pixel_frontend_impl.svh,pf_pixel_write = pixel.vld && pixel.data.x < PF_WIDTH && pixel.data.y < PF_HEIGHT,"Operator LT expects 32 bits on the LHS, but LHS's SEL generates 16 bits.",2,2
+1,WIDTHEXPAND,rate_control_impl.svh,(cmd.data.arg0 >> (rc_init_index * 8)) & 8'hff;,"Operator AND expects 32 bits on the RHS, but RHS's CONST '8'hff' generates 8 bits.",1,1
+1,WIDTHEXPAND,rate_control_impl.svh,(cmd.data.arg1 >> (rc_init_index * 8)) & 8'hff;,"Operator AND expects 32 bits on the RHS, but RHS's CONST '8'hff' generates 8 bits.",1,1
+1,WIDTHEXPAND,slice_output_impl.svh,if (recon.data.component < 4 && recon.data.x < SLICE_OUT_WIDTH),"Operator LT expects 32 bits on the LHS, but LHS's SEL generates 16 bits.",1,1
+1,WIDTHEXPAND,slice_output_impl.svh,slice_vbr_accum_bytes = slice_vbr_accum_bytes + slice_chunk_sizes[row];,"Operator ADD expects 32 bits on the RHS, but RHS's ARRAYSEL generates 16 bits.",1,1
+1,WIDTHEXPAND,substream_mux_impl.svh,(cmd.data.group_id > MUX_CFG_WORD_SIZE + MUX_MAX_SE_MACRO - 3));,"Operator GT expects 32 bits on the LHS, but LHS's SEL generates 16 bits.",1,1
+1,WIDTHEXPAND,substream_mux_impl.svh,chunk.data.last = mux_chunk_offset+mux_chunk_count >= mux_total_bytes;,"Operator ASSIGN expects 8 bits on the Assign RHS, but Assign RHS's GTES generates 1 bits.",1,1
+1,WIDTHEXPAND,substream_mux_impl.svh,if (item.ssp < MUX_SSPS) begin,"Operator LT expects 32 bits on the LHS, but LHS's SEL generates 8 bits.",1,1
+1,WIDTHEXPAND,substream_mux_impl.svh,if (mux_syn_full[s] + item.nbits <= MUX_BALANCE_BITS) begin,"Operator ADD expects 32 bits on the RHS, but RHS's SEL generates 8 bits.",1,1
+1,WIDTHEXPAND,substream_mux_impl.svh,metadata.data.last = mux_metadata_index+1 == mux_row_count;,"Operator ASSIGN expects 8 bits on the Assign RHS, but Assign RHS's EQ generates 1 bits.",1,1
+1,WIDTHEXPAND,substream_mux_impl.svh,mux_balance_fullness[item.ssp] <= mux_balance_fullness[item.ssp] + item.nbits;,"Operator ADD expects 32 bits on the RHS, but RHS's SEL generates 8 bits.",1,1
+1,WIDTHEXPAND,substream_mux_impl.svh,mux_direct_opcode = (opcode == 8'd1) || (opcode == 8'd2) || (opcode == 8'd3) ||,"Operator ASSIGN expects 8 bits on the Assign RHS, but Assign RHS's LOGOR generates 1 bits.",1,1
+1,WIDTHEXPAND,substream_mux_impl.svh,mux_resp_comb.value0 = mux_p_pending;,"Operator ASSIGN expects 32 bits on the Assign RHS, but Assign RHS's VARREF 'mux_p_pending' generates 1 bits.",1,1
+1,WIDTHEXPAND,substream_mux_impl.svh,mux_slice_id <= cmd.data.slice_id;,"Operator ASSIGNDLY expects 32 bits on the Assign RHS, but Assign RHS's SEL generates 16 bits.",2,2
+1,WIDTHEXPAND,substream_mux_impl.svh,mux_syn_full[s] = mux_syn_full[s] + item.nbits;,"Operator ADD expects 32 bits on the RHS, but RHS's SEL generates 8 bits.",1,1
+1,WIDTHEXPAND,substream_mux_impl.svh,mux_syn_len[s] = mux_syn_len[s] + item.nbits;,"Operator ADD expects 32 bits on the RHS, but RHS's SEL generates 8 bits.",1,1
+1,WIDTHEXPAND,substream_mux_impl.svh,s = item.ssp[1:0];,"Operator ASSIGN expects 32 bits on the Assign RHS, but Assign RHS's SEL generates 2 bits.",1,1
+1,WIDTHTRUNC,entropy_impl.svh,calc_event_nbits[calc_event_count] = nbits;,"Operator ASSIGN expects 8 bits on the Assign RHS, but Assign RHS's VARREF 'nbits' generates 32 bits.",1,1
+1,WIDTHTRUNC,entropy_impl.svh,ent_midpoint_residual[pqr_result.data.unit][pqr_result.data.sample] <= pqr_result.data.midpoint_residual;,"Bit extraction of array[2:0] requires 2 bit index, not 8 bits.",1,1
+1,WIDTHTRUNC,entropy_impl.svh,ent_midpoint_residual[pqr_result.data.unit][pqr_result.data.sample] <= pqr_result.data.midpoint_residual;,"Bit extraction of array[3:0] requires 2 bit index, not 8 bits.",1,1
+1,WIDTHTRUNC,entropy_impl.svh,ent_normal_residual[pqr_result.data.unit][pqr_result.data.sample] <= pqr_result.data.normal_residual;,"Bit extraction of array[2:0] requires 2 bit index, not 8 bits.",1,1
+1,WIDTHTRUNC,entropy_impl.svh,ent_normal_residual[pqr_result.data.unit][pqr_result.data.sample] <= pqr_result.data.normal_residual;,"Bit extraction of array[3:0] requires 2 bit index, not 8 bits.",1,1
+1,WIDTHTRUNC,entropy_impl.svh,ent_result_valid[pqr_result.data.unit][pqr_result.data.sample] <= 1'b1;,"Bit extraction of array[2:0] requires 2 bit index, not 8 bits.",1,1
+1,WIDTHTRUNC,entropy_impl.svh,ent_result_valid[pqr_result.data.unit][pqr_result.data.sample] <= 1'b1;,"Bit extraction of array[3:0] requires 2 bit index, not 8 bits.",1,1
+1,WIDTHTRUNC,entropy_impl.svh,syntax.data.group_id = ent_group_id;,"Operator ASSIGN expects 16 bits on the Assign RHS, but Assign RHS's VARREF 'ent_group_id' generates 32 bits.",1,1
+1,WIDTHTRUNC,entropy_impl.svh,syntax.data.slice_id = ent_slice_id;,"Operator ASSIGN expects 16 bits on the Assign RHS, but Assign RHS's VARREF 'ent_slice_id' generates 32 bits.",1,1
+1,WIDTHTRUNC,entropy_impl.svh,syntax.data.ssp = SSP_ID;,"Operator ASSIGN expects 8 bits on the Assign RHS, but Assign RHS's VARREF 'SSP_ID' generates 32 bits.",1,1
+1,WIDTHTRUNC,frame_input_impl.svh,frame_input_pixel_data.slice_id = ((int'(frame_input_y) / SLICE_GRID_SLICE_HEIGHT) * SLICE_GRID_SLICES_PER_LINE),"Operator ASSIGN expects 16 bits on the Assign RHS, but Assign RHS's ADD generates 32 bits.",1,1
+1,WIDTHTRUNC,frame_output_impl.svh,!status_c0.data.done || status_c0.data.error != 0),"Logical operator LOGNOT expects 1 bit on the LHS, but LHS's SEL generates 8 bits.",1,1
+1,WIDTHTRUNC,frame_output_impl.svh,!status_c1.data.done || status_c1.data.error != 0),"Logical operator LOGNOT expects 1 bit on the LHS, but LHS's SEL generates 8 bits.",1,1
+1,WIDTHTRUNC,frame_output_impl.svh,end else if (DSC_VBR_ENABLE && index == 1) begin,"Logical operator LOGAND expects 1 bit on the LHS, but LHS's VARREF 'DSC_VBR_ENABLE' generates 32 bits.",1,1
+1,WIDTHTRUNC,frame_output_impl.svh,frame_completed[status_c0.data.slice_id] <= 1'b1;,"Bit extraction of var[5:0] requires 3 bit index, not 16 bits.",1,1
+1,WIDTHTRUNC,frame_output_impl.svh,frame_completed[status_c1.data.slice_id] <= 1'b1;,"Bit extraction of var[5:0] requires 3 bit index, not 16 bits.",1,1
+1,WIDTHTRUNC,frame_output_impl.svh,frame_out_chunk_bytes = DSC_VBR_ENABLE ?,"Logical operator COND expects 1 bit on the Conditional Test, but Conditional Test's VARREF 'DSC_VBR_ENABLE' generates 32 bits.",1,1
+1,WIDTHTRUNC,frame_output_impl.svh,frame_out_total_bytes = frame_out_chunk_bytes + (DSC_VBR_ENABLE ? 2 : 0);,"Logical operator COND expects 1 bit on the Conditional Test, but Conditional Test's VARREF 'DSC_VBR_ENABLE' generates 32 bits.",1,1
+1,WIDTHTRUNC,frame_output_impl.svh,if (DSC_VBR_ENABLE && index == 0) begin,"Logical operator LOGAND expects 1 bit on the LHS, but LHS's VARREF 'DSC_VBR_ENABLE' generates 32 bits.",1,1
+1,WIDTHTRUNC,frame_output_impl.svh,if (chunk_c0.data.last) frame_chunk_last[slice] <= 1'b1;,"Logical operator IF expects 1 bit on the If, but If's SEL generates 8 bits.",1,1
+1,WIDTHTRUNC,frame_output_impl.svh,if (chunk_c1.data.last) frame_chunk_last[slice] <= 1'b1;,"Logical operator IF expects 1 bit on the If, but If's SEL generates 8 bits.",1,1
+1,WIDTHTRUNC,frame_output_impl.svh,if (metadata_c0.data.last) frame_metadata_last[slice] <= 1'b1;,"Logical operator IF expects 1 bit on the If, but If's SEL generates 8 bits.",1,1
+1,WIDTHTRUNC,frame_output_impl.svh,if (metadata_c1.data.last) frame_metadata_last[slice] <= 1'b1;,"Logical operator IF expects 1 bit on the If, but If's SEL generates 8 bits.",1,1
+1,WIDTHTRUNC,frame_output_impl.svh,payload_index = index - (DSC_VBR_ENABLE ? 2 : 0);,"Logical operator COND expects 1 bit on the Conditional Test, but Conditional Test's VARREF 'DSC_VBR_ENABLE' generates 32 bits.",1,1
+1,WIDTHTRUNC,ich_impl.svh,if ((entry - ICH_RESERVED) & 1) begin,"Logical operator IF expects 1 bit on the If, but If's AND generates 32 bits.",2,2
+1,WIDTHTRUNC,mode_commit_impl.svh,if (mc_using_midpoint(unit)),"Logical operator IF expects 1 bit on the If, but If's FUNCREF 'mc_using_midpoint' generates 32 bits.",1,1
+1,WIDTHTRUNC,mode_commit_impl.svh,line_write.data.component = 8'(MODE_COMMIT_UNIT_CTYPE[mc_committed_info[mc_base_index].unit]);,"Bit extraction of array[3:0] requires 2 bit index, not 8 bits.",1,1
+1,WIDTHTRUNC,pixel_frontend_impl.svh,picture_width = DSC_NATIVE_420 ? PF_WIDTH / 2 : PF_WIDTH;,"Logical operator COND expects 1 bit on the Conditional Test, but Conditional Test's VARREF 'DSC_NATIVE_420' generates 32 bits.",1,1
+1,WIDTHTRUNC,pixel_frontend_impl.svh,return numerator / (2 * in_maximum);,"Operator ASSIGN expects 32 bits on the Assign RHS, but Assign RHS's DIVS generates 64 bits.",1,1
+1,WIDTHTRUNC,rate_control_impl.svh,"rc_emit(RC_EV_CBR_UNDERFLOW, rc_n_buffer_fullness);","Operator TASKREF 'rc_emit' expects 8 bits on the Function Argument, but Function Argument's VARREF 'RC_EV_CBR_UNDERFLOW' generates 32 bits.",1,1
+1,WIDTHTRUNC,rate_control_impl.svh,"rc_emit(RC_EV_CHUNK_COMPLETE, RC_CHUNK_SIZE);","Operator TASKREF 'rc_emit' expects 8 bits on the Function Argument, but Function Argument's VARREF 'RC_EV_CHUNK_COMPLETE' generates 32 bits.",2,2
+1,WIDTHTRUNC,rate_control_impl.svh,"rc_emit(RC_EV_CHUNK_COMPLETE, rc_chunk_bytes);","Operator TASKREF 'rc_emit' expects 8 bits on the Function Argument, but Function Argument's VARREF 'RC_EV_CHUNK_COMPLETE' generates 32 bits.",2,2
+1,WIDTHTRUNC,rate_control_impl.svh,"rc_emit(RC_EV_OFFSET_CLAMP_ENABLE, 0);","Operator TASKREF 'rc_emit' expects 8 bits on the Function Argument, but Function Argument's VARREF 'RC_EV_OFFSET_CLAMP_ENABLE' generates 32 bits.",1,1
+1,WIDTHTRUNC,rate_control_impl.svh,"rc_emit(RC_EV_RCB_OVERFLOW, rc_n_buffer_fullness);","Operator TASKREF 'rc_emit' expects 8 bits on the Function Argument, but Function Argument's VARREF 'RC_EV_RCB_OVERFLOW' generates 32 bits.",2,2
+1,WIDTHTRUNC,rate_control_impl.svh,"rc_emit(RC_EV_RC_MODEL_OVERFLOW, rc_model_buffer_fullness);","Operator TASKREF 'rc_emit' expects 8 bits on the Function Argument, but Function Argument's VARREF 'RC_EV_RC_MODEL_OVERFLOW' generates 32 bits.",1,1
+1,WIDTHTRUNC,rate_control_impl.svh,"rc_emit(RC_EV_SCALE_INCREMENT_START, 0);","Operator TASKREF 'rc_emit' expects 8 bits on the Function Argument, but Function Argument's VARREF 'RC_EV_SCALE_INCREMENT_START' generates 32 bits.",1,1
+1,WIDTHTRUNC,rate_control_impl.svh,"rc_emit(RC_EV_SECOND_OFFSET_APPLIED, 0);","Operator TASKREF 'rc_emit' expects 8 bits on the Function Argument, but Function Argument's VARREF 'RC_EV_SECOND_OFFSET_APPLIED' generates 32 bits.",1,1
+1,WIDTHTRUNC,rate_control_impl.svh,"rc_emit(RC_EV_VBR_CLAMP, -rc_n_buffer_fullness);","Operator TASKREF 'rc_emit' expects 8 bits on the Function Argument, but Function Argument's VARREF 'RC_EV_VBR_CLAMP' generates 32 bits.",1,1
+1,WIDTHTRUNC,slice_output_impl.svh,end else if (DSC_NATIVE_420) begin,"Logical operator IF expects 1 bit on the If, but If's VARREF 'DSC_NATIVE_420' generates 32 bits.",2,2
+1,WIDTHTRUNC,slice_output_impl.svh,if (DSC_NATIVE_422) begin,"Logical operator IF expects 1 bit on the If, but If's VARREF 'DSC_NATIVE_422' generates 32 bits.",2,2
+1,WIDTHTRUNC,slice_output_impl.svh,if (DSC_VBR_ENABLE) begin,"Logical operator IF expects 1 bit on the If, but If's VARREF 'DSC_VBR_ENABLE' generates 32 bits.",1,1
+1,WIDTHTRUNC,slice_output_impl.svh,localparam int SLICE_RECON_WIDTH = DSC_NATIVE_422 ? 2 * SLICE_OUT_WIDTH : SLICE_OUT_WIDTH;,"Logical operator COND expects 1 bit on the Conditional Test, but Conditional Test's VARREF 'DSC_NATIVE_422' generates 32 bits.",1,1
+1,WIDTHTRUNC,slice_output_impl.svh,slice_chunk_sizes[SLICE_OUT_HEIGHT-1] <=,"Operator ASSIGNDLY expects 16 bits on the Assign RHS, but Assign RHS's SUB generates 32 bits.",1,1
+1,WIDTHTRUNC,slice_output_impl.svh,slice_recon_line[recon.data.component][recon.data.x] <= recon.data.sample;,"Bit extraction of array[31:0] requires 5 bit index, not 16 bits.",1,1
+1,WIDTHTRUNC,slice_output_impl.svh,slice_recon_line[recon.data.component][recon.data.x] <= recon.data.sample;,"Bit extraction of array[3:0] requires 2 bit index, not 8 bits.",1,1
+1,WIDTHTRUNC,substream_mux_impl.svh,(cmd.vld && cmd.rdy && mux_direct_opcode(cmd.data.opcode));,"Logical operator LOGAND expects 1 bit on the RHS, but RHS's FUNCREF 'mux_direct_opcode' generates 8 bits.",1,1
+1,WIDTHTRUNC,substream_mux_impl.svh,chunk.data.band = mux_row_band[mux_chunk_row];,"Operator ASSIGN expects 16 bits on the Assign RHS, but Assign RHS's ARRAYSEL generates 32 bits.",1,1
+1,WIDTHTRUNC,substream_mux_impl.svh,chunk.data.slice_id = mux_slice_id;,"Operator ASSIGN expects 16 bits on the Assign RHS, but Assign RHS's VARREF 'mux_slice_id' generates 32 bits.",1,1
+1,WIDTHTRUNC,substream_mux_impl.svh,chunk.data.x = mux_slice_id % MUX_COLUMNS;,"Operator ASSIGN expects 16 bits on the Assign RHS, but Assign RHS's MODDIVS generates 32 bits.",1,1
+1,WIDTHTRUNC,substream_mux_impl.svh,chunk.data.y = mux_row_position[mux_chunk_row];,"Operator ASSIGN expects 16 bits on the Assign RHS, but Assign RHS's ARRAYSEL generates 32 bits.",1,1
+1,WIDTHTRUNC,substream_mux_impl.svh,metadata.data.size = dsce_case_config_pkg::SLICE_IO_VBR_ENABLE != 0 ?,"Operator ASSIGN expects 16 bits on the Assign RHS, but Assign RHS's COND generates 32 bits.",1,1
+1,WIDTHTRUNC,substream_mux_impl.svh,metadata.data.slice_id = mux_slice_id;,"Operator ASSIGN expects 16 bits on the Assign RHS, but Assign RHS's VARREF 'mux_slice_id' generates 32 bits.",1,1
+1,WIDTHTRUNC,substream_mux_impl.svh,mux_balance_fullness[item.ssp] <= mux_balance_fullness[item.ssp] + item.nbits;,"Bit extraction of array[3:0] requires 2 bit index, not 8 bits.",2,2
+1,WIDTHTRUNC,substream_mux_impl.svh,mux_balance_write_ptr[item.ssp] <= mux_ptr_add(,"Bit extraction of array[3:0] requires 2 bit index, not 8 bits.",1,1
+1,WIDTHTRUNC,substream_mux_impl.svh,"mux_balance_write_ptr[item.ssp], 32'(item.nbits), BAL_RING);","Bit extraction of array[3:0] requires 2 bit index, not 8 bits.",1,1
+1,WIDTHTRUNC,substream_mux_impl.svh,mux_expected[item.ssp] <= item.data;,"Bit extraction of array[3:0] requires 2 bit index, not 8 bits.",1,1
+1,WIDTHTRUNC,substream_mux_impl.svh,mux_response_pending <= (mux_direct_opcode(cmd.data.opcode)) ? !resp.rdy : 1'b1;,"Logical operator COND expects 1 bit on the Conditional Test, but Conditional Test's FUNCREF 'mux_direct_opcode' generates 8 bits.",1,1
+1,WIDTHTRUNC,substream_mux_impl.svh,mux_seen[item.ssp] <= mux_seen[item.ssp]+1;,"Bit extraction of array[3:0] requires 2 bit index, not 8 bits.",2,2

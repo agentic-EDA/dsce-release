@@ -1,0 +1,16 @@
+unused floating alias cone bits=3826
+gates including aliases=2647017 flops=355176
+cycle=0 pixels=0 bytes=0
+cycle=1000 pixels=1000 bytes=0
+cycle=18432 pixels=18432 bytes=0
+cycle=100000 pixels=18432 bytes=0
+cycle=200000 pixels=18432 bytes=0
+cycle=300000 pixels=18432 bytes=0
+cycle=400000 pixels=18432 bytes=0
+cycle=500000 pixels=18432 bytes=0
+cycle=600000 pixels=18432 bytes=0
+cycle=700000 pixels=18432 bytes=0
+cycle=800000 pixels=18432 bytes=0
+cycle=900000 pixels=18432 bytes=0
+cycle=1000000 pixels=18432 bytes=0
+PASS cycles=1008285 pixels=18432 dsc_bytes=6276

@@ -1,0 +1,345 @@
+{
+  "netlist_sha256": "f9f4964638f1efaff65ce5b666c20165dc8af49fccef5a361108dac2941ece23",
+  "liberty_sha256": "8d540a4d4cf6d09d27c87ad067857a9c0c2eeb023ab7a56e058cd3113db4e9b1",
+  "rtl_revision": "5038181 + shift.patch",
+  "100MHz": {
+    "flow_status": "PASS",
+    "timing_status": "PASS",
+    "functional_status": "NOT_RUN",
+    "scope": "FULL_TOP",
+    "metrics": {
+      "setup_wns_ns": 1.67,
+      "setup_tns_ns": 0.0,
+      "hold_wns_ns": 0.09,
+      "hold_tns_ns": 0.0,
+      "min_period_ns": 7.82,
+      "area_um2": 4322480.0,
+      "clock_period_ns": 10.0
+    },
+    "checks": {
+      "sta_exit_code": 0,
+      "synth_exit_code": 0,
+      "sta0440_count": 0,
+      "warning_counts": {},
+      "warning_messages": [],
+      "missing_input_delay_count": 0,
+      "missing_output_delay_count": 0,
+      "unconstrained_endpoint_count": 0,
+      "check_setup_warning_count": 0,
+      "check_setup_warnings": [],
+      "reg2reg_setup_path_count": 20,
+      "design_rule_violation_count": 0,
+      "cell_counts": {
+        "AND2_X1": 45929,
+        "AND3_X1": 9637,
+        "AND4_X1": 3995,
+        "AOI211_X1": 51794,
+        "AOI21_X1": 132783,
+        "AOI221_X1": 13956,
+        "AOI222_X1": 6972,
+        "AOI22_X1": 21073,
+        "BUF_X1": 442355,
+        "BUF_X2": 756,
+        "BUF_X8": 17,
+        "CLKBUF_X1": 56932,
+        "DFF_X1": 355176,
+        "INV_X1": 55266,
+        "LOGIC0_X1": 62,
+        "LOGIC1_X1": 2,
+        "MUX2_X1": 586477,
+        "NAND2_X1": 187282,
+        "NAND3_X1": 29786,
+        "NAND4_X1": 13526,
+        "NOR2_X1": 129046,
+        "NOR3_X1": 23563,
+        "NOR4_X1": 10499,
+        "OAI211_X1": 53383,
+        "OAI21_X1": 183653,
+        "OAI221_X1": 18173,
+        "OAI222_X1": 1275,
+        "OAI22_X1": 17413,
+        "OAI33_X1": 2928,
+        "OR2_X1": 33694,
+        "OR3_X1": 4913,
+        "OR4_X1": 1909,
+        "XNOR2_X1": 57016,
+        "XOR2_X1": 30043
+      },
+      "sram_macro_count": 0,
+      "units": {
+        "time": "1ns",
+        "capacitance": "1fF"
+      },
+      "declared_output_load_ff": 20.0,
+      "declared_clock_period_ns": 10.0,
+      "declared_abc_delay_ps": 10000,
+      "reported_path_groups": {
+        "setup": {
+          "paths": 20,
+          "worst_slack_ns": 1.665953
+        },
+        "hold": {
+          "paths": 20,
+          "worst_slack_ns": 0.085868
+        },
+        "reg2reg_setup": {
+          "paths": 20,
+          "worst_slack_ns": 2.181225
+        },
+        "input_setup": {
+          "paths": 20,
+          "worst_slack_ns": 1.665953
+        },
+        "input_hold": {
+          "paths": 20,
+          "worst_slack_ns": 2.04546
+        },
+        "output_setup": {
+          "paths": 20,
+          "worst_slack_ns": 5.536596
+        },
+        "output_hold": {
+          "paths": 20,
+          "worst_slack_ns": 2.107693
+        },
+        "io_setup": {
+          "paths": 2,
+          "worst_slack_ns": 5.674335
+        }
+      }
+    },
+    "setup_slack_ns": 1.665953,
+    "hold_slack_ns": 0.085868,
+    "reg2reg_setup_slack_ns": 2.181225,
+    "io_setup_slack_ns": 5.674335
+  },
+  "8p5ns": {
+    "flow_status": "PASS",
+    "timing_status": "PASS",
+    "functional_status": "NOT_RUN",
+    "scope": "FULL_TOP",
+    "metrics": {
+      "setup_wns_ns": 0.17,
+      "setup_tns_ns": 0.0,
+      "hold_wns_ns": 0.09,
+      "hold_tns_ns": 0.0,
+      "min_period_ns": 7.82,
+      "area_um2": 4322480.0,
+      "clock_period_ns": 8.5
+    },
+    "checks": {
+      "sta_exit_code": 0,
+      "synth_exit_code": 0,
+      "sta0440_count": 0,
+      "warning_counts": {},
+      "warning_messages": [],
+      "missing_input_delay_count": 0,
+      "missing_output_delay_count": 0,
+      "unconstrained_endpoint_count": 0,
+      "check_setup_warning_count": 0,
+      "check_setup_warnings": [],
+      "reg2reg_setup_path_count": 20,
+      "design_rule_violation_count": 0,
+      "cell_counts": {
+        "AND2_X1": 45929,
+        "AND3_X1": 9637,
+        "AND4_X1": 3995,
+        "AOI211_X1": 51794,
+        "AOI21_X1": 132783,
+        "AOI221_X1": 13956,
+        "AOI222_X1": 6972,
+        "AOI22_X1": 21073,
+        "BUF_X1": 442355,
+        "BUF_X2": 756,
+        "BUF_X8": 17,
+        "CLKBUF_X1": 56932,
+        "DFF_X1": 355176,
+        "INV_X1": 55266,
+        "LOGIC0_X1": 62,
+        "LOGIC1_X1": 2,
+        "MUX2_X1": 586477,
+        "NAND2_X1": 187282,
+        "NAND3_X1": 29786,
+        "NAND4_X1": 13526,
+        "NOR2_X1": 129046,
+        "NOR3_X1": 23563,
+        "NOR4_X1": 10499,
+        "OAI211_X1": 53383,
+        "OAI21_X1": 183653,
+        "OAI221_X1": 18173,
+        "OAI222_X1": 1275,
+        "OAI22_X1": 17413,
+        "OAI33_X1": 2928,
+        "OR2_X1": 33694,
+        "OR3_X1": 4913,
+        "OR4_X1": 1909,
+        "XNOR2_X1": 57016,
+        "XOR2_X1": 30043
+      },
+      "sram_macro_count": 0,
+      "units": {
+        "time": "1ns",
+        "capacitance": "1fF"
+      },
+      "declared_output_load_ff": 20.0,
+      "declared_clock_period_ns": 8.5,
+      "declared_abc_delay_ps": 10000,
+      "reported_path_groups": {
+        "setup": {
+          "paths": 20,
+          "worst_slack_ns": 0.165953
+        },
+        "hold": {
+          "paths": 20,
+          "worst_slack_ns": 0.085868
+        },
+        "reg2reg_setup": {
+          "paths": 20,
+          "worst_slack_ns": 0.681225
+        },
+        "input_setup": {
+          "paths": 20,
+          "worst_slack_ns": 0.165953
+        },
+        "input_hold": {
+          "paths": 20,
+          "worst_slack_ns": 2.04546
+        },
+        "output_setup": {
+          "paths": 20,
+          "worst_slack_ns": 4.036596
+        },
+        "output_hold": {
+          "paths": 20,
+          "worst_slack_ns": 2.107693
+        },
+        "io_setup": {
+          "paths": 2,
+          "worst_slack_ns": 4.174335
+        }
+      }
+    },
+    "setup_slack_ns": 0.165953,
+    "hold_slack_ns": 0.085868,
+    "reg2reg_setup_slack_ns": 0.681225,
+    "io_setup_slack_ns": 4.174335
+  },
+  "250MHz": {
+    "flow_status": "PASS",
+    "timing_status": "FAIL",
+    "functional_status": "NOT_RUN",
+    "scope": "FULL_TOP",
+    "metrics": {
+      "setup_wns_ns": -4.33,
+      "setup_tns_ns": -110006.73,
+      "hold_wns_ns": 0.09,
+      "hold_tns_ns": 0.0,
+      "min_period_ns": 7.82,
+      "area_um2": 4322480.0,
+      "clock_period_ns": 4.0
+    },
+    "checks": {
+      "sta_exit_code": 0,
+      "synth_exit_code": 0,
+      "sta0440_count": 0,
+      "warning_counts": {},
+      "warning_messages": [],
+      "missing_input_delay_count": 0,
+      "missing_output_delay_count": 0,
+      "unconstrained_endpoint_count": 0,
+      "check_setup_warning_count": 0,
+      "check_setup_warnings": [],
+      "reg2reg_setup_path_count": 20,
+      "design_rule_violation_count": 0,
+      "cell_counts": {
+        "AND2_X1": 45929,
+        "AND3_X1": 9637,
+        "AND4_X1": 3995,
+        "AOI211_X1": 51794,
+        "AOI21_X1": 132783,
+        "AOI221_X1": 13956,
+        "AOI222_X1": 6972,
+        "AOI22_X1": 21073,
+        "BUF_X1": 442355,
+        "BUF_X2": 756,
+        "BUF_X8": 17,
+        "CLKBUF_X1": 56932,
+        "DFF_X1": 355176,
+        "INV_X1": 55266,
+        "LOGIC0_X1": 62,
+        "LOGIC1_X1": 2,
+        "MUX2_X1": 586477,
+        "NAND2_X1": 187282,
+        "NAND3_X1": 29786,
+        "NAND4_X1": 13526,
+        "NOR2_X1": 129046,
+        "NOR3_X1": 23563,
+        "NOR4_X1": 10499,
+        "OAI211_X1": 53383,
+        "OAI21_X1": 183653,
+        "OAI221_X1": 18173,
+        "OAI222_X1": 1275,
+        "OAI22_X1": 17413,
+        "OAI33_X1": 2928,
+        "OR2_X1": 33694,
+        "OR3_X1": 4913,
+        "OR4_X1": 1909,
+        "XNOR2_X1": 57016,
+        "XOR2_X1": 30043
+      },
+      "sram_macro_count": 0,
+      "units": {
+        "time": "1ns",
+        "capacitance": "1fF"
+      },
+      "declared_output_load_ff": 20.0,
+      "declared_clock_period_ns": 4.0,
+      "declared_abc_delay_ps": 10000,
+      "reported_path_groups": {
+        "setup": {
+          "paths": 20,
+          "worst_slack_ns": -4.334047
+        },
+        "hold": {
+          "paths": 20,
+          "worst_slack_ns": 0.085868
+        },
+        "reg2reg_setup": {
+          "paths": 20,
+          "worst_slack_ns": -3.818775
+        },
+        "input_setup": {
+          "paths": 20,
+          "worst_slack_ns": -4.334047
+        },
+        "input_hold": {
+          "paths": 20,
+          "worst_slack_ns": 2.04546
+        },
+        "output_setup": {
+          "paths": 20,
+          "worst_slack_ns": -0.463404
+        },
+        "output_hold": {
+          "paths": 20,
+          "worst_slack_ns": 2.107693
+        },
+        "io_setup": {
+          "paths": 2,
+          "worst_slack_ns": -0.325665
+        }
+      }
+    },
+    "setup_slack_ns": -4.334047,
+    "hold_slack_ns": 0.085868,
+    "reg2reg_setup_slack_ns": -3.818775,
+    "io_setup_slack_ns": -0.325665
+  },
+  "100MHz_with_gate": {
+    "flow_status": "PASS",
+    "timing_status": "PASS",
+    "functional_status": "PASS",
+    "model_status": "PASS",
+    "overall_status": "PASS"
+  }
+}

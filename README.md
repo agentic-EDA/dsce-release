@@ -21,6 +21,8 @@ DSCE 是显示流压缩编码器（Display Stream Compression Encoder）。它�
 
 [双核性能报告](reports/performance.md)说明如何按窗口取数、按切片分配原图和流水化复用器写入。固定帧中 ICH 和平坦度检测等待仍占每核帧时间的 69.50%，连续送帧前需要复位。[无豁免 Verilator 检查](reports/width-diagnostics.md)覆盖 14 组配置与模式组合，未新增警告。
 
+[RTLScout 整机复测](reports/scout-predict.md)显示移位候选仅节省 0.0064% 面积，整机最差时序和吞吐率未变，保留原 RTL。
+
 ### 存储容量与位宽
 
 Yosys 0.68+118 与 slang 对 178 个模块执行映射前统计。双核推断 **RAM 38.597 KiB，ROM 0.234 KiB**。含独立触发器共 367,417 位，比上一版减少 28.56%。[全部阵列规格](reports/evidence/performance/storage-review.csv)按同类型合并，1 KiB 为 8,192 位。

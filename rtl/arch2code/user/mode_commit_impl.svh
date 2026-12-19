@@ -23,13 +23,20 @@ typedef struct packed {
 // Keep the channel ABI intact. The decision and drain stages never
 // consume slice, vpos, qp or midpoint_residual. Store only the inputs
 // they use, preserving all arithmetic fields at their original precision.
+`ifdef DSCE_COMPACT_LINE_STORE
+localparam int MC_BITS = 16;
+localparam int MC_RES_BITS = 17;
+`else
+localparam int MC_BITS = 32;
+localparam int MC_RES_BITS = 32;
+`endif
 typedef struct packed {
     logic [15:0] hpos;
     logic [7:0] sample, unit;
     logic [31:0] normal_residual;
 } mc_info_t;
 typedef struct packed {
-    logic [31:0] normal_recon, midpoint_recon, original;
+    logic [MC_BITS-1:0] normal_recon, midpoint_recon, original;
 } mc_pixels_t;
 mc_info_t mc_info [0:MC_MAX_RESULTS-1];
 mc_pixels_t mc_results [0:MC_MAX_RESULTS-1];
@@ -37,15 +44,15 @@ mc_info_t mc_committed_info [0:MC_MAX_RESULTS-1];
 mc_pixels_t mc_committed [0:MC_MAX_RESULTS-1];
 wire mc_info_t mc_in_info = {pqr_result.data.hpos, pqr_result.data.sample,
                              pqr_result.data.unit, pqr_result.data.normal_residual};
-wire mc_pixels_t mc_in_pixels = {pqr_result.data.normal_recon,
-                                 pqr_result.data.midpoint_recon, pqr_result.data.original};
+wire mc_pixels_t mc_in_pixels = {MC_BITS'(pqr_result.data.normal_recon),
+                                 MC_BITS'(pqr_result.data.midpoint_recon), MC_BITS'(pqr_result.data.original)};
 integer mc_result_count;
 integer mc_committed_count;
 integer mc_build_index;
 
 integer mc_group_predicted [0:3];
-integer mc_group_residual [0:3][0:2];
-integer mc_group_midpoint [0:3][0:2];
+logic [2:0][MC_RES_BITS-1:0] mc_group_residual [0:3];
+logic [2:0][MC_BITS-1:0] mc_group_midpoint [0:3];
 integer mc_group_max_error [0:3];
 integer mc_group_max_mid_error [0:3];
 integer mc_group_max_ich_error [0:3];
@@ -84,7 +91,7 @@ always_comb begin
         mc_eff_orig_within[m] = (mc_use_next && (m >= $signed(cmd.data.arg3))) ?
                                 1 : mc_group_orig_within[m];
 end
-logic [31:0] mc_group_ich_pixels [0:2][0:3];
+logic [3:0][MC_BITS-1:0] mc_group_ich_pixels [0:2];
 logic [31:0] mc_ich_lookup [0:2];
 integer mc_group_sample_count;
 integer mc_group_count;
@@ -126,7 +133,10 @@ integer mc_override_index;
 integer mc_recon_component;
 integer mc_recon_x;
 
-integer mc_i, mc_j;
+integer mc_i;
+`ifndef DSCE_COMPACT_LINE_STORE
+integer mc_j;
+`endif
 
 function automatic integer mc_abs(input integer value);
     mc_abs = value < 0 ? -value : value;
@@ -359,7 +369,7 @@ function automatic integer mc_eff_curr(input integer cpnt, input integer index);
                                 (mc_accept_pqr && (k == mc_result_count)))) begin
                 unit = $signed((k < mc_result_count) ? mc_info[k].unit : mc_in_info.unit);
                 column = (k < mc_result_count) ? mc_info[k].hpos : mc_in_info.hpos;
-                recon_value = (k < mc_result_count) ? mc_results[k].normal_recon : mc_in_pixels.normal_recon;
+                recon_value = (k < mc_result_count) ? 32'(mc_results[k].normal_recon) : 32'(mc_in_pixels.normal_recon);
                 if ((unit >= 0) && (unit < 4) &&
                     (MODE_COMMIT_UNIT_CTYPE[unit] == cpnt) &&
                     (($signed(column) + 5) == index)) begin
@@ -427,12 +437,12 @@ always_comb begin
             if ((unit >= 0) && (unit < MODE_COMMIT_UNITS_PER_GROUP) &&
                 (sample >= 0) && (sample < 3)) begin
                 mc_ng_residual[unit][sample] = $signed(residual);
-                mc_ng_midpoint[unit][sample] = $signed(current.midpoint_recon);
+                mc_ng_midpoint[unit][sample] = int'(current.midpoint_recon);
                 cpnt = MODE_COMMIT_UNIT_CTYPE[unit];
-                original = $signed(current.original);
-                error = mc_abs(original - $signed(current.normal_recon));
-                mid_error = mc_abs(original - $signed(current.midpoint_recon));
-                ich_error = mc_abs(original - $signed(mc_group_ich_pixels[sample][cpnt]));
+                original = int'(current.original);
+                error = mc_abs(original - int'(current.normal_recon));
+                mid_error = mc_abs(original - int'(current.midpoint_recon));
+                ich_error = mc_abs(original - int'(mc_group_ich_pixels[sample][cpnt]));
                 if (DSC_FULL_ICH_ERR_PRECISION == 0) begin
                     error = error >> (MODE_COMMIT_BITS_PER_COMPONENT - 8);
                     mid_error = mid_error >> (MODE_COMMIT_BITS_PER_COMPONENT - 8);
@@ -475,8 +485,8 @@ always_comb begin
                 mc_eff_residual[k][sample] = mc_ng_residual[k][sample];
                 mc_eff_midpoint[k][sample] = mc_ng_midpoint[k][sample];
             end else begin
-                mc_eff_residual[k][sample] = mc_group_residual[k][sample];
-                mc_eff_midpoint[k][sample] = mc_group_midpoint[k][sample];
+                mc_eff_residual[k][sample] = int'($signed(mc_group_residual[k][sample]));
+                mc_eff_midpoint[k][sample] = int'(mc_group_midpoint[k][sample]);
             end
         end
     end
@@ -624,7 +634,7 @@ always_comb begin
                 if ((mc_ow_j < MODE_COMMIT_NUM_COMPONENTS) && (mc_result_write_count_c < MC_MAX_WRITES)) begin
                     mc_result_writes[mc_result_write_count_c].cpnt = 8'(mc_ow_j);
                     mc_result_writes[mc_result_write_count_c].index = 16'(mc_eff_hpos - 2 + mc_ow_i + 5);
-                    mc_result_writes[mc_result_write_count_c].value = mc_group_ich_pixels[mc_ow_i][mc_ow_j];
+                    mc_result_writes[mc_result_write_count_c].value = 32'(mc_group_ich_pixels[mc_ow_i][mc_ow_j]);
                     mc_result_write_count_c = mc_result_write_count_c + 1;
                 end
 end
@@ -644,7 +654,7 @@ always_comb begin
             for (mc_left_k = 0; mc_left_k < 3; ++mc_left_k)
                 if ((mc_left_i < MODE_COMMIT_NUM_COMPONENTS) &&
                     (mc_start_hpos + mc_left_k + 5 == mc_left_index))
-                    mc_dec_left[mc_left_i] = mc_group_ich_pixels[mc_left_k][mc_left_i];
+                    mc_dec_left[mc_left_i] = 32'(mc_group_ich_pixels[mc_left_k][mc_left_i]);
         end else begin
             // Preserve the original sample-major/unit-minor overwrite order,
             // but read the midpoint values directly instead of through the
@@ -679,13 +689,13 @@ always_comb begin
     mc_build_sample = $signed(mc_committed_info[mc_build_index].sample);
     mc_build_cpnt = (mc_build_unit >= 0 && mc_build_unit < 4) ?
                     MODE_COMMIT_UNIT_CTYPE[mc_build_unit] : 0;
-    mc_original_c = $signed(mc_committed[mc_build_index].original);
-    mc_error_c = mc_abs(mc_original_c - $signed(mc_committed[mc_build_index].normal_recon));
-    mc_mid_error_c = mc_abs(mc_original_c - $signed(mc_committed[mc_build_index].midpoint_recon));
+    mc_original_c = int'(mc_committed[mc_build_index].original);
+    mc_error_c = mc_abs(mc_original_c - int'(mc_committed[mc_build_index].normal_recon));
+    mc_mid_error_c = mc_abs(mc_original_c - int'(mc_committed[mc_build_index].midpoint_recon));
     mc_candidate_c = 0;
     if ((mc_build_sample >= 0) && (mc_build_sample < 3) &&
         (mc_build_cpnt >= 0) && (mc_build_cpnt < 4))
-        mc_candidate_c = $signed(mc_group_ich_pixels[mc_build_sample][mc_build_cpnt]);
+        mc_candidate_c = int'(mc_group_ich_pixels[mc_build_sample][mc_build_cpnt]);
     mc_ich_error_c = mc_abs(mc_original_c - mc_candidate_c);
     if (DSC_FULL_ICH_ERR_PRECISION == 0) begin
         mc_adjusted_error_c = mc_error_c >> (MODE_COMMIT_BITS_PER_COMPONENT - 8);
@@ -752,7 +762,7 @@ always_comb begin
     if (mc_state == MC_WRITE_BASE) begin
         line_write.data.component = 8'(MODE_COMMIT_UNIT_CTYPE[mc_committed_info[mc_base_index].unit]);
         line_write.data.address = mc_committed_info[mc_base_index].hpos + 16'd5;
-        line_write.data.sample = mc_committed[mc_base_index].normal_recon;
+        line_write.data.sample = 32'(mc_committed[mc_base_index].normal_recon);
     end else begin
         line_write.data.component = mc_result_writes[mc_override_index].cpnt;
         line_write.data.address = mc_result_writes[mc_override_index].index;
@@ -859,11 +869,9 @@ always_ff @(posedge clk) begin
             mc_result_rc_size[mc_i] <= 0;
             mc_result_predicted[mc_i] <= 0;
             mc_left_values[mc_i] <= 0;
-            for (mc_j = 0; mc_j < 3; ++mc_j) begin
-                mc_group_residual[mc_i][mc_j] <= 0;
-                mc_group_midpoint[mc_i][mc_j] <= 0;
-                mc_group_ich_pixels[mc_j][mc_i] <= 0;
-            end
+            mc_group_residual[mc_i] <= '0;
+            mc_group_midpoint[mc_i] <= '0;
+            if (mc_i < 3) mc_group_ich_pixels[mc_i] <= '0;
 `ifndef DSCE_COMPACT_LINE_STORE
             for (mc_j = 0; mc_j < MC_LINE_SIZE; ++mc_j) begin
                 mc_curr[mc_i][mc_j] <= DERIVED_COMPONENT_INIT_VALUE[mc_i];
@@ -917,10 +925,10 @@ always_ff @(posedge clk) begin
                           mc_group_max_error[mc_i] <= mc_ng_max_error[mc_i];
                           mc_group_max_mid_error[mc_i] <= mc_ng_max_mid_error[mc_i];
                           mc_group_max_ich_error[mc_i] <= mc_ng_max_ich_error[mc_i];
-                          for (mc_j = 0; mc_j < 3; ++mc_j) begin
-                              mc_group_residual[mc_i][mc_j] <= mc_ng_residual[mc_i][mc_j];
-                              mc_group_midpoint[mc_i][mc_j] <= mc_ng_midpoint[mc_i][mc_j];
-                          end
+                          mc_group_residual[mc_i] <= {MC_RES_BITS'(mc_ng_residual[mc_i][2]),
+                              MC_RES_BITS'(mc_ng_residual[mc_i][1]), MC_RES_BITS'(mc_ng_residual[mc_i][0])};
+                          mc_group_midpoint[mc_i] <= {MC_BITS'(mc_ng_midpoint[mc_i][2]),
+                              MC_BITS'(mc_ng_midpoint[mc_i][1]), MC_BITS'(mc_ng_midpoint[mc_i][0])};
                       end
 `ifndef DSCE_COMPACT_LINE_STORE
                       for (mc_i = 0; mc_i < MC_MAX_RESULTS; ++mc_i) begin
@@ -931,7 +939,7 @@ always_ff @(posedge clk) begin
                           end else if (mc_accept_pqr && (mc_i == mc_result_count)) begin
                               mc_curr[MODE_COMMIT_UNIT_CTYPE[$signed(pqr_result.data.unit)]]
                                      [$signed(pqr_result.data.hpos)+5] <=
-                                  pqr_result.data.normal_recon;
+                                  MC_BITS'(pqr_result.data.normal_recon);
                           end
                       end
 `endif
@@ -999,15 +1007,13 @@ always_ff @(posedge clk) begin
               end
               8'd7: begin
                   if (cmd.data.arg0 < 3) begin
-                      mc_group_ich_pixels[cmd.data.arg0][0] <= cmd.data.arg1;
-                      mc_group_ich_pixels[cmd.data.arg0][1] <= cmd.data.arg2;
+                      mc_group_ich_pixels[cmd.data.arg0][0 +: 2] <= {MC_BITS'(cmd.data.arg2), MC_BITS'(cmd.data.arg1)};
                   end
                   mc_response_pending <= 1'b1;
               end
               8'd8: begin
                   if (cmd.data.arg0 < 3) begin
-                      mc_group_ich_pixels[cmd.data.arg0][2] <= cmd.data.arg1;
-                      mc_group_ich_pixels[cmd.data.arg0][3] <= cmd.data.arg2;
+                      mc_group_ich_pixels[cmd.data.arg0][2 +: 2] <= {MC_BITS'(cmd.data.arg2), MC_BITS'(cmd.data.arg1)};
                   end
                   mc_response_pending <= 1'b1;
               end
@@ -1036,9 +1042,9 @@ always_ff @(posedge clk) begin
             if ((mc_build_unit >= 0) && (mc_build_unit < MODE_COMMIT_UNITS_PER_GROUP) &&
                 (mc_build_sample >= 0) && (mc_build_sample < 3)) begin
                 mc_group_residual[mc_build_unit][mc_build_sample]
-                    <= $signed(mc_committed_info[mc_build_index].normal_residual);
+                    <= MC_RES_BITS'(mc_committed_info[mc_build_index].normal_residual);
                 mc_group_midpoint[mc_build_unit][mc_build_sample]
-                    <= $signed(mc_committed[mc_build_index].midpoint_recon);
+                    <= mc_committed[mc_build_index].midpoint_recon;
 `ifndef DSCE_COMPACT_LINE_STORE
                 mc_curr[mc_build_cpnt][$signed(mc_committed_info[mc_build_index].hpos)+5]
                     <= mc_committed[mc_build_index].normal_recon;

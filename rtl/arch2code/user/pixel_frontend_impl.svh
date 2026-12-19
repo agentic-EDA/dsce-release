@@ -13,7 +13,14 @@ localparam int PF_LINE_SAMPLES = MODEL_INTERNAL_WIDTH + DERIVED_PADDING_LEFT + D
 localparam bit PF_RGB_ROWS = DSC_CONVERT_RGB != 0 && DSC_NATIVE_420 == 0 &&
     DSC_NATIVE_422 == 0 && MODEL_INTERNAL_WIDTH == MODEL_SLICE_WIDTH &&
     PF_WIDTH % MODEL_SLICE_WIDTH == 0;
-localparam int PF_WORD_SAMPLES = PF_RGB_ROWS ? 3 * MODEL_SLICE_WIDTH : 1;
+// Fill eight RGB pixels per cycle while ICH reads previous-line taps.
+localparam bit PF_STREAM = PF_RGB_ROWS && MODEL_SLICE_WIDTH == 32 &&
+    INPUT_BITS_PER_COMPONENT == 8 && PF_HEIGHT % SLICE_GRID_SLICE_HEIGHT == 0;
+localparam int PF_BATCH = PF_STREAM ? 8 : MODEL_SLICE_WIDTH;
+localparam int PF_WORD_SAMPLES = PF_RGB_ROWS ? 3 * PF_BATCH : 1;
+logic [1:0] pf_part;
+logic pf_filling;
+wire pf_load_row;
 localparam int PF_ROW_WORDS = PF_WIDTH / MODEL_SLICE_WIDTH;
 localparam int PF_SAMPLE_BITS = INPUT_BITS_PER_COMPONENT;
 localparam int PF_WORD_BITS = PF_SAMPLE_BITS * PF_WORD_SAMPLES;
@@ -56,17 +63,23 @@ if (PF_RGB_ROWS) begin : rgb_store
     localparam int H = SLICE_GRID_SLICE_HEIGHT;
     localparam bit SPLIT = PF_HEIGHT % H == 0 && SLICE_GRID_SLICE_COUNT >= 2;
     localparam int LOCAL_SLICES = (SLICE_GRID_SLICE_COUNT + 1 - CORE_ID) / 2;
-    localparam int DEPTH = SPLIT ? LOCAL_SLICES * H : PF_ROW_WORDS * PF_HEIGHT;
+    localparam int ROWS = SPLIT ? LOCAL_SLICES * H : PF_ROW_WORDS * PF_HEIGHT;
+    localparam int DEPTH = PF_STREAM ? ROWS * 4 : ROWS;
     localparam int BANK_BITS = N * PF_SAMPLE_BITS;
-    wire [31:0] sample_pos = int'(pixel.data.component) * MODEL_SLICE_WIDTH +
-                             int'(pixel.data.x) % MODEL_SLICE_WIDTH;
+    wire [31:0] sample_pos = int'(pixel.data.component) * PF_BATCH +
+                             int'(pixel.data.x) % PF_BATCH;
     localparam int ADDR_BITS = DEPTH > 1 ? $clog2(DEPTH) : 1;
-    wire [ADDR_BITS-1:0] rd = SPLIT ?
+    wire [ADDR_BITS-1:0] read_row = SPLIT ?
         ADDR_BITS'((int'(cmd.data.slice_id) / 2) * H + cmd.data.arg0) :
         ADDR_BITS'((cmd.data.arg2 + cmd.data.arg0) * PF_ROW_WORDS + cmd.data.arg1 / MODEL_SLICE_WIDTH);
-    wire [ADDR_BITS-1:0] wr = SPLIT ?
+    wire [ADDR_BITS-1:0] write_row = SPLIT ?
         ADDR_BITS'((int'(pixel.data.slice_id) / 2) * H + int'(pixel.data.y) % H) :
         ADDR_BITS'(pixel.data.y * PF_ROW_WORDS + int'(pixel.data.x) / MODEL_SLICE_WIDTH);
+    logic [ADDR_BITS-1:0] row_base;
+    wire [ADDR_BITS-1:0] rd = PF_STREAM ? row_base | ADDR_BITS'(pf_part) : read_row;
+    wire [ADDR_BITS-1:0] wr = PF_STREAM ? (write_row << 2) | ADDR_BITS'(pixel.data.x[4:3]) : write_row;
+    always_ff @(posedge clk)
+        if (pf_load_row) row_base <= read_row << 2;
     wire owned = !SPLIT || pixel.data.slice_id[0] == CORE_ID[0];
     for (genvar i = 0; i < PF_WORD_SAMPLES/N; ++i) begin : plane_bank
         logic [BANK_BITS-1:0] samples [0:DEPTH-1];
@@ -236,9 +249,9 @@ function automatic int pf_ycocg_at(input int component, input int row, input int
     int y;
     int half;
     if (PF_RGB_ROWS) begin
-        r = int'(pf_rgb_line[PF_SAMPLE_BITS * col +: PF_SAMPLE_BITS]);
-        g = int'(pf_rgb_line[PF_SAMPLE_BITS * (MODEL_SLICE_WIDTH + col) +: PF_SAMPLE_BITS]);
-        b = int'(pf_rgb_line[PF_SAMPLE_BITS * (2 * MODEL_SLICE_WIDTH + col) +: PF_SAMPLE_BITS]);
+        r = int'(pf_rgb_line[PF_SAMPLE_BITS * (col % PF_BATCH) +: PF_SAMPLE_BITS]);
+        g = int'(pf_rgb_line[PF_SAMPLE_BITS * (PF_BATCH + col % PF_BATCH) +: PF_SAMPLE_BITS]);
+        b = int'(pf_rgb_line[PF_SAMPLE_BITS * (2 * PF_BATCH + col % PF_BATCH) +: PF_SAMPLE_BITS]);
     end else begin
         r = pf_raw_at(0, row, col);
         g = pf_raw_at(1, row, col);
@@ -320,7 +333,19 @@ endfunction
 // Left padding always reads zero. Only active planes and stored
 // columns need storage. Fetch still publishes the entire row at once.
 localparam int PF_LANES = 8;
-wire pf_load_row = cmd.vld && cmd.rdy && cmd.data.opcode == 8'd2 &&
+always_ff @(posedge clk) begin
+    if (!rst_n || (cmd.vld && cmd.rdy && cmd.data.opcode == 1)) begin
+        pf_filling <= 0;
+        pf_part <= 0;
+    end else if (pf_load_row && PF_STREAM) begin
+        pf_filling <= 1;
+        pf_part <= 0;
+    end else if (pf_filling) begin
+        pf_part <= pf_part + 2'd1;
+        if (pf_part == 3) pf_filling <= 0;
+    end
+end
+assign pf_load_row = cmd.vld && cmd.rdy && cmd.data.opcode == 8'd2 &&
     (pf_is_prepared || int'(pf_received) + (pf_pixel_write ? 1 : 0) == PF_EXPECTED);
 for (genvar c = 0; c < 4; ++c) begin : plane
     if (c >= MODEL_NUM_COMPONENTS) begin : unused_plane
@@ -336,12 +361,15 @@ for (genvar b = DERIVED_PADDING_LEFT; b < PF_LINE_SAMPLES; b += PF_LANES) begin 
         logic [N-1:0][PF_ORIG_BITS-1:0] values;
         always_comb begin
             for (int i = 0; i < N; ++i)
-                values[i] = PF_ORIG_BITS'(pf_orig_value_cmd(cmd.data, c, b+i-DERIVED_PADDING_LEFT));
+                values[i] = PF_ORIG_BITS'(PF_STREAM ?
+                    pf_ycocg_at(c, 0, b+i-DERIVED_PADDING_LEFT < 32 ? i : 7) :
+                    pf_orig_value_cmd(cmd.data, c, b+i-DERIVED_PADDING_LEFT));
         end
         always_ff @(posedge clk)
             if (!rst_n || (cmd.vld && cmd.rdy && cmd.data.opcode == 8'd1))
                 samples[c] <= '0;
-            else if (pf_load_row)
+            else if (PF_STREAM ? (pf_filling && pf_part == 2'((b-DERIVED_PADDING_LEFT)/8 < 3 ?
+                      (b-DERIVED_PADDING_LEFT)/8 : 3)) : pf_load_row)
                 samples[c] <= values;
         assign pf_orig[c][b +: N] = samples[c];
     end
@@ -369,10 +397,10 @@ always_comb begin
     pf_pixel_write = pixel.vld && pixel.data.x < PF_WIDTH && pixel.data.y < PF_HEIGHT
                      && pixel.data.component < 3;
 
-    cmd.rdy = !pf_response_pending;
+    cmd.rdy = !pf_response_pending && !pf_filling;
     pf_response_comb = pf_make_response(cmd.data, 8'd2, 32'd0, 32'd0);
     pf_response_comb_valid = 1'b0;
-    if (cmd.vld && !pf_response_pending) begin
+    if (cmd.vld && cmd.rdy) begin
         case (cmd.data.opcode)
           8'd1: begin
             pf_response_comb = pf_make_response(cmd.data, 8'd0, 32'd0, 32'd0);
@@ -396,9 +424,9 @@ always_comb begin
     resp.vld = pf_response_pending || pf_response_comb_valid;
     resp.data = pf_response_pending ? pf_response : pf_response_comb;
 
-    orig_req_pqr.rdy = !pf_pqr_pending;
-    orig_req_ich.rdy = !pf_ich_pending;
-    orig_req_flat.rdy = !pf_flat_pending;
+    orig_req_pqr.rdy = !pf_pqr_pending && !pf_filling;
+    orig_req_ich.rdy = !pf_ich_pending && !pf_filling;
+    orig_req_flat.rdy = !pf_flat_pending && !pf_filling;
     orig_resp_pqr.vld = pf_pqr_pending;
     orig_resp_ich.vld = pf_ich_pending;
     orig_resp_flat.vld = pf_flat_pending;

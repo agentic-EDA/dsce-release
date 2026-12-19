@@ -5,8 +5,8 @@ import json
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1] / "reports/evidence"
-AUDIT = ROOT / "performance"
-WIDTH = ROOT / "performance"
+AUDIT = ROOT / "ports"
+WIDTH = ROOT / "ports"
 
 
 def rows(path):
@@ -28,8 +28,8 @@ def check():
     arrays = [r for r in rows(WIDTH / "storage-review.csv") if r["version"] == "after"]
     for row in arrays:
         same(int(row["total_bits"]), int(row["count"])*int(row["depth"])*int(row["width"]))
-    same(sum(int(r["total_bits"]) for r in arrays), 316186 + 1920)
-    same(sum(int(r["count"]) for r in arrays), 356)
+    same(sum(int(r["total_bits"]) for r in arrays), 312642 + 1920)
+    same(sum(int(r["count"]) for r in arrays), 344)
     same(sum(int(r["count"]) for r in arrays if int(r["width"]) > 128), 68)
     same(max(int(r["width"]) for r in arrays if int(r["depth"]) > 16), 64)
 
@@ -54,16 +54,21 @@ def check():
     same(recovery["cycles"], frame["cycles"] + recovery["dsc_stalls"] + recovery["status_stalls"])
     same(frame["last_output"] - frame["first_output"] + 1, frame["beats"])
     timing = json.loads((WIDTH / "timing.json").read_text())
-    for target in ("100MHz", "8p5ns", "250MHz"):
+    for target in ("100MHz", "8p5ns", "120MHz", "250MHz"):
         for metric in ("setup", "hold"):
             slack = timing[target][metric + "_slack_ns"]
             label = "MET" if slack >= 0 else "VIOLATED"
             same(f"{slack:.6f}   slack ({label})" in
                  (WIDTH / f"{target}-{metric}.rpt").read_text(), True)
     same(timing["100MHz_with_gate"]["overall_status"], "PASS")
-    same(all(r["before"] == r["after"] for r in rows(AUDIT / "lint.csv")), True)
+    same(all(int(r["before"]) >= int(r["after"]) for r in rows(AUDIT / "lint.csv")), True)
     same(len(rows(AUDIT / "lint-summary.csv")), 14)
-    same(len(rows(AUDIT / "ich.csv")), 36)
+    ranges = rows(AUDIT / "ranges.csv")
+    same({r["case"] for r in ranges}, set(matrix))
+    for r in ranges:
+        for key in ("residual", "pixel", "ich"):
+            low = -65536 if key == "residual" else 0
+            same(low <= int(r[key+"_min"]) <= int(r[key+"_max"]) <= 65535, True)
     print("Hardware evidence checks passed")
 
 

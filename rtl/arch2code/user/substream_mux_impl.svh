@@ -33,7 +33,10 @@ mux_state_t mux_state;
 
 // Round the physical ring up to complete words. Fullness still limits
 // accepted syntax to exactly MUX_BALANCE_BITS. Bit zero drains first.
-localparam int BAL_WORDS = (MUX_BALANCE_BITS + 63) / 64;
+// A whole number of pairs keeps consecutive words in opposite banks
+// even when the ring wraps. The logical fullness limit is unchanged.
+localparam int BAL_PAIRS = (MUX_BALANCE_BITS + 127) / 128;
+localparam int BAL_WORDS = 2 * BAL_PAIRS;
 localparam int BAL_RING = BAL_WORDS * 64;
 wire [7:0] se_head[0:MUX_SSPS-1];
 logic [63:0] balance_head[0:MUX_SSPS-1];
@@ -426,7 +429,7 @@ end
 for (genvar bank = 0; bank < MUX_SSPS; bank++) begin : balance_bank
     // Each SSP owns its balance ring and one SE-size FIFO. Never
     // arbitrate accesses between independently draining substreams.
-    logic [63:0] words [0:BAL_WORDS-1];
+    logic [63:0] even_words [0:BAL_PAIRS-1], odd_words [0:BAL_PAIRS-1];
     logic [7:0] sizes [0:MUX_SE_SIZE_BYTES-1];
     assign se_head[bank] = sizes[mux_se_size_read_ptr[bank] >> 3];
     always_ff @(posedge clk)
@@ -434,10 +437,13 @@ for (genvar bank = 0; bank < MUX_SSPS; bank++) begin : balance_bank
             sizes[mux_p_se_wr_pos[bank] >> 3] <= mux_p_se_wr_byte[bank];
     wire [31:0] rd = mux_balance_read_ptr[bank] >> 6;
     wire [31:0] wr = mux_balance_write_ptr[bank] >> 6;
-    localparam int AW = BAL_WORDS > 1 ? $clog2(BAL_WORDS) : 1;
-    wire [AW-1:0] rd_next = rd == BAL_WORDS-1 ? '0 : AW'(rd+1);
-    wire [AW-1:0] wr_next = wr == BAL_WORDS-1 ? '0 : AW'(wr+1);
-    wire [127:0] window = {words[rd_next], words[rd]};
+    localparam int AW = BAL_PAIRS > 1 ? $clog2(BAL_PAIRS) : 1;
+    wire [AW-1:0] rd_odd = AW'(rd >> 1);
+    wire [AW-1:0] wr_odd = AW'(wr >> 1);
+    wire [AW-1:0] rd_even = rd == BAL_WORDS-1 ? '0 : AW'((rd+1) >> 1);
+    wire [AW-1:0] wr_even = wr == BAL_WORDS-1 ? '0 : AW'((wr+1) >> 1);
+    wire [63:0] re = even_words[rd_even], ro = odd_words[rd_odd];
+    wire [127:0] window = rd[0] ? {re, ro} : {ro, re};
     assign balance_head[bank] = 64'(window >> mux_balance_read_ptr[bank][5:0]);
     logic [31:0] payload, mask;
     always_comb begin
@@ -450,13 +456,14 @@ for (genvar bank = 0; bank < MUX_SSPS; bank++) begin : balance_bank
             end
         end
     end
-    wire [127:0] old_pair = {words[wr_next], words[wr]};
+    wire [63:0] we = even_words[wr_even], wo = odd_words[wr_odd];
+    wire [127:0] old_pair = wr[0] ? {we, wo} : {wo, we};
     wire [127:0] updated = (old_pair & ~(128'(mask) << mux_balance_write_ptr[bank][5:0])) |
                           (128'(payload) << mux_balance_write_ptr[bank][5:0]);
     always_ff @(posedge clk) begin
         if (rst_n && mux_syn_len[bank] != 0) begin
-            words[wr] <= updated[63:0];
-            words[wr_next] <= updated[127:64];
+            even_words[wr_even] <= wr[0] ? updated[127:64] : updated[63:0];
+            odd_words[wr_odd] <= wr[0] ? updated[63:0] : updated[127:64];
         end
     end
 end

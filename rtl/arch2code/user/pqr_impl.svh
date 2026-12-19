@@ -21,7 +21,14 @@ int signed normal_recon_value, midpoint_recon_value;
 // two current-line samples. Keep only this window until reconstruction.
 logic [5:0][31:0] prev_taps;
 logic [31:0] curr_left, curr_block;
-int signed residuals[0:3][0:2];
+// Only samples zero and one feed the next prediction. Two unsigned
+// 16-bit samples differ by at most 65535, including reversible chroma.
+`ifdef DSCE_COMPACT_PQR
+localparam int RES_BITS = 17;
+`else
+localparam int RES_BITS = 32;
+`endif
+logic [1:0][RES_BITS-1:0] residuals[0:3];
 // In a configured frame the only writer is block_prediction, which emits
 // floor(hpos / 3) for hpos < MODEL_INTERNAL_WIDTH. The standalone module
 // and the dual-SRAM timing flow keep the full 2048-entry interface.
@@ -169,8 +176,8 @@ dsce_pqr_reconstruct_direct u_recon_midpoint (
 dsce_find_residual_size_direct u_midpoint_size (.eq(midpoint_residual_value), .out(midpoint_size));
 
 always_comb begin
-    residual0_value = residuals[active_request.unit[1:0]][0];
-    residual1_value = residuals[active_request.unit[1:0]][1];
+    residual0_value = 32'($signed(residuals[active_request.unit[1:0]][0]));
+    residual1_value = 32'($signed(residuals[active_request.unit[1:0]][1]));
     request.rdy = rst_n && state == PQR_IDLE;
     result.vld = rst_n && state == PQR_SEND;
     line_req.vld = 1'b0;
@@ -245,9 +252,7 @@ always_ff @(posedge clk) begin
         predictions_valid <= '0;
         for (init_index = 0; init_index < 4; ++init_index) begin
             left_recon_values[init_index] <= 0;
-            residuals[init_index][0] <= 0;
-            residuals[init_index][1] <= 0;
-            residuals[init_index][2] <= 0;
+            residuals[init_index] <= '0;
         end
     end else begin
         // Unconditional synchronous cache read keeps the RAM port free of a
@@ -272,9 +277,7 @@ always_ff @(posedge clk) begin
             if (last_slice != request.data.slice ||
                 (request.data.sample == 0 && request.data.unit == 0)) begin
                 for (init_index = 0; init_index < 4; ++init_index) begin
-                    residuals[init_index][0] <= 0;
-                    residuals[init_index][1] <= 0;
-                    residuals[init_index][2] <= 0;
+                    residuals[init_index] <= '0;
                 end
             end
             if (last_slice != request.data.slice) begin
@@ -342,7 +345,8 @@ always_ff @(posedge clk) begin
                 normal_residual_value <= $signed(quant_normal);
                 midpoint_residual_value <= $signed(quant_midpoint);
                 normal_recon_value <= $signed(recon_normal);
-                residuals[active_request.unit[1:0]][active_request.sample[1:0]] <= $signed(quant_normal);
+                if (active_request.sample < 2)
+                    residuals[active_request.unit[1:0]][active_request.sample[0]] <= RES_BITS'(quant_normal);
                 awaiting_orig <= 1'b0;
                 state <= PQR_CLAMP;
             end

@@ -31,8 +31,12 @@ module_response_st command_response;
 module_response_st init_response;
 pred_map_st prediction;
 
-logic [7:0] pred_err [0:3][0:BP_RANGE-1];
-logic [7:0] last_err [0:3][0:BP_SIZE-1][0:BP_RANGE-1];
+// The SAD uses all 13 candidates for all components in parallel.
+// Clear the packed state together; update one candidate vector per tick.
+typedef logic [BP_RANGE-1:0][7:0] bp_errors_t;
+bp_errors_t [BP_NUM_COMPONENTS-1:0] pred_err;
+bp_errors_t [BP_NUM_COMPONENTS-1:0][BP_SIZE-1:0] last_err;
+bp_errors_t bp_next_vector;
 integer bp_count, last_edge_count;
 logic edge_detected;
 
@@ -80,6 +84,7 @@ always_comb begin : bp_arithmetic_comb
             modified_abs_diff = 63;
         pred_err_next[cv] = (pixel_mod_cnt == 0 ? 0 : int'(pred_err[cpnt_proc][cv])) +
                             modified_abs_diff;
+        bp_next_vector[cv] = pred_err_next[cv][7:0];
     end
 
     // Use pred_err_next for the just-completed component/block.  This models
@@ -149,7 +154,6 @@ end
 
 always_ff @(posedge clk) begin : bp_sequential
     integer cv;
-    integer init_component, init_block, init_vector;
     if (!rst_n) begin
         active <= 1'b0;
         awaiting <= 1'b0;
@@ -165,13 +169,8 @@ always_ff @(posedge clk) begin : bp_sequential
         bp_count <= 0;
         last_edge_count <= 0;
         edge_detected <= 1'b0;
-        for (init_component = 0; init_component < 4; ++init_component) begin
-            for (init_vector = 0; init_vector < BP_RANGE; ++init_vector) begin
-                pred_err[init_component][init_vector] <= '0;
-                for (init_block = 0; init_block < BP_SIZE; ++init_block)
-                    last_err[init_component][init_block][init_vector] <= '0;
-            end
-        end
+        pred_err <= '0;
+        last_err <= '0;
     end else begin
         // 1. A queued prediction drains before any other unit activity.
         if (pred_pending) begin
@@ -210,13 +209,8 @@ always_ff @(posedge clk) begin : bp_sequential
                         bp_count <= 0;
                         last_edge_count <= 0;
                         edge_detected <= 1'b0;
-                        for (init_component = 0; init_component < 4; ++init_component) begin
-                            for (init_vector = 0; init_vector < BP_RANGE; ++init_vector) begin
-                                pred_err[init_component][init_vector] <= '0;
-                                for (init_block = 0; init_block < BP_SIZE; ++init_block)
-                                    last_err[init_component][init_block][init_vector] <= '0;
-                            end
-                        end
+                        pred_err <= '0;
+                        last_err <= '0;
                     end else begin
                         command_response.status <= 8'd2;
                     end
@@ -246,22 +240,16 @@ always_ff @(posedge clk) begin : bp_sequential
             if (DSC_NATIVE_420 == 0 || cpnt_proc <= 1) begin
                 if (hpos == 0) begin
                     bp_count <= 0;
-                    for (init_component = 0; init_component < BP_NUM_COMPONENTS; ++init_component)
-                        for (init_block = 0; init_block < BP_SIZE; ++init_block)
-                            for (init_vector = 0; init_vector < BP_RANGE; ++init_vector)
-                                last_err[init_component][init_block][init_vector] <= '0;
+                    last_err <= '0;
                 end
                 for (cv = BP_RANGE-1; cv > 0; --cv)
                     history[cpnt_proc][cv] <= history[cpnt_proc][cv-1];
                 history[cpnt_proc][0] <= recon_value;
                 edge_detected <= edge_next;
                 last_edge_count <= last_edge_next;
-                for (cv = 0; cv < BP_RANGE; ++cv)
-                    pred_err[cpnt_proc][cv] <= pred_err_next[cv][7:0];
-                if (pixel_mod_cnt == BP_PRED_BLK_SIZE - 1) begin
-                    for (cv = 0; cv < BP_RANGE; ++cv)
-                        last_err[cpnt_proc][cursamp][cv] <= pred_err_next[cv][7:0];
-                end
+                pred_err[cpnt_proc] <= bp_next_vector;
+                if (pixel_mod_cnt == BP_PRED_BLK_SIZE - 1)
+                    last_err[cpnt_proc][cursamp] <= bp_next_vector;
                 if (process_commit) begin
                     bp_count <= bp_count_next;
                     prediction <= '0;

@@ -39,8 +39,6 @@ qp_broadcast_st rc_qp_response, rc_qp_response_next;
 logic rc_response_pending, rc_qp_pending, rc_pop_event;
 logic rc_command_accept;
 
-logic [7:0] rc_event_type [0:RC_EVENT_DEPTH-1];
-int signed rc_event_value [0:RC_EVENT_DEPTH-1];
 int signed rc_event_head, rc_event_tail, rc_event_count;
 logic [7:0] rc_new_event_type [0:RC_MAX_NEW_EVENTS-1];
 int signed rc_new_event_value [0:RC_MAX_NEW_EVENTS-1];
@@ -56,7 +54,21 @@ int signed rc_n_pixel_count, rc_n_prev_pixel_count, rc_n_second_offset_applied;
 int signed rc_n_offset_clamp_enable, rc_n_scale_increment_start;
 int signed rc_n_bit_save_mode, rc_n_mpp_state, rc_n_error_occurred;
 
-integer rc_init_index, rc_event_index, rc_loop;
+integer rc_init_index, rc_loop;
+
+// Consecutive events stripe across banks. Rotate the incoming batch
+// by the tail column, carrying wrapped columns into the next row.
+localparam int RC_ROWS = RC_EVENT_DEPTH / RC_MAX_NEW_EVENTS;
+wire [39:0] rc_heads [0:RC_MAX_NEW_EVENTS-1];
+for (genvar b = 0; b < RC_MAX_NEW_EVENTS; ++b) begin : event_bank
+    logic [39:0] entries [0:RC_ROWS-1];
+    wire [3:0] lane = 4'(b) - rc_event_tail[3:0];
+    wire [1:0] row = rc_event_tail[5:4] + 2'(b < int'(rc_event_tail[3:0]));
+    assign rc_heads[b] = entries[rc_event_head[5:4]];
+    always_ff @(posedge clk)
+        if (rst_n && rc_command_accept && int'(lane) < rc_new_event_count)
+            entries[row] <= {rc_new_event_type[lane], rc_new_event_value[lane]};
+end
 
 task automatic rc_emit(input logic [7:0] event_type, input int signed event_value);
     begin
@@ -566,8 +578,8 @@ always_comb begin
             if (rc_event_count == 0) begin
                 rc_response_next.status = 1; // retry_response
             end else begin
-                rc_response_next.value0 = {24'b0, rc_event_type[rc_event_head]};
-                rc_response_next.value1 = rc_event_value[rc_event_head];
+                rc_response_next.value0 = {24'b0, rc_heads[rc_event_head[3:0]][39:32]};
+                rc_response_next.value1 = rc_heads[rc_event_head[3:0]][31:0];
                 rc_pop_event = 1;
             end
           end
@@ -648,14 +660,6 @@ always_ff @(posedge clk) begin
             rc_event_count <= rc_event_count - 1;
         end
         if (rc_command_accept && rc_new_event_count != 0) begin
-            for (rc_event_index = 0; rc_event_index < RC_MAX_NEW_EVENTS; ++rc_event_index) begin
-                if (rc_event_index < rc_new_event_count) begin
-                    rc_event_type[(rc_event_tail + rc_event_index) % RC_EVENT_DEPTH] <=
-                        rc_new_event_type[rc_event_index];
-                    rc_event_value[(rc_event_tail + rc_event_index) % RC_EVENT_DEPTH] <=
-                        rc_new_event_value[rc_event_index];
-                end
-            end
             rc_event_tail <= (rc_event_tail + rc_new_event_count) % RC_EVENT_DEPTH;
             rc_event_count <= rc_event_count + rc_new_event_count;
         end

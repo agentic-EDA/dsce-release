@@ -2,7 +2,17 @@
 // SSP_ID is bound by arch2code for each generated entropy instance (0..3).
 localparam int ENT_UNITS = dsce_case_config_pkg::ENTROPY_UNITS_PER_GROUP;
 localparam int ENT_QP_ENTRIES = dsce_case_config_pkg::DERIVED_QUANT_TABLE_ENTRIES;
-localparam int ENT_MAX_EVENTS = 32;
+// One prefix plus at most three residuals or ICH indices per unit.
+// Only unit zero can add flatness syntax (at most two more events).
+function automatic int ent_capacity();
+    int slots;
+    slots = 0;
+    for (int u = 0; u < ENT_UNITS; ++u)
+        if (dsce_case_config_pkg::ENTROPY_UNIT_SSP[u] == SSP_ID)
+            slots += (u == 0 ? 6 : 4);
+    return slots > 0 ? slots : 1;
+endfunction
+localparam int ENT_MAX_EVENTS = ent_capacity();
 localparam int ENT_MAX_RESULTS = 12;
 localparam logic ENT_ACTIVE = SSP_ID < dsce_case_config_pkg::MODEL_NUM_SSPS;
 
@@ -24,8 +34,8 @@ logic signed [31:0] ent_normal_residual[0:3][0:2];
 logic signed [31:0] ent_midpoint_residual[0:3][0:2];
 logic ent_result_valid[0:3][0:2];
 
-logic [31:0] ent_event_value[0:ENT_MAX_EVENTS-1];
-logic [7:0] ent_event_nbits[0:ENT_MAX_EVENTS-1];
+logic [ENT_MAX_EVENTS-1:0][31:0] ent_event_value;
+logic [ENT_MAX_EVENTS-1:0][7:0] ent_event_nbits;
 integer ent_event_count;
 integer ent_event_index;
 integer ent_ssp_bits;
@@ -38,8 +48,8 @@ integer ent_slice_id;
 integer ent_group_id;
 
 integer calc_event_count;
-logic [31:0] calc_event_value[0:ENT_MAX_EVENTS-1];
-logic [7:0] calc_event_nbits[0:ENT_MAX_EVENTS-1];
+logic [ENT_MAX_EVENTS-1:0][31:0] calc_event_value;
+logic [ENT_MAX_EVENTS-1:0][7:0] calc_event_nbits;
 integer calc_ssp_bits;
 integer calc_error;
 integer calc_predicted_size[0:3];
@@ -522,10 +532,8 @@ always_ff @(posedge clk) begin
                                 ent_result_valid[ent_reset_idx][ent_reset_sample] <= 1'b0;
                             end
                         end
-                        for (ent_reset_idx = 0; ent_reset_idx < ENT_MAX_EVENTS; ++ent_reset_idx) begin
-                            ent_event_value[ent_reset_idx] <= calc_event_value[ent_reset_idx];
-                            ent_event_nbits[ent_reset_idx] <= calc_event_nbits[ent_reset_idx];
-                        end
+                        ent_event_value <= calc_event_value;
+                        ent_event_nbits <= calc_event_nbits;
                     end
                 end
                 3: begin

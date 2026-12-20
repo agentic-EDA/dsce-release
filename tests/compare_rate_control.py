@@ -13,8 +13,10 @@ def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("previous", type=Path, help="previous rate_control_impl.svh")
     parser.add_argument("packages", nargs="+", type=Path, help="dsce_case_config_pkg.sv files")
+    parser.add_argument("--compact", action="store_true", help="initialize RC at every slice boundary")
     args = parser.parse_args()
-    compare("rate_control", "rc_compare", args.previous, args.packages)
+    compare("rate_control", "rc_compare", args.previous, args.packages,
+            ["-DDSCE_COMPACT_LINE_STORE"] if args.compact else [])
 
 
 def compare(block, bench, previous, packages, flags=()):

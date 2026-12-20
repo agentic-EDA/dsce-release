@@ -1,0 +1,9 @@
+case,attempts,before_cycles,cycles,control_channels,rtl_lint,dsc,reconstruction,chronon_events
+functional--base-rgb444-8bpc-cbr,1,1008286,1008286,26,PASS,PASS,PASS,PASS
+functional--base-rgb444-16bpc-vbr,1,1020440,1020440,26,PASS,PASS,PASS,PASS
+functional--base-yuv444-12bpc-cbr,1,1008910,1008910,26,PASS,PASS,PASS,PASS
+functional--base-native420-10bpc-cbr,1,759745,759745,26,PASS,PASS,PASS,PASS
+functional--base-native422-8bpc-cbr,1,934394,934394,26,PASS,PASS,PASS,PASS
+functional--directed-residual_simple422_10bpc_vbr,1,1014590,1014590,26,PASS,PASS,PASS,PASS
+backpressure--directed-bpoff_rgb444_16bpc_vbr--seed-20261206,1,1020567,1020567,26,PASS,PASS,PASS,PASS
+reset--triple--base-rgb444-8bpc-cbr,4,1008286,1008286,26,PASS,PASS,PASS,PASS

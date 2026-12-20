@@ -1,0 +1,4 @@
+case,cycles,accepted,events,multi,invalid,slices,result
+base-rgb444-8bpc-cbr,120000,93027,1110,17,4454,113,PASS
+base-rgb444-16bpc-vbr,120000,93027,934,10,4454,113,PASS
+base-native422-8bpc-cbr,120000,93078,10204,568,4426,110,PASS

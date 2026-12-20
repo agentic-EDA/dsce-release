@@ -96,18 +96,23 @@ always_comb begin
     max_residual_size = current_depth - current_qlevel;
 end
 
-wire [31:0] original_for_leaf = (state == PQR_ORIG && awaiting_orig && orig_resp.vld) ?
-                                orig_resp.data.sample : original_value;
+// Quantizer and normal-reconstruction results are sampled only when
+// the original response fires. Keep the valid signal on the enables.
+wire [31:0] original_for_leaf = orig_resp.data.sample;
 
 // The six previous-line reads are complete before the current-line
 // response. Filter the four inner taps in place on that response edge.
 // Keep signed 32-bit wrap and arithmetic shifts identical to the leaf.
 function automatic int signed pqr_filter(input int signed a, b, c, input logic [7:0] q);
-    int signed delta, limit;
+    int signed average, delta, low, high;
     begin
-        delta = ((a + 2*b + c + 2) >>> 2) - b;
-        limit = q <= 16 ? (32'sd1 <<< q) >>> 1 : 0;
-        return b + (delta < -limit ? -limit : delta > limit ? limit : delta);
+        // Prepare both clamp values alongside the filter sum. Decode
+        // the negative power of two directly, avoiding a serial negate.
+        high = q >= 1 && q <= 16 ? (32'sd1 <<< (q - 1)) : 0;
+        low = q >= 1 && q <= 16 ? (-32'sd1 <<< (q - 1)) : 0;
+        average = (a + 2*b + c + 2) >>> 2;
+        delta = average - b;
+        return delta < low ? b + low : delta > high ? b + high : average;
     end
 endfunction
 

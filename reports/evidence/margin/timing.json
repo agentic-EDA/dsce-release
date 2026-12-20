@@ -1,0 +1,181 @@
+{
+  "rtl_revision": "3a1ce11",
+  "netlist_sha256": "7eddd7bf4f103797feb2d31264a05c85861ec3ec3efbdc5490c70367f0bef5e6",
+  "liberty_sha256": "8d540a4d4cf6d09d27c87ad067857a9c0c2eeb023ab7a56e058cd3113db4e9b1",
+  "250MHz": {
+    "scope": "FULL_TOP",
+    "flow_status": "PASS",
+    "timing_status": "PASS",
+    "functional_status": "PASS",
+    "metrics": {
+      "setup_wns_ns": 0.23,
+      "setup_tns_ns": 0.0,
+      "hold_wns_ns": 0.09,
+      "hold_tns_ns": 0.0,
+      "min_period_ns": 3.59,
+      "area_um2": 3794392.0,
+      "clock_period_ns": 4.0
+    },
+    "checks": {
+      "sta_exit_code": 0,
+      "synth_exit_code": 0,
+      "sta0440_count": 0,
+      "warning_counts": {},
+      "warning_messages": [],
+      "missing_input_delay_count": 0,
+      "missing_output_delay_count": 0,
+      "unconstrained_endpoint_count": 0,
+      "check_setup_warning_count": 0,
+      "check_setup_warnings": [],
+      "reg2reg_setup_path_count": 20,
+      "design_rule_violation_count": 0,
+      "cell_counts": {
+        "AND2_X1": 20890,
+        "AND2_X2": 30,
+        "AND2_X4": 4,
+        "AND3_X1": 8178,
+        "AND3_X2": 12,
+        "AND3_X4": 2,
+        "AND4_X1": 4639,
+        "AND4_X2": 10,
+        "AND4_X4": 4,
+        "AOI211_X1": 23748,
+        "AOI211_X2": 68,
+        "AOI21_X1": 87528,
+        "AOI21_X2": 176,
+        "AOI21_X4": 56,
+        "AOI221_X1": 52588,
+        "AOI221_X2": 42,
+        "AOI222_X1": 13019,
+        "AOI222_X2": 44,
+        "AOI22_X1": 18803,
+        "AOI22_X2": 16,
+        "AOI22_X4": 14,
+        "BUF_X1": 420104,
+        "BUF_X16": 8,
+        "BUF_X2": 1415,
+        "BUF_X4": 134,
+        "BUF_X8": 39,
+        "CLKBUF_X1": 41469,
+        "CLKBUF_X3": 46,
+        "DFF_X1": 348511,
+        "INV_X1": 41712,
+        "INV_X2": 10,
+        "INV_X4": 2,
+        "LOGIC0_X1": 62,
+        "LOGIC1_X1": 2,
+        "MUX2_X1": 446299,
+        "MUX2_X2": 2,
+        "NAND2_X1": 148995,
+        "NAND2_X2": 40,
+        "NAND2_X4": 4,
+        "NAND3_X1": 29567,
+        "NAND3_X2": 22,
+        "NAND3_X4": 6,
+        "NAND4_X1": 13535,
+        "NAND4_X2": 38,
+        "NAND4_X4": 14,
+        "NOR2_X1": 89198,
+        "NOR2_X2": 138,
+        "NOR2_X4": 90,
+        "NOR3_X1": 27025,
+        "NOR3_X2": 84,
+        "NOR3_X4": 44,
+        "NOR4_X1": 8835,
+        "NOR4_X2": 130,
+        "NOR4_X4": 52,
+        "OAI211_X1": 42076,
+        "OAI211_X2": 48,
+        "OAI211_X4": 6,
+        "OAI21_X1": 128394,
+        "OAI21_X2": 164,
+        "OAI21_X4": 44,
+        "OAI221_X1": 14550,
+        "OAI221_X2": 20,
+        "OAI222_X1": 784,
+        "OAI222_X2": 2,
+        "OAI22_X1": 11992,
+        "OAI22_X2": 14,
+        "OAI22_X4": 2,
+        "OAI33_X1": 1473,
+        "OR2_X1": 37425,
+        "OR2_X2": 18,
+        "OR2_X4": 6,
+        "OR3_X1": 4644,
+        "OR3_X2": 8,
+        "OR3_X4": 4,
+        "OR4_X1": 1802,
+        "OR4_X2": 12,
+        "OR4_X4": 16,
+        "XNOR2_X1": 52499,
+        "XNOR2_X2": 118,
+        "XOR2_X1": 25121,
+        "XOR2_X2": 48
+      },
+      "sram_macro_count": 0,
+      "units": {
+        "time": "1ns",
+        "capacitance": "1fF"
+      },
+      "declared_output_load_ff": 20.0,
+      "declared_clock_period_ns": 4.0,
+      "declared_abc_delay_ps": 4000,
+      "reported_path_groups": {
+        "setup": {
+          "paths": 20,
+          "worst_slack_ns": 0.232794
+        },
+        "hold": {
+          "paths": 20,
+          "worst_slack_ns": 0.085868
+        },
+        "reg2reg_setup": {
+          "paths": 20,
+          "worst_slack_ns": 0.405252
+        },
+        "input_setup": {
+          "paths": 20,
+          "worst_slack_ns": 0.341684
+        },
+        "input_hold": {
+          "paths": 20,
+          "worst_slack_ns": 2.036659
+        },
+        "output_setup": {
+          "paths": 20,
+          "worst_slack_ns": 0.232794
+        },
+        "output_hold": {
+          "paths": 20,
+          "worst_slack_ns": 2.106049
+        },
+        "io_setup": {
+          "paths": 0,
+          "worst_slack_ns": null
+        }
+      }
+    },
+    "setup_slack_ns": 0.232794,
+    "hold_slack_ns": 0.085868,
+    "reg2reg_setup_slack_ns": 0.405252,
+    "input_setup_slack_ns": 0.341684,
+    "output_setup_slack_ns": 0.232794,
+    "input_hold_slack_ns": 2.036659,
+    "output_hold_slack_ns": 2.106049
+  },
+  "sizing": {
+    "resized_cells": 2546,
+    "proven_cell_pairs": 50,
+    "exact_diff": "PASS",
+    "changed": 699,
+    "reset_buffers": 17,
+    "drive_plan_sha256": "32e3d769daae47d4619e3dddac6bb541e528a4109e7da6bdcb56edfbf1c34a7e",
+    "original_sha256": "266a5fa84e71eb3add101bcbafedcba3442c009b5fdc1020fd46fbe44a7ed7cd",
+    "cell_sat": "PASS"
+  },
+  "overall_status": "PASS",
+  "gate": {
+    "netlist_sha256": "7eddd7bf4f103797feb2d31264a05c85861ec3ec3efbdc5490c70367f0bef5e6",
+    "functional_status": "PASS"
+  }
+}

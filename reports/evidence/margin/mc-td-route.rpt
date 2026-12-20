@@ -1,0 +1,55 @@
+Startpoint: u_dut/_138931_ (rising edge-triggered flip-flop clocked by clk)
+Endpoint: u_dut/_137992_ (rising edge-triggered flip-flop clocked by clk)
+Path Group: clk
+Path Type: max
+
+      Delay        Time   Description
+-----------------------------------------------------------------
+   0.000000    0.000000   clock clk (rise edge)
+   0.000000    0.000000   clock network delay (ideal)
+   0.000000    0.000000 ^ u_dut/_138931_/CK (DFF_X1)
+   0.320517    0.320517 ^ u_dut/_138931_/Q (DFF_X1)
+   0.049050    0.369567 v u_dut/_069194_/ZN (INV_X1)
+   0.065029    0.434596 ^ u_dut/_069225_/ZN (NOR2_X1)
+   0.079434    0.514030 ^ u_dut/_069226_/Z (BUF_X1)
+   0.088904    0.602934 ^ u_dut/_069227_/Z (BUF_X1)
+   0.089791    0.692725 ^ u_dut/_069228_/Z (BUF_X1)
+   0.026866    0.719591 v u_dut/_070414_/ZN (AOI221_X1)
+   0.056814    0.776405 ^ u_dut/_070418_/ZN (AOI22_X1)
+   0.014639    0.791043 v u_dut/_070419_/ZN (NOR2_X1)
+   1.248994    2.040038 ^ u_dut/_070423_/ZN (AOI21_X1)
+   0.226433    2.266471 ^ u_dut/_070953_/ZN (AND4_X1)
+   0.084155    2.350626 ^ u_dut/_070965_/ZN (AND2_X1)
+   0.029035    2.379661 v u_dut/_070979_/ZN (NAND2_X1)
+   0.057519    2.437180 v u_dut/_070992_/ZN (OR2_X1)
+   0.091265    2.528445 ^ u_dut/_071003_/ZN (AOI211_X1)
+   0.055566    2.584011 v u_dut/_073958_/ZN (OAI221_X1)
+   0.091518    2.675529 ^ u_dut/_073971_/ZN (AOI211_X1)
+   0.777007    3.452536 ^ u_dut/_073984_/Z (XOR2_X1)
+   1.421632    4.874168 v u_dut/_073985_/ZN (AOI21_X1)
+   0.312094    5.186262 v u_dut/_102341_/ZN (OR3_X1)
+   0.086518    5.272780 ^ u_dut/_102342_/ZN (NOR4_X1)
+   0.041410    5.314190 v u_dut/_102344_/ZN (NAND4_X1)
+   0.052858    5.367048 v u_dut/_102345_/ZN (OR2_X1)
+   0.048994    5.416042 v u_dut/_102346_/Z (BUF_X1)
+   0.091542    5.507585 v u_dut/_102347_/ZN (OR3_X1)
+   0.043576    5.551161 v u_dut/_102353_/Z (BUF_X2)
+   0.061691    5.612852 v u_dut/_105705_/Z (BUF_X2)
+   0.178708    5.791560 ^ u_dut/_105992_/ZN (NOR2_X1)
+   0.123471    5.915031 ^ u_dut/_105993_/Z (BUF_X1)
+   0.068217    5.983247 v u_dut/_106012_/Z (MUX2_X1)
+   0.027351    6.010598 v u_dut/_106013_/Z (BUF_X1)
+   0.000062    6.010660 v u_dut/_137992_/D (DFF_X1)
+               6.010660   data arrival time
+
+   4.000000    4.000000   clock clk (rise edge)
+   0.000000    4.000000   clock network delay (ideal)
+   0.000000    4.000000   clock reconvergence pessimism
+               4.000000 ^ u_dut/_137992_/CK (DFF_X1)
+  -0.039038    3.960962   library setup time
+               3.960962   data required time
+-----------------------------------------------------------------
+               3.960962   data required time
+              -6.010660   data arrival time
+-----------------------------------------------------------------
+              -2.049698   slack (VIOLATED)

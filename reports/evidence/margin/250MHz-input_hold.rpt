@@ -1,0 +1,28 @@
+Startpoint: frame_status_rdy (input port clocked by clk)
+Endpoint: frame_output/_538695_ (rising edge-triggered flip-flop clocked by clk)
+Path Group: clk
+Path Type: min
+
+      Delay        Time   Description
+-----------------------------------------------------------------
+   0.000000    0.000000   clock clk (rise edge)
+   0.000000    0.000000   clock network delay (ideal)
+   2.000000    2.000000 ^ input external delay
+   0.004687    2.004687 ^ frame_status_rdy (in)
+   0.006667    2.011354 v frame_output/_485611_/ZN (INV_X1)
+   0.013865    2.025219 ^ frame_output/_485612_/ZN (NAND2_X1)
+   0.013126    2.038346 v frame_output/_485613_/ZN (AOI21_X1)
+   0.000000    2.038346 v frame_output/_538695_/D (DFF_X1)
+               2.038346   data arrival time
+
+   0.000000    0.000000   clock clk (rise edge)
+   0.000000    0.000000   clock network delay (ideal)
+   0.000000    0.000000   clock reconvergence pessimism
+               0.000000 ^ frame_output/_538695_/CK (DFF_X1)
+   0.001687    0.001687   library hold time
+               0.001687   data required time
+-----------------------------------------------------------------
+               0.001687   data required time
+              -2.038346   data arrival time
+-----------------------------------------------------------------
+               2.036659   slack (MET)

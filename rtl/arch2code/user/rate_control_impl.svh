@@ -23,11 +23,28 @@ localparam int RC_PIXEL_BITS = RC_BITS_PER_PIXEL >>> 4;
 localparam bit RC_ALIGNED_CBR = RC_VBR_ENABLE == 0 && RC_SLICE_WIDTH >= 3 &&
     (RC_BITS_PER_PIXEL & 15) == 0 && RC_PIXEL_BITS * RC_SLICE_WIDTH == RC_CHUNK_SIZE * 8;
 
+// In the compact frame the controller issues one RC update per group
+// and initializes RC at the start of every slice. Scale starts at 0,
+// can load INITIAL_SCALE or 9, decrements only above 8 and advances at
+// most once per group. The adjustment counter starts at 0 or 1.
+`ifdef DSCE_COMPACT_LINE_STORE
+localparam longint RC_GROUPS = ((64'(MODEL_INTERNAL_WIDTH) + 2) / 3) * MODEL_SLICE_HEIGHT;
+localparam longint RC_SCALE_MAX = RC_GROUPS + (RC_INITIAL_SCALE_VALUE > 9 ?
+                                             64'(RC_INITIAL_SCALE_VALUE) : 64'd9);
+localparam int RC_SCALE_BITS = $clog2(RC_SCALE_MAX + 1);
+localparam int RC_COUNTER_BITS = $clog2(RC_GROUPS + 2);
+`else
+localparam int RC_SCALE_BITS = 32;
+localparam int RC_COUNTER_BITS = 32;
+`endif
+
 // subc_rc_state_t
 int signed rc_buffer_fullness, rc_bpg_frac_accum, rc_num_bits_chunk;
 int signed rc_chunk_pixel_times, rc_chunk_count, rc_bits_clamped;
-int signed rc_xform_offset, rc_throttle_frac, rc_current_scale;
-int signed rc_scale_adjust_counter, rc_prev_range, rc_size_group;
+int signed rc_xform_offset, rc_throttle_frac;
+logic [RC_SCALE_BITS-1:0] rc_current_scale;
+logic [RC_COUNTER_BITS-1:0] rc_scale_adjust_counter;
+int signed rc_prev_range, rc_size_group;
 int signed rc_st_qp, rc_prev_qp, rc_coded_group_size;
 int signed rc_pixel_count, rc_delay_debit, rc_second_offset_applied;
 int signed rc_offset_clamp_enable, rc_scale_increment_start;
@@ -189,8 +206,8 @@ always_comb begin
     rc_n_bits_clamped = rc_bits_clamped;
     rc_n_xform_offset = rc_xform_offset;
     rc_n_throttle_frac = rc_throttle_frac;
-    rc_n_current_scale = rc_current_scale;
-    rc_n_scale_adjust_counter = rc_scale_adjust_counter;
+    rc_n_current_scale = int'(rc_current_scale);
+    rc_n_scale_adjust_counter = int'(rc_scale_adjust_counter);
     rc_n_prev_range = rc_prev_range;
     rc_n_size_group = rc_size_group;
     rc_n_st_qp = rc_st_qp;
@@ -383,7 +400,7 @@ always_comb begin
                 rc_n_offset_clamp_enable = 1;
                 rc_emit(RC_EV_OFFSET_CLAMP_ENABLE, 0);
             end
-            rc_calc_scale = rc_n_current_scale;
+            rc_calc_scale = int'(rc_n_current_scale[RC_SCALE_BITS-1:0]);
             rc_calc_bpg_offset = rc_current_bpg_target;
             rc_update_event_start = int'(rc_new_event_count);
 
@@ -770,8 +787,13 @@ always_ff @(posedge clk) begin
             rc_bits_clamped <= rc_n_bits_clamped;
             rc_xform_offset <= rc_n_xform_offset;
             rc_throttle_frac <= rc_n_throttle_frac;
-            rc_current_scale <= rc_n_current_scale;
-            rc_scale_adjust_counter <= rc_n_scale_adjust_counter;
+`ifdef VERILATOR
+            if (rc_n_current_scale != int'(rc_n_current_scale[RC_SCALE_BITS-1:0]) ||
+                rc_n_scale_adjust_counter != int'(rc_n_scale_adjust_counter[RC_COUNTER_BITS-1:0]))
+                $fatal(1, "RC update exceeds the compact slice budget");
+`endif
+            rc_current_scale <= RC_SCALE_BITS'(rc_n_current_scale);
+            rc_scale_adjust_counter <= RC_COUNTER_BITS'(rc_n_scale_adjust_counter);
             rc_prev_range <= rc_n_prev_range;
             rc_size_group <= rc_n_size_group;
             rc_st_qp <= rc_n_st_qp;

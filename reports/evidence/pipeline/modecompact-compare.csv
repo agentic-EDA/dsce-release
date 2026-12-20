@@ -1,0 +1,4 @@
+case,cycles,commits,simultaneous,stalled,retries,result
+base-rgb444-8bpc-cbr,67940,2400,1200,4213,343,PASS
+base-rgb444-16bpc-vbr,66244,2400,1200,4290,343,PASS
+base-native422-8bpc-cbr,85643,2400,1200,4021,343,PASS

@@ -1,0 +1,25 @@
+Startpoint: frame_output/_472421_
+            (rising edge-triggered flip-flop clocked by clk)
+Endpoint: dsc_out_data[0] (output port clocked by clk)
+Path Group: clk
+Path Type: min
+
+      Delay        Time   Description
+-----------------------------------------------------------------
+   0.000000    0.000000   clock clk (rise edge)
+   0.000000    0.000000   clock network delay (ideal)
+   0.000000    0.000000 ^ frame_output/_472421_/CK (DFF_X1)
+   0.105902    0.105902 v frame_output/_472421_/Q (DFF_X1)
+   0.000000    0.105902 v dsc_out_data[0] (out)
+               0.105902   data arrival time
+
+   0.000000    0.000000   clock clk (rise edge)
+   0.000000    0.000000   clock network delay (ideal)
+   0.000000    0.000000   clock reconvergence pessimism
+  -2.000000   -2.000000   output external delay
+              -2.000000   data required time
+-----------------------------------------------------------------
+              -2.000000   data required time
+              -0.105902   data arrival time
+-----------------------------------------------------------------
+               2.105902   slack (MET)

@@ -1,0 +1,54 @@
+Startpoint: rst_n (input port clocked by clk)
+Endpoint: u_sink/_2117_ (rising edge-triggered flip-flop clocked by clk)
+Path Group: clk
+Path Type: max
+
+      Delay        Time   Description
+-----------------------------------------------------------------
+   0.000000    0.000000   clock clk (rise edge)
+   0.000000    0.000000   clock network delay (ideal)
+   2.150000    2.150000 ^ input external delay
+   0.136716    2.286716 ^ rst_n (in)
+   0.053383    2.340099 ^ u_dut/_2413_/ZN (AND2_X4)
+   0.049325    2.389424 ^ u_dut/_2446_/ZN (AND4_X4)
+   0.024300    2.413724 v u_dut/_2452_/ZN (XNOR2_X2)
+   0.037964    2.451688 ^ u_dut/_2453_/ZN (OAI21_X4)
+   0.019672    2.471360 v u_dut/_2456_/ZN (AOI21_X4)
+   0.045800    2.517160 ^ u_dut/_2457_/ZN (OAI21_X4)
+   0.042228    2.559388 v u_dut/_2458_/ZN (NAND4_X4)
+   0.103639    2.663027 ^ u_dut/_2459_/ZN (NOR4_X4)
+   0.041823    2.704851 v u_dut/_2460_/ZN (NAND4_X4)
+   0.116025    2.820876 ^ u_dut/_2461_/ZN (NOR4_X4)
+   0.043750    2.864626 v u_dut/_2462_/ZN (NAND4_X4)
+   0.058035    2.922661 v u_dut/_2543_/ZN (XNOR2_X2)
+   0.043706    2.966367 ^ u_dut/_2548_/ZN (AOI22_X2)
+   0.043811    3.010178 v u_dut/_2549_/ZN (OAI221_X2)
+   0.038964    3.049143 ^ u_dut/_2573_/ZN (NOR2_X2)
+   0.033475    3.082618 v u_dut/_2574_/ZN (NAND4_X2)
+   0.031623    3.114240 ^ u_dut/_2649_/ZN (OAI21_X2)
+   0.016659    3.130899 v u_dut/_2651_/ZN (AOI21_X2)
+   0.034529    3.165428 ^ u_dut/_2655_/ZN (OAI221_X2)
+   0.026446    3.191875 v u_dut/_2656_/ZN (AOI21_X2)
+   0.036417    3.228291 ^ u_dut/_2657_/ZN (OAI21_X4)
+   0.029792    3.258083 v u_dut/_2658_/ZN (AOI21_X4)
+   0.078888    3.336971 ^ u_dut/_2738_/ZN (OAI211_X4)
+   0.040829    3.377800 ^ u_dut/_2748_/Z (BUF_X8)
+   0.013632    3.391433 v u_dut/_2749_/ZN (NOR2_X1)
+   0.058980    3.450413 v u_dut/_2750_/Z (MUX2_X1)
+   0.035312    3.485725 v u_dut/_2751_/Z (BUF_X1)
+   0.059050    3.544775 v u_sink/_1791_/Z (MUX2_X1)
+   0.027197    3.571972 v u_sink/_1792_/Z (BUF_X1)
+   0.000052    3.572023 v u_sink/_2117_/D (DFF_X1)
+               3.572023   data arrival time
+
+   4.000000    4.000000   clock clk (rise edge)
+   0.000000    4.000000   clock network delay (ideal)
+   0.000000    4.000000   clock reconvergence pessimism
+               4.000000 ^ u_sink/_2117_/CK (DFF_X1)
+  -0.038981    3.961019   library setup time
+               3.961019   data required time
+-----------------------------------------------------------------
+               3.961019   data required time
+              -3.572023   data arrival time
+-----------------------------------------------------------------
+               0.388995   slack (MET)

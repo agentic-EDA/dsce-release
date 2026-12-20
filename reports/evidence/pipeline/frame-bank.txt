@@ -1,0 +1,7 @@
+PASS vbr=0 bytes=6276 cycles=1533
+PASS vbr=0 bytes=6276 cycles=1437
+PASS reset during stalled output
+PASS invalid CBR rows blocked
+PASS vbr=1 bytes=6123 cycles=1604
+PASS vbr=1 bytes=6123 cycles=1508
+PASS reset during stalled output

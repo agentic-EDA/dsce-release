@@ -1,0 +1,82 @@
+Startpoint: substream_mux_c0_i0/_336961_
+            (rising edge-triggered flip-flop clocked by clk)
+Endpoint: substream_mux_c0_i0/_336996_
+          (rising edge-triggered flip-flop clocked by clk)
+Path Group: clk
+Path Type: max
+
+      Delay        Time   Description
+-----------------------------------------------------------------
+   0.000000    0.000000   clock clk (rise edge)
+   0.000000    0.000000   clock network delay (ideal)
+   0.000000    0.000000 ^ substream_mux_c0_i0/_336961_/CK (DFF_X1)
+   0.077215    0.077215 v substream_mux_c0_i0/_336961_/Q (DFF_X1)
+   0.039498    0.116713 v substream_mux_c0_i0/_195873_/Z (BUF_X1)
+   0.041568    0.158281 ^ substream_mux_c0_i0/_195875_/ZN (AOI21_X1)
+   0.012076    0.170357 v substream_mux_c0_i0/_195876_/ZN (NOR2_X1)
+   0.061587    0.231944 ^ substream_mux_c0_i0/_195878_/ZN (AOI211_X1)
+   0.035033    0.266977 v substream_mux_c0_i0/_195879_/ZN (OAI221_X1)
+   0.042784    0.309761 ^ substream_mux_c0_i0/_195919_/ZN (AOI21_X1)
+   0.029149    0.338909 v substream_mux_c0_i0/_195920_/ZN (OAI221_X1)
+   0.081690    0.420600 ^ substream_mux_c0_i0/_195921_/ZN (AOI221_X1)
+   0.139652    0.560252 ^ substream_mux_c0_i0/_196727_/Z (XOR2_X1)
+   0.046863    0.607114 v substream_mux_c0_i0/_197604_/ZN (XNOR2_X1)
+   0.083822    0.690936 ^ substream_mux_c0_i0/_197607_/ZN (AOI211_X1)
+   0.051706    0.742642 v substream_mux_c0_i0/_197608_/ZN (OAI211_X1)
+   0.108200    0.850842 ^ substream_mux_c0_i0/_197618_/ZN (AOI21_X1)
+   0.030828    0.881669 v substream_mux_c0_i0/_197630_/ZN (NAND3_X1)
+   0.101757    0.983427 ^ substream_mux_c0_i0/_197631_/ZN (XNOR2_X1)
+   0.038453    1.021880 v substream_mux_c0_i0/_197653_/ZN (NAND4_X1)
+   0.092252    1.114132 ^ substream_mux_c0_i0/_197667_/ZN (OAI211_X1)
+   0.029077    1.143209 v substream_mux_c0_i0/_197679_/ZN (NAND2_X1)
+   0.061213    1.204422 v substream_mux_c0_i0/_197695_/ZN (XNOR2_X1)
+   0.121246    1.325668 v substream_mux_c0_i0/_197803_/ZN (OR4_X1)
+   0.131187    1.456855 ^ substream_mux_c0_i0/_197815_/ZN (AOI221_X1)
+   0.068413    1.525267 ^ substream_mux_c0_i0/_197816_/Z (BUF_X1)
+   0.046747    1.572014 v substream_mux_c0_i0/_200843_/ZN (OAI211_X1)
+   0.143426    1.715440 v substream_mux_c0_i0/_200844_/ZN (OR4_X1)
+   0.143509    1.858950 v substream_mux_c0_i0/_237241_/ZN (OR4_X1)
+   0.057635    1.916584 ^ substream_mux_c0_i0/_237260_/ZN (NOR2_X1)
+   0.024589    1.941174 v substream_mux_c0_i0/_237262_/ZN (NAND2_X1)
+   0.042413    1.983586 v substream_mux_c0_i0/_237276_/ZN (XNOR2_X1)
+   0.046640    2.030226 ^ substream_mux_c0_i0/_237277_/ZN (NOR2_X1)
+   0.047891    2.078117 ^ substream_mux_c0_i0/_237280_/ZN (XNOR2_X1)
+   0.045264    2.123380 v substream_mux_c0_i0/_237311_/ZN (NAND4_X1)
+   0.089608    2.212988 v substream_mux_c0_i0/_237369_/ZN (OR4_X1)
+   0.033021    2.246009 ^ substream_mux_c0_i0/_237561_/ZN (OAI221_X1)
+   0.033973    2.279982 v substream_mux_c0_i0/_237562_/ZN (AOI21_X1)
+   0.028901    2.308883 ^ substream_mux_c0_i0/_237572_/ZN (NOR2_X1)
+   0.067057    2.375940 ^ substream_mux_c0_i0/_237638_/Z (BUF_X1)
+   0.079276    2.455216 v substream_mux_c0_i0/_237710_/Z (MUX2_X1)
+   0.057603    2.512819 v substream_mux_c0_i0/_242999_/ZN (XNOR2_X1)
+   0.037451    2.550270 v substream_mux_c0_i0/_243000_/ZN (AND2_X1)
+   0.080093    2.630363 ^ substream_mux_c0_i0/_243024_/ZN (AOI221_X1)
+   0.048792    2.679156 v substream_mux_c0_i0/_243025_/ZN (OAI221_X1)
+   0.104874    2.784029 ^ substream_mux_c0_i0/_243026_/ZN (AOI221_X1)
+   0.061009    2.845039 v substream_mux_c0_i0/_243027_/ZN (OAI221_X1)
+   0.107801    2.952840 ^ substream_mux_c0_i0/_243028_/ZN (AOI221_X1)
+   0.023305    2.976145 v substream_mux_c0_i0/_243181_/ZN (OAI21_X1)
+   0.051602    3.027747 v substream_mux_c0_i0/_243182_/ZN (XNOR2_X1)
+   0.082923    3.110670 v substream_mux_c0_i0/_243183_/ZN (OR3_X1)
+   0.044385    3.155055 ^ substream_mux_c0_i0/_243184_/ZN (NOR3_X1)
+   0.056014    3.211069 ^ substream_mux_c0_i0/_243185_/ZN (AND4_X1)
+   0.040442    3.251511 ^ substream_mux_c0_i0/_243187_/ZN (OR2_X1)
+   0.068027    3.319538 ^ substream_mux_c0_i0/_243188_/Z (BUF_X1)
+   0.069745    3.389283 ^ substream_mux_c0_i0/_243212_/Z (BUF_X1)
+   0.062132    3.451415 v substream_mux_c0_i0/_243251_/Z (MUX2_X1)
+   0.020195    3.471611 ^ substream_mux_c0_i0/_243252_/ZN (NAND3_X1)
+   0.013832    3.485442 v substream_mux_c0_i0/_243253_/ZN (AOI21_X1)
+   0.000000    3.485442 v substream_mux_c0_i0/_336996_/D (DFF_X1)
+               3.485442   data arrival time
+
+   4.000000    4.000000   clock clk (rise edge)
+   0.000000    4.000000   clock network delay (ideal)
+   0.000000    4.000000   clock reconvergence pessimism
+               4.000000 ^ substream_mux_c0_i0/_336996_/CK (DFF_X1)
+  -0.042336    3.957664   library setup time
+               3.957664   data required time
+-----------------------------------------------------------------
+               3.957664   data required time
+              -3.485442   data arrival time
+-----------------------------------------------------------------
+               0.472222   slack (MET)

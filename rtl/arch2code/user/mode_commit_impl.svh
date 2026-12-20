@@ -369,11 +369,10 @@ function automatic integer mc_eff_curr(input integer cpnt, input integer index);
         for (k = 0; k < MC_MAX_RESULTS; ++k) begin
             valid[k] = 0;
             value[k] = 0;
-            if (mc_use_next && ((k < mc_result_count) ||
-                                (mc_accept_pqr && (k == mc_result_count)))) begin
-                unit = $signed((k < mc_result_count) ? mc_info[k].unit : mc_in_info.unit);
-                column = (k < mc_result_count) ? mc_info[k].hpos : mc_in_info.hpos;
-                recon_value = (k < mc_result_count) ? 32'(mc_results[k].normal_recon) : 32'(mc_in_pixels.normal_recon);
+            if (mc_use_next && k < mc_result_count) begin
+                unit = int'($signed(mc_info[k].unit));
+                column = mc_info[k].hpos;
+                recon_value = 32'(mc_results[k].normal_recon);
                 if ((unit >= 0) && (unit < 4) &&
                     (MODE_COMMIT_UNIT_CTYPE[unit] == cpnt) &&
                     (($signed(column) + 5) == index)) begin
@@ -401,13 +400,23 @@ function automatic integer mc_eff_curr(input integer cpnt, input integer index);
 `endif
         if (valid_low != 0) mc_eff_curr = value_low;
         if (valid_high != 0) mc_eff_curr = value_high;
+        // An incoming sample follows all stored entries in the same tick.
+        unit = int'($signed(mc_in_info.unit));
+        if (mc_use_next && mc_accept_pqr && unit >= 0 && unit < 4 &&
+            MODE_COMMIT_UNIT_CTYPE[unit] == cpnt &&
+            (int'($signed(mc_in_info.hpos)) + 5) == index)
+            mc_eff_curr = int'(mc_in_pixels.normal_recon);
     end
 endfunction
 
 always_comb begin
     // A zero leaf represents an unused result. Keep the signed comparison
     // against zero, as mc_abs(INT_MIN) can wrap in the 32-bit ABI.
-    integer maxima[0:3][0:2][0:MC_MAX_RESULTS-1];
+    // One extra combinational leaf for a simultaneous PQR handshake.
+    // Stored leaves decode their own fields without a count-driven input mux.
+    integer maxima[0:3][0:2][0:MC_MAX_RESULTS];
+    mc_info_t candidate_info [0:MC_MAX_RESULTS];
+    mc_pixels_t candidate_pixels [0:MC_MAX_RESULTS];
     // Delay the unit/sample selection until after the per-result sizes
     // have been calculated. The newly accepted result has highest priority.
     logic [MC_MAX_RESULTS:0] matches_slot [0:3][0:2];
@@ -427,13 +436,18 @@ always_comb begin
     residual = '0;
     current = '0;
     mc_use_next = cmd.vld && cmd.rdy && (cmd.data.opcode == 8'd2);
-    for (k = 0; k < MC_MAX_RESULTS; ++k)
-        slot_bits[k] = mc_residual_size($signed(mc_info[k].normal_residual));
-    slot_bits[MC_MAX_RESULTS] = mc_residual_size($signed(mc_in_info.normal_residual));
+    for (k = 0; k < MC_MAX_RESULTS; ++k) begin
+        candidate_info[k] = mc_info[k];
+        candidate_pixels[k] = mc_results[k];
+    end
+    candidate_info[MC_MAX_RESULTS] = mc_in_info;
+    candidate_pixels[MC_MAX_RESULTS] = mc_in_pixels;
+    for (k = 0; k <= MC_MAX_RESULTS; ++k)
+        slot_bits[k] = mc_residual_size($signed(candidate_info[k].normal_residual));
     for (k = 0; k < 4; ++k) begin
         for (kind = 0; kind < 3; ++kind) begin
             log_input[k][kind] = 0;
-            for (i = 0; i < MC_MAX_RESULTS; ++i)
+            for (i = 0; i <= MC_MAX_RESULTS; ++i)
                 maxima[k][kind][i] = 0;
         end
         for (sample = 0; sample < 3; ++sample) begin
@@ -442,16 +456,15 @@ always_comb begin
             mc_ng_midpoint[k][sample] = 0;
         end
     end
-    for (k = 0; k < MC_MAX_RESULTS; ++k) begin
-        if (mc_use_next && ((k < mc_result_count) ||
-                            (mc_accept_pqr && (k == mc_result_count)))) begin
-            residual = (k < mc_result_count) ? mc_info[k].normal_residual : mc_in_info.normal_residual;
-            current = (k < mc_result_count) ? mc_results[k] : mc_in_pixels;
-            unit = $signed((k < mc_result_count) ? mc_info[k].unit : mc_in_info.unit);
-            sample = $signed((k < mc_result_count) ? mc_info[k].sample : mc_in_info.sample);
+    for (k = 0; k <= MC_MAX_RESULTS; ++k) begin
+        if (mc_use_next && (k == MC_MAX_RESULTS ? mc_accept_pqr : k < mc_result_count)) begin
+            residual = candidate_info[k].normal_residual;
+            current = candidate_pixels[k];
+            unit = int'($signed(candidate_info[k].unit));
+            sample = int'($signed(candidate_info[k].sample));
             if ((unit >= 0) && (unit < MODE_COMMIT_UNITS_PER_GROUP) &&
                 (sample >= 0) && (sample < 3)) begin
-                matches_slot[unit][sample][k] = k < mc_result_count;
+                matches_slot[unit][sample][k] = 1'b1;
                 mc_ng_residual[unit][sample] = $signed(residual);
                 mc_ng_midpoint[unit][sample] = int'(current.midpoint_recon);
                 cpnt = MODE_COMMIT_UNIT_CTYPE[unit];
@@ -480,13 +493,13 @@ always_comb begin
         // Bit length of the largest nonnegative error equals the bit
         // length of their OR. Keep the exact maxima for the saved state.
         for (kind = 0; kind < 3; ++kind)
-            for (i = 0; i < MC_MAX_RESULTS; ++i)
+            for (i = 0; i <= MC_MAX_RESULTS; ++i)
                 log_input[k][kind] |= maxima[k][kind][i];
         // Only the three maxima commute. Residual and midpoint slot
         // assignments above retain their original last-writer priority.
         for (kind = 0; kind < 3; ++kind)
-            for (span = 1; span < MC_MAX_RESULTS; span = span * 2)
-                for (i = 0; i + span < MC_MAX_RESULTS; i = i + 2*span)
+            for (span = 1; span <= MC_MAX_RESULTS; span = span * 2)
+                for (i = 0; i + span <= MC_MAX_RESULTS; i = i + 2*span)
                     if (maxima[k][kind][i+span] > maxima[k][kind][i])
                         maxima[k][kind][i] = maxima[k][kind][i+span];
         mc_ng_max_error[k] = maxima[k][0][0];
@@ -503,9 +516,6 @@ always_comb begin
         end
         for (sample = 0; sample < 3; ++sample) begin
             if (mc_use_next) begin
-                matches_slot[k][sample][MC_MAX_RESULTS] = mc_accept_pqr &&
-                    mc_result_count < MC_MAX_RESULTS &&
-                    mc_in_info.unit == 8'(k) && mc_in_info.sample == 8'(sample);
                 mc_eff_size[k][sample] = 0;
                 for (i = 0; i <= MC_MAX_RESULTS; ++i)
                     if (matches_slot[k][sample][i] && !(|(matches_slot[k][sample] >> (i+1))))

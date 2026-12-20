@@ -1,0 +1,56 @@
+Startpoint: rst_n (input port clocked by clk)
+Endpoint: channel_057/_2117_ (rising edge-triggered flip-flop clocked by clk)
+Path Group: clk
+Path Type: max
+
+      Delay        Time   Description
+-----------------------------------------------------------------
+   0.000000    0.000000   clock clk (rise edge)
+   0.000000    0.000000   clock network delay (ideal)
+   2.000000    2.000000 ^ input external delay
+   0.016877    2.016877 ^ rst_n (in)
+   0.052744    2.069621 ^ g6_reset_tree_driver/Z (BUF_X8)
+   0.039519    2.109141 ^ g6_reset_tree_buf_15/Z (BUF_X8)
+   0.035634    2.144774 ^ slice_output_c0_i0/_2413_/ZN (AND2_X4)
+   0.046328    2.191102 ^ slice_output_c0_i0/_2446_/ZN (AND4_X4)
+   0.022902    2.214004 v slice_output_c0_i0/_2452_/ZN (XNOR2_X2)
+   0.036179    2.250183 ^ slice_output_c0_i0/_2453_/ZN (OAI21_X4)
+   0.018409    2.268591 v slice_output_c0_i0/_2456_/ZN (AOI21_X4)
+   0.039847    2.308438 ^ slice_output_c0_i0/_2457_/ZN (OAI21_X4)
+   0.036701    2.345139 v slice_output_c0_i0/_2458_/ZN (NAND4_X4)
+   0.096165    2.441304 ^ slice_output_c0_i0/_2459_/ZN (NOR4_X4)
+   0.039486    2.480790 v slice_output_c0_i0/_2460_/ZN (NAND4_X4)
+   0.109218    2.590008 ^ slice_output_c0_i0/_2461_/ZN (NOR4_X4)
+   0.041380    2.631388 v slice_output_c0_i0/_2462_/ZN (NAND4_X4)
+   0.053988    2.685376 v slice_output_c0_i0/_2543_/ZN (XNOR2_X2)
+   0.039781    2.725157 ^ slice_output_c0_i0/_2548_/ZN (AOI22_X2)
+   0.040755    2.765912 v slice_output_c0_i0/_2549_/ZN (OAI221_X2)
+   0.035465    2.801377 ^ slice_output_c0_i0/_2573_/ZN (NOR2_X2)
+   0.031676    2.833052 v slice_output_c0_i0/_2574_/ZN (NAND4_X2)
+   0.029109    2.862161 ^ slice_output_c0_i0/_2649_/ZN (OAI21_X2)
+   0.015627    2.877789 v slice_output_c0_i0/_2651_/ZN (AOI21_X2)
+   0.032520    2.910309 ^ slice_output_c0_i0/_2655_/ZN (OAI221_X2)
+   0.024338    2.934647 v slice_output_c0_i0/_2656_/ZN (AOI21_X2)
+   0.034601    2.969248 ^ slice_output_c0_i0/_2657_/ZN (OAI21_X4)
+   0.029496    2.998744 v slice_output_c0_i0/_2658_/ZN (AOI21_X4)
+   0.067979    3.066723 ^ slice_output_c0_i0/_2738_/ZN (OAI211_X4)
+   0.035090    3.101813 ^ slice_output_c0_i0/_2748_/Z (BUF_X8)
+   0.011941    3.113755 v slice_output_c0_i0/_2749_/ZN (NOR2_X1)
+   0.056655    3.170409 v slice_output_c0_i0/_2750_/Z (MUX2_X1)
+   0.027161    3.197570 v slice_output_c0_i0/_2751_/Z (BUF_X1)
+   0.054264    3.251835 v channel_057/_1791_/Z (MUX2_X1)
+   0.025529    3.277364 v channel_057/_1792_/Z (BUF_X1)
+   0.000000    3.277364 v channel_057/_2117_/D (DFF_X1)
+               3.277364   data arrival time
+
+   4.000000    4.000000   clock clk (rise edge)
+   0.000000    4.000000   clock network delay (ideal)
+   0.000000    4.000000   clock reconvergence pessimism
+               4.000000 ^ channel_057/_2117_/CK (DFF_X1)
+  -0.038787    3.961212   library setup time
+               3.961212   data required time
+-----------------------------------------------------------------
+               3.961212   data required time
+              -3.277364   data arrival time
+-----------------------------------------------------------------
+               0.683848   slack (MET)

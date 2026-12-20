@@ -239,20 +239,21 @@ def check_ich_rc(previous, baseline, *, closed=False):
     return timing
 
 
-def check_margin(previous, baseline):
-    folder = ROOT / "margin"
+def check_margin(previous, baseline, *, pipeline=False):
+    folder = ROOT / ("pipeline" if pipeline else "margin")
+    prior_folder = ROOT / ("margin" if pipeline else "clock-4ns")
     timing, matrix = check_run(folder, 352, ("250MHz",), ram_bits=313154)
     check_frequency("", timing, folder, closed=True)
     same(timing["liberty_sha256"], previous["liberty_sha256"])
-    same((folder / "250MHz.sdc").read_bytes(), (ROOT / "clock-4ns/250MHz.sdc").read_bytes())
+    same((folder / "250MHz.sdc").read_bytes(), (prior_folder / "250MHz.sdc").read_bytes())
     same(timing["gate"], {"netlist_sha256": timing["netlist_sha256"], "functional_status": "PASS"})
     same("PASS cycles=1008285 pixels=18432 dsc_bytes=6276" in (folder / "gate.txt").read_text(), True)
     current = timing["250MHz"]
     same(current["setup_slack_ns"] > previous["250MHz"]["setup_slack_ns"], True)
     area = rows(folder / "area.csv")
     same(round(sum(Decimal(r["area_um2"]) for r in area)), current["metrics"]["area_um2"])
-    old_area = rows(ROOT / "clock-4ns/area.csv")
-    same(sum(int(r["dff"]) for r in old_area) - sum(int(r["dff"]) for r in area), 92)
+    old_area = rows(prior_folder / "area.csv")
+    same(sum(int(r["dff"]) for r in old_area) - sum(int(r["dff"]) for r in area), -133 if pipeline else 92)
     endpoints = rows(folder / "endpoint-slack.csv")
     same(len({r["instance_or_port"] for r in endpoints}), 168)
     same(min(float(r["setup_slack_ns_at_4ns"]) for r in endpoints), current["setup_slack_ns"])
@@ -269,34 +270,61 @@ def check_margin(previous, baseline):
     for r in rows(folder / "lint-summary.csv"):
         for k in ("new", "WIDTHCONCAT", "SELRANGE"):
             same(int(r[k]), 0)
-    for file in ("rc-compare.csv", "compact-compare.csv"):
-        runs = rows(folder / file)
-        same(len({r["case"] for r in runs}), 3)
-        same(sum(int(r["cycles"]) for r in runs), 360000)
-        same({r["result"] for r in runs}, {"PASS"})
-        if file.startswith("compact"):
-            same(sum(int(r["slices"]) for r in runs), 336)
-    pqr = rows(folder / "pqr-transition.csv")
-    same([r["core"] for r in pqr], ["0", "1"])
-    for old, new in zip(rows(ROOT / "clock-4ns/pqr-transition.csv"), pqr):
-        same(old["current_pqr_rtlil_sha256"], new["previous_pqr_rtlil_sha256"])
-        same((new["state_ports"], new["result"]), ("75", "PASS"))
+    if pipeline:
+        partitions = rows(folder / "frontend-comparison.csv")
+        same(len(partitions), 178)
+        same(len({r["partition"] for r in partitions}), 178)
+        same([r["partition"] for r in partitions if r["mapping_sha256"] != r["regression_sha256"]],
+             ["part-0018", "part-0019"])
+        for row in partitions:
+            for field in ("mapping_sha256", "regression_sha256", "common_without_src_sha256"):
+                same(bool(re.fullmatch("[0-9a-f]{64}", row[field])), True)
+        for name in ("mux", "mode", "modecompact"):
+            runs = rows(folder / (name + "-compare.csv"))
+            same(len(runs), 3)
+            same(len({r["case"] for r in runs}), 3)
+            same({r["result"] for r in runs}, {"PASS"})
+            if name == "mux":
+                same(sum(int(r["cycles"]) for r in runs), 141687)
+            else:
+                same({(r["commits"], r["simultaneous"]) for r in runs}, {("2400", "1200")})
+        same((folder / "frame-bank.txt").read_text().count("PASS reset during stalled output"), 2)
+    else:
+        for file in ("rc-compare.csv", "compact-compare.csv"):
+            runs = rows(folder / file)
+            same(len({r["case"] for r in runs}), 3)
+            same(sum(int(r["cycles"]) for r in runs), 360000)
+            same({r["result"] for r in runs}, {"PASS"})
+            if file.startswith("compact"):
+                same(sum(int(r["slices"]) for r in runs), 336)
+        pqr = rows(folder / "pqr-transition.csv")
+        same([r["core"] for r in pqr], ["0", "1"])
+        for old, new in zip(rows(prior_folder / "pqr-transition.csv"), pqr):
+            same(old["current_pqr_rtlil_sha256"], new["previous_pqr_rtlil_sha256"])
+            same((new["state_ports"], new["result"]), ("75", "PASS"))
 
     modules = rows(folder / "storage-modules.csv")
     same(sum(int(r["instances"]) for r in modules), 178)
-    prior = {r["module"]: r for r in rows(ROOT / "clock-4ns/storage-modules.csv")}
+    prior = {r["module"]: r for r in rows(prior_folder / "storage-modules.csv")}
     same({r["module"] for r in modules}, set(prior))
     for r in modules:
         for k in ("ff_bits", "ram_bits", "rom_bits"):
             same(r["before_" + k], prior[r["module"]]["after_" + k])
             delta = 92 if (r["module"], k) == ("rate_control", "ff_bits") else 0
+            if pipeline:
+                delta = -136 if (r["module"], k) == ("frame_output", "ff_bits") else 0
             same(int(r["before_" + k]) - int(r["after_" + k]), delta)
     arrays = rows(folder / "storage-review.csv")
-    prior_arrays = rows(ROOT / "clock-4ns/storage-review.csv")
+    prior_arrays = rows(prior_folder / "storage-review.csv")
     for version in ("before", "after"):
+        if pipeline and version == "after":
+            for row in prior_arrays:
+                if row["array"] in ("mc_group_ich_pixels", "mc_group_orig_within"):
+                    same(row["reads"], "16")
+                    row["reads"] = "17"
         same([list(r.values())[1:] for r in arrays if r["version"] == version],
              [list(r.values())[1:] for r in prior_arrays if r["version"] == "after"])
-    for version, data, width in (("before", previous, 32), ("after", timing, 9)):
+    for version, data, width in (("before", previous, 9 if pipeline else 32), ("after", timing, 9)):
         scale = [r for r in rows(folder / "rc-scale-storage.csv") if r["version"] == version]
         words = [r for r in rows(folder / "rc-event-storage.csv") if r["version"] == version]
         same((len(scale), len(words)), (4, 128))
@@ -321,6 +349,8 @@ def check_margin(previous, baseline):
         same("DFF" in r["from_cell"] + r["to_cell"], False)
     placement = rows(folder / "local-placement.csv")
     blocks = {"bp", "flat", "pqr-td", "mc-td", "rc-td"}
+    if pipeline:
+        blocks.add("so-td")
     same({(r["block"], r["stage"]) for r in placement},
          {(b, s) for b in blocks for s in ("mapped", "placed", "resized")})
     same(2 * sum(int(r["resized"]) for r in placement), len(changes))
@@ -332,6 +362,7 @@ def check_margin(previous, baseline):
         if r["stage"] == "clean":
             same((float(r["tns_ns"]), int(r["violations"])), (0, 0))
             same(min(float(r[k]) for k in ("setup_ns", "hold_ns")) > 0, True)
+    return timing
 
 
 def check():
@@ -358,7 +389,8 @@ def check():
                 same(row[field], "PASS")
     prior = check_ich_rc(new, matrix)
     first_4ns = check_ich_rc(prior, matrix, closed=True)
-    check_margin(first_4ns, matrix)
+    margin = check_margin(first_4ns, matrix)
+    check_margin(margin, matrix, pipeline=True)
     print("Hardware evidence checks passed")
 
 

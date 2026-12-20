@@ -232,14 +232,16 @@ always_comb begin
         mux_p_pm_byte[i] = 8'd0;
     end
 
-    mux_p_group_end = (cmd.vld && cmd.rdy) && (cmd.data.opcode == 8'd3) &&
-                      mux_grp_end_ok;
+    // Plan the possible group end in parallel with the last syntax intake.
+    // A count mismatch selects the retry response and suppresses every
+    // planned write via mux_p_run. The intake itself still takes effect.
+    mux_p_group_end = (cmd.vld && cmd.rdy) && (cmd.data.opcode == 8'd3);
     mux_p_pending = (mux_se_size_fullness[0] > 0);
     mux_p_process = ((cmd.vld && cmd.rdy) && (cmd.data.opcode == 8'd4) &&
                      mux_p_pending) ||
                     (mux_p_group_end &&
                      (cmd.data.group_id > MUX_CFG_WORD_SIZE + MUX_MAX_SE_MACRO - 3));
-    mux_p_run = mux_p_group_end || mux_p_process;
+    mux_p_run = mux_p_group_end ? mux_grp_end_ok : mux_p_process;
 
     pm_bits = mux_postmux_numbits;
     feed_base = pm_bits;

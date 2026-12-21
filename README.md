@@ -4,13 +4,17 @@ DSCE 是显示流压缩编码器（Display Stream Compression Encoder）。它�
 
 ## 硬件指标
 
-**DSCE 在 4 ns（250 MHz）下的整机布局前建立裕量从 +0.232794 ns 提高到 +0.472222 ns，标准单元面积 3.775588 mm²。** 固定帧仍用 1,008,286 拍，折算 4.03 ms。最紧的路径位于子码流复用器，整机布线后的时序仍待验证。
+**FHD 主配置**采用 1920×1080 RGB444、8 bpc、8 bpp CBR 和 960×8 切片。Verilator 输出 2,073,732 字节，与参考 C Model 完全一致。编码耗时 328,725,849 拍，按 250 MHz 折算约 1.315 秒，尚不能实时编码。[Yosys 存储审计](reports/evidence/frame-sizes/fhd-storage.csv)统计 RAM 80.86 KiB，深度超过 16 的阵列位宽均不超过 64 bit。
 
-[Linux 帧尺寸矩阵](reports/frame-sizes.md)在原有 83 项内安排了 VGA 到 FHD 的 25 种宽高。25 种配置已通过整机 lint 与帧接口仿真，新的端到端矩阵尚未跑完。
+FHD 在 Nangate45 TT 上经 Yosys / ABC 映射和缓冲修复后，标准单元面积为 9.052152 mm²。OpenSTA [4 ns 布局前分析](reports/evidence/frame-sizes/buffered.json)的建立裕量为 **+0.026687 ns**，保持裕量 +0.084994 ns。最紧路径位于像素前端，布线后能否达到 250 MHz 仍待验证。
+
+**96×64 历史基线**在 4 ns（250 MHz）下的整机布局前建立裕量从 +0.232794 ns 提高到 +0.472222 ns，标准单元面积 3.775588 mm²。 固定帧仍用 1,008,286 拍，折算 4.03 ms。最紧的路径位于子码流复用器，整机布线后的时序仍待验证。
+
+[Linux 帧尺寸矩阵](reports/frame-sizes.md)保留 83 项、日常 8 项。25 种 VGA 至 FHD 配置通过 C 模型对照和帧接口测试。日常 6 项通过 G5，另 2 项通过整帧外部码流对照。新矩阵尚未完成全量 G5。
 
 下表的硬件测试配置为 96×64 RGB444、8 bpc、CBR，切片大小为 32×32，开启紧凑 PQR 和行存储。采用 OpenROAD-flow-scripts 的 Nangate45 平台与 NangateOpenCellLibrary 标准单元库，典型角（TT）、1.1 V、25 °C。
 
-| 整机指标 | 发布候选 | 工具与证据 |
+| 整机指标 | 96×64 历史基线 | 工具与证据 |
 |---|---|---|
 | 标准单元 | 2,142,097 个，含 348,644 个 DFF | Yosys / ABC 映射，OpenROAD [单元统计](reports/evidence/pipeline/cell_usage.rpt)与[模块面积](reports/evidence/pipeline/area.csv) |
 | 250 MHz，4 ns | 建立 +0.472222 ns，保持 +0.085868 ns | OpenSTA [建立路径](reports/evidence/pipeline/250MHz-setup.rpt)与[保持路径](reports/evidence/pipeline/250MHz-hold.rpt) |

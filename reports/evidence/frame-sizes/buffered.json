@@ -1,0 +1,106 @@
+{
+  "metrics": {
+    "setup_wns_ns": 0.03,
+    "setup_tns_ns": 0.0,
+    "hold_wns_ns": 0.08,
+    "hold_tns_ns": 0.0,
+    "min_period_ns": 3.97,
+    "area_um2": 9052152.0,
+    "clock_period_ns": 4.0
+  },
+  "timing_status": "PASS",
+  "checks": {
+    "sta_exit_code": 0,
+    "synth_exit_code": 0,
+    "sta0440_count": 0,
+    "warning_counts": {},
+    "warning_messages": [],
+    "missing_input_delay_count": 0,
+    "missing_output_delay_count": 0,
+    "unconstrained_endpoint_count": 0,
+    "check_setup_warning_count": 0,
+    "check_setup_warnings": [],
+    "reg2reg_setup_path_count": 20,
+    "design_rule_violation_count": 0,
+    "cell_counts": {
+      "AND2_X1": 218267,
+      "AND3_X1": 9062,
+      "AND4_X1": 4220,
+      "AOI211_X1": 289378,
+      "AOI21_X1": 264196,
+      "AOI221_X1": 39618,
+      "AOI222_X1": 14492,
+      "AOI22_X1": 78665,
+      "BUF_X1": 1077078,
+      "BUF_X2": 813,
+      "BUF_X8": 17,
+      "CLKBUF_X1": 143215,
+      "CLKBUF_X2": 1,
+      "DFF_X1": 734279,
+      "INV_X1": 53854,
+      "LOGIC0_X1": 62,
+      "LOGIC1_X1": 2,
+      "MUX2_X1": 1038039,
+      "NAND2_X1": 206332,
+      "NAND3_X1": 137872,
+      "NAND4_X1": 12680,
+      "NOR2_X1": 288832,
+      "NOR3_X1": 82572,
+      "NOR4_X1": 9625,
+      "NOR4_X2": 4,
+      "OAI211_X1": 112735,
+      "OAI21_X1": 409065,
+      "OAI221_X1": 95755,
+      "OAI222_X1": 670,
+      "OAI22_X1": 61635,
+      "OAI33_X1": 1471,
+      "OR2_X1": 55006,
+      "OR3_X1": 5355,
+      "OR4_X1": 2058,
+      "XNOR2_X1": 54054,
+      "XOR2_X1": 25750
+    },
+    "sram_macro_count": 0,
+    "units": {
+      "time": "1ns",
+      "capacitance": "1fF"
+    },
+    "declared_output_load_ff": 20.0,
+    "declared_clock_period_ns": 4.0,
+    "declared_abc_delay_ps": 4000,
+    "reported_path_groups": {
+      "setup": {
+        "paths": 20,
+        "worst_slack_ns": 0.026687
+      },
+      "hold": {
+        "paths": 20,
+        "worst_slack_ns": 0.084994
+      },
+      "reg2reg_setup": {
+        "paths": 20,
+        "worst_slack_ns": 0.026687
+      },
+      "input_setup": {
+        "paths": 20,
+        "worst_slack_ns": 0.264123
+      },
+      "input_hold": {
+        "paths": 20,
+        "worst_slack_ns": 2.063908
+      },
+      "output_setup": {
+        "paths": 20,
+        "worst_slack_ns": 1.535614
+      },
+      "output_hold": {
+        "paths": 20,
+        "worst_slack_ns": 2.105902
+      },
+      "io_setup": {
+        "paths": 0,
+        "worst_slack_ns": null
+      }
+    }
+  }
+}

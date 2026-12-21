@@ -1,0 +1,14 @@
+PASS     functional--base-rgb444-8bpc-vbr
+PASS     functional--base-yuv444-12bpc-cbr
+PASS     functional--base-native420-10bpc-cbr
+PASS     functional--directed-residual_simple422_10bpc_vbr
+PASS     backpressure--directed-bpoff_rgb444_16bpc_vbr--seed-20261206
+PASS     reset--triple--base-rgb444-8bpc-vbr
+rgb444
+cycle=328725849 samples=6220800 bytes=2073732
+PASS reference stream
+5af6a30c09877cec0b039444ac38255c1a936b2716619db59906a8aa05061b28
+native422
+cycle=35074080 samples=921600 bytes=268932
+PASS reference stream
+7d7e4248b76d20a80f2aaeb871c24dc31556125e0a5bd183c6a1c28e84c91593

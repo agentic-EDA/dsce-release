@@ -1,0 +1,5 @@
+PASS raster=1920x1080 samples=6220800 slices=270
+PASS frame=1920x1080 slices=270 vbr=0 bytes=2073732 cycles=443637
+PASS frame=1920x1080 slices=270 vbr=0 bytes=2073732 cycles=442557
+PASS reset during stalled output
+PASS invalid CBR rows blocked

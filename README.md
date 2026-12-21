@@ -4,7 +4,9 @@ DSCE 是显示流压缩编码器（Display Stream Compression Encoder）。它�
 
 ## 硬件指标
 
-[运行时配置顶层](reports/runtime.md)已在同一实例连续完成 VGA → 720p → FHD → 800×600，帧间无需重编译或外部复位。采用 RGB444、8 bpc、8 bpp CBR 和 320×8 切片。FHD 用 337,321,635 拍。下列面积和时序属于固定配置版本。
+[运行时吞吐优化](reports/window.md)复用 ICH 上一行窗口，并把平坦度检测的三个颜色分量合并读取。VGA 和 800×600 整帧周期分别减少 44.4% 和 44.9%，码流与参考 C Model 一致。三个相关模块单路映射面积合计增加 0.81%。
+
+[优化前的运行时配置顶层](reports/runtime.md)已在同一实例连续完成 VGA → 720p → FHD → 800×600，帧间无需重编译或外部复位。采用 RGB444、8 bpc、8 bpp CBR 和 320×8 切片。FHD 用 337,321,635 拍。下列面积和时序属于固定配置版本。
 
 **固定 FHD 配置**采用 1920×1080 RGB444、8 bpc、8 bpp CBR 和 960×8 切片。Verilator 输出 2,073,732 字节，与参考 C Model 完全一致。编码耗时 328,725,849 拍，按 250 MHz 折算约 1.315 秒，尚不能实时编码。[Yosys 存储审计](reports/evidence/frame-sizes/fhd-storage.csv)统计 RAM 80.86 KiB，深度超过 16 的阵列位宽均不超过 64 bit。
 

@@ -1,0 +1,3 @@
+width,height,baseline_cycles,optimized_cycles,dsc_bytes,reference_stream
+640,480,49895102,27743224,307332,PASS
+800,600,123955534,68328264,576132,PASS

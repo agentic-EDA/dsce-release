@@ -29,6 +29,22 @@ logic flat_active, flat_awaiting, flat_response_pending;
 
 wire signed [31:0] flat_base = $signed(flat_request.arg0) + FLAT_PADDING_LEFT;
 
+`ifdef DSCE_FLAT_WINDOW
+// Current tests inspect [0,3] and [1,6]. Only the final eligible
+// supergroup phase observes the four shifted windows through tap 18.
+wire flat_lookahead = flat_request.group_id[1:0] == 3 &&
+    $signed(flat_request.arg1) >= FLATNESS_MIN_QP &&
+    $signed(flat_request.arg1) <= FLATNESS_MAX_QP;
+wire signed [31:0] flat_limit = flat_lookahead ? FLAT_TAPS : 7;
+localparam int FLAT_PASSES = 1;
+if (FLAT_BITS != 9 || FLATNESS_NUM_COMPONENTS != 3) begin : bad_window
+    $error("packed flatness requires three nine-bit lanes");
+end
+`else
+localparam int flat_limit = FLAT_TAPS;
+localparam int FLAT_PASSES = FLATNESS_NUM_COMPONENTS;
+`endif
+
 // Fill one slot per accepted response. Each check can see all banks.
 localparam int FLAT_LANES = 8;
 wire signed [31:0] flat_slot = flat_read_index - flat_base;
@@ -37,7 +53,12 @@ for (genvar b = 0; b < FLAT_TAPS; b += FLAT_LANES) begin : tap_bank
     logic [N-1:0][FLAT_BITS-1:0] taps [0:FLATNESS_NUM_COMPONENTS-1];
     always_ff @(posedge clk)
         if (rst_n && orig_resp.vld && orig_resp.rdy && flat_slot >= b && flat_slot < b+N)
+`ifdef DSCE_FLAT_WINDOW
+            for (int c=0; c<3; ++c)
+                taps[c][flat_slot-b] <= orig_resp.data.sample[9*c+:9];
+`else
             taps[flat_cpnt][flat_slot-b] <= FLAT_BITS'(orig_resp.data.sample);
+`endif
     for (genvar c = 0; c < FLATNESS_NUM_COMPONENTS; ++c) begin : component
         for (genvar i = 0; i < N; ++i) begin : sample
             assign flat_orig[c][b+i] = taps[c][i];
@@ -249,7 +270,7 @@ always_comb begin
     resp.data = flat_response_pending ? flat_response : flat_init_response;
     orig_resp.rdy = flat_active && flat_awaiting;
     orig_req.vld = flat_active && !flat_awaiting &&
-                   flat_read_index < DERIVED_LINE_READ_SAMPLES && flat_slot < FLAT_TAPS;
+                   flat_read_index < DERIVED_LINE_READ_SAMPLES && flat_slot < flat_limit;
     orig_req.data = '0;
     orig_req.data.slice_id = flat_request.slice_id;
     orig_req.data.component = flat_cpnt[7:0];
@@ -312,10 +333,10 @@ always_ff @(posedge clk) begin
                     flat_read_index <= flat_read_index + 1;
                     flat_awaiting <= 0;
                 end
-            end else if (flat_read_index < DERIVED_LINE_READ_SAMPLES && flat_slot < FLAT_TAPS) begin
+            end else if (flat_read_index < DERIVED_LINE_READ_SAMPLES && flat_slot < flat_limit) begin
                 if (orig_req.rdy)
                     flat_awaiting <= 1;
-            end else if (flat_cpnt + 1 < FLATNESS_NUM_COMPONENTS) begin
+            end else if (flat_cpnt + 1 < FLAT_PASSES) begin
                 flat_cpnt <= flat_cpnt + 1;
                 flat_read_index <= flat_base;
             end else begin

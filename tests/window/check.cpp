@@ -1,0 +1,48 @@
+#include "Vprobe.h"
+#include <fstream>
+#include <iostream>
+#include <stdexcept>
+#include <vector>
+#include <string>
+int main(int argc,char** argv) {
+    Verilated::commandArgs(argc,argv);
+    Vprobe d;
+    for(int a=1;a<argc;a++) {
+        std::string id=argv[a],p;
+        std::ifstream src("inputs/"+id+"/input.ppm",std::ios::binary);
+        std::ifstream ref("cases/"+id+"/reference/input.dsc",std::ios::binary);
+        int w,h,m;
+        if(!(src>>p>>w>>h>>m)||w!=640||h!=8||m!=255||p!="P6"||!ref) return 1;
+        src.get();
+        std::vector<unsigned char> pixels(w*h*3);
+        if(!src.read((char*)pixels.data(),pixels.size())) return 2;
+        auto tick=[&](){ d.clk=1; d.eval(); d.clk=0; };
+        d.clk=0;d.rst_n=0;d.pixel_vld=0;d.ready=0;
+        for(int i=0;i<3;i++){d.eval();tick();}
+        d.rst_n=1;
+        size_t pos=0,n=0;
+        bool last=false;
+        for(int c=1;;c++) {
+            if(c>2000000) throw std::runtime_error("timeout");
+            d.pixel_vld=pos<pixels.size();
+            if(d.pixel_vld)d.sample=pixels[pos];
+            d.ready=c%17!=0;
+            d.eval();
+            if(d.pixel_vld && d.pixel_rdy)pos++;
+            if(d.valid && d.ready){
+                if(last || !d.keep)return 3;
+                for(int i=0;i<8;i++)if(d.keep&(1<<i)){
+                    if(ref.get()!=int((d.data>>(8*i))&255))throw std::runtime_error(id+" mismatch "+std::to_string(n));
+                    n++;
+                }
+                last=d.last;
+            }
+            if(d.done){
+                if(d.failed || !last || pos!=pixels.size() || n!=5252 || ref.peek()!=EOF)return 4;
+                std::cout<<id<<","<<c<<","<<d.prev_reads<<","<<d.flat_reads<<","<<d.ich_busy<<","<<d.flat_busy<<","<<n<<std::endl;
+                break;
+            }
+            tick();
+        }
+    }
+}

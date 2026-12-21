@@ -138,6 +138,18 @@ endfunction
 // Read just the padded coordinates consumed by each phase.
 integer ich_lookup_center;
 wire signed [31:0] ich_prev_start = ich_lookup_center + 2;
+`ifdef DSCE_ICH_WINDOW
+// Previous-line data is immutable within a row. The update opcode reads
+// only current taps. Lookup centers normally advance by zero or three.
+integer ich_cached_center, ich_cached_row;
+logic ich_cache_valid, ich_tail_only;
+wire signed [31:0] ich_next_center = ich_center($signed(cmd.data.arg0));
+wire ich_same_row = ich_cache_valid && ich_cached_row == $signed(cmd.data.arg1);
+wire ich_slide = ich_same_row && ich_next_center == ich_cached_center + 3;
+wire signed [31:0] ich_refill = ich_prev_start + (ich_tail_only ? 4 : 0);
+`else
+wire signed [31:0] ich_refill = ich_prev_start;
+`endif
 wire signed [31:0] ich_curr_start = $signed(ich_request.arg0) + 2;
 wire signed [31:0] ich_orig_start = $signed(ich_request.arg0) + 5;
 
@@ -495,6 +507,12 @@ always_ff @(posedge clk) begin
         ich_request <= '0;
         ich_is_first <= 1'b1;
         ich_lookup_center <= 0;
+`ifdef DSCE_ICH_WINDOW
+        ich_cache_valid <= 0;
+        ich_cached_center <= 0;
+        ich_cached_row <= 0;
+        ich_tail_only <= 0;
+`endif
         ich_component <= 0;
         ich_read_index <= 0;
         ich_awaiting <= 1'b0;
@@ -520,7 +538,26 @@ always_ff @(posedge clk) begin
                   ich_component <= 0;
                   ich_read_index <= ich_center($signed(cmd.data.arg0)) + 2;
                   ich_awaiting <= 1'b0;
-                  // All used taps are overwritten before ICH_ADVANCE_PHASE.
+`ifdef DSCE_ICH_WINDOW
+                  if (cmd.data.opcode == 2) begin
+                      ich_state <= ICH_CURR;
+                      ich_read_index <= $signed(cmd.data.arg0) + 2;
+                  end else if (ich_first_line($signed(cmd.data.arg1)) ||
+                               (ich_same_row && ich_next_center == ich_cached_center)) begin
+                      ich_state <= ICH_ORIG;
+                      ich_read_index <= $signed(cmd.data.arg0) + 5;
+                  end else begin
+                      ich_cached_row <= $signed(cmd.data.arg1);
+                      ich_cached_center <= ich_next_center;
+                      ich_cache_valid <= 1;
+                      ich_tail_only <= ich_slide;
+                      if (ich_slide) begin
+                          for (int c=0; c<ICH_NUM_COMPONENTS; ++c)
+                              for (int i=0; i<4; ++i) ich_prev[c][i] <= ich_prev[c][i+3];
+                          ich_read_index <= ich_next_center + 6;
+                      end
+                  end
+`endif
               end
               8'd4: begin
                   ich_response.value0 <= ich_pixels[1];
@@ -580,7 +617,7 @@ always_ff @(posedge clk) begin
         if (ich_state == ICH_ADVANCE) begin
             if (ich_component + 1 < ich_components_for(ich_phase_saved)) begin
                 ich_component <= ich_component + 1;
-                ich_read_index <= ich_phase_saved == ICH_PREV ? ich_prev_start :
+                ich_read_index <= ich_phase_saved == ICH_PREV ? ich_refill :
                                   ich_phase_saved == ICH_CURR ? ich_curr_start : ich_orig_start;
                 ich_state <= ich_phase_saved;
             end else begin

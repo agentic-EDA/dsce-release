@@ -448,6 +448,31 @@ end
 
 end
 
+`ifdef DSCE_FLAT_WINDOW
+if (!PF_RING || INPUT_BITS_PER_COMPONENT != 8) begin : bad_packed_flat
+    $error("packed flatness requires RGB888 in band storage");
+end
+// b + floor((r-b)/2) = floor((r+b)/2), also for odd negative differences.
+// The second lifting step has the same identity. Pack Y, Co+256, Cg+256.
+function automatic logic [31:0] pf_flat_word(input line_read_req_st request);
+    int col, row;
+    logic [2:0][7:0] rgb;
+    logic [8:0] rb, gy, co, cg;
+    if (!pf_line_valid || request.address < 16'(DERIVED_PADDING_LEFT) ||
+        int'(request.address) >= PF_LINE_SAMPLES) return 0;
+    col = int'(request.address) - DERIVED_PADDING_LEFT;
+    if (col >= MODEL_SLICE_WIDTH) col = MODEL_SLICE_WIDTH - 1;
+    row = int'(pf_line_cmd.arg2) + int'(pf_line_cmd.arg0);
+    if (row >= PF_HEIGHT) return {5'd0,9'd256,9'd256,9'd128};
+    rgb = pf_rgb_pairs[pf_position(row, int'(pf_line_cmd.arg1) + col)];
+    rb = {1'b0,rgb[0]} + {1'b0,rgb[2]};
+    gy = {1'b0,rgb[1]} + {1'b0,rb[8:1]};
+    co = {1'b1,rgb[0]} - {1'b0,rgb[2]};
+    cg = {1'b1,rgb[1]} - {1'b0,rb[8:1]};
+    return {5'd0,cg,co,1'b0,gy[8:1]};
+endfunction
+`endif
+
 function automatic logic [31:0] pf_sample(input line_read_req_st request);
     int component, address;
     component = int'(request.component);
@@ -557,7 +582,11 @@ always_ff @(posedge clk) begin
             pf_flat_response <= '0;
             pf_flat_response.slice_id <= orig_req_flat.data.slice_id;
             pf_flat_response.tag <= orig_req_flat.data.tag;
+`ifdef DSCE_FLAT_WINDOW
+            pf_flat_response.sample <= pf_flat_word(orig_req_flat.data);
+`else
             pf_flat_response.sample <= pf_sample(orig_req_flat.data);
+`endif
             pf_flat_pending <= 1'b1;
         end
 

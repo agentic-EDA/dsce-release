@@ -19,7 +19,15 @@ localparam logic [12:0] LS_LAST_SRC = 13'(MODEL_INTERNAL_WIDTH + LS_PADDING_LEFT
 // A compact commit observes all samples at once. Use independent
 // register lanes instead of describing a 99-read memory. The standalone
 // ABI retains its larger sparse store. Negative writes are rejected.
-`ifdef DSCE_COMPACT_LINE_STORE
+`ifdef DSCE_BAND_STREAM
+// Writes go to the page opposite the last published sample. Committing
+// changes only the per-address page bits, including a same-edge write.
+// Unwritten columns keep their old value through a partial line commit.
+localparam int LS_WORDS = 4 * LS_CAPACITY;
+localparam int LS_RAW_BITS = DSC_BITS_PER_COMPONENT == 16 ? 16 : DSC_BITS_PER_COMPONENT + 1;
+logic [LS_RAW_BITS-1:0] ls_pages [0:2*LS_WORDS-1];
+logic [LS_WORDS-1:0] ls_live, ls_published, ls_snapshot_valid;
+`elsif DSCE_COMPACT_LINE_STORE
 logic [4*LS_CAPACITY-1:0][30:0] curr_mem;
 `else
 logic [30:0] curr_mem [0:4*LS_CAPACITY-1];
@@ -53,6 +61,57 @@ module_response_st command_response;
 module_response_st init_response;
 module_response_st commit_response_comb;
 
+`ifdef DSCE_BAND_STREAM
+wire ls_write_legal = write.vld && write.rdy && write.data.component < 4 &&
+                      write.data.address < LS_CAPACITY_ADDR && !write.data.sample[31];
+wire [31:0] ls_wr = int'(write.data.component) * LS_CAPACITY + int'(write.data.address);
+logic [1:0] ls_commit_dst [0:3];
+always_comb begin
+    for (int c = 0; c < 4; c++) ls_commit_dst[c] = 2'(c);
+    commit_response_comb = '0;
+    commit_response_comb.slice_id = cmd.data.slice_id;
+    commit_response_comb.group_id = cmd.data.group_id;
+    commit_response_comb.opcode = cmd.data.opcode;
+    commit_response_comb.value0 = LS_NUM_COMPONENTS * int'(LS_LBUF_WIDTH);
+end
+always_ff @(posedge clk) begin
+    if (!rst_n || (cmd.vld && cmd.rdy && cmd.data.opcode == 1)) begin
+        ls_published <= '0;
+        ls_live <= '0;
+        ls_snapshot_valid <= '0;
+    end else begin
+        if (ls_write_legal) begin
+            ls_pages[2*ls_wr + int'(!ls_published[ls_wr])] <= LS_RAW_BITS'(write.data.sample);
+`ifdef VERILATOR
+            assert (32'(LS_RAW_BITS'(write.data.sample)) == write.data.sample);
+`endif
+            ls_live[ls_wr] <= !ls_published[ls_wr];
+        end
+        if (cmd.vld && cmd.rdy && cmd.data.opcode == 2) begin
+            ls_published <= ls_live;
+            ls_snapshot_valid <= curr_valid;
+            if (ls_write_legal) begin
+                ls_published[ls_wr] <= !ls_published[ls_wr];
+                ls_snapshot_valid[ls_wr] <= 1'b1;
+            end
+        end
+    end
+end
+function automatic logic [31:0] ls_current(input int key);
+    return 32'(ls_pages[2*key + int'(ls_live[key])]);
+endfunction
+function automatic logic [31:0] ls_previous(input int c, col);
+    int key, shift;
+    logic [31:0] raw, rounded;
+    key = c * LS_CAPACITY + LS_PADDING_LEFT + col;
+    raw = ls_snapshot_valid[key] ? 32'(ls_pages[2*key + int'(ls_published[key])]) :
+          32'd1 << (MODEL_CPNT_DEPTH[c] - 1);
+    shift = MODEL_CPNT_DEPTH[c] > DSC_LINEBUF_DEPTH ? MODEL_CPNT_DEPTH[c] - DSC_LINEBUF_DEPTH : 0;
+    rounded = (raw + (shift == 0 ? 0 : 32'd1 << (shift-1))) >> shift;
+    if (rounded >= (32'd1 << DSC_LINEBUF_DEPTH)) rounded = (32'd1 << DSC_LINEBUF_DEPTH) - 1;
+    return rounded << shift;
+endfunction
+`else
 integer ls_c, ls_i, ls_shift;
 logic [31:0] ls_scaled, ls_round, ls_limit;
 integer ls_wval;
@@ -84,7 +143,8 @@ always_comb begin
     ls_commit_writes = 0;
     for (ls_c = 0; ls_c < 4; ++ls_c) begin
         ls_commit_dst[ls_c] = 2'(ls_c);
-        ls_commit_store[ls_c] = '0;
+        for (ls_i = 0; ls_i < MODEL_INTERNAL_WIDTH; ++ls_i)
+            ls_commit_store[ls_c][ls_i] = '0;
     end
     if (cmd.vld && cmd.rdy && (cmd.data.opcode == 8'd2)) begin
         for (ls_c = 0; ls_c < LS_NUM_COMPONENTS; ++ls_c) begin
@@ -135,6 +195,14 @@ for (genvar b = 0; b < MODEL_INTERNAL_WIDTH; b += LS_LANES) begin : prev_bank
     end
 end
 
+function automatic logic [31:0] ls_current(input int key);
+    return {1'b0, curr_mem[key]};
+endfunction
+function automatic logic [31:0] ls_previous(input int c, col);
+    return 32'(prev_mem[c][col]);
+endfunction
+`endif
+
 integer init_cpnt;
 
 // A reset valid bit denotes the C++ reset value without resetting the data RAM.
@@ -150,12 +218,12 @@ function automatic logic [31:0] ls_read_value(input line_read_req_st request);
         if (request.component < 4 && request.address < LS_CAPACITY_ADDR) begin
             if (!request.tag[0]) begin
                 if (curr_valid[request.component[1:0]*LS_CAPACITY + int'(request.address[12:0])])
-                    value = {1'b0, curr_mem[request.component[1:0]*LS_CAPACITY + int'(request.address[12:0])]};
+                    value = ls_current(int'(request.component)*LS_CAPACITY + int'(request.address));
                 else
                     value = 32'd1 << (MODEL_CPNT_DEPTH[request.component[1:0]] - 1);
             end else begin
                 if (prev_valid[request.component[1:0]] && request.address < 16'(LS_LBUF_WIDTH))
-                    value = 32'(prev_mem[request.component[1:0]][ls_visible_column(int'(request.address))]);
+                    value = ls_previous(int'(request.component), ls_visible_column(int'(request.address)));
                 else
                     value = 32'd1 << (MODEL_CPNT_DEPTH[3] - 1);
             end
@@ -209,7 +277,9 @@ always_ff @(posedge clk) begin
         // 1. Current-line write.
         if (write.vld && write.rdy && write.data.component < 4 &&
             write.data.address < LS_CAPACITY_ADDR && !write.data.sample[31]) begin
+`ifndef DSCE_BAND_STREAM
             curr_mem[write.data.component[1:0]*LS_CAPACITY + int'(write.data.address[12:0])] <= write.data.sample[30:0];
+`endif
             curr_valid[write.data.component[1:0]*LS_CAPACITY + int'(write.data.address[12:0])] <= 1'b1;
         end
 

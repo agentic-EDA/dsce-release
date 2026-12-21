@@ -385,9 +385,9 @@ module dsce_frame_tb_wrapper #(
         debug_ich_history0_c0 = 32'(dut.ich_c0_i0.ich_history[0][0]);
         debug_ich_history1_c0 = 32'(dut.ich_c0_i0.ich_history[0][1]);
         debug_ich_history2_c0 = 32'(dut.ich_c0_i0.ich_history[0][2]);
-        debug_ls_curr_c0_at5 = 32'(dut.line_store_c0_i0.curr_mem[5]);
-        debug_ls_curr_c0_at6 = 32'(dut.line_store_c0_i0.curr_mem[6]);
-        debug_ls_curr_c0_at7 = 32'(dut.line_store_c0_i0.curr_mem[7]);
+        debug_ls_curr_c0_at5 = dut.line_store_c0_i0.ls_current(5);
+        debug_ls_curr_c0_at6 = dut.line_store_c0_i0.ls_current(6);
+        debug_ls_curr_c0_at7 = dut.line_store_c0_i0.ls_current(7);
         debug_mc_base_index = 32'(dut.mode_commit_c0_i0.mc_base_index);
         debug_lw_valid = 32'(dut.line_write_0.vld);
         debug_lw_ready = 32'(dut.line_write_0.rdy);

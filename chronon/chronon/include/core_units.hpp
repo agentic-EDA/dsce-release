@@ -122,7 +122,7 @@ public:
             const int slice_x = x / cfg_.slice_width;
             const int slice_y = y / cfg_.slice_height;
             PixelSample sample{};
-            sample.slice_id = slice_y * (cfg.pic_width + cfg_.slice_width - 1) / cfg_.slice_width + slice_x;
+            sample.slice_id = slice_y * ((cfg.pic_width + cfg_.slice_width - 1) / cfg_.slice_width) + slice_x;
             sample.x = x;
             sample.y = y;
             sample.component = cpnt;

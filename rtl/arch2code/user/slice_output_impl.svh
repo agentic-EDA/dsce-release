@@ -297,6 +297,9 @@ always_ff @(posedge clk) begin
                 slice_commit_x <= 0;
                 slice_commit_component <= 0;
                 slice_commit_active <= 1'b0;
+                // Only the simulation wrapper observes the private image array.
+                // Keep recon handshakes and the response in the synthesized circuit.
+`ifndef DSCE_NO_RECON_PROBE
                 for (sc_c = 0; sc_c < SLICE_OUT_COMPONENTS; ++sc_c) begin
                     for (sc_x = 0; sc_x < SLICE_OUT_WIDTH; ++sc_x) begin
                         if (DSC_NATIVE_422) begin
@@ -335,6 +338,7 @@ always_ff @(posedge clk) begin
                         end
                     end
                 end
+`endif
                 slice_response <= slice_make_response(cmd.data, 0, 0, 0, 0);
                 slice_response_pending <= !resp.rdy;
             end else if (cmd.data.opcode == 3) begin

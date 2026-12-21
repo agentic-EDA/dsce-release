@@ -10,7 +10,10 @@ import tempfile
 parser = argparse.ArgumentParser(description=__doc__)
 parser.add_argument("--frame-only", action="store_true",
                     help="simulate CASE_PACKAGE as exported, without the 96x64 synthesis audit")
+parser.add_argument("--band-stream", action="store_true", help="test two-slice CBR slot reuse")
 args = parser.parse_args()
+if args.band_stream and not args.frame_only:
+    parser.error("--band-stream requires --frame-only")
 
 here = Path(__file__).resolve().parent
 rtl = here.parents[1] / "rtl/arch2code"
@@ -61,7 +64,8 @@ with tempfile.TemporaryDirectory() as tmp:
                 raise SystemExit(f"Row size memory constraint failed: {sizes}")
             print(f"PASS vbr={mode} banks={banks} sizes={sizes}", flush=True)
         subprocess.run(["verilator", "--binary", "--timing", "-j", "4", "--top", "frame_test",
-                        "-Wno-fatal", inc, *sources, str(here / "frame_test.sv")], cwd=work, check=True)
+                        "-Wno-fatal", inc, *(["-DDSCE_BAND_STREAM"] if args.band_stream else []),
+                        *sources, str(here / "frame_test.sv")], cwd=work, check=True)
         subprocess.run(["obj_dir/Vframe_test"], cwd=work, check=True)
         subprocess.run(["obj_dir/Vframe_test", "+dual_meta"], cwd=work, check=True)
         subprocess.run(["obj_dir/Vframe_test", "+reset_output"], cwd=work, check=True)

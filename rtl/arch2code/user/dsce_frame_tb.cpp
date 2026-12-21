@@ -22,7 +22,7 @@ namespace fs = std::filesystem;
 namespace {
 
 struct Options {
-    fs::path case_cfg, ppm, pps, output;
+    fs::path case_cfg, ppm, pps, output, reference;
     uint32_t config_id = 0;
     uint64_t max_cycles = 10000000;
     std::string stall_kind = "none";
@@ -47,7 +47,7 @@ struct Raster {
               << " --case case.cfg --ppm input.ppm --pps pps.bin --config-id N --output DIR"
               << " [--max-cycles N] [--stall-kind none|modulus|lfsr]"
               << " [--stall-modulus N] [--seed N] [--reset-cycles A,B,C]"
-              << " [--only-core N] [--only-target N]\n";
+              << " [--only-core N] [--only-target N] [--reference-stream input.dsc]\n";
     throw std::invalid_argument("invalid command line");
 }
 
@@ -78,6 +78,7 @@ Options parse_options(int argc, char** argv) {
         if (name == "--case") options.case_cfg = argument_value(index, argc, argv);
         else if (name == "--ppm") options.ppm = argument_value(index, argc, argv);
         else if (name == "--pps") options.pps = argument_value(index, argc, argv);
+        else if (name == "--reference-stream") options.reference = argument_value(index, argc, argv);
         else if (name == "--output") options.output = argument_value(index, argc, argv);
         else if (name == "--config-id") options.config_id = std::stoul(argument_value(index, argc, argv));
         else if (name == "--max-cycles") options.max_cycles = std::stoull(argument_value(index, argc, argv));
@@ -615,6 +616,7 @@ private:
 }  // namespace
 
 #include "all_channel_runner.hpp"
+#include "stream_check.hpp"
 
 int main(int argc, char** argv) {
     Verilated::commandArgs(argc, argv);
@@ -624,6 +626,7 @@ int main(int argc, char** argv) {
         const Raster raster = crop_raster(load_ppm(options.ppm), config);
         const auto pps = load_pps(options.pps);
         fs::create_directories(options.output);
+        if (!options.reference.empty()) return stream_check(options, config, raster, pps);
         std::vector<PassResult> results;
         bool passed = true;
         if (options.only_core >= 0 || options.only_target >= 0) {

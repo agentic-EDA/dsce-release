@@ -2,7 +2,15 @@
 // STALL_MODULUS is an arch2code block parameter, not a format configuration bit.
 import dsce_case_config_pkg::*;
 
-localparam int FRAME_SLICE_COUNT = SLICE_GRID_SLICE_COUNT;
+`ifdef DSCE_BAND_STREAM
+localparam bit FRAME_WINDOW = 1;
+if (SLICE_GRID_SLICES_PER_LINE != 2 || DSC_VBR_ENABLE != 0) begin : unsupported_band
+    $error("DSCE_BAND_STREAM requires two CBR slices per line");
+end
+`else
+localparam bit FRAME_WINDOW = 0;
+`endif
+localparam int FRAME_SLICE_COUNT = FRAME_WINDOW ? 2 : SLICE_GRID_SLICE_COUNT;
 localparam int FRAME_COLUMNS = SLICE_GRID_SLICES_PER_LINE;
 localparam int FRAME_BANDS = SLICE_GRID_SLICE_ROWS;
 localparam int FRAME_ROWS = MODEL_SLICE_HEIGHT;
@@ -51,6 +59,14 @@ logic [15:0] frame_lfsr_state;
 logic frame_receive_enable;
 
 logic [31:0] frame_out_band, frame_out_x, frame_out_y, frame_out_slice;
+// In stream mode each parity has one payload slot. A faster core may
+// already present the following band. Its token must stay in its FIFO.
+function automatic logic frame_current(input logic [15:0] id);
+    return !FRAME_WINDOW || int'(id[15:1]) == frame_out_band;
+endfunction
+function automatic int unsigned frame_slot(input logic [15:0] id);
+    return FRAME_WINDOW ? int'(id[0]) : int'(id);
+endfunction
 logic [31:0] frame_out_offset;
 logic [31:0] frame_out_chunk_bytes;
 logic [31:0] frame_out_total_bytes;
@@ -100,13 +116,13 @@ endfunction
 wire frame_collecting = frame_receive_enable && frame_state == FRAME_COLLECT;
 wire frame_can_take = !frame_draining && frame_collecting;
 logic [31:0] frame_preceding;
-assign frame_preceding = (chunk_c0.vld && frame_can_take &&
+assign frame_preceding = (chunk_c0.vld && frame_can_take && frame_current(chunk_c0.data.slice_id) &&
                            chunk_c0.data.slice_id == chunk_c1.data.slice_id) ?
                           frame_count_enabled(chunk_c0.data.byte_enable) : 0;
-assign frame_wr0 = frame_plan_write(int'(chunk_c0.data.slice_id), chunk_c0.data.byte_enable,
-                                    chunk_c0.data.data, chunk_c0.vld && frame_can_take, 0);
-assign frame_wr1 = frame_plan_write(int'(chunk_c1.data.slice_id), chunk_c1.data.byte_enable,
-                                    chunk_c1.data.data, chunk_c1.vld && frame_can_take, frame_preceding);
+assign frame_wr0 = frame_plan_write(frame_slot(chunk_c0.data.slice_id), chunk_c0.data.byte_enable,
+                                    chunk_c0.data.data, chunk_c0.vld && frame_can_take && frame_current(chunk_c0.data.slice_id), 0);
+assign frame_wr1 = frame_plan_write(frame_slot(chunk_c1.data.slice_id), chunk_c1.data.byte_enable,
+                                    chunk_c1.data.data, chunk_c1.vld && frame_can_take && frame_current(chunk_c1.data.slice_id), frame_preceding);
 
 // A VBR chunk starts with two size bytes. The first beat therefore reads
 // payload bytes 0..5 and the next starts at byte 6.
@@ -196,12 +212,12 @@ task automatic frame_advance_chunk;
             frame_out_slice <= frame_out_slice + 1;
         end else begin
             frame_out_x <= 0;
-            frame_out_slice <= frame_out_band * FRAME_COLUMNS;
+            frame_out_slice <= FRAME_WINDOW ? 0 : frame_out_band * FRAME_COLUMNS;
             if (frame_out_y + 1 < FRAME_ROWS) begin
                 frame_out_y <= frame_out_y + 1;
             end else begin
                 frame_out_y <= 0;
-                if (frame_out_band + 1 < FRAME_BANDS) begin
+                if (!FRAME_WINDOW && frame_out_band + 1 < FRAME_BANDS) begin
                     frame_out_band <= frame_out_band + 1;
                     frame_out_slice <= (frame_out_band + 1) * FRAME_COLUMNS;
                 end else begin
@@ -221,12 +237,12 @@ always_comb begin
                            ((STALL_MODULUS == 0) || (frame_stall_phase != 0));
 
     task_port.rdy = rst_n;
-    chunk_c0.rdy = rst_n && frame_can_take;
-    chunk_c1.rdy = rst_n && frame_can_take;
-    metadata_c0.rdy = rst_n && frame_collecting;
-    metadata_c1.rdy = rst_n && frame_collecting;
-    status_c0.rdy = rst_n && frame_collecting;
-    status_c1.rdy = rst_n && frame_collecting;
+    chunk_c0.rdy = rst_n && frame_can_take && (!chunk_c0.vld || frame_current(chunk_c0.data.slice_id));
+    chunk_c1.rdy = rst_n && frame_can_take && (!chunk_c1.vld || frame_current(chunk_c1.data.slice_id));
+    metadata_c0.rdy = rst_n && frame_collecting && (!metadata_c0.vld || frame_current(metadata_c0.data.slice_id));
+    metadata_c1.rdy = rst_n && frame_collecting && (!metadata_c1.vld || frame_current(metadata_c1.data.slice_id));
+    status_c0.rdy = rst_n && frame_collecting && (!status_c0.vld || frame_current(status_c0.data.slice_id));
+    status_c1.rdy = rst_n && frame_collecting && (!status_c1.vld || frame_current(status_c1.data.slice_id));
 
     frame_out_chunk_bytes = DSC_VBR_ENABLE ?
                             frame_chunk_sizes[frame_out_slice * FRAME_ROWS + frame_out_y] : DSC_CHUNK_SIZE;
@@ -245,7 +261,8 @@ always_comb begin
         frame_next_beat.band = frame_out_band[15:0];
         frame_next_beat.x = frame_out_x[15:0];
         frame_next_beat.y = frame_out_y[15:0];
-        frame_next_beat.slice_id = frame_out_slice[15:0];
+        frame_next_beat.slice_id = FRAME_WINDOW ? {frame_out_band[14:0], frame_out_slice[0]} :
+                                   frame_out_slice[15:0];
         frame_next_beat.last[0] = frame_out_band == FRAME_BANDS - 1 &&
                                  frame_out_y == FRAME_ROWS - 1 &&
                                  frame_out_x == FRAME_COLUMNS - 1 && frame_end_chunk;
@@ -330,10 +347,10 @@ always_ff @(posedge clk) begin
         // Reset already dominates these state updates. Keep it off the
         // counting and error paths while masking the external ready signals.
         // Core 0 is processed before core 1, matching the Chronon tick order.
-        if (chunk_c0.vld && frame_can_take) begin : frame_receive_chunk_c0
+        if (chunk_c0.vld && frame_can_take && frame_current(chunk_c0.data.slice_id)) begin : frame_receive_chunk_c0
             automatic int unsigned offset;
             automatic int unsigned slice;
-            slice = chunk_c0.data.slice_id;
+            slice = frame_slot(chunk_c0.data.slice_id);
             if (slice >= FRAME_SLICE_COUNT) begin
                 frame_error <= 8'd2;
             end else if (frame_byte_counts[slice] +
@@ -346,10 +363,10 @@ always_ff @(posedge clk) begin
                 if (chunk_c0.data.last) frame_chunk_last[slice] <= 1'b1;
             end
         end
-        if (chunk_c1.vld && frame_can_take) begin : frame_receive_chunk_c1
+        if (chunk_c1.vld && frame_can_take && frame_current(chunk_c1.data.slice_id)) begin : frame_receive_chunk_c1
             automatic int unsigned offset;
             automatic int unsigned slice;
-            slice = chunk_c1.data.slice_id;
+            slice = frame_slot(chunk_c1.data.slice_id);
             if (slice >= FRAME_SLICE_COUNT) begin
                 frame_error <= 8'd2;
             end else if (frame_byte_counts[slice] + frame_preceding +
@@ -363,9 +380,9 @@ always_ff @(posedge clk) begin
             end
         end
 
-        if (metadata_c0.vld && frame_collecting) begin : frame_receive_metadata_c0
+        if (metadata_c0.vld && frame_collecting && frame_current(metadata_c0.data.slice_id)) begin : frame_receive_metadata_c0
             automatic int unsigned slice;
-            slice = metadata_c0.data.slice_id;
+            slice = frame_slot(metadata_c0.data.slice_id);
             if (slice >= FRAME_SLICE_COUNT) begin
                 frame_error <= 8'd2;
             end else if (frame_metadata_counts[slice] >= FRAME_ROWS) begin
@@ -381,16 +398,16 @@ always_ff @(posedge clk) begin
                 if (metadata_c0.data.last) frame_metadata_last[slice] <= 1'b1;
             end
         end
-        if (metadata_c1.vld && frame_collecting) begin : frame_receive_metadata_c1
+        if (metadata_c1.vld && frame_collecting && frame_current(metadata_c1.data.slice_id)) begin : frame_receive_metadata_c1
             automatic int unsigned slice;
             automatic int unsigned row;
-            slice = metadata_c1.data.slice_id;
+            slice = frame_slot(metadata_c1.data.slice_id);
             row = 0;
             if (slice >= FRAME_SLICE_COUNT) begin
                 frame_error <= 8'd2;
             end else begin
                 row = frame_metadata_counts[slice] +
-                      ((metadata_c0.vld && frame_collecting &&
+                      ((metadata_c0.vld && frame_collecting && frame_current(metadata_c0.data.slice_id) &&
                         metadata_c0.data.slice_id == metadata_c1.data.slice_id) ? 1 : 0);
                 if (row >= FRAME_ROWS) begin
                     frame_error <= 8'd2;
@@ -399,7 +416,7 @@ always_ff @(posedge clk) begin
                     if (DSC_VBR_ENABLE != 0) begin
                         frame_chunk_sizes[slice * FRAME_ROWS + row] <= metadata_c1.data.size;
                         frame_expected[slice] <= frame_expected[slice] + int'(metadata_c1.data.size) +
-                                                ((metadata_c0.vld && frame_collecting && int'(metadata_c0.data.slice_id) == slice)
+                                                ((metadata_c0.vld && frame_collecting && frame_current(metadata_c0.data.slice_id) && frame_slot(metadata_c0.data.slice_id) == slice)
                                                   ? int'(metadata_c0.data.size) : 0);
                     end else if (int'(metadata_c1.data.size) != DSC_CHUNK_SIZE)
                         frame_bad_size[slice] <= 1'b1;
@@ -409,26 +426,30 @@ always_ff @(posedge clk) begin
             end
         end
 
-        if (status_c0.vld && frame_collecting) begin
-            if (status_c0.data.slice_id >= FRAME_SLICE_COUNT ||
+        if (status_c0.vld && frame_collecting && frame_current(status_c0.data.slice_id)) begin
+            if (frame_slot(status_c0.data.slice_id) >= FRAME_SLICE_COUNT ||
                 !status_c0.data.done || status_c0.data.error != 0)
                 frame_error <= status_c0.data.error != 0 ? status_c0.data.error : 8'd2;
             else
-                frame_completed[status_c0.data.slice_id] <= 1'b1;
+                frame_completed[frame_slot(status_c0.data.slice_id)] <= 1'b1;
         end
-        if (status_c1.vld && frame_collecting) begin
-            if (status_c1.data.slice_id >= FRAME_SLICE_COUNT ||
+        if (status_c1.vld && frame_collecting && frame_current(status_c1.data.slice_id)) begin
+            if (frame_slot(status_c1.data.slice_id) >= FRAME_SLICE_COUNT ||
                 !status_c1.data.done || status_c1.data.error != 0)
                 frame_error <= status_c1.data.error != 0 ? status_c1.data.error : 8'd2;
             else
-                frame_completed[status_c1.data.slice_id] <= 1'b1;
+                frame_completed[frame_slot(status_c1.data.slice_id)] <= 1'b1;
         end
 
         if (frame_state == FRAME_COLLECT && !frame_draining && frame_all_ready) begin
-            frame_state <= FRAME_HEADER;
-            frame_output_q <= frame_next_beat;
-            frame_valid_q <= 1'b1;
-            frame_out_offset <= 8;
+            if (FRAME_WINDOW && frame_out_band != 0) begin
+                frame_state <= FRAME_PAYLOAD;
+            end else begin
+                frame_state <= FRAME_HEADER;
+                frame_output_q <= frame_next_beat;
+                frame_valid_q <= 1'b1;
+                frame_out_offset <= 8;
+            end
         end else if (frame_slot_free) begin
             // Consume and replace the current beat on the same edge. The
             // cursor and every field of a held beat freeze together on stalls.
@@ -449,7 +470,18 @@ always_ff @(posedge clk) begin
                     frame_out_offset <= frame_out_offset + 8;
             end else if (frame_state == FRAME_DONE && frame_valid_q) begin
                 frame_valid_q <= 1'b0;
-                frame_status_pending <= 1'b1;
+                if (FRAME_WINDOW && frame_out_band + 1 < FRAME_BANDS) begin
+                    // Recycle slots only after the last stalled beat retires.
+                    frame_state <= FRAME_COLLECT;
+                    frame_out_band <= frame_out_band + 1;
+                    frame_completed <= '0;
+                    frame_chunk_last <= '0;
+                    frame_metadata_last <= '0;
+                    for (int slot = 0; slot < FRAME_SLICE_COUNT; ++slot) begin
+                        frame_byte_counts[slot] <= 0;
+                        frame_metadata_counts[slot] <= 0;
+                    end
+                end else frame_status_pending <= 1'b1;
             end
         end
     end

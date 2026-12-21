@@ -848,16 +848,24 @@ wire [MC_ADDR_BITS-1:0] mc_rd_col = MC_ADDR_BITS'(mc_state == MC_RECON ? mc_reco
 wire [31:0] mc_wr_col = int'(line_write.data.address) - 5;
 for (genvar c = 0; c < 4; ++c) begin : recon_bank
     if (c < MODE_COMMIT_NUM_COMPONENTS) begin : active
-        logic [31:0] samples [0:MODE_COMMIT_SLICE_WIDTH-1];
+`ifdef DSCE_BAND_STREAM
+        localparam int SAMPLE_BITS = MODEL_CPNT_DEPTH[c];
+`else
+        localparam int SAMPLE_BITS = 32;
+`endif
+        logic [SAMPLE_BITS-1:0] samples [0:MODE_COMMIT_SLICE_WIDTH-1];
         logic [MODE_COMMIT_SLICE_WIDTH-1:0] written;
-        assign mc_row_sample[c] = written[mc_rd_col] ? samples[mc_rd_col] :
+        assign mc_row_sample[c] = written[mc_rd_col] ? 32'(samples[mc_rd_col]) :
                                   DERIVED_COMPONENT_INIT_VALUE[c];
         always_ff @(posedge clk) begin
             if (!rst_n || mc_soft_reset)
                 written <= '0;
             else if (line_write.vld && line_write.rdy &&
                      line_write.data.component == c && mc_wr_col < MODE_COMMIT_SLICE_WIDTH) begin
-                samples[mc_wr_col] <= line_write.data.sample;
+                samples[mc_wr_col] <= SAMPLE_BITS'(line_write.data.sample);
+`ifdef VERILATOR
+                assert (32'(SAMPLE_BITS'(line_write.data.sample)) == line_write.data.sample);
+`endif
                 written[mc_wr_col] <= 1'b1;
             end
         end

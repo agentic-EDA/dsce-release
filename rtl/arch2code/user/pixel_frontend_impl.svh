@@ -1,16 +1,29 @@
-// Keep the incoming 16-bit raster. Populate the visible padded line on an
-// accepted fetch and serve three independent pending response ports.
+// Retain source samples until all three read clients finish the line.
 import dsce_case_config_pkg::*;
 
 localparam int PF_WIDTH = DSC_PIC_WIDTH;
 localparam int PF_HEIGHT = DSC_PIC_HEIGHT;
 localparam int PF_FRAME_PIXELS = PF_WIDTH * PF_HEIGHT;
+// Wide slices share the three request ports instead of elaborating one
+// color conversion circuit per column. The optional stream consumes two
+// adjacent, full-width RGB slices in lockstep raster order.
+localparam bit PF_DIRECT = MODEL_INTERNAL_WIDTH > 64;
+`ifdef DSCE_BAND_STREAM
+localparam bit PF_RING = 1;
+if (!PF_DIRECT || DSC_CONVERT_RGB == 0 || DSC_NATIVE_420 != 0 || DSC_NATIVE_422 != 0 ||
+    DSC_SIMPLE_422 != 0 || PF_WIDTH != 2 * MODEL_SLICE_WIDTH || MODEL_SLICE_WIDTH != MODEL_INTERNAL_WIDTH) begin : unsupported_raster
+    $error("DSCE_BAND_STREAM requires two full RGB slices wider than 64 pixels");
+end
+`else
+localparam bit PF_RING = 0;
+`endif
+localparam int PF_STORE_PIXELS = PF_RING ? 2 * MODEL_SLICE_WIDTH : PF_FRAME_PIXELS;
 localparam int PF_EXPECTED = PF_FRAME_PIXELS * 3;
 localparam int PF_LINE_SAMPLES = MODEL_INTERNAL_WIDTH + DERIVED_PADDING_LEFT + DERIVED_PADDING_RIGHT;
 // slice_ctrl issues RGB fetches at xstart = slice_column * MODEL_SLICE_WIDTH.
 // Fetch an RGB slice row in parallel from bounded component banks.
 // Keep the scalar layout for chroma filtering and partial slice columns.
-localparam bit PF_RGB_ROWS = DSC_CONVERT_RGB != 0 && DSC_NATIVE_420 == 0 &&
+localparam bit PF_RGB_ROWS = !PF_DIRECT && DSC_CONVERT_RGB != 0 && DSC_NATIVE_420 == 0 &&
     DSC_NATIVE_422 == 0 && MODEL_INTERNAL_WIDTH == MODEL_SLICE_WIDTH &&
     PF_WIDTH % MODEL_SLICE_WIDTH == 0;
 // Fill eight RGB pixels per cycle while ICH reads previous-line taps.
@@ -28,9 +41,17 @@ localparam int PF_WORD_BITS = PF_SAMPLE_BITS * PF_WORD_SAMPLES;
 localparam int PF_ORIG_BITS = DSC_CONVERT_RGB == 0 ? DSC_BITS_PER_COMPONENT :
     (INPUT_BITS_PER_COMPONENT == 16 ? 16 : INPUT_BITS_PER_COMPONENT + 1);
 // The scalar path is used only for unaligned or filtered input.
-logic [PF_SAMPLE_BITS-1:0] pf_raw [0:(PF_RGB_ROWS ? 1 : 3*PF_FRAME_PIXELS)-1];
+logic [PF_SAMPLE_BITS-1:0] pf_raw [0:((PF_RGB_ROWS || PF_RING) ? 1 : 3*PF_STORE_PIXELS)-1];
+logic [2:0][PF_SAMPLE_BITS-1:0] pf_rgb_pairs [0:(PF_RING ? PF_STORE_PIXELS : 1)-1];
+module_command_st pf_line_cmd;
+logic pf_line_valid;
+logic [31:0] pf_limit;
+function automatic int pf_position(input int row, col);
+    if (PF_RING) return (row & 1) * MODEL_SLICE_WIDTH + col - CORE_ID * MODEL_SLICE_WIDTH;
+    return row * PF_WIDTH + col;
+endfunction
 wire [PF_WORD_BITS-1:0] pf_rgb_line;
-typedef logic [PF_LINE_SAMPLES-1:0][PF_ORIG_BITS-1:0] pf_row_t;
+typedef logic [(PF_DIRECT ? 32 : PF_LINE_SAMPLES)-1:0][PF_ORIG_BITS-1:0] pf_row_t;
 wire pf_row_t pf_orig [0:3];
 
 module_response_st pf_response;
@@ -56,6 +77,7 @@ function automatic int pf_bank_samples();
     return 1;
 endfunction
 if (PF_RGB_ROWS) begin : rgb_store
+    assign pf_rgb_pairs[0] = '0;
     assign pf_raw[0] = '0;
     localparam int N = pf_bank_samples();
     // SliceCtrl starts at CORE_ID and visits every second raster slice.
@@ -89,15 +111,31 @@ if (PF_RGB_ROWS) begin : rgb_store
                 samples[wr][(sample_pos%N)*PF_SAMPLE_BITS +: PF_SAMPLE_BITS]
                     <= pixel.data.sample[PF_SAMPLE_BITS-1:0];
     end
+end else if (PF_RING) begin : two_rows
+    // The input stream is R, G, B. Publish a complete word on B so each
+    // independent consumer reads one pixel, not three component addresses.
+    logic [PF_SAMPLE_BITS-1:0] red, green;
+    assign pf_raw[0] = '0;
+    assign pf_rgb_line = '0;
+    always_ff @(posedge clk) begin
+        if (rst_n && pf_pixel_write && pixel.data.slice_id[0] == CORE_ID[0]) begin
+            case (pixel.data.component)
+                0: red <= pixel.data.sample[PF_SAMPLE_BITS-1:0];
+                1: green <= pixel.data.sample[PF_SAMPLE_BITS-1:0];
+                2: pf_rgb_pairs[pf_position(int'(pixel.data.y), int'(pixel.data.x))] <=
+                       {pixel.data.sample[PF_SAMPLE_BITS-1:0], green, red};
+                default: ;
+            endcase
+        end
+    end
 end else begin : scalar_store
+    assign pf_rgb_pairs[0] = '0;
     assign pf_rgb_line = '0;
     always_ff @(posedge clk)
         if (rst_n && pf_pixel_write)
-            pf_raw[pixel.data.component * PF_FRAME_PIXELS + pixel.data.y * PF_WIDTH + int'(pixel.data.x)]
+            pf_raw[pixel.data.component * PF_STORE_PIXELS + pf_position(int'(pixel.data.y), int'(pixel.data.x))]
                 <= pixel.data.sample[PF_SAMPLE_BITS-1:0];
 end
-
-
 
 function automatic int pf_clamp(input int value, input int low, input int high);
     if (value < low) return low;
@@ -108,7 +146,7 @@ endfunction
 function automatic int pf_raw_at(input int component, input int row, input int col);
     if (component < 0 || component > 2 || row < 0 || row >= PF_HEIGHT || col < 0 || col >= PF_WIDTH)
         return 0;
-    return int'(pf_raw[component * PF_FRAME_PIXELS + row * PF_WIDTH + col]);
+    return int'(pf_raw[component * PF_STORE_PIXELS + pf_position(row, col)]);
 endfunction
 
 // rgb2yuv() uses the YUV_HD/BT.709 branch in prepare_input_picture().  The
@@ -240,6 +278,7 @@ function automatic int pf_yuv_at(input int component, input int row, input int c
 endfunction
 
 function automatic int pf_ycocg_at(input int component, input int row, input int col);
+    logic [2:0][PF_SAMPLE_BITS-1:0] rgb;
     int r;
     int g;
     int b;
@@ -248,7 +287,12 @@ function automatic int pf_ycocg_at(input int component, input int row, input int
     int temporary;
     int y;
     int half;
-    if (PF_RGB_ROWS) begin
+    if (PF_RING) begin
+        rgb = pf_rgb_pairs[pf_position(row, col)];
+        r = int'(rgb[0]);
+        g = int'(rgb[1]);
+        b = int'(rgb[2]);
+    end else if (PF_RGB_ROWS) begin
         r = int'(pf_rgb_line[PF_SAMPLE_BITS * (col % PF_BATCH) +: PF_SAMPLE_BITS]);
         g = int'(pf_rgb_line[PF_SAMPLE_BITS * (PF_BATCH + col % PF_BATCH) +: PF_SAMPLE_BITS]);
         b = int'(pf_rgb_line[PF_SAMPLE_BITS * (2 * PF_BATCH + col % PF_BATCH) +: PF_SAMPLE_BITS]);
@@ -345,8 +389,35 @@ always_ff @(posedge clk) begin
         if (pf_part == 3) pf_filling <= 0;
     end
 end
+// Fetching row y releases row y-1. Until then the fanout must hold back
+// row y+1, even when one core gets ahead of its peer.
+wire [31:0] pf_requested_y = cmd.data.arg2 + cmd.data.arg0;
+wire [31:0] pf_required = PF_RING ? (pf_requested_y < PF_HEIGHT ?
+    (pf_requested_y + 1) * (3 * PF_WIDTH) : PF_EXPECTED) : PF_EXPECTED;
+wire pf_has_row = (!PF_RING && pf_is_prepared) ||
+    int'(pf_received) + (pf_pixel_write ? 1 : 0) >= pf_required;
 assign pf_load_row = cmd.vld && cmd.rdy && cmd.data.opcode == 8'd2 &&
-    (pf_is_prepared || int'(pf_received) + (pf_pixel_write ? 1 : 0) == PF_EXPECTED);
+    pf_has_row;
+if (PF_DIRECT) begin : direct_reads
+    always_ff @(posedge clk) begin
+        if (!rst_n) begin
+            pf_line_valid <= 0;
+            pf_limit <= 2 * 3 * PF_WIDTH;
+            pf_line_cmd <= '0;
+        end else if (pf_load_row) begin
+            pf_line_cmd <= cmd.data;
+            pf_line_valid <= 1;
+            pf_limit <= (pf_requested_y + 2) * (3 * PF_WIDTH);
+        end else if (cmd.vld && cmd.rdy && cmd.data.opcode == 8'd1)
+            pf_line_valid <= 0;
+    end
+    for (genvar c = 0; c < 4; ++c) begin : unused_orig
+        assign pf_orig[c] = '0;
+    end
+end else begin : staged_reads
+assign pf_limit = PF_EXPECTED;
+assign pf_line_valid = 0;
+assign pf_line_cmd = '0;
 for (genvar c = 0; c < 4; ++c) begin : plane
     if (c >= MODEL_NUM_COMPONENTS) begin : unused_plane
         assign pf_orig[c] = '0;
@@ -375,6 +446,21 @@ for (genvar b = DERIVED_PADDING_LEFT; b < PF_LINE_SAMPLES; b += PF_LANES) begin 
     end
 end
 
+end
+
+function automatic logic [31:0] pf_sample(input line_read_req_st request);
+    int component, address;
+    component = int'(request.component);
+    address = int'(request.address);
+    if (component >= MODEL_NUM_COMPONENTS || address >= PF_LINE_SAMPLES ||
+        address < DERIVED_PADDING_LEFT) return 0;
+    if (PF_DIRECT) begin
+        if (!pf_line_valid) return 0;
+        return pf_orig_value_cmd(pf_line_cmd, component, address - DERIVED_PADDING_LEFT);
+    end
+    return 32'(pf_orig[component][address]);
+endfunction
+
 function automatic module_response_st pf_make_response(
     input module_command_st command,
     input logic [7:0] status,
@@ -393,8 +479,8 @@ function automatic module_response_st pf_make_response(
 endfunction
 
 always_comb begin
-    pixel.rdy = 1'b1;
-    pf_pixel_write = pixel.vld && pixel.data.x < PF_WIDTH && pixel.data.y < PF_HEIGHT
+    pixel.rdy = !PF_RING || int'(pf_received) < pf_limit;
+    pf_pixel_write = pixel.vld && pixel.rdy && pixel.data.x < PF_WIDTH && pixel.data.y < PF_HEIGHT
                      && pixel.data.component < 3;
 
     cmd.rdy = !pf_response_pending && !pf_filling;
@@ -407,9 +493,9 @@ always_comb begin
             pf_response_comb_valid = 1'b1;
           end
           8'd2: begin
-            if (!pf_is_prepared && (int'(pf_received) + (pf_pixel_write ? 1 : 0) != PF_EXPECTED)) begin
+            if (!pf_has_row) begin
                 pf_response_comb = pf_make_response(cmd.data, 8'd1,
-                    int'(pf_received) + (pf_pixel_write ? 1 : 0), PF_EXPECTED);
+                    int'(pf_received) + (pf_pixel_write ? 1 : 0), pf_required);
                 pf_response_comb_valid = 1'b1;
             end else begin
                 // Success is returned in the accepting tick, as handle() does
@@ -457,24 +543,21 @@ always_ff @(posedge clk) begin
             pf_pqr_response <= '0;
             pf_pqr_response.slice_id <= orig_req_pqr.data.slice_id;
             pf_pqr_response.tag <= orig_req_pqr.data.tag;
-            if (orig_req_pqr.data.component < 4 && orig_req_pqr.data.address < PF_LINE_SAMPLES)
-                pf_pqr_response.sample <= 32'(pf_orig[int'(orig_req_pqr.data.component)][int'(orig_req_pqr.data.address)]);
+            pf_pqr_response.sample <= pf_sample(orig_req_pqr.data);
             pf_pqr_pending <= 1'b1;
         end
         if (orig_req_ich.vld && orig_req_ich.rdy) begin
             pf_ich_response <= '0;
             pf_ich_response.slice_id <= orig_req_ich.data.slice_id;
             pf_ich_response.tag <= orig_req_ich.data.tag;
-            if (orig_req_ich.data.component < 4 && orig_req_ich.data.address < PF_LINE_SAMPLES)
-                pf_ich_response.sample <= 32'(pf_orig[int'(orig_req_ich.data.component)][int'(orig_req_ich.data.address)]);
+            pf_ich_response.sample <= pf_sample(orig_req_ich.data);
             pf_ich_pending <= 1'b1;
         end
         if (orig_req_flat.vld && orig_req_flat.rdy) begin
             pf_flat_response <= '0;
             pf_flat_response.slice_id <= orig_req_flat.data.slice_id;
             pf_flat_response.tag <= orig_req_flat.data.tag;
-            if (orig_req_flat.data.component < 4 && orig_req_flat.data.address < PF_LINE_SAMPLES)
-                pf_flat_response.sample <= 32'(pf_orig[int'(orig_req_flat.data.component)][int'(orig_req_flat.data.address)]);
+            pf_flat_response.sample <= pf_sample(orig_req_flat.data);
             pf_flat_pending <= 1'b1;
         end
 
@@ -484,9 +567,9 @@ always_ff @(posedge clk) begin
                 pf_response <= pf_make_response(cmd.data, 8'd0, 32'd0, 32'd0);
                 pf_response_pending <= !resp.rdy;
             end else if (cmd.data.opcode == 8'd2) begin
-                if (!pf_is_prepared && (int'(pf_received) + (pf_pixel_write ? 1 : 0) != PF_EXPECTED)) begin
+                if (!pf_has_row) begin
                     pf_response <= pf_make_response(cmd.data, 8'd1,
-                        int'(pf_received) + (pf_pixel_write ? 1 : 0), PF_EXPECTED);
+                        int'(pf_received) + (pf_pixel_write ? 1 : 0), pf_required);
                     pf_response_pending <= !resp.rdy;
                 end else begin
                     pf_is_prepared <= 1'b1;

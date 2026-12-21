@@ -4,7 +4,9 @@ DSCE 是显示流压缩编码器（Display Stream Compression Encoder）。它�
 
 ## 硬件指标
 
-**FHD 主配置**采用 1920×1080 RGB444、8 bpc、8 bpp CBR 和 960×8 切片。Verilator 输出 2,073,732 字节，与参考 C Model 完全一致。编码耗时 328,725,849 拍，按 250 MHz 折算约 1.315 秒，尚不能实时编码。[Yosys 存储审计](reports/evidence/frame-sizes/fhd-storage.csv)统计 RAM 80.86 KiB，深度超过 16 的阵列位宽均不超过 64 bit。
+[运行时配置顶层](reports/runtime.md)已在同一实例连续完成 VGA → 720p → FHD → 800×600，帧间无需重编译或外部复位。采用 RGB444、8 bpc、8 bpp CBR 和 320×8 切片。FHD 用 337,321,635 拍。下列面积和时序属于固定配置版本。
+
+**固定 FHD 配置**采用 1920×1080 RGB444、8 bpc、8 bpp CBR 和 960×8 切片。Verilator 输出 2,073,732 字节，与参考 C Model 完全一致。编码耗时 328,725,849 拍，按 250 MHz 折算约 1.315 秒，尚不能实时编码。[Yosys 存储审计](reports/evidence/frame-sizes/fhd-storage.csv)统计 RAM 80.86 KiB，深度超过 16 的阵列位宽均不超过 64 bit。
 
 FHD 在 Nangate45 TT 上经 Yosys / ABC 映射和缓冲修复后，标准单元面积为 9.052152 mm²。OpenSTA [4 ns 布局前分析](reports/evidence/frame-sizes/buffered.json)的建立裕量为 **+0.026687 ns**，保持裕量 +0.084994 ns。最紧路径位于像素前端，布线后能否达到 250 MHz 仍待验证。
 

@@ -6,7 +6,9 @@ DSCE 是显示流压缩编码器（Display Stream Compression Encoder）。它�
 
 **DSCE 在 4 ns（250 MHz）下的整机布局前建立裕量从 +0.232794 ns 提高到 +0.472222 ns，标准单元面积 3.775588 mm²。** 固定帧仍用 1,008,286 拍，折算 4.03 ms。最紧的路径位于子码流复用器，整机布线后的时序仍待验证。
 
-测试配置为 96×64 RGB444、8 bpc、CBR，切片大小为 32×32，开启紧凑 PQR 和行存储。采用 OpenROAD-flow-scripts 的 Nangate45 平台与 NangateOpenCellLibrary 标准单元库，典型角（TT）、1.1 V、25 °C。
+[Linux 帧尺寸矩阵](reports/frame-sizes.md)在原有 83 项内安排了 VGA 到 FHD 的 25 种宽高。25 种配置已通过整机 lint 与帧接口仿真，新的端到端矩阵尚未跑完。
+
+下表的硬件测试配置为 96×64 RGB444、8 bpc、CBR，切片大小为 32×32，开启紧凑 PQR 和行存储。采用 OpenROAD-flow-scripts 的 Nangate45 平台与 NangateOpenCellLibrary 标准单元库，典型角（TT）、1.1 V、25 °C。
 
 | 整机指标 | 发布候选 | 工具与证据 |
 |---|---|---|
@@ -15,7 +17,7 @@ DSCE 是显示流压缩编码器（Display Stream Compression Encoder）。它�
 | 寄存器间建立 | +0.472222 ns | OpenSTA [子码流复用器路径](reports/evidence/pipeline/250MHz-reg2reg_setup.rpt) |
 | 建立与保持总负裕量 | 均为 0 ns，未约束端点 0 个 | OpenSTA [整机分析](reports/evidence/pipeline/timing.json) |
 | 单帧性能 | 1,008,286 拍，4 ns 下折算 4.03 ms | Verilator [固定帧统计](reports/evidence/pipeline/frame.json) |
-| 功能验证 | 58 项功能、24 项内部反压、1 项重建实例复位 | Verilator [逐项结果](reports/evidence/pipeline/rtl-matrix.csv)与固定帧[零延迟门级回放](reports/evidence/pipeline/gate.txt) |
+| 上轮功能验证 | 58 项功能、24 项内部反压、1 项重建实例复位 | Verilator [逐项结果](reports/evidence/pipeline/rtl-matrix.csv)与固定帧[零延迟门级回放](reports/evidence/pipeline/gate.txt) |
 
 [4 ns 裕量与局部布线报告](reports/pipeline.md)记录了帧输出寄存、模式提交和子码流复用器的改动。整机的输入和输出延迟各 2 ns，负载 20 fF，无时序例外。面积只计标准单元，未使用 SRAM 宏。码流和帧状态输出同步复位，接收端须忽略复位边沿的握手。
 

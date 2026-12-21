@@ -1,4 +1,4 @@
-// Fixed 96x64 regression geometry. Data bytes are numbered independently
+// Use the exported frame grid, including padded edges. Data bytes are numbered independently
 // of the DUT's bank layout and checked at every output handshake.
 import dsce_dsce_frame_package::*;
 import dsce_case_config_pkg::*;
@@ -10,14 +10,17 @@ module frame_test;
     status_st sa, sb;
     logic valid, finished, chunks_ready;
     logic [7:0] error;
-    int written[6], consumed[6];
+    localparam int SLICES = SLICE_GRID_SLICE_COUNT;
+    localparam int COLS = SLICE_GRID_SLICES_PER_LINE;
+    localparam int ROWS = MODEL_SLICE_HEIGHT;
+    int written[SLICES], consumed[SLICES];
     int cycle, bytes, beat;
     frame_probe probe(.*);
 
     task automatic tick;
         #1; clk = 1; #1; clk = 0; #1;
         cycle++;
-        if (cycle > 5000 || error != 0) $fatal(1, "timeout or frame error");
+        if (cycle > 5000 + SLICES * ROWS * (DSC_CHUNK_SIZE + 16) || error != 0) $fatal(1, "timeout or frame error");
     endtask
     task automatic accept_chunks;
         #1;
@@ -26,8 +29,8 @@ module frame_test;
         tick();
     endtask
     function automatic int length(input int s, y);
-        if (!DSC_VBR_ENABLE) return 32;
-        return (s == 5) ? 34 : ((y == 0) ? 0 : 24 + ((s+y) % 11));
+        if (!DSC_VBR_ENABLE) return DSC_CHUNK_SIZE;
+        return (s == SLICES-1) ? DSC_CHUNK_SIZE + 2 : ((y == 0) ? 0 : DSC_CHUNK_SIZE - 8 + ((s+y) % 11));
     endfunction
     function automatic logic [7:0] sample(input int s, i);
         return 8'(s*37 + i*17 + (i >> 8));
@@ -71,7 +74,7 @@ module frame_test;
                     $fatal(1, "byte mismatch slice=%0d y=%0d index=%0d", s,y,idx);
             end
         end
-        if (result.last != (s == 5 && y == 31 && off+count == size)) $fatal(1, "last");
+        if (result.last != (s == SLICES-1 && y == ROWS-1 && off+count == size)) $fatal(1, "last");
         bytes += count;
         beat++;
         ready = 1;
@@ -86,7 +89,7 @@ module frame_test;
         if (valid || finished || !chunks_ready) $fatal(1, "stale transfer on restart");
     endtask
     initial begin
-        int lim[6], size;
+        int lim[SLICES], size;
         bit dual_meta, bad_size;
         dual_meta = $test$plusargs("dual_meta");
         bad_size = $test$plusargs("bad_size");
@@ -100,16 +103,16 @@ module frame_test;
         if (chunks_ready) $fatal(1, "missing same-parity stall");
         push = 0; rst_n = 0; tick(); rst_n = 1; #1;
         if (!chunks_ready) $fatal(1, "pending replay after reset");
-        for (int s = 0; s < 6; s++) begin
+        for (int s = 0; s < SLICES; s++) begin
             written[s] = 0; consumed[s] = 0; lim[s] = 0;
-            for (int y = 0; y < 32; y += dual_meta ? 2 : 1) begin
-                ma = '0; ma.slice_id = 16'(s); ma.last = 8'(y == 31);
+            for (int y = 0; y < ROWS; y += dual_meta ? 2 : 1) begin
+                ma = '0; ma.slice_id = 16'(s); ma.last = 8'(y == ROWS-1);
                 ma.size = 16'(length(s,y)); lim[s] += length(s,y);
                 meta = 1;
                 if (dual_meta) begin
                     mb = ma;
                     mb.size = 16'(length(s,y+1));
-                    mb.last = 8'(y == 30);
+                    mb.last = 8'(y == ROWS-2);
                     lim[s] += length(s,y+1);
                     meta = 3;
                     // Preserve the total but corrupt two individual row sizes.
@@ -122,20 +125,21 @@ module frame_test;
             end
         end
         meta = 0;
-        for (int s = 0; s < 6; s += 2) begin
+        for (int s = 0; s < SLICES; s += 2) begin
             // Start with two partial beats into the same slice, then
             // deliver unaligned full beats to two different slices.
             send(s,lim[s],8'h95,a); send(s,lim[s],8'had,b); push = 3; accept_chunks();
             // Nine bytes into the same slice hit one bank twice.
             if (chunks_ready) $fatal(1, "missing conflict replay");
-            while (written[s] < lim[s] || written[s+1] < lim[s+1]) begin
-                send(s,lim[s],8'hff,a); send(s+1,lim[s+1],8'hff,b);
+            while (written[s] < lim[s] || (s+1 < SLICES && written[s+1] < lim[s+1])) begin
+                send(s,lim[s],8'hff,a); b = '0;
+                if (s+1 < SLICES) send(s+1,lim[s+1],8'hff,b);
                 push = {|b.byte_enable, |a.byte_enable}; accept_chunks();
                 if (!chunks_ready) $fatal(1, "unexpected cross-parity stall");
             end
             push = 0;
             sa = '0; sa.slice_id = 16'(s); sa.done = 1;
-            sb = sa; sb.slice_id = 16'(s+1); done = 3; tick(); done = 0;
+            sb = sa; sb.slice_id = 16'(s+1); done = (s+1 < SLICES) ? 3 : 1; tick(); done = 0;
         end
         tick();
         if (bad_size) begin
@@ -156,17 +160,17 @@ module frame_test;
             $finish;
         end
         for (int i = 0; i < 132; i+=8) check_beat(-1,0,i,132);
-        for (int band = 0; band < 2; band++)
-            for (int y = 0; y < 32; y++)
-                for (int s = band*3; s < band*3+3; s++) begin
+        for (int band = 0; band < SLICE_GRID_SLICE_ROWS; band++)
+            for (int y = 0; y < ROWS; y++)
+                for (int s = band*COLS; s < (band+1)*COLS; s++) begin
                     size = length(s,y) + (DSC_VBR_ENABLE ? 2 : 0);
                     for (int i = 0; i < size; i+=8) check_beat(s,y,i,size);
                 end
         if (!finished) $fatal(1, "missing status");
-        for (int s = 0; s < 6; s++)
+        for (int s = 0; s < SLICES; s++)
             if (consumed[s] != lim[s]) $fatal(1, "length");
         check_reset();
-        $display("PASS vbr=%0d bytes=%0d cycles=%0d", DSC_VBR_ENABLE, bytes, cycle);
+        $display("PASS frame=%0dx%0d slices=%0d vbr=%0d bytes=%0d cycles=%0d", DSC_PIC_WIDTH, DSC_PIC_HEIGHT, SLICES, DSC_VBR_ENABLE, bytes, cycle);
         $finish;
     end
 endmodule

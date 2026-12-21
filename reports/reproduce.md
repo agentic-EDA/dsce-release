@@ -69,7 +69,7 @@ cmake --build build --target rtl-lint   # 仅 lint
 
 `DSCE_COMPACT=ON` 启用紧凑 PQR、行存储和固定子码流路由，省略该选项保留原默认配置。
 `example-config/` 是示例导出的配置包，对应随附的 96×64 输入；替换
-`CASE_PACKAGE` 可编译其他用例。
+`CASE_PACKAGE` 可编译其他用例。按[帧尺寸验证说明](frame-sizes.md)可以单独测试输入光栅及输出帧。
 
 本次以 Verilator 5.051 构建紧凑版，96×64 示例输出 6,276 字节，与预期码流逐字节一致。
 使用已有 `lint_waivers.vlt` 时，示例配置的紧凑版和默认版均通过 `rtl-lint`。去除豁免后的警告见[逐项对照](evidence/frequency/lint.csv)。

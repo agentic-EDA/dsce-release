@@ -1,0 +1,17 @@
+variant,pattern,pqr_tail,flat_issue,flat_wait
+fast,flat,22,1712,30764
+fast,ramp,22,1712,31836
+fast,checker,22,1712,30620
+fast,repeat,22,1712,28016
+fast,edge,22,1712,30812
+fast,random,22,1712,36280
+fast,mixed,22,1712,31296
+fast,random2,22,1712,36232
+stream,flat,30106,1712,30764
+stream,ramp,30106,1712,31836
+stream,checker,42706,1712,30620
+stream,repeat,30106,1712,28016
+stream,edge,30106,1712,30812
+stream,random,41383,1712,36280
+stream,mixed,32362,1712,31296
+stream,random2,42304,1712,36232

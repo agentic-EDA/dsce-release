@@ -57,7 +57,7 @@ FHD 相对于[两轮优化前的运行时版本](runtime.md)的 337,321,635 拍�
 
 [Yosys / ABC 映射](evidence/schedule/area.csv)使用 Nangate45 典型角库和 4 ns 目标，逐模块按 Liberty 单元面积汇总。统计第一路的 SliceCtrl、PQR、ICH、ModeCommit 和一个熵编码实例（SSP 0），PQR 包含五个直接实例化的算术子模块。面积合计从 373,099.846 增至 374,246.306 µm²，增加 0.31%。该数字未覆盖其他通道、其余熵编码实例或运行时适配层。
 
-运行时脚本默认开启组合版。设置 `DSCE_RUNTIME_SCHEDULE=0` 可重测上一版窗口优化，设置 `DSCE_RUNTIME_WINDOWS=0` 可关闭两轮优化。手动构建时，组合版在窗口优化基础上同时定义 `DSCE_OVERLAP_PQR`、`DSCE_GROUP_ICH`、`DSCE_PQR_TAPS`。控制器、ICH、模式选择和熵编码模块必须采用同样的宏，避免对同一命令载荷作不同解释。
+运行时脚本默认还开启[响应流水](response-pipe.md)。设置 `DSCE_RUNTIME_PIPE=0` 可重测本文组合版。设置 `DSCE_RUNTIME_SCHEDULE=0` 可重测上一版窗口优化，设置 `DSCE_RUNTIME_WINDOWS=0` 可关闭两轮优化。手动构建时，组合版在窗口优化基础上同时定义 `DSCE_OVERLAP_PQR`、`DSCE_GROUP_ICH`、`DSCE_PQR_TAPS`。控制器、ICH、模式选择和熵编码模块必须采用同样的宏，避免对同一命令载荷作不同解释。
 
 组合版改变内部命令序列。短帧比较和运行时整帧比较验证外部码流，没有证明全部内部状态等价。新版尚未完成整机 STA、布局布线、门级回放和全量 G5。以上测试未增加 G5 矩阵的用例数量。
 

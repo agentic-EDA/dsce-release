@@ -1,0 +1,4 @@
+sequence,width,height,samples,bytes,cycles,reference_stream
+switch,640,480,921600,307332,15462141,PASS
+switch,800,600,1440000,576132,37648027,PASS
+switch,1920,1080,6220800,2073732,105933119,PASS

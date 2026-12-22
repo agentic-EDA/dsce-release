@@ -1,0 +1,11 @@
+variant,module,cells,area_um2
+fast,slice_ctrl,12049,18002.614000
+fast,ich,102503,134822.632000
+fast,pixel_frontend,128503,203968.800000
+fast,line_store,349410,520914.184000
+fast,block_prediction,50216,93480.912000
+stream,slice_ctrl,11653,17647.504000
+stream,ich,97158,127413.468000
+stream,pixel_frontend,124559,206379.558000
+stream,line_store,356804,522359.362000
+stream,block_prediction,12517,18258.240000

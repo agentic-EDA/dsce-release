@@ -62,13 +62,40 @@ always_ff @(posedge clk)
 
 // Compare streams independently since their relative timing changes.
 integer ich_fd, bp_fd, bp_reads, orig_reads;
+`ifdef DSCE_OVERLAP_PQR
+integer join_fd, pqr_tail, flat_wait, flat_issue;
+`endif
 string trace_prefix;
 initial if ($value$plusargs("trace=%s", trace_prefix)) begin
     ich_fd = $fopen({trace_prefix,".ich"}, "w");
     bp_fd = $fopen({trace_prefix,".bp"}, "w");
+`ifdef DSCE_OVERLAP_PQR
+    join_fd = $fopen({trace_prefix,".join"}, "w");
+    assert (join_fd != 0);
+`endif
     assert (ich_fd != 0 && bp_fd != 0);
 end
+`ifdef DSCE_OVERLAP_PQR
+// Stage 10 is a barrier for the final PQR request before flatness issue.
+always @(posedge clk) begin
+    if (!rst_n) begin
+        pqr_tail <= 0;
+        flat_wait <= 0;
+        flat_issue <= 0;
+    end else if (done && join_fd != 0) begin
+        $fdisplay(join_fd,"%0d,%0d,%0d",pqr_tail,flat_issue,flat_wait);
+    end else if (stage == 10) begin
+        if (waiting) flat_wait <= flat_wait + 1;
+        else if (!u.dut.slice_ctrl_c0_i0.command_pending && u.dut.slice_ctrl_c0_i0.pqr_active)
+            pqr_tail <= pqr_tail + 1;
+        else flat_issue <= flat_issue + 1;
+    end
+end
+`endif
 final begin
+`ifdef DSCE_OVERLAP_PQR
+    if (join_fd != 0) $fclose(join_fd);
+`endif
     if (ich_fd != 0) $fclose(ich_fd);
     if (bp_fd != 0) $fclose(bp_fd);
 end

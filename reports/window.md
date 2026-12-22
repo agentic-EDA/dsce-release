@@ -40,6 +40,8 @@ Yosys / ABC 使用 Nangate45 典型角库，在相同的 4 ns 目标下分别映
 
 [运行时整帧结果](evidence/window/runtime.csv)沿用[原运行时版本](runtime.md)的参考图像和背压。组合版在同一实例中先运行 640×480 再运行 800×600。两帧分别有 307,332 和 576,132 字节，均与参考 C Model 逐字节一致。VGA 从 49,895,102 降至 27,743,224 拍，减少 44.4%。800×600 从 123,955,534 降至 68,328,264 拍，减少 44.9%。与原始命令序列相比，优化版主动省略冗余握手，因此以上结果只确认外部码流和接口行为。
 
+当前运行时脚本还启用了[并行调度](schedule.md)。复测本页组合版时设置 `DSCE_RUNTIME_SCHEDULE=0`。
+
 ## 复核
 
 运行 `python3 tests/window/prove.py` 复核 RGB 算术，运行 `python3 tests/window/verify.py` 对照窗口移动规则与实测次数。准备好八组 640×8 的输入及参考文件后，可用 `bash tests/window/run.sh 向量目录 both` 重测组合候选。将最后的参数改为 `base`、`ich` 或 `flat` 可重测其他候选。

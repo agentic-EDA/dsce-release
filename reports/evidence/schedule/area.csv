@@ -1,0 +1,11 @@
+variant,module,cells,area_um2
+both,slice_ctrl,11018,16726.878000
+both,pqr,25248,35001.876000
+both,ich,103792,136741.290000
+both,entropy,9377,14013.146000
+both,mode_commit,110822,170616.656000
+fast,slice_ctrl,12049,18002.614000
+fast,pqr,26238,36647.086000
+fast,ich,102503,134822.632000
+fast,entropy,9426,14037.618000
+fast,mode_commit,111114,170736.356000

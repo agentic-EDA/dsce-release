@@ -16,7 +16,10 @@ case "$variant" in
     grouped_taps) flags=(-DDSCE_ICH_WINDOW -DDSCE_FLAT_WINDOW -DDSCE_GROUP_ICH -DDSCE_PQR_TAPS);;
     overlap_taps) flags=(-DDSCE_ICH_WINDOW -DDSCE_FLAT_WINDOW -DDSCE_OVERLAP_PQR -DDSCE_PQR_TAPS);;
     fast) flags=(-DDSCE_ICH_WINDOW -DDSCE_FLAT_WINDOW -DDSCE_GROUP_ICH -DDSCE_OVERLAP_PQR -DDSCE_PQR_TAPS);;
-    *) echo "expected base, ich, flat, both, overlap, grouped schedule, taps, grouped_taps, overlap_taps or fast" >&2; exit 2;;
+    burst|bp|stream) flags=(-DDSCE_ICH_WINDOW -DDSCE_FLAT_WINDOW -DDSCE_GROUP_ICH -DDSCE_OVERLAP_PQR -DDSCE_PQR_TAPS)
+        if [[ $variant != bp ]]; then flags+=(-DDSCE_ICH_PIPE); fi
+        if [[ $variant != burst ]]; then flags+=(-DDSCE_BP_PIPE); fi;;
+    *) echo "expected base, ich, flat, both, overlap, grouped schedule, taps, grouped_taps, overlap_taps, fast, burst, bp or stream" >&2; exit 2;;
 esac
 r=rtl/arch2code
 iface=$r/interfaces/rdy_vld/rdy_vld_if.sv
@@ -33,7 +36,9 @@ verilator --cc --exe --build -j 4 --assert -Wno-fatal --top-module probe --Mdir 
 cd "$v"
 prefix=$variant
 if [[ -n ${DSCE_NO_STALLS:-} ]]; then prefix=$variant-open; fi
-"$variant/Vprobe" flat ramp checker repeat edge random mixed random2 >"$prefix.csv" 2>"$prefix-stages.csv" || {
+trace=()
+if [[ ${DSCE_TRACE:-0} == 1 ]]; then trace=("+trace=$prefix"); fi
+"$variant/Vprobe" "${trace[@]}" flat ramp checker repeat edge random mixed random2 >"$prefix.csv" 2>"$prefix-stages.csv" || {
     tail "$prefix-stages.csv" >&2
     exit 1
 }

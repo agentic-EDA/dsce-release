@@ -16,6 +16,9 @@ if [[ ${DSCE_RUNTIME_WINDOWS:-1} == 1 ]]; then
     windows=(-DDSCE_ICH_WINDOW -DDSCE_FLAT_WINDOW)
     if [[ ${DSCE_RUNTIME_SCHEDULE:-1} == 1 ]]; then
         windows+=(-DDSCE_OVERLAP_PQR -DDSCE_GROUP_ICH -DDSCE_PQR_TAPS)
+        if [[ ${DSCE_RUNTIME_PIPE:-1} == 1 ]]; then
+            windows+=(-DDSCE_ICH_PIPE -DDSCE_BP_PIPE)
+        fi
     fi
 fi
 verilator --cc --exe --build -j 4 --assert -Wno-fatal --top-module dsce_runtime --Mdir "$v/obj" \

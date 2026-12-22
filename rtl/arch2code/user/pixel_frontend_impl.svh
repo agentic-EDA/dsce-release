@@ -575,7 +575,11 @@ always_ff @(posedge clk) begin
             pf_ich_response <= '0;
             pf_ich_response.slice_id <= orig_req_ich.data.slice_id;
             pf_ich_response.tag <= orig_req_ich.data.tag;
+`ifdef DSCE_ICH_PIPE
+            pf_ich_response.sample <= pf_flat_word(orig_req_ich.data);
+`else
             pf_ich_response.sample <= pf_sample(orig_req_ich.data);
+`endif
             pf_ich_pending <= 1'b1;
         end
         if (orig_req_flat.vld && orig_req_flat.rdy) begin

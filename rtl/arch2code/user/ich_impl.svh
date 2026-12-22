@@ -158,6 +158,15 @@ wire signed [31:0] ich_refill = ich_prev_start;
 `endif
 wire signed [31:0] ich_curr_start = $signed(ich_request.arg0) + 2;
 wire signed [31:0] ich_orig_start = $signed(ich_request.arg0) + 5;
+`ifdef DSCE_ICH_PIPE
+// Issue a component-major burst. Replies are ordered, so the receive
+// cursor can lag behind without allocating tags or extra line read ports.
+logic [1:0] issue_component;
+logic [2:0] issue_tap;
+logic orig_sent;
+wire [2:0] first_tap = ich_state == ICH_PREV && ich_tail_only ? 3'd4 : 3'd0;
+wire [2:0] last_tap = ich_state == ICH_PREV ? 3'd6 : 3'd2;
+`endif
 
 // Return {component3,component2,component1,component0}.
 function automatic [127:0] ich_lookup_pixels(input integer entry,
@@ -500,6 +509,19 @@ always_comb begin
     orig_req.data.address = 16'(ich_read_index);
     line_req.data.tag = ich_state == ICH_PREV ? 8'd1 : 8'd0;
     orig_req.data.tag = 8'd0;
+`ifdef DSCE_ICH_PIPE
+    line_req.data.component = 8'(issue_component);
+    line_req.data.address = 16'((ich_state == ICH_PREV ? ich_prev_start : ich_curr_start)
+                                + int'(issue_tap));
+    line_req.vld = (ich_state == ICH_PREV || ich_state == ICH_CURR) && issue_component < 3;
+    line_resp.rdy = ich_state == ICH_PREV || ich_state == ICH_CURR;
+    // The pixel port is independent. Its single packed response can
+    // wait in the channel until all previous-line taps are available.
+    orig_req.data.component = 0;
+    orig_req.data.address = 16'(ich_orig_start);
+    orig_req.vld = (ich_state == ICH_PREV || ich_state == ICH_ORIG) && !orig_sent;
+    orig_resp.rdy = ich_state == ICH_ORIG;
+`else
     line_resp.rdy = ich_awaiting &&
                     ((ich_state == ICH_PREV) || (ich_state == ICH_CURR));
     orig_resp.rdy = ich_awaiting && (ich_state == ICH_ORIG);
@@ -507,6 +529,7 @@ always_comb begin
         line_req.vld = 1'b1;
     if ((ich_state == ICH_ORIG) && !ich_awaiting)
         orig_req.vld = 1'b1;
+`endif
 end
 
 wire ich_soft_reset = cmd.vld && cmd.rdy && (cmd.data.opcode == 8'd1);
@@ -531,6 +554,11 @@ always_ff @(posedge clk) begin
         ich_read_index <= 0;
         ich_awaiting <= 1'b0;
         ich_lookup_index <= 0;
+`ifdef DSCE_ICH_PIPE
+        issue_component <= 0;
+        issue_tap <= 0;
+        orig_sent <= 0;
+`endif
         for (ich_i = 0; ich_i < 4; ++ich_i) begin
             ich_pixels[ich_i] <= 0;
             for (ich_j = 0; ich_j < ICH_SIZE; ++ich_j)
@@ -546,6 +574,11 @@ always_ff @(posedge clk) begin
             case (cmd.data.opcode)
               8'd2, 8'd3: begin
                   ich_request <= cmd.data;
+`ifdef DSCE_ICH_PIPE
+                  issue_component <= 0;
+                  issue_tap <= cmd.data.opcode == 3 && ich_slide ? 4 : 0;
+                  orig_sent <= 0;
+`endif
                   ich_is_first <= ich_first_line($signed(cmd.data.arg1));
                   ich_lookup_center <= ich_center($signed(cmd.data.arg0));
                   ich_state <= ICH_PREV;
@@ -586,6 +619,40 @@ always_ff @(posedge clk) begin
             endcase
         end
 
+`ifdef DSCE_ICH_PIPE
+        if (line_req.vld && line_req.rdy) begin
+            if (issue_tap == last_tap) begin
+                issue_component <= issue_component + 1'b1;
+                issue_tap <= first_tap;
+            end else issue_tap <= issue_tap + 1'b1;
+        end
+        if (orig_req.vld && orig_req.rdy) orig_sent <= 1;
+        if (line_resp.vld && line_resp.rdy) begin
+            if (ich_state == ICH_PREV)
+                ich_prev[ich_component][ich_read_index-ich_prev_start] <= ICH_PREV_BITS'(line_resp.data.sample);
+            else
+                ich_curr[ich_component][ich_read_index-ich_curr_start] <= line_resp.data.sample;
+            if (ich_read_index == (ich_state == ICH_PREV ? ich_prev_start+6 : ich_curr_start+2)) begin
+                ich_read_index <= ich_state == ICH_PREV ? ich_refill : ich_curr_start;
+                if (ich_component == 2) begin
+                    ich_component <= 0;
+                    if (ich_state == ICH_PREV) ich_state <= ICH_ORIG;
+                    else begin
+                        ich_phase_saved <= ICH_CURR;
+                        ich_state <= ICH_ADVANCE_PHASE;
+                    end
+                end else ich_component <= ich_component + 1;
+            end else ich_read_index <= ich_read_index + 1;
+        end
+        if (orig_resp.vld && orig_resp.rdy) begin
+            for (int c=0; c<3; ++c)
+                ich_orig[c] <= 32'(orig_resp.data.sample[c*9+:9]);
+            ich_component <= 2;
+            ich_phase_saved <= ICH_ORIG;
+            ich_state <= ICH_ADVANCE;
+        end
+        if (ich_state == ICH_ADVANCE) ich_state <= ICH_ADVANCE_PHASE;
+`else
         if (line_req.vld && line_req.rdy) ich_awaiting <= 1'b1;
         if (orig_req.vld && orig_req.rdy) ich_awaiting <= 1'b1;
 
@@ -638,6 +705,7 @@ always_ff @(posedge clk) begin
                 ich_state <= ICH_ADVANCE_PHASE;
             end
         end
+`endif
 
         if (ich_state == ICH_ADVANCE_PHASE) begin
             ich_component <= 0;

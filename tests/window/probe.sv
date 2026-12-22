@@ -59,4 +59,46 @@ always_ff @(posedge clk)
         if(!u.dut.cmd_ich_0__channel.rdy) ich_busy<=ich_busy+1;
         if(u.dut.flatness_c0_i0.flat_active) flat_busy<=flat_busy+1;
     end
+
+// Compare streams independently since their relative timing changes.
+integer ich_fd, bp_fd, bp_reads, orig_reads;
+string trace_prefix;
+initial if ($value$plusargs("trace=%s", trace_prefix)) begin
+    ich_fd = $fopen({trace_prefix,".ich"}, "w");
+    bp_fd = $fopen({trace_prefix,".bp"}, "w");
+    assert (ich_fd != 0 && bp_fd != 0);
+end
+final begin
+    if (ich_fd != 0) $fclose(ich_fd);
+    if (bp_fd != 0) $fclose(bp_fd);
+end
+always @(posedge clk) begin
+    if (!rst_n) begin
+        bp_reads <= 0;
+        orig_reads <= 0;
+    end else begin
+        if (ich_fd != 0 && u.dut.resp_4__channel.vld && u.dut.resp_4__channel.rdy)
+            $fdisplay(ich_fd,"%h",u.dut.resp_4__channel.data);
+        if (bp_fd != 0 && u.dut.pred_map_0.vld && u.dut.pred_map_0.rdy &&
+            u.dut.slice_ctrl_c0_i0.vpos < 7)
+            $fdisplay(bp_fd,"%h",u.dut.pred_map_0.data);
+        if (u.dut.orig_req_1.vld && u.dut.orig_req_1.rdy)
+            orig_reads <= orig_reads + 1;
+        if (u.dut.line_req_2.vld && u.dut.line_req_2.rdy) begin
+`ifdef DSCE_BP_PIPE
+            assert (int'(u.dut.line_req_2.data.component) == bp_reads % 3);
+            assert (int'(u.dut.line_req_2.data.address) == 5 + bp_reads / 3 % 320);
+`endif
+            bp_reads <= bp_reads + 1;
+        end
+        if (done) begin
+`ifdef DSCE_BP_PIPE
+            assert (bp_reads == 7*320*3);
+`endif
+`ifdef DSCE_ICH_PIPE
+            assert (orig_reads == 8*320);
+`endif
+        end
+    end
+end
 endmodule

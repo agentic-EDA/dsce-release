@@ -10,6 +10,7 @@ int main(int argc,char** argv) {
     const bool no_stalls = std::getenv("DSCE_NO_STALLS") != nullptr;
     Vprobe d;
     for(int a=1;a<argc;a++) {
+        if(argv[a][0]=='+') continue;
         std::string id=argv[a],p;
         std::ifstream src("inputs/"+id+"/input.ppm",std::ios::binary);
         std::ifstream ref("cases/"+id+"/reference/input.dsc",std::ios::binary);
@@ -52,4 +53,5 @@ int main(int argc,char** argv) {
             tick();
         }
     }
+    d.final();
 }

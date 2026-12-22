@@ -539,7 +539,13 @@ task automatic step_once;
           SC_LINE_ADVANCE:
             issue_command(SC_TARGET_LS, 2, SC_BP_LINE, vpos, 0, 0, 0);
           SC_BP_LINE:
+`ifdef DSCE_BP_PIPE
+            // A prediction map is consumed only by the following line.
+            if (vpos + 1 == MODEL_SLICE_HEIGHT) stage <= SC_NEXT_LINE;
+            else issue_command(SC_TARGET_BP, 2, SC_NEXT_LINE, 0, 0, 0, 0);
+`else
             issue_command(SC_TARGET_BP, 2, SC_NEXT_LINE, 0, 0, 0, 0);
+`endif
           SC_NEXT_LINE: begin
             vpos <= vpos + 1;
             if (vpos + 1 < MODEL_SLICE_HEIGHT) begin

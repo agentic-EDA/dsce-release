@@ -240,8 +240,16 @@ endfunction
 always_comb begin
     write.rdy = rst_n;
     req_pqr.rdy = !pqr_pending;
+`ifdef DSCE_ICH_PIPE
+    req_ich.rdy = !ich_pending || resp_ich.rdy;
+`else
     req_ich.rdy = !ich_pending;
+`endif
+`ifdef DSCE_BP_PIPE
+    req_bp.rdy = !bp_pending || resp_bp.rdy;
+`else
     req_bp.rdy = !bp_pending;
+`endif
     resp_pqr.vld = pqr_pending;
     resp_ich.vld = ich_pending;
     resp_bp.vld = bp_pending;
@@ -283,8 +291,8 @@ always_ff @(posedge clk) begin
             curr_valid[write.data.component[1:0]*LS_CAPACITY + int'(write.data.address[12:0])] <= 1'b1;
         end
 
-        // 2. Independent one-entry read-response slots.  A completed send does
-        // not accept a replacement request in the same Chronon tick.
+        // Independent one-entry slots. Pipelined clients may replace a
+        // consumed response immediately. Other clients retain Chronon timing.
         if (pqr_pending) begin
             if (resp_pqr.rdy)
                 pqr_pending <= 1'b0;
@@ -295,20 +303,32 @@ always_ff @(posedge clk) begin
             pqr_response.sample <= ls_read_value(req_pqr.data);
             pqr_pending <= 1'b1;
         end
+`ifdef DSCE_ICH_PIPE
+        // Retire and refill the response slot on the same edge.
+        if (resp_ich.rdy) ich_pending <= 0;
+        if (req_ich.vld && req_ich.rdy) begin
+`else
         if (ich_pending) begin
             if (resp_ich.rdy)
                 ich_pending <= 1'b0;
         end else if (req_ich.vld && req_ich.rdy) begin
+`endif
             ich_response <= '0;
             ich_response.slice_id <= req_ich.data.slice_id;
             ich_response.tag <= req_ich.data.tag;
             ich_response.sample <= ls_read_value(req_ich.data);
             ich_pending <= 1'b1;
         end
+`ifdef DSCE_BP_PIPE
+        // Retire and refill the response slot on the same edge.
+        if (resp_bp.rdy) bp_pending <= 0;
+        if (req_bp.vld && req_bp.rdy) begin
+`else
         if (bp_pending) begin
             if (resp_bp.rdy)
                 bp_pending <= 1'b0;
         end else if (req_bp.vld && req_bp.rdy) begin
+`endif
             bp_response <= '0;
             bp_response.slice_id <= req_bp.data.slice_id;
             bp_response.tag <= req_bp.data.tag;

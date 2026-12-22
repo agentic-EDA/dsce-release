@@ -1,7 +1,7 @@
 // User-owned BlockPrediction implementation; included after generated declarations.
 // Algorithm source: chronon/full/include/core_units.hpp BlockPredictionUnit and
-// subc/block_prediction.c.  One line request, response, or reconstructed sample
-// is processed per active tick, with pred_map draining at highest priority.
+// subc/block_prediction.c. The streaming mode processes returned samples
+// while issuing subsequent requests. A pending map stalls arithmetic.
 import dsce_case_config_pkg::*;
 
 // The controller reads precisely one padded line before processing it.
@@ -39,7 +39,15 @@ localparam int BP_PREV_BITS = bp_prev_bits();
 `else
 localparam int BP_PREV_BITS = 32;
 `endif
+`ifdef DSCE_BP_PIPE
+// Stream visible columns in consumption order, independent of the
+// response cursor. The ordered FIFOs can hold requests across map stalls.
+if (BP_PLANES != 3 || MODEL_NUM_COMPONENTS != 3) begin : invalid_bp_stream
+    $error("BP pipeline requires three active planes");
+end
+`else
 logic [BP_PREV_BITS-1:0] lines [0:BP_PLANES*MODEL_INTERNAL_WIDTH-1];
+`endif
 logic [BP_RANGE-1:0][BP_PREV_BITS-1:0] history [0:BP_PLANES-1];
 module_response_st command_response;
 module_response_st init_response;
@@ -68,7 +76,11 @@ logic process_commit;
 
 always_comb begin : bp_arithmetic_comb
     integer cv;
+`ifdef DSCE_BP_PIPE
+    recon_value = int'(BP_PREV_BITS'(line_resp.data.sample));
+`else
     recon_value = int'(lines[int'(cpnt_proc) * MODEL_INTERNAL_WIDTH + int'(hpos)]);
+`endif
     previous_value = 32'd1 << (MODEL_CPNT_DEPTH[cpnt_proc] - 1);
     if (hpos > 0)
         previous_value = int'(history[$clog2(BP_PLANES)'(cpnt_proc)][0]);
@@ -154,14 +166,26 @@ always_comb begin
     resp.data = response_pending ? command_response : init_response;
     cmd.rdy = !active && !response_pending && !pred_pending;
 
+`ifdef DSCE_BP_PIPE
+    line_req.vld = active && read_index < BP_WIDTH_13;
+`else
     line_req.vld = active && !awaiting && !pred_pending &&
                    cpnt_read < BP_NUM_COMPONENTS_3 && read_index < BP_LINE_SIZE_13;
+`endif
     line_req.data = '0;
     line_req.data.slice_id = slice_id;
     line_req.data.component = {5'd0, cpnt_read};
+`ifdef DSCE_BP_PIPE
+    line_req.data.address = 16'(read_index) + 16'(BP_PADDING_LEFT);
+`else
     line_req.data.address = {3'd0, read_index};
+`endif
     line_req.data.tag = 8'd1;
+`ifdef DSCE_BP_PIPE
+    line_resp.rdy = active && hpos < BP_WIDTH_13 && !pred_pending;
+`else
     line_resp.rdy = active && awaiting && !pred_pending;
+`endif
 end
 
 always_ff @(posedge clk) begin : bp_sequential
@@ -183,6 +207,14 @@ always_ff @(posedge clk) begin : bp_sequential
         pred_err <= '0;
         last_err <= '0;
     end else begin
+`ifdef DSCE_BP_PIPE
+        if (line_req.vld && line_req.rdy) begin
+            if (cpnt_read == BP_NUM_COMPONENTS_3 - 1'b1) begin
+                cpnt_read <= 0;
+                read_index <= read_index + 1'b1;
+            end else cpnt_read <= cpnt_read + 1'b1;
+        end
+`endif
         // 1. A queued prediction drains before any other unit activity.
         if (pred_pending) begin
             if (pred_map.rdy) begin
@@ -229,6 +261,7 @@ always_ff @(posedge clk) begin : bp_sequential
                     end
                 end
             end
+`ifndef DSCE_BP_PIPE
         end else if (awaiting) begin
             // 3. A request is outstanding: only its response can advance state.
             if (line_resp.vld && line_resp.rdy) begin
@@ -248,6 +281,10 @@ always_ff @(posedge clk) begin : bp_sequential
                 cpnt_read <= cpnt_read + 1'b1;
                 read_index <= '0;
             end
+`else
+        end else if (hpos < BP_WIDTH_13 && !line_resp.vld) begin
+            // No accepted response: preserve the recurrence and cursor.
+`endif
         end else if (hpos < BP_WIDTH_13) begin
             // 5. Reference processing order is hpos outer, component inner.
             if (DSC_NATIVE_420 == 0 || cpnt_proc <= 1) begin

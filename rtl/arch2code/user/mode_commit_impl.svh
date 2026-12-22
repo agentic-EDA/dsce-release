@@ -752,6 +752,14 @@ end
 always_comb begin
     pqr_result.rdy = (mc_result_count < MC_MAX_RESULTS);
     cmd.rdy = (mc_state == MC_IDLE) && !mc_response_pending;
+`ifdef DSCE_MODE_WAIT
+    // Keep the decision in the FIFO instead of polling with status 1.
+    // Include a same-cycle PQR transfer, as in the decision datapath.
+    if (cmd.vld && cmd.data.opcode == 8'd2 &&
+        mc_result_count + int'(pqr_result.vld && pqr_result.rdy) <
+            MODE_COMMIT_UNITS_PER_GROUP * $signed(cmd.data.arg3))
+        cmd.rdy = 0;
+`endif
     resp.vld = mc_response_pending ||
                (cmd.vld && cmd.rdy &&
                 (cmd.data.opcode == 8'd1 ||
@@ -1078,6 +1086,11 @@ always_ff @(posedge clk) begin
               end
               8'd10: begin
                   mc_group_orig_is_flat <= $signed(cmd.data.arg0);
+`ifdef DSCE_MODE_PACK
+                  mc_vpos <= $signed(cmd.data.arg1);
+                  for (mc_i = 0; mc_i < 4; ++mc_i)
+                      mc_group_predicted[mc_i] <= (cmd.data.arg2 >> (mc_i * 8)) & 32'hff;
+`endif
                   mc_response_pending <= 1'b1;
               end
               8'd11: begin

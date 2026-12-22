@@ -480,11 +480,15 @@ task automatic step_once;
             issue_command(SC_TARGET_MODE, 9, SC_MODE_FLAT,
                           buffer_fullness, num_bits_chunk, pixel_count, 0);
           SC_MODE_FLAT:
+`ifdef DSCE_MODE_PACK
+            issue_command(SC_TARGET_MODE, 10, SC_MODE_DECIDE, very_flat, vpos, packed_predicted, 0);
+`else
             issue_command(SC_TARGET_MODE, 10, SC_MODE_VPOS, very_flat, 0, 0, 0);
           SC_MODE_VPOS:
             issue_command(SC_TARGET_MODE, 11, SC_MODE_PREDICTED, vpos, 0, 0, 0);
           SC_MODE_PREDICTED:
             issue_command(SC_TARGET_MODE, 5, SC_MODE_DECIDE, packed_predicted, 0, 0, 0);
+`endif
           SC_MODE_DECIDE:
             issue_command(SC_TARGET_MODE, 2, SC_MUX_BEGIN,
                           hpos + 2, qp, previous_qp, sample_count);

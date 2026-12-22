@@ -16,11 +16,13 @@ case "$variant" in
     grouped_taps) flags=(-DDSCE_ICH_WINDOW -DDSCE_FLAT_WINDOW -DDSCE_GROUP_ICH -DDSCE_PQR_TAPS);;
     overlap_taps) flags=(-DDSCE_ICH_WINDOW -DDSCE_FLAT_WINDOW -DDSCE_OVERLAP_PQR -DDSCE_PQR_TAPS);;
     fast) flags=(-DDSCE_ICH_WINDOW -DDSCE_FLAT_WINDOW -DDSCE_GROUP_ICH -DDSCE_OVERLAP_PQR -DDSCE_PQR_TAPS);;
-    burst|bp|stream|early) flags=(-DDSCE_ICH_WINDOW -DDSCE_FLAT_WINDOW -DDSCE_GROUP_ICH -DDSCE_OVERLAP_PQR -DDSCE_PQR_TAPS)
+    burst|bp|stream|early|wait_mode|pack_mode|mode) flags=(-DDSCE_ICH_WINDOW -DDSCE_FLAT_WINDOW -DDSCE_GROUP_ICH -DDSCE_OVERLAP_PQR -DDSCE_PQR_TAPS)
         if [[ $variant != bp ]]; then flags+=(-DDSCE_ICH_PIPE); fi
         if [[ $variant != burst ]]; then flags+=(-DDSCE_BP_PIPE); fi
-        if [[ $variant == early ]]; then flags+=(-DDSCE_EARLY_FLAT); fi;;
-    *) echo "expected base, ich, flat, both, overlap, grouped schedule, taps, grouped_taps, overlap_taps, fast, burst, bp, stream or early" >&2; exit 2;;
+        case "$variant" in early|wait_mode|pack_mode|mode) flags+=(-DDSCE_EARLY_FLAT);; esac
+        case "$variant" in wait_mode|mode) flags+=(-DDSCE_MODE_WAIT);; esac
+        case "$variant" in pack_mode|mode) flags+=(-DDSCE_MODE_PACK);; esac;;
+    *) echo "expected base, ich, flat, both, overlap, grouped schedule, taps, grouped_taps, overlap_taps, fast, burst, bp, stream, early, wait_mode, pack_mode or mode" >&2; exit 2;;
 esac
 r=rtl/arch2code
 iface=$r/interfaces/rdy_vld/rdy_vld_if.sv

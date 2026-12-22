@@ -137,4 +137,43 @@ always @(posedge clk) begin
         end
     end
 end
+
+// Compare successful decisions separately from transient "not ready" replies.
+integer mode_fd, poll_fd, retries, held, decisions;
+initial if ($value$plusargs("trace=%s", trace_prefix)) begin
+    mode_fd = $fopen({trace_prefix,".mode"}, "w");
+    poll_fd = $fopen({trace_prefix,".poll"}, "w");
+    assert (mode_fd != 0 && poll_fd != 0);
+end
+final begin
+    if (mode_fd != 0) $fclose(mode_fd);
+    if (poll_fd != 0) $fclose(poll_fd);
+end
+always @(posedge clk) begin
+    if (!rst_n) begin
+        retries <= 0;
+        held <= 0;
+        decisions <= 0;
+    end else begin
+        if (u.dut.cmd_mode_commit_0__channel.vld && !u.dut.cmd_mode_commit_0__channel.rdy &&
+            u.dut.cmd_mode_commit_0__channel.data.opcode == 2)
+            held <= held + 1;
+        if (u.dut.resp_5__channel.vld && u.dut.resp_5__channel.rdy &&
+            u.dut.resp_5__channel.data.opcode == 2) begin
+            if (u.dut.resp_5__channel.data.status == 1)
+                retries <= retries + 1;
+            else begin
+                decisions <= decisions + 1;
+                if (mode_fd != 0) $fdisplay(mode_fd,"%h",u.dut.resp_5__channel.data);
+            end
+        end
+        if (done) begin
+            assert (decisions == 107*8);
+`ifdef DSCE_MODE_WAIT
+            assert (retries == 0);
+`endif
+            if (poll_fd != 0) $fdisplay(poll_fd,"%0d,%0d,%0d",decisions,retries,held);
+        end
+    end
+end
 endmodule

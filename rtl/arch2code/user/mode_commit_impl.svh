@@ -1051,6 +1051,10 @@ always_ff @(posedge clk) begin
                   if (cmd.data.arg0 < 3) begin
                       mc_group_orig_within[cmd.data.arg0] <= (cmd.data.arg1 != 0);
                       mc_ich_lookup[cmd.data.arg0] <= cmd.data.arg2;
+`ifdef DSCE_GROUP_ICH
+                      for (int c=0; c<3; ++c)
+                          mc_group_ich_pixels[cmd.data.arg0][c] <= MC_BITS'(cmd.data.arg3[9*c+:9]);
+`endif
                   end
                   mc_response_pending <= 1'b1;
               end

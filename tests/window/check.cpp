@@ -1,11 +1,13 @@
 #include "Vprobe.h"
 #include <fstream>
+#include <cstdlib>
 #include <iostream>
 #include <stdexcept>
 #include <vector>
 #include <string>
 int main(int argc,char** argv) {
     Verilated::commandArgs(argc,argv);
+    const bool no_stalls = std::getenv("DSCE_NO_STALLS") != nullptr;
     Vprobe d;
     for(int a=1;a<argc;a++) {
         std::string id=argv[a],p;
@@ -22,12 +24,15 @@ int main(int argc,char** argv) {
         d.rst_n=1;
         size_t pos=0,n=0;
         bool last=false;
+        int cycles[41]={}, waits[41]={};
         for(int c=1;;c++) {
             if(c>2000000) throw std::runtime_error("timeout");
             d.pixel_vld=pos<pixels.size();
             if(d.pixel_vld)d.sample=pixels[pos];
-            d.ready=c%17!=0;
+            d.ready=no_stalls || c%17!=0;
             d.eval();
+            if(d.stage>=41)return 5;
+            cycles[d.stage]++; waits[d.stage]+=d.waiting;
             if(d.pixel_vld && d.pixel_rdy)pos++;
             if(d.valid && d.ready){
                 if(last || !d.keep)return 3;
@@ -39,6 +44,8 @@ int main(int argc,char** argv) {
             }
             if(d.done){
                 if(d.failed || !last || pos!=pixels.size() || n!=5252 || ref.peek()!=EOF)return 4;
+                tick(); // exercise final transfer assertions
+                for(int i=0;i<41;i++)std::cerr<<id<<","<<i<<","<<cycles[i]<<","<<waits[i]<<"\n";
                 std::cout<<id<<","<<c<<","<<d.prev_reads<<","<<d.flat_reads<<","<<d.ich_busy<<","<<d.flat_busy<<","<<n<<std::endl;
                 break;
             }

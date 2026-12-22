@@ -498,6 +498,13 @@ always_ff @(posedge clk) begin
                 7: begin
                     ent_prev_first_flat <= $signed(cmd.data.arg0)-1;
                     ent_prev_flatness_type <= cmd.data.arg1;
+`ifdef DSCE_GROUP_ICH
+                    // Opcode 2 still extends partial groups at the right edge.
+                    for (int i=0; i<3; ++i) begin
+                        ent_group_orig_within_qerr[i] <= 32'(cmd.data.arg2[6*i+5]);
+                        ent_group_ich_lookup[i] <= 32'(cmd.data.arg2[6*i+:5]);
+                    end
+`endif
                 end
                 2: begin
                     if (ent_result_count < cmd.data.arg3) begin

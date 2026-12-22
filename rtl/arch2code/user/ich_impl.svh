@@ -13,6 +13,12 @@ import dsce_case_config_pkg::*;
 
 localparam int ICH_SIZE = 32;
 localparam int ICH_RESERVED = 25;
+`ifdef DSCE_GROUP_ICH
+if (DSC_CONVERT_RGB != 1 || INPUT_BITS_PER_COMPONENT != 8 || ICH_NUM_COMPONENTS != 3 ||
+    DSC_NATIVE_422 != 0 || DSC_NATIVE_420 != 0 || DSC_SIMPLE_422 != 0) begin : invalid_rgb_group
+    $error("grouped ICH requires RGB888");
+end
+`endif
 
 
 typedef enum logic [2:0] {
@@ -432,7 +438,15 @@ task automatic ich_finish_lookup;
         end
         ich_response.value0 <= 32'(ich_scan_hit_c);
         ich_response.value1 <= ich_scan_hit_c ? 32'(ich_pick_best_c) : 32'(ich_lookup_index);
+`ifdef DSCE_GROUP_ICH
+        // RGB888 fits in three unsigned nine-bit lanes. Misses retain
+        // the old winner, just as the legacy follow-up opcode 4 does.
+        for (int c=0; c<3; ++c)
+            ich_response.value2[c*9+:9] <= ich_scan_hit_c ?
+                ich_picked_pixels_c[c*32+:9] : ich_pixels[c][8:0];
+`else
         ich_response.value2 <= ich_scan_hit_c ? ich_picked_pixels_c[31:0] : ich_pixels[0];
+`endif
         ich_response_pending <= 1'b1;
         ich_state <= ICH_IDLE;
     end

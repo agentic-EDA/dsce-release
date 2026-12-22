@@ -9,7 +9,14 @@ case "$variant" in
     ich) flags=(-DDSCE_ICH_WINDOW);;
     flat) flags=(-DDSCE_FLAT_WINDOW);;
     both) flags=(-DDSCE_ICH_WINDOW -DDSCE_FLAT_WINDOW);;
-    *) echo "expected base, ich, flat or both" >&2; exit 2;;
+    overlap) flags=(-DDSCE_ICH_WINDOW -DDSCE_FLAT_WINDOW -DDSCE_OVERLAP_PQR);;
+    grouped) flags=(-DDSCE_ICH_WINDOW -DDSCE_FLAT_WINDOW -DDSCE_GROUP_ICH);;
+    schedule) flags=(-DDSCE_ICH_WINDOW -DDSCE_FLAT_WINDOW -DDSCE_GROUP_ICH -DDSCE_OVERLAP_PQR);;
+    taps) flags=(-DDSCE_ICH_WINDOW -DDSCE_FLAT_WINDOW -DDSCE_PQR_TAPS);;
+    grouped_taps) flags=(-DDSCE_ICH_WINDOW -DDSCE_FLAT_WINDOW -DDSCE_GROUP_ICH -DDSCE_PQR_TAPS);;
+    overlap_taps) flags=(-DDSCE_ICH_WINDOW -DDSCE_FLAT_WINDOW -DDSCE_OVERLAP_PQR -DDSCE_PQR_TAPS);;
+    fast) flags=(-DDSCE_ICH_WINDOW -DDSCE_FLAT_WINDOW -DDSCE_GROUP_ICH -DDSCE_OVERLAP_PQR -DDSCE_PQR_TAPS);;
+    *) echo "expected base, ich, flat, both, overlap, grouped schedule, taps, grouped_taps, overlap_taps or fast" >&2; exit 2;;
 esac
 r=rtl/arch2code
 iface=$r/interfaces/rdy_vld/rdy_vld_if.sv
@@ -24,5 +31,10 @@ verilator --cc --exe --build -j 4 --assert -Wno-fatal --top-module probe --Mdir 
     -I"$r/rtl" "$iface" "$r/rtl/dsce_dsce_frame_package.sv" "$r/runtime/dsce_case_config_pkg.sv" \
     "${sources[@]}" rtl/direct_leaves.sv "$r/user/dsce_frame_synth_top.sv" tests/window/probe.sv "$PWD/tests/window/check.cpp"
 cd "$v"
-"$variant/Vprobe" flat ramp checker repeat edge random mixed random2 >"$variant.csv"
-cat "$variant.csv"
+prefix=$variant
+if [[ -n ${DSCE_NO_STALLS:-} ]]; then prefix=$variant-open; fi
+"$variant/Vprobe" flat ramp checker repeat edge random mixed random2 >"$prefix.csv" 2>"$prefix-stages.csv" || {
+    tail "$prefix-stages.csv" >&2
+    exit 1
+}
+cat "$prefix.csv"

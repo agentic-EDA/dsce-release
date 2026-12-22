@@ -20,6 +20,15 @@ int signed normal_recon_value, midpoint_recon_value;
 // Every request collects exactly six previous-line taps and one or
 // two current-line samples. Keep only this window until reconstruction.
 logic [5:0][31:0] prev_taps;
+`ifdef DSCE_PQR_TAPS
+// The three samples address the same six raw taps per component.
+// Retain the unfiltered values: prev_taps is filtered in place.
+if (dsce_case_config_pkg::DSC_CONVERT_RGB != 1 || dsce_case_config_pkg::INPUT_BITS_PER_COMPONENT != 8 ||
+    dsce_case_config_pkg::DSC_NATIVE_420 != 0 || dsce_case_config_pkg::DSC_NATIVE_422 != 0 || dsce_case_config_pkg::DSC_SIMPLE_422 != 0) begin : invalid_taps
+    $error("PQR tap reuse requires RGB888");
+end
+logic [5:0][8:0] raw_taps [0:2];
+`endif
 logic [31:0] curr_left, curr_block;
 // Only samples zero and one feed the next prediction. Two unsigned
 // 16-bit samples differ by at most 65535, including reversible chroma.
@@ -59,9 +68,8 @@ logic [15:0] request_group_index;
 // One-cycle prediction-cache read pipeline.  predictions is a single-write,
 // synchronous-read table so G6 can map it to a block RAM: the read address
 // is presented on the request-accept edge and the captured data is used on
-// the following edge.  The PQR FSM spends at least six cycles in PQR_PREV
-// before pred_type/block_index are consumed, so the one-cycle capture offset
-// does not change the externally visible cycle sequence.
+// the following edge. Even on a tap hit, the current-line response
+// cannot arrive until after the prediction register has been updated.
 logic [7:0] pred_rdata;
 logic pred_rvalid;
 logic pred_pending;
@@ -328,11 +336,36 @@ always_ff @(posedge clk) begin
             read_index <= 3'd0;
             awaiting_line <= 1'b0;
             awaiting_orig <= 1'b0;
+`ifdef DSCE_PQR_TAPS
+            // SliceCtrl sends sample 0 for every component before samples
+            // 1 and 2. A row always starts at hpos 0 with a full refill.
+            if (request.data.sample != 0) begin
+                for (int i=0;i<6;++i)
+                    prev_taps[i] <= 32'(raw_taps[request.data.unit[1:0]][i]);
+                state <= PQR_CURR;
+            end else begin
+                if (request.data.hpos >= 3) begin
+                    for (int i=0;i<3;++i) begin
+                        prev_taps[i] <= 32'(raw_taps[request.data.unit[1:0]][i+3]);
+                        raw_taps[request.data.unit[1:0]][i] <= raw_taps[request.data.unit[1:0]][i+3];
+                    end
+                    read_index <= 3'd3;
+                end
+                state <= PQR_PREV;
+            end
+`else
             state <= PQR_PREV;
+`endif
         end else if (state == PQR_PREV) begin
             if (line_req.vld && line_req.rdy) awaiting_line <= 1'b1;
             if (awaiting_line && line_resp.vld && line_resp.rdy) begin
                 prev_taps[read_index] <= line_resp.data.sample;
+`ifdef DSCE_PQR_TAPS
+                raw_taps[current_component[1:0]][read_index] <= line_resp.data.sample[8:0];
+`ifdef VERILATOR
+                assert (line_resp.data.sample[31:9] == 0);
+`endif
+`endif
                 awaiting_line <= 1'b0;
                 if (read_index == 3'd5) begin
                     read_index <= 3'd0;

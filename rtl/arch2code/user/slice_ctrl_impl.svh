@@ -48,6 +48,18 @@ int signed chunk_count, chunk_index;
 // Signed 32-bit prefix of accepted VBR events, excluding the derived final chunk.
 int signed chunk_sum;
 int signed last_hit, last_lookup, last_pixels [0:3];
+`ifdef DSCE_GROUP_ICH
+// Three {within_qerr, index} tuples travel with the group's entropy setup.
+logic [2:0][5:0] group_ich;
+`endif
+`ifdef DSCE_OVERLAP_PQR
+// The PQR cursor is independent of the ICH lookup cursor. All other
+// request fields remain invariant until the group reaches SC_FLAT.
+logic pqr_active;
+int signed pqr_sample;
+`else
+wire signed [31:0] pqr_sample = sample_index;
+`endif
 module_command_st pending_command;
 
 // The controller status is a frozen external output (delay=1, queue_depth=2);
@@ -226,14 +238,18 @@ always_comb begin
       end
     endcase
 
+`ifdef DSCE_OVERLAP_PQR
+    pqr_request.vld = !done && pqr_active;
+`else
     pqr_request.vld = !done && !command_pending && !waiting &&
                       (stage == SC_PQR) && (unit >= 0) &&
                       (unit < MODEL_UNITS_PER_GROUP);
+`endif
     pqr_request.data = '0;
     pqr_request.data.slice = slice[15:0];
-    pqr_request.data.hpos = 16'(hpos + sample_index);
+    pqr_request.data.hpos = 16'(hpos + pqr_sample);
     pqr_request.data.vpos = 16'(vpos);
-    pqr_request.data.sample = 8'(sample_index);
+    pqr_request.data.sample = 8'(pqr_sample);
     pqr_request.data.unit = 8'(unit);
     pqr_request.data.qp = 8'(qp);
     if ((unit >= 0) && (unit < MODEL_UNITS_PER_GROUP)) begin
@@ -304,6 +320,13 @@ task automatic reset_slice(input logic [31:0] slice_for_position);
         last_hit <= 0;
         last_lookup <= 0;
         for (i = 0; i < 4; ++i) last_pixels[i] <= 0;
+`ifdef DSCE_GROUP_ICH
+        group_ich <= '0;
+`endif
+`ifdef DSCE_OVERLAP_PQR
+        pqr_active <= 0;
+        pqr_sample <= 0;
+`endif
         done <= 1'b0;
         waiting <= 1'b0;
         command_pending <= 1'b0;
@@ -411,7 +434,11 @@ task automatic step_once;
           SC_FETCH_LINE:
             issue_command(SC_TARGET_PF, 2, SC_GROUP_UPDATE, vpos, xstart, ystart, 0);
           SC_GROUP_UPDATE:
+`ifdef DSCE_OVERLAP_PQR
+            issue_command(SC_TARGET_ICH, 2, SC_ICH_SAMPLE, hpos, vpos,
+`else
             issue_command(SC_TARGET_ICH, 2, SC_PQR, hpos, vpos,
+`endif
                           (hpos > 0) ? hpos - 1 : 0, ich_selected);
           SC_ICH_SAMPLE:
             issue_command(SC_TARGET_ICH, 3, SC_ICH_PIXELS,
@@ -419,8 +446,13 @@ task automatic step_once;
           SC_ICH_PIXELS:
             issue_command(SC_TARGET_ICH, 4, SC_ICH_A, 0, 0, 0, 0);
           SC_ICH_A:
+`ifdef DSCE_GROUP_ICH
+            issue_command(SC_TARGET_MODE, 6, SC_FLAT,
+                          sample_index, last_hit, last_lookup, last_pixels[0]);
+`else
             issue_command(SC_TARGET_MODE, 6, SC_ICH_B,
                           sample_index, last_hit, last_lookup, 0);
+`endif
           SC_ICH_B:
             issue_command(SC_TARGET_MODE, 7, SC_ICH_C,
                           sample_index, last_pixels[0], last_pixels[1], 0);
@@ -470,7 +502,11 @@ task automatic step_once;
           end
           SC_ENTROPY_FLAT: begin
             issue_command(SC_TARGET_ENT0 + entropy_index, 7, SC_ENTROPY_FLAT,
+`ifdef DSCE_GROUP_ICH
+                          flat_prev & 32'hff, (flat_prev >> 8) & 32'hff, 32'(group_ich), 0);
+`else
                           flat_prev & 32'hff, (flat_prev >> 8) & 32'hff, 0, 0);
+`endif
             entropy_index <= entropy_index + 1;
             if (entropy_index + 1 == MODEL_NUM_SSPS) begin
                 stage_after <= SC_ENTROPY_CODE;
@@ -690,12 +726,26 @@ task automatic accept_response(
             last_hit <= $signed(value0);
             last_lookup <= $signed(value1);
             last_pixels[0] <= $signed(value2);
+`ifdef DSCE_GROUP_ICH
+            group_ich[sample_index] <= {value0[0],value1[4:0]};
+            stage <= SC_ICH_A;
+            return;
+`endif
         end
+`ifdef DSCE_GROUP_ICH
+        if (stage == SC_ICH_A) entropy_index <= 0;
+        if ((stage == SC_ICH_A) &&
+`else
         if ((stage == SC_ENT_ICH) && (entropy_index == MODEL_NUM_SSPS) &&
+`endif
             (sample_index + 1 < sample_count)) begin
             sample_index <= sample_index + 1;
+`ifdef DSCE_OVERLAP_PQR
+            stage <= SC_ICH_SAMPLE;
+`else
             unit <= 0;
             stage <= SC_PQR;
+`endif
             return;
         end
         stage <= stage_after;
@@ -712,6 +762,19 @@ always @(posedge clk) begin
         pending_command <= '0;
         reset_slice(CORE_ID);
     end else if (!done) begin
+`ifdef DSCE_OVERLAP_PQR
+        if (stage == SC_GROUP_UPDATE && !command_pending && !waiting) begin
+            pqr_active <= 1;
+            pqr_sample <= 0;
+            unit <= 0;
+        end else if (pqr_fire) begin
+            if (unit + 1 == MODEL_UNITS_PER_GROUP) begin
+                unit <= 0;
+                if (pqr_sample + 1 == sample_count) pqr_active <= 0;
+                else pqr_sample <= pqr_sample + 1;
+            end else unit <= unit + 1;
+        end
+`endif
         if (command_pending) begin
             if (command_fire) begin
                 command_pending <= 1'b0;
@@ -729,6 +792,10 @@ always @(posedge clk) begin
                                     selected_response.value1, selected_response.value2);
                 end
             end
+`ifdef DSCE_OVERLAP_PQR
+        end else if (stage == SC_FLAT && pqr_active) begin
+            // Do not advance group state while the last request is stalled.
+`else
         end else if (stage == SC_PQR) begin
             if (pqr_fire) begin
                 if (unit + 1 >= MODEL_UNITS_PER_GROUP) begin
@@ -743,6 +810,7 @@ always @(posedge clk) begin
                 end
             end
             // With no legal PQR request, subc_sc_step(SC_PQR) is idle.
+`endif
         end else begin
             step_once();
         end

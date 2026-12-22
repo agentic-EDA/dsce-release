@@ -91,7 +91,7 @@ for channel in ich bp; do
     cmp "$SHORT/fast.$channel" "$SHORT/stream.$channel"
     cmp "$SHORT/fast-open.$channel" "$SHORT/stream-open.$channel"
 done
-bash tests/runtime/run.sh "$RUNTIME" 640x480 800x600 1920x1080
+DSCE_RUNTIME_EARLY_FLAT=0 bash tests/runtime/run.sh "$RUNTIME" 640x480 800x600 1920x1080
 python3 tests/window/verify_pipe.py
 ```
 

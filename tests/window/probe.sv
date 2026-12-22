@@ -76,7 +76,7 @@ initial if ($value$plusargs("trace=%s", trace_prefix)) begin
     assert (ich_fd != 0 && bp_fd != 0);
 end
 `ifdef DSCE_OVERLAP_PQR
-// Stage 10 is a barrier for the final PQR request before flatness issue.
+// Count exposed PQR stalls at the selected barrier.
 always @(posedge clk) begin
     if (!rst_n) begin
         pqr_tail <= 0;
@@ -84,11 +84,20 @@ always @(posedge clk) begin
         flat_issue <= 0;
     end else if (done && join_fd != 0) begin
         $fdisplay(join_fd,"%0d,%0d,%0d",pqr_tail,flat_issue,flat_wait);
+`ifdef DSCE_EARLY_FLAT
+    end else if (stage == 11 && u.dut.slice_ctrl_c0_i0.pqr_active) begin
+        assert (!waiting && !u.dut.slice_ctrl_c0_i0.command_pending);
+        pqr_tail <= pqr_tail + 1;
+    end else if (stage == 10) begin
+        if (waiting) flat_wait <= flat_wait + 1;
+        else flat_issue <= flat_issue + 1;
+`else
     end else if (stage == 10) begin
         if (waiting) flat_wait <= flat_wait + 1;
         else if (!u.dut.slice_ctrl_c0_i0.command_pending && u.dut.slice_ctrl_c0_i0.pqr_active)
             pqr_tail <= pqr_tail + 1;
         else flat_issue <= flat_issue + 1;
+`endif
     end
 end
 `endif

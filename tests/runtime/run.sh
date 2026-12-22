@@ -18,6 +18,7 @@ if [[ ${DSCE_RUNTIME_WINDOWS:-1} == 1 ]]; then
         windows+=(-DDSCE_OVERLAP_PQR -DDSCE_GROUP_ICH -DDSCE_PQR_TAPS)
         if [[ ${DSCE_RUNTIME_PIPE:-1} == 1 ]]; then
             windows+=(-DDSCE_ICH_PIPE -DDSCE_BP_PIPE)
+            if [[ ${DSCE_RUNTIME_EARLY_FLAT:-1} == 1 ]]; then windows+=(-DDSCE_EARLY_FLAT); fi
         fi
     fi
 fi

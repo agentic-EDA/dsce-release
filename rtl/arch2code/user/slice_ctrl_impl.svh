@@ -54,7 +54,7 @@ logic [2:0][5:0] group_ich;
 `endif
 `ifdef DSCE_OVERLAP_PQR
 // The PQR cursor is independent of the ICH lookup cursor. All other
-// request fields remain invariant until the group reaches SC_FLAT.
+// PQR payload fields stay stable through flatness response capture.
 logic pqr_active;
 int signed pqr_sample;
 `else
@@ -799,7 +799,13 @@ always @(posedge clk) begin
                 end
             end
 `ifdef DSCE_OVERLAP_PQR
+`ifdef DSCE_EARLY_FLAT
+        // Flatness uses original pixels and writes no PQR payload fields.
+        // Hold its registered result until the final PQR request transfers.
+        end else if (stage == SC_RC_APPLY_FLAT && pqr_active) begin
+`else
         end else if (stage == SC_FLAT && pqr_active) begin
+`endif
             // Do not advance group state while the last request is stalled.
 `else
         end else if (stage == SC_PQR) begin

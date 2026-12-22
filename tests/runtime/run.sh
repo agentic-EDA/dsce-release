@@ -20,7 +20,12 @@ if [[ ${DSCE_RUNTIME_WINDOWS:-1} == 1 ]]; then
             windows+=(-DDSCE_ICH_PIPE -DDSCE_BP_PIPE)
             if [[ ${DSCE_RUNTIME_EARLY_FLAT:-1} == 1 ]]; then
                 windows+=(-DDSCE_EARLY_FLAT)
-                if [[ ${DSCE_RUNTIME_MODE:-1} == 1 ]]; then windows+=(-DDSCE_MODE_PACK -DDSCE_MODE_WAIT); fi
+                case ${DSCE_RUNTIME_MODE:-pack} in
+                    0) ;;
+                    pack) windows+=(-DDSCE_MODE_PACK);;
+                    1) windows+=(-DDSCE_MODE_PACK -DDSCE_MODE_WAIT);;
+                    *) echo "expected 0, pack or 1 for DSCE_RUNTIME_MODE" >&2; exit 2;;
+                esac
             fi
         fi
     fi

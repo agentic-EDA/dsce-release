@@ -31,4 +31,4 @@ done
 python3 tests/window/verify_early.py
 ```
 
-运行时测试脚本默认在上一轮宏组合上启用 `DSCE_EARLY_FLAT`。设置 `DSCE_RUNTIME_EARLY_FLAT=0` 恢复上一轮调度。
+设置 `DSCE_RUNTIME_MODE=0` 可重现本轮调度。本轮在上一轮宏组合上启用 `DSCE_EARLY_FLAT`。设置 `DSCE_RUNTIME_EARLY_FLAT=0` 恢复上一轮调度。

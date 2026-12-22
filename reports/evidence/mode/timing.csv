@@ -1,0 +1,7 @@
+variant,module,setup_ns,setup_tns_ns,hold_ns,hold_tns_ns,reg2reg_ns,electrical_violations,unconstrained
+early,slice_ctrl,0.15,0.0,0.1,0.0,1.854066,300,0
+early,mode_commit,-3.06,-11737.48,0.09,0.0,0.631379,51,0
+mode,slice_ctrl,0.07,0.0,0.09,0.0,1.731337,309,0
+mode,mode_commit,-3.89,-18855.26,0.09,0.0,-0.090191,53,0
+pack_mode,slice_ctrl,0.07,0.0,0.09,0.0,1.731337,309,0
+pack_mode,mode_commit,-3.15,-14016.77,0.09,0.0,0.461589,56,0

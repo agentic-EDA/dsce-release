@@ -1,0 +1,7 @@
+variant,module,cells,area_um2
+early,slice_ctrl,11798,17850.196000
+early,mode_commit,111114,170736.356000
+mode,slice_ctrl,11673,17544.296000
+mode,mode_commit,111095,170701.244000
+pack_mode,slice_ctrl,11673,17544.296000
+pack_mode,mode_commit,110956,170567.978000

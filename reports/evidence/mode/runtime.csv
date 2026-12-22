@@ -1,0 +1,4 @@
+variant,resolution,samples,bytes,cycles,reference_stream
+early,640x480,921600,307332,13959226,PASS
+pack_mode,640x480,921600,307332,13825158,PASS
+mode,640x480,921600,307332,13825145,PASS

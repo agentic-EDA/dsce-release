@@ -6,7 +6,7 @@ shift
 variant=${1:-base}
 # All three group schedulers share the capture datapath.
 baseline=$variant
-case "$variant" in front|writeback|ssp|group) baseline=capture;; esac
+case "$variant" in front|writeback|ssp|group|vector) baseline=capture;; esac
 case "$baseline" in
     base) flags=();;
     ich) flags=(-DDSCE_ICH_WINDOW);;
@@ -29,17 +29,20 @@ case "$baseline" in
         case "$baseline" in burst_pqr|pqr|capture) flags+=(-DDSCE_PQR_BURST);; esac
         case "$baseline" in capture) flags+=(-DDSCE_PQR_CAPTURE);; esac
         ;;
-    *) echo "expected base, ich, flat, both, overlap, grouped schedule, taps, grouped_taps, overlap_taps, fast, burst, bp, stream, early, wait_mode, pack_mode, mode, prefetch, burst_pqr, pqr, capture, front, writeback, ssp or group" >&2; exit 2;;
+    *) echo "expected base, ich, flat, both, overlap, grouped schedule, taps, grouped_taps, overlap_taps, fast, burst, bp, stream, early, wait_mode, pack_mode, mode, prefetch, burst_pqr, pqr, capture, front, writeback, ssp, group or vector" >&2; exit 2;;
 esac
-case "$variant" in front|group) flags+=(-DDSCE_GROUP_FRONT);; esac
-case "$variant" in writeback|group) flags+=(-DDSCE_GROUP_WRITE);; esac
-case "$variant" in ssp|group) flags+=(-DDSCE_GROUP_SSP);; esac
+case "$variant" in front|group|vector) flags+=(-DDSCE_GROUP_FRONT);; esac
+case "$variant" in writeback|group|vector) flags+=(-DDSCE_GROUP_WRITE);; esac
+case "$variant" in ssp|group|vector) flags+=(-DDSCE_GROUP_SSP);; esac
+if [[ $variant == vector ]]; then flags+=(-DDSCE_VECTOR_PQR -DDSCE_MODE_WAIT); fi
 r=rtl/arch2code
 iface=$r/interfaces/rdy_vld/rdy_vld_if.sv
 if [[ ! -f $iface ]]; then iface=${A2C_DIR:?}/interfaces/rdy_vld/rdy_vld_if.sv; fi
 if [[ ${DSCE_GROUP_STALL:-0} == 1 ]]; then
+    extra=()
+    if [[ $variant == vector ]]; then extra+=(--results); fi
     variant=$variant-stall
-    python3 tests/window/stall_group.py "$r/rtl/dsce_dsce_frame.sv" "$v/$variant.sv"
+    python3 tests/window/stall_group.py "$r/rtl/dsce_dsce_frame.sv" "$v/$variant.sv" "${extra[@]}"
 fi
 sources=()
 for src in "$r"/rtl/dsce_*.sv; do

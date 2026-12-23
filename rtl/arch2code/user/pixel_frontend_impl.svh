@@ -568,7 +568,11 @@ always_ff @(posedge clk) begin
             pf_pqr_response <= '0;
             pf_pqr_response.slice_id <= orig_req_pqr.data.slice_id;
             pf_pqr_response.tag <= orig_req_pqr.data.tag;
+`ifdef DSCE_VECTOR_PQR
+            pf_pqr_response.sample <= pf_flat_word(orig_req_pqr.data);
+`else
             pf_pqr_response.sample <= pf_sample(orig_req_pqr.data);
+`endif
             pf_pqr_pending <= 1'b1;
         end
         if (orig_req_ich.vld && orig_req_ich.rdy) begin

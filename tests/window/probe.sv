@@ -24,20 +24,32 @@ always_ff @(posedge clk) begin
         tap_reads <= 0;
     end else begin
         if (u.dut.pqr_request_0__channel.vld && u.dut.pqr_request_0__channel.rdy) begin
+`ifdef DSCE_VECTOR_PQR
+            assert (u.dut.pqr_request_0__channel.data.unit == 0);
+            assert (u.dut.pqr_request_0__channel.data.sample == 0);
+            assert (int'(u.dut.pqr_request_0__channel.data.hpos) == (accepted % 107)*3);
+            assert (int'(u.dut.pqr_request_0__channel.data.vpos) == accepted / 107);
+`else
             assert (int'(u.dut.pqr_request_0__channel.data.unit) == accepted % 3);
             assert (int'(u.dut.pqr_request_0__channel.data.hpos) == accepted / 3 % 320);
             assert (int'(u.dut.pqr_request_0__channel.data.vpos) == accepted / 960);
             assert (int'(u.dut.pqr_request_0__channel.data.sample) == accepted / 3 % 320 % 3);
+`endif
             accepted <= accepted + 1;
         end
         if (u.dut.line_req_0.vld && u.dut.line_req_0.rdy && u.dut.line_req_0.data.tag == 1)
             tap_reads <= tap_reads + 1;
         if (done) begin
+`ifdef DSCE_VECTOR_PQR
+            assert (accepted == 107*8);
+            assert (tap_reads == 8*(6+106*3));
+`else
             assert (accepted == 320*8*3);
 `ifdef DSCE_PQR_TAPS
             assert (tap_reads == 8*3*(6+106*3));
 `else
             assert (tap_reads == 320*8*3*6);
+`endif
 `endif
         end
     end
@@ -220,7 +232,11 @@ always @(posedge clk) begin
             produced <= produced+1;
         end
         if (done) begin
+`ifdef DSCE_VECTOR_PQR
+            assert (produced == 7680 && orig_count == 2560 && gaps == 6824);
+`else
             assert (produced == 7680 && orig_count == produced && gaps == 6824);
+`endif
             if (ii_fd != 0) $fdisplay(ii_fd,"%0d,%0d,%0d,%0d,%0d,%0d,%0d",
                 produced,first_result-first_req,last_result-first_result,gaps,gap_cycles,result_stalls,source_wait);
         end

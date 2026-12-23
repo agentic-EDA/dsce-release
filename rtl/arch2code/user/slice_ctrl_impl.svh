@@ -894,11 +894,15 @@ always @(posedge clk) begin
             pqr_sample <= 0;
             unit <= 0;
         end else if (pqr_fire) begin
+`ifdef DSCE_VECTOR_PQR
+            pqr_active <= 0;
+`else
             if (unit + 1 == MODEL_UNITS_PER_GROUP) begin
                 unit <= 0;
                 if (pqr_sample + 1 == sample_count) pqr_active <= 0;
                 else pqr_sample <= pqr_sample + 1;
             end else unit <= unit + 1;
+`endif
         end
 `endif
 `ifdef DSCE_GROUP_FRONT

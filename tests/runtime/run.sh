@@ -12,6 +12,7 @@ for src in "$r"/rtl/dsce_*.sv; do
     sources+=("$src")
 done
 windows=()
+rgb24_default=0
 if [[ ${DSCE_RUNTIME_WINDOWS:-1} == 1 ]]; then
     windows=(-DDSCE_ICH_WINDOW -DDSCE_FLAT_WINDOW)
     if [[ ${DSCE_RUNTIME_SCHEDULE:-1} == 1 ]]; then
@@ -27,7 +28,13 @@ if [[ ${DSCE_RUNTIME_WINDOWS:-1} == 1 ]]; then
                             0) ;;
                             1) windows+=(-DDSCE_PQR_PREFETCH -DDSCE_PQR_BURST);;
                             capture) windows+=(-DDSCE_PQR_PREFETCH -DDSCE_PQR_BURST -DDSCE_PQR_CAPTURE)
-                                if [[ ${DSCE_RUNTIME_GROUP:-1} == 1 ]]; then windows+=(-DDSCE_GROUP_FRONT -DDSCE_GROUP_WRITE -DDSCE_GROUP_SSP); fi;;
+                                if [[ ${DSCE_RUNTIME_GROUP:-1} == 1 ]]; then
+                                    windows+=(-DDSCE_GROUP_FRONT -DDSCE_GROUP_WRITE -DDSCE_GROUP_SSP)
+                                    if [[ ${DSCE_RUNTIME_VECTOR:-1} == 1 ]]; then
+                                        windows+=(-DDSCE_VECTOR_PQR -DDSCE_MODE_WAIT)
+                                        rgb24_default=1
+                                    fi
+                                fi;;
                             *) echo "expected 0, 1 or capture" >&2; exit 2;;
                         esac;;
                     1) windows+=(-DDSCE_MODE_PACK -DDSCE_MODE_WAIT);;
@@ -37,9 +44,25 @@ if [[ ${DSCE_RUNTIME_WINDOWS:-1} == 1 ]]; then
         fi
     fi
 fi
+cpp=()
+# Keep historical schedules on their original byte-wide interface unless
+# the caller explicitly asks for the RGB24-only experiment.
+if [[ ${DSCE_RUNTIME_RGB24:-$rgb24_default} == 1 ]]; then
+    windows+=(-DDSCE_RGB24)
+    cpp+=(-DDSCE_INPUT_PROBE -CFLAGS -DDSCE_RGB24)
+fi
+rtl=("${windows[@]}" -DDSCE_BAND_STREAM -DDSCE_COMPACT_LINE_STORE -DDSCE_COMPACT_PQR -DDSCE_FIXED_SSP -DDSCE_NO_RECON_PROBE
+     -I"$r/rtl" "$iface" "$r/rtl/dsce_dsce_frame_package.sv" "$r/runtime/dsce_case_config_pkg.sv"
+     "${sources[@]}" rtl/direct_leaves.sv "$r/user/dsce_frame_synth_top.sv" "$r/user/dsce_runtime.sv")
+if [[ ${1:-} == --memory ]]; then
+    # Collect logical memories before technology mapping. Keep the engine
+    # hierarchy to separate wrapper banks from reconstructed line stores.
+    yosys -Q -m slang -p "read_slang --keep-hierarchy --top dsce_runtime ${rtl[*]};
+        select dsce_runtime dsce_line_store*; proc; opt; memory_collect; opt_clean;
+        write_rtlil -selected \"$v/memories.il\""
+    exit
+fi
 verilator --cc --exe --build -j 4 --assert -Wno-fatal --top-module dsce_runtime --Mdir "$v/obj" \
-    "${windows[@]}" -DDSCE_BAND_STREAM -DDSCE_COMPACT_LINE_STORE -DDSCE_COMPACT_PQR -DDSCE_FIXED_SSP -DDSCE_NO_RECON_PROBE \
-    -I"$r/rtl" "$iface" "$r/rtl/dsce_dsce_frame_package.sv" "$r/runtime/dsce_case_config_pkg.sv" \
-    "${sources[@]}" rtl/direct_leaves.sv "$r/user/dsce_frame_synth_top.sv" "$r/user/dsce_runtime.sv" "$PWD/tests/runtime/check.cpp"
+    "${rtl[@]}" "${cpp[@]}" "$PWD/tests/runtime/check.cpp"
 if (( !$# )); then set -- 640x480 1280x720 1920x1080 800x600; fi
 "$v/obj/Vdsce_runtime" "$v" "$@"

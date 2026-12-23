@@ -4,6 +4,9 @@
 // this parameter from the frozen case configuration.
 parameter logic PQR_NATIVE_420 = 1'b0;
 
+`ifdef DSCE_VECTOR_PQR
+`include "../user/pqr_group.svh"
+`endif
 localparam logic [2:0] PQR_IDLE = 3'd0, PQR_PREV = 3'd1, PQR_CURR = 3'd2,
                        PQR_BLOCK = 3'd3, PQR_ORIG = 3'd4, PQR_CLAMP = 3'd5,
                        PQR_SEND = 3'd6;
@@ -27,7 +30,14 @@ if (dsce_case_config_pkg::DSC_CONVERT_RGB != 1 || dsce_case_config_pkg::INPUT_BI
     dsce_case_config_pkg::DSC_NATIVE_420 != 0 || dsce_case_config_pkg::DSC_NATIVE_422 != 0 || dsce_case_config_pkg::DSC_SIMPLE_422 != 0) begin : invalid_taps
     $error("PQR tap reuse requires RGB888");
 end
+`ifdef DSCE_VECTOR_PQR
+// Each lane owns a single window. No component index mux is needed.
+logic [5:0][8:0] raw_taps [0:0];
+localparam int tap_rd = 0, tap_wr = 0;
+`else
 logic [5:0][8:0] raw_taps [0:2];
+wire [1:0] tap_rd = request.data.unit[1:0], tap_wr = current_component[1:0];
+`endif
 `endif
 logic [31:0] curr_left, curr_block;
 // Only samples zero and one feed the next prediction. Two unsigned
@@ -377,7 +387,11 @@ always_ff @(posedge clk) begin
             current_depth <= request.data.component_depth;
             current_component <= request.data.unit;
             if (last_slice != request.data.slice ||
+`ifdef DSCE_VECTOR_PQR
+                request.data.sample == 0) begin
+`else
                 (request.data.sample == 0 && request.data.unit == 0)) begin
+`endif
                 for (init_index = 0; init_index < 4; ++init_index) begin
                     residuals[init_index] <= '0;
                 end
@@ -411,13 +425,13 @@ always_ff @(posedge clk) begin
             // 1 and 2. A row always starts at hpos 0 with a full refill.
             if (request.data.sample != 0) begin
                 for (int i=0;i<6;++i)
-                    prev_taps[i] <= 32'(raw_taps[request.data.unit[1:0]][i]);
+                    prev_taps[i] <= 32'(raw_taps[tap_rd][i]);
                 state <= PQR_CURR;
             end else begin
                 if (request.data.hpos >= 3) begin
                     for (int i=0;i<3;++i) begin
-                        prev_taps[i] <= 32'(raw_taps[request.data.unit[1:0]][i+3]);
-                        raw_taps[request.data.unit[1:0]][i] <= raw_taps[request.data.unit[1:0]][i+3];
+                        prev_taps[i] <= 32'(raw_taps[tap_rd][i+3]);
+                        raw_taps[tap_rd][i] <= raw_taps[tap_rd][i+3];
                     end
                     read_index <= 3'd3;
                 end
@@ -433,7 +447,7 @@ always_ff @(posedge clk) begin
             if (line_resp.vld && line_resp.rdy) begin
                 prev_taps[read_index] <= line_resp.data.sample;
 `ifdef DSCE_PQR_TAPS
-                raw_taps[current_component[1:0]][read_index] <= line_resp.data.sample[8:0];
+                raw_taps[tap_wr][read_index] <= line_resp.data.sample[8:0];
 `ifdef VERILATOR
                 assert (line_resp.data.sample[31:9] == 0);
 `endif
@@ -519,3 +533,6 @@ always_ff @(posedge clk) begin
         end
     end
 end
+`ifdef DSCE_VECTOR_PQR
+end : components
+`endif

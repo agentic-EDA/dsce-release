@@ -7,7 +7,11 @@ module dsce_runtime(
     input logic [31:0] config_data, // {height, width}
     input logic [7:0] config_id,
     input logic pixel_vld, output logic pixel_rdy,
+`ifdef DSCE_RGB24
+    input logic [23:0] pixel_sample,
+`else
     input logic [7:0] pixel_sample,
+`endif
     output logic dsc_vld, input logic dsc_rdy,
     output logic [63:0] dsc_data, output logic [7:0] dsc_keep,
     output logic dsc_last, status_vld, status_error, input logic status_rdy
@@ -31,7 +35,9 @@ logic [10:0] x;
 logic [5:0] word_x;
 logic [4:0] header_idx, skip;
 logic [9:0] result_words;
+`ifndef DSCE_RGB24
 logic [7:0] source [0:46079];
+`endif
 logic [63:0] payload [0:1919];
 logic feeding;
 chunk_st beat;
@@ -40,20 +46,28 @@ pixel_sample_st sample;
 logic in_ready, out_valid, complete;
 wire [15:0] w = config_data[15:0], h = config_data[31:16];
 wire [2:0] ncols = (w <= 640) ? 2 : (w <= 960) ? 3 : (w <= 1280) ? 4 : (w <= 1600) ? 5 : 6;
+`ifndef DSCE_RGB24
 wire [15:0] src_x = state == LOAD ? 16'(x) : 16'(pair_idx)*640 + 16'(x);
 wire [15:0] clipped_x = src_x < width ? src_x : width-1;
 wire [15:0] addr = 16'(row)*5760 + clipped_x*3 + 16'(component);
+`endif
 wire [2:0] dest_col = {pair_idx,beat.x[0]};
 wire [10:0] wr = 11'(beat.y[2:0])*240 + 11'(dest_col)*40 + 11'(result_words % 40);
 wire [10:0] rd = 11'(row)*240 + 11'(col)*40 + 11'(word_x);
+`ifndef DSCE_RGB24
 wire last_row = band_y + 16'(row) + 1 == height;
+`endif
 wire last_band = band_y + 8 >= height;
 wire end_pair = 4'({pair_idx,1'b0}) + 2 >= 4'(columns);
+`ifdef DSCE_RGB24
+`include "../user/rgb24_bands.svh"
+`else
 always_comb begin
     sample = '0;
     sample.sample = band_y + 16'(row) >= height ? 16'd128 : 16'(source[addr]);
 end
 
+`endif
 // Each slice is independently initialized. Only the inner engine sees
 // reset between pairs. Neither input storage nor output slots are cleared.
 dsce_frame_synth_top engine(
@@ -81,7 +95,9 @@ function automatic logic [7:0] header_byte(input int i);
 endfunction
 
 assign config_rdy = rst_n && state == IDLE;
+`ifndef DSCE_RGB24
 assign pixel_rdy = rst_n && state == LOAD;
+`endif
 assign status_vld = rst_n && state == DONE;
 assign dsc_vld = rst_n && (state == HEADER || state == DRAIN);
 assign dsc_last = state == DRAIN && last_band && row == 7 && col+1 == columns && word_x == 39;
@@ -120,6 +136,12 @@ always_ff @(posedge clk) begin
             if (header_idx == 16) state <= LOAD;
             else header_idx <= header_idx + 1'b1;
         end
+`ifdef DSCE_RGB24
+        LOAD: if (full[rd_bank]) begin
+            pair_idx <= 0;
+            state <= START;
+        end
+`else
         LOAD: if (pixel_vld) begin
             source[addr] <= pixel_sample;
             if (component != 2) component <= component + 1'b1;
@@ -135,6 +157,7 @@ always_ff @(posedge clk) begin
                 end
             end
         end
+`endif
         START: begin
             state <= ENCODE;
             feeding <= 1;

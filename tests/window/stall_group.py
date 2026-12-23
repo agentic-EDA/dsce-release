@@ -4,17 +4,19 @@ import sys
 
 src = Path(sys.argv[1]).read_text()
 for core in range(2):
-    for lane, name in enumerate(("flatness", "mode_commit", "entropy0", "entropy1", "entropy2")):
-        port = f"cmd_{name}_{core}"
+    ports = [(f"cmd_{name}_{core}", "module_command_st", core*5+lane)
+             for lane, name in enumerate(("flatness", "mode_commit", "entropy0", "entropy1", "entropy2"))]
+    if "--results" in sys.argv[3:]:
+        ports.append((f"result_{core}", "pqr_result_st", 10+core))
+    for port, payload, bit in ports:
         gate = port + "_gate"
         before = f".in ({port}),"
         assert src.count(before) == 1
         src = src.replace(before, f".in ({gate}),")
-        decl = f"rdy_vld_if #(.data_t(module_command_st)) {port}();"
+        decl = f"rdy_vld_if #(.data_t({payload})) {port}();"
         assert src.count(decl) == 1
-        bit = core * 5 + lane
         src = src.replace(decl, decl + f"""
-    rdy_vld_if #(.data_t(module_command_st)) {gate}();
+    rdy_vld_if #(.data_t({payload})) {gate}();
     logic hold_{port};
     wire allow_{port} = hold_{port} || stall_bits[{bit}];
     assign {gate}.vld = {port}.vld && allow_{port};

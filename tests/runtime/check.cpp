@@ -1,5 +1,6 @@
 #include "Vdsce_runtime.h"
 #include <fstream>
+#include <cstdlib>
 #include <iostream>
 #include <stdexcept>
 #include <string>
@@ -38,17 +39,27 @@ int main(int argc, char** argv) {
         configure(w,h);
         size_t pos=0, bytes=0;
         bool last=false, held=false;
+        const bool gaps=std::getenv("DSCE_INPUT_GAPS")!=nullptr;
+        bool pending=false;
         uint64_t data=0; unsigned mask=0, end=0;
         for (uint64_t cycle=1; ; ++cycle) {
             check(cycle < 1500000000 && !d.config_rdy, "timeout or config overwritten");
-            d.pixel_vld=pos<input.size();
+            d.pixel_vld=pos<input.size() && (pending || !gaps || cycle%7==0);
+#ifdef DSCE_RGB24
+            constexpr int step=3;
+            if (d.pixel_vld) d.pixel_sample=(unsigned(input[pos])<<16) |
+                                            (unsigned(input[pos+1])<<8) | input[pos+2];
+#else
+            constexpr int step=1;
             if (d.pixel_vld) d.pixel_sample=input[pos];
+#endif
             d.dsc_rdy=cycle%17!=0;
             d.eval();
             if (held) check(d.dsc_vld && data==d.dsc_data && mask==d.dsc_keep && end==d.dsc_last,"unstable");
             held=d.dsc_vld && !d.dsc_rdy;
             data=d.dsc_data; mask=d.dsc_keep; end=d.dsc_last;
-            if (d.pixel_rdy && d.pixel_vld) ++pos;
+            pending=d.pixel_vld && !d.pixel_rdy;
+            if (d.pixel_rdy && d.pixel_vld) pos+=step;
             if (d.dsc_vld && d.dsc_rdy) {
                 check(!last && mask==(bytes==128 ? 15u : 255u),"invalid beat");
                 for (int i=0;i<8;i++) if (mask&(1u<<i)) {

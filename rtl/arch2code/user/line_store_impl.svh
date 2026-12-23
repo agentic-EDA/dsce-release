@@ -25,7 +25,16 @@ localparam logic [12:0] LS_LAST_SRC = 13'(MODEL_INTERNAL_WIDTH + LS_PADDING_LEFT
 // Unwritten columns keep their old value through a partial line commit.
 localparam int LS_WORDS = 4 * LS_CAPACITY;
 localparam int LS_RAW_BITS = DSC_BITS_PER_COMPONENT == 16 ? 16 : DSC_BITS_PER_COMPONENT + 1;
+`ifdef DSCE_VECTOR_PQR
+// Separate declarations prevent a frontend from inferring 3 x (670*9).
+logic [8:0] ls_y  [0:2*LS_CAPACITY-1];
+logic [8:0] ls_co [0:2*LS_CAPACITY-1];
+logic [8:0] ls_cg [0:2*LS_CAPACITY-1];
+if (LS_RAW_BITS != 9 || DSC_LINEBUF_DEPTH < 9 || LS_NUM_COMPONENTS != 3)
+    initial $error("Vector store requires three planes and lossless 9-bit line storage");
+`else
 logic [LS_RAW_BITS-1:0] ls_pages [0:2*LS_WORDS-1];
+`endif
 logic [LS_WORDS-1:0] ls_live, ls_published, ls_snapshot_valid;
 `elsif DSCE_COMPACT_LINE_STORE
 logic [4*LS_CAPACITY-1:0][30:0] curr_mem;
@@ -65,6 +74,9 @@ module_response_st commit_response_comb;
 wire ls_write_legal = write.vld && write.rdy && write.data.component < 4 &&
                       write.data.address < LS_CAPACITY_ADDR && !write.data.sample[31];
 wire [31:0] ls_wr = int'(write.data.component) * LS_CAPACITY + int'(write.data.address);
+`ifdef DSCE_VECTOR_PQR
+wire [31:0] ls_page_wr = 2*int'(write.data.address) + int'(!ls_published[ls_wr]);
+`endif
 logic [1:0] ls_commit_dst [0:3];
 always_comb begin
     for (int c = 0; c < 4; c++) ls_commit_dst[c] = 2'(c);
@@ -81,7 +93,16 @@ always_ff @(posedge clk) begin
         ls_snapshot_valid <= '0;
     end else begin
         if (ls_write_legal) begin
+`ifdef DSCE_VECTOR_PQR
+            case (write.data.component)
+                0: ls_y[ls_page_wr]  <= write.data.sample[8:0];
+                1: ls_co[ls_page_wr] <= write.data.sample[8:0];
+                2: ls_cg[ls_page_wr] <= write.data.sample[8:0];
+                default: ;
+            endcase
+`else
             ls_pages[2*ls_wr + int'(!ls_published[ls_wr])] <= LS_RAW_BITS'(write.data.sample);
+`endif
 `ifdef VERILATOR
             assert (32'(LS_RAW_BITS'(write.data.sample)) == write.data.sample);
 `endif
@@ -97,6 +118,7 @@ always_ff @(posedge clk) begin
         end
     end
 end
+`ifndef DSCE_VECTOR_PQR
 function automatic logic [31:0] ls_current(input int key);
     return 32'(ls_pages[2*key + int'(ls_live[key])]);
 endfunction
@@ -111,6 +133,7 @@ function automatic logic [31:0] ls_previous(input int c, col);
     if (rounded >= (32'd1 << DSC_LINEBUF_DEPTH)) rounded = (32'd1 << DSC_LINEBUF_DEPTH) - 1;
     return rounded << shift;
 endfunction
+`endif
 `else
 integer ls_c, ls_i, ls_shift;
 logic [31:0] ls_scaled, ls_round, ls_limit;
@@ -205,6 +228,35 @@ endfunction
 
 integer init_cpnt;
 
+`ifdef DSCE_VECTOR_PQR
+// Address the selected page once per client. At 8/9/9 bits and line
+// depth 9, the scalar previous-line rounding and saturation are identities.
+function automatic logic [8:0] ls_plane(input line_read_req_st req, input int c);
+    int addr, key, page_addr;
+    logic [8:0] value;
+    logic prev;
+    if (c >= 3 || req.address >= LS_CAPACITY_ADDR) return 0;
+    prev = req.tag[0];
+    addr = prev ? LS_PADDING_LEFT + ls_visible_column(int'(req.address)) : int'(req.address);
+    key = c*LS_CAPACITY + addr;
+    page_addr = 2*addr + (prev ? int'(ls_published[key]) : int'(ls_live[key]));
+    case (c)
+        0: value = ls_y[page_addr];
+        1: value = ls_co[page_addr];
+        default: value = ls_cg[page_addr];
+    endcase
+    if (prev && !prev_valid[c]) return 9'd1 << (MODEL_CPNT_DEPTH[3]-1);
+    if (!prev && ls_write_legal && int'(write.data.component)==c && req.address==write.data.address)
+        return write.data.sample[8:0];
+    if (!(prev ? ls_snapshot_valid[key] : curr_valid[key]))
+        return 9'd1 << (MODEL_CPNT_DEPTH[c]-1);
+    return value;
+endfunction
+// The row-end predictor and ICH share the second read port. If both
+// request a sample, hold the BP command until the ICH request clears.
+wire line_read_req_st aux_req = req_ich.vld ? req_ich.data : req_bp.data;
+wire [31:0] aux_sample = 32'(ls_plane(aux_req, int'(aux_req.component)));
+`else
 // A reset valid bit denotes the C++ reset value without resetting the data RAM.
 // LineStoreUnit's nested reset loop leaves every prev plane at component 3's
 // midpoint; curr uses its own component depth.  Illegal reads return zero.
@@ -236,6 +288,7 @@ function automatic logic [31:0] ls_read_value(input line_read_req_st request);
         ls_read_value = value;
     end
 endfunction
+`endif
 
 always_comb begin
     write.rdy = rst_n;
@@ -249,6 +302,9 @@ always_comb begin
     req_bp.rdy = !bp_pending || resp_bp.rdy;
 `else
     req_bp.rdy = !bp_pending;
+`endif
+`ifdef DSCE_VECTOR_PQR
+    if (req_ich.vld) req_bp.rdy = 0;
 `endif
     resp_pqr.vld = pqr_pending;
     resp_ich.vld = ich_pending;
@@ -300,7 +356,11 @@ always_ff @(posedge clk) begin
             pqr_response <= '0;
             pqr_response.slice_id <= req_pqr.data.slice_id;
             pqr_response.tag <= req_pqr.data.tag;
+`ifdef DSCE_VECTOR_PQR
+            pqr_response.sample <= {5'd0, ls_plane(req_pqr.data,2), ls_plane(req_pqr.data,1), ls_plane(req_pqr.data,0)};
+`else
             pqr_response.sample <= ls_read_value(req_pqr.data);
+`endif
             pqr_pending <= 1'b1;
         end
 `ifdef DSCE_ICH_PIPE
@@ -316,7 +376,11 @@ always_ff @(posedge clk) begin
             ich_response <= '0;
             ich_response.slice_id <= req_ich.data.slice_id;
             ich_response.tag <= req_ich.data.tag;
+`ifdef DSCE_VECTOR_PQR
+            ich_response.sample <= aux_sample;
+`else
             ich_response.sample <= ls_read_value(req_ich.data);
+`endif
             ich_pending <= 1'b1;
         end
 `ifdef DSCE_BP_PIPE
@@ -332,7 +396,11 @@ always_ff @(posedge clk) begin
             bp_response <= '0;
             bp_response.slice_id <= req_bp.data.slice_id;
             bp_response.tag <= req_bp.data.tag;
+`ifdef DSCE_VECTOR_PQR
+            bp_response.sample <= aux_sample;
+`else
             bp_response.sample <= ls_read_value(req_bp.data);
+`endif
             bp_pending <= 1'b1;
         end
 

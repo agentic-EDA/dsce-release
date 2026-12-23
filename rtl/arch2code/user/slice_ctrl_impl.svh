@@ -44,7 +44,10 @@ logic [SC_SLICE_BITS-1:0] slice_index;
 wire [31:0] slice = 32'(slice_index);
 int signed xstart, ystart;
 int signed chunk_sizes [0:SC_MAX_CHUNKS-1];
-int signed chunk_count, chunk_index;
+int signed chunk_count;
+// CBR emits exactly one chunk per slice row. Include the final increment.
+localparam int SC_CHUNK_BITS = DSC_VBR_ENABLE != 0 ? 32 : $clog2(MODEL_SLICE_HEIGHT+1);
+logic [SC_CHUNK_BITS-1:0] chunk_index;
 // Signed 32-bit prefix of accepted VBR events, excluding the derived final chunk.
 int signed chunk_sum;
 int signed last_hit, last_lookup, last_pixels [0:3];
@@ -61,6 +64,23 @@ int signed pqr_sample;
 wire signed [31:0] pqr_sample = sample_index;
 `endif
 module_command_st pending_command;
+`ifdef DSCE_GROUP_FRONT
+// One group in flight. The response FIFO retains the early result until
+// SC_FLAT. Coordinates and quantizers are invariant up to that join.
+logic flat_issue;
+`endif
+`ifdef DSCE_GROUP_WRITE
+logic write_issue;
+`endif
+`ifdef DSCE_GROUP_SSP
+// Broadcast setup/code, but keep per-lane ready and ordered retirement.
+logic [2:0] ssp_issue;
+// Every successful lane reply overwrites its slot before detail retirement.
+int signed ssp_bits [0:2];
+if (MODEL_NUM_SSPS != 3) begin : invalid_ssp_group
+    $error("Grouped SSP issue requires three substreams");
+end
+`endif
 
 // The controller status is a frozen external output (delay=1, queue_depth=2);
 // it is projected through dsce_frame and must obey valid/ready backpressure.
@@ -238,6 +258,34 @@ always_comb begin
       end
     endcase
 
+`ifdef DSCE_GROUP_FRONT
+    if (flat_issue) begin
+        cmd_flatness.vld = !done;
+        cmd_flatness.data = '0;
+        cmd_flatness.data.slice_id = slice[15:0];
+        cmd_flatness.data.group_id = group_count[15:0];
+        cmd_flatness.data.opcode = 2;
+        cmd_flatness.data.arg0 = hpos + sample_count - 1;
+        cmd_flatness.data.arg1 = qp;
+        cmd_flatness.data.arg2 = new_quant;
+        cmd_flatness.data.arg3 = qp;
+    end
+`endif
+`ifdef DSCE_GROUP_WRITE
+    if (write_issue) begin
+        cmd_mode_commit.vld = !done;
+        cmd_mode_commit.data = '0;
+        cmd_mode_commit.data.slice_id = slice[15:0];
+        cmd_mode_commit.data.group_id = group_count[15:0];
+        cmd_mode_commit.data.opcode = 3;
+    end
+`endif
+`ifdef DSCE_GROUP_SSP
+    if (ssp_issue[0]) cmd_entropy0.vld = !done;
+    if (ssp_issue[1]) cmd_entropy1.vld = !done;
+    if (ssp_issue[2]) cmd_entropy2.vld = !done;
+`endif
+
 `ifdef DSCE_OVERLAP_PQR
     pqr_request.vld = !done && pqr_active;
 `else
@@ -317,6 +365,15 @@ task automatic reset_slice(input logic [31:0] slice_for_position);
         chunk_count <= 0;
         chunk_sum <= 0;
         chunk_index <= 0;
+`ifdef DSCE_GROUP_FRONT
+        flat_issue <= 0;
+`endif
+`ifdef DSCE_GROUP_WRITE
+        write_issue <= 0;
+`endif
+`ifdef DSCE_GROUP_SSP
+        ssp_issue <= 0;
+`endif
         last_hit <= 0;
         last_lookup <= 0;
         for (i = 0; i < 4; ++i) last_pixels[i] <= 0;
@@ -398,7 +455,7 @@ task automatic prepare_chunks(
             if (MODEL_SLICE_HEIGHT > SC_MAX_CHUNKS) return;
             chunk_count <= MODEL_SLICE_HEIGHT;
         end
-        chunk_index <= 0;
+        // reset_slice already cleared the cursor. Only SC_SET_CHUNKS advances it.
     end
 endtask
 
@@ -433,13 +490,17 @@ task automatic step_once;
           end
           SC_FETCH_LINE:
             issue_command(SC_TARGET_PF, 2, SC_GROUP_UPDATE, vpos, xstart, ystart, 0);
-          SC_GROUP_UPDATE:
+          SC_GROUP_UPDATE: begin
+`ifdef DSCE_GROUP_FRONT
+            flat_issue <= 1;
+`endif
 `ifdef DSCE_OVERLAP_PQR
             issue_command(SC_TARGET_ICH, 2, SC_ICH_SAMPLE, hpos, vpos,
 `else
             issue_command(SC_TARGET_ICH, 2, SC_PQR, hpos, vpos,
 `endif
                           (hpos > 0) ? hpos - 1 : 0, ich_selected);
+          end
           SC_ICH_SAMPLE:
             issue_command(SC_TARGET_ICH, 3, SC_ICH_PIXELS,
                           hpos + sample_index, vpos, qp, sample_index);
@@ -467,9 +528,15 @@ task automatic step_once;
             entropy_index <= entropy_index + 1;
             if (entropy_index + 1 == MODEL_NUM_SSPS) stage_after <= SC_FLAT;
           end
-          SC_FLAT:
+          SC_FLAT: begin
             issue_command(SC_TARGET_FLAT, 2, SC_RC_APPLY_FLAT,
                           hpos + sample_count - 1, qp, new_quant, qp);
+`ifdef DSCE_GROUP_FRONT
+            // Reuse the normal response checker, without sending twice.
+            command_pending <= 0;
+            waiting <= 1;
+`endif
+          end
           SC_RC_APPLY_FLAT:
             issue_command(SC_TARGET_RC, 10, SC_RC_VIEW, new_quant, flat_prev_qp, 0, 0);
           SC_RC_VIEW:
@@ -493,6 +560,11 @@ task automatic step_once;
             issue_command(SC_TARGET_MODE, 2, SC_MUX_BEGIN,
                           hpos + 2, qp, previous_qp, sample_count);
           SC_MUX_BEGIN: begin
+`ifdef DSCE_GROUP_WRITE
+            // All reconstruction choices are registered at decision.
+            // Drain the first (busy) reply at the original commit barrier.
+            write_issue <= 1;
+`endif
             issue_command(SC_TARGET_MUX, 2, SC_ENTROPY_FLAT, 0, 0, 0, 0);
             entropy_index <= 0;
             group_bits <= 0;
@@ -511,24 +583,45 @@ task automatic step_once;
 `else
                           flat_prev & 32'hff, (flat_prev >> 8) & 32'hff, 0, 0);
 `endif
+
+`ifdef DSCE_GROUP_SSP
+            ssp_issue <= 3'b111;
+            command_pending <= 0;
+            waiting <= 1;
+            stage_after <= SC_ENTROPY_CODE;
+`else
             entropy_index <= entropy_index + 1;
             if (entropy_index + 1 == MODEL_NUM_SSPS) begin
                 stage_after <= SC_ENTROPY_CODE;
                 entropy_index <= 0;
             end
+`endif
           end
           SC_ENTROPY_CODE: begin
             issue_command(SC_TARGET_ENT0 + entropy_index, 2, SC_ENTROPY_CODE,
                           ((ich_selected << 1) | force_mpp), qp, 0, sample_count);
+
+`ifdef DSCE_GROUP_SSP
+            ssp_issue <= 3'b111;
+            command_pending <= 0;
+            waiting <= 1;
+            stage_after <= SC_MUX_END;
+`else
             entropy_index <= entropy_index + 1;
             if (entropy_index + 1 == MODEL_NUM_SSPS) stage_after <= SC_MUX_END;
+`endif
           end
           SC_MUX_END:
             issue_command(SC_TARGET_MUX, 3, SC_ENTROPY_DETAIL, 0, 0, 0, 0);
           SC_ENTROPY_DETAIL:
             issue_command(SC_TARGET_ENT0, 3, SC_MODE_COMMIT, 0, 0, 0, 0);
-          SC_MODE_COMMIT:
+          SC_MODE_COMMIT: begin
             issue_command(SC_TARGET_MODE, 3, SC_RC_SET_ENT, 0, 0, 0, 0);
+`ifdef DSCE_GROUP_WRITE
+            command_pending <= 0;
+            waiting <= 1;
+`endif
+          end
           SC_RC_SET_ENT:
             issue_command(SC_TARGET_RC, 5, SC_RC_CREDIT, packed_rc, packed_predicted,
                           midpoint_mask, (ich_selected & 1) | ((first_flat + 1) << 1));
@@ -568,12 +661,12 @@ task automatic step_once;
           SC_RC_PAD_EVENT:
             issue_command(SC_TARGET_RC, 4, SC_RC_PAD_EVENT, 0, 0, 0, 0);
           SC_SET_CHUNKS: begin
-            issue_command(SC_TARGET_MUX, 5, SC_SET_CHUNKS, chunk_index,
-                          (DSC_VBR_ENABLE != 0) ? chunk_sizes[chunk_index] : DSC_CHUNK_SIZE,
+            issue_command(SC_TARGET_MUX, 5, SC_SET_CHUNKS, 32'(chunk_index),
+                          (DSC_VBR_ENABLE != 0) ? chunk_sizes[32'(chunk_index)] : DSC_CHUNK_SIZE,
                           slice % SLICE_GRID_SLICES_PER_LINE,
                           slice / SLICE_GRID_SLICES_PER_LINE);
             chunk_index <= chunk_index + 1;
-            if (chunk_index + 1 == chunk_count) stage_after <= SC_MUX_EMIT;
+            if (32'(chunk_index) + 1 == (DSC_VBR_ENABLE != 0 ? chunk_count : MODEL_SLICE_HEIGHT)) stage_after <= SC_MUX_EMIT;
           end
           SC_MUX_EMIT:
             issue_command(SC_TARGET_MUX, 6, SC_SLICE_FINALIZE, 0, 0, 0, 0);
@@ -643,7 +736,17 @@ task automatic accept_response(
             slot = target - SC_TARGET_ENT0;
             if (slot > 3) slot = 3;
             predicted = (value2 >> (slot * 8)) & 32'hff;
+`ifdef DSCE_GROUP_SSP
+            // Do not cascade the full response mux through a 32-bit adder.
+            case (target)
+              SC_TARGET_ENT0:     ssp_bits[0] <= $signed(resp_entropy0.data.value0);
+              SC_TARGET_ENT0 + 1: ssp_bits[1] <= $signed(resp_entropy1.data.value0);
+              SC_TARGET_ENT0 + 2: ssp_bits[2] <= $signed(resp_entropy2.data.value0);
+              default: error <= 2;
+            endcase
+`else
             group_bits <= group_bits + $signed(value0);
+`endif
             rc_units[slot] <= (value1 >> (slot * 8)) & 32'hff;
             predicted_units[slot] <= predicted & 32'h7f;
             entropy_midpoint <= entropy_midpoint | (((predicted >> 7) & 1) << slot);
@@ -657,6 +760,9 @@ task automatic accept_response(
             packed_predicted <= predicted_pack;
           end
           SC_ENTROPY_DETAIL: begin
+`ifdef DSCE_GROUP_SSP
+            group_bits <= ssp_bits[0] + ssp_bits[1] + ssp_bits[2];
+`endif
             midpoint_mask <= entropy_midpoint;
             first_flat <= $signed(value1);
             ich_selected <= $signed(value2);
@@ -680,34 +786,34 @@ task automatic accept_response(
                 end
                 return;
             end
-            if ((value0 == 1) && (chunk_count < SC_MAX_CHUNKS)) begin
-                append_rc_chunk($signed(value1));
+            if ((resp_rate_control.data.value0 == 1) && (chunk_count < SC_MAX_CHUNKS)) begin
+                append_rc_chunk($signed(resp_rate_control.data.value1));
             end
-            if ((value0 >= 3) && (value0 <= 5)) error <= $signed(value0);
+            if ((resp_rate_control.data.value0 >= 3) && (resp_rate_control.data.value0 <= 5)) error <= $signed(resp_rate_control.data.value0);
             stage_after <= SC_RC_EVENT;
             stage <= SC_RC_EVENT;
             return;
           end
-          SC_RC_PAD_EVENT: begin
-            append_chunk = (value0 == 1) && (chunk_count < SC_MAX_CHUNKS);
+          SC_RC_PAD_EVENT: if (DSC_VBR_ENABLE != 0) begin
+            append_chunk = (resp_rate_control.data.value0 == 1) && (chunk_count < SC_MAX_CHUNKS);
             effective_count = chunk_count + (append_chunk ? 1 : 0);
-            if ((value0 >= 3) && (value0 <= 5)) error <= $signed(value0);
+            if ((resp_rate_control.data.value0 >= 3) && (resp_rate_control.data.value0 <= 5)) error <= $signed(resp_rate_control.data.value0);
             if (response_status == 1) begin
                 if (effective_count < MODEL_SLICE_HEIGHT - 1) begin
                     if (append_chunk) begin
-                        append_rc_chunk($signed(value1));
+                        append_rc_chunk($signed(resp_rate_control.data.value1));
                     end
                     stage_after <= SC_RC_PAD;
                     stage <= SC_RC_PAD;
                 end else begin
                     prepare_chunks(post_mux_bits, chunk_count,
-                                   append_chunk, $signed(value1));
+                                   append_chunk, $signed(resp_rate_control.data.value1));
                     stage_after <= SC_SET_CHUNKS;
                     stage <= SC_SET_CHUNKS;
                 end
             end else begin
                 if (append_chunk) begin
-                    append_rc_chunk($signed(value1));
+                    append_rc_chunk($signed(resp_rate_control.data.value1));
                 end
                 stage_after <= SC_RC_PAD_EVENT;
                 stage <= SC_RC_PAD_EVENT;
@@ -715,8 +821,8 @@ task automatic accept_response(
             return;
           end
           SC_MUX_DRAIN: begin
-            post_mux_bits <= {{32{value1[31]}}, value1};
-            if (value0 != 0) begin
+            post_mux_bits <= {{32{resp_substream_mux.data.value1[31]}}, resp_substream_mux.data.value1};
+            if (resp_substream_mux.data.value0 != 0) begin
                 stage_after <= SC_MUX_DRAIN;
                 stage <= SC_MUX_DRAIN;
             end else if ((DSC_VBR_ENABLE != 0) &&
@@ -724,7 +830,7 @@ task automatic accept_response(
                 stage_after <= SC_RC_PAD;
                 stage <= SC_RC_PAD;
             end else begin
-                prepare_chunks({{32{value1[31]}}, value1}, chunk_count, 1'b0, 0);
+                prepare_chunks({{32{resp_substream_mux.data.value1[31]}}, resp_substream_mux.data.value1}, chunk_count, 1'b0, 0);
                 stage_after <= SC_SET_CHUNKS;
                 stage <= SC_SET_CHUNKS;
             end
@@ -732,6 +838,16 @@ task automatic accept_response(
           end
           default: begin end
         endcase
+`ifdef DSCE_GROUP_SSP
+        // Responses remain in their separate FIFOs until selected. A busy
+        // response returns above, so only that lane is retried.
+        if ((stage == SC_ENTROPY_FLAT || stage == SC_ENTROPY_CODE) &&
+            target < SC_TARGET_ENT0 + 2) begin
+            target <= target + 1;
+            waiting <= 1;
+            return;
+        end
+`endif
         if (stage == SC_ICH_SAMPLE) begin
             last_hit <= $signed(value0);
             last_lookup <= $signed(value1);
@@ -784,6 +900,15 @@ always @(posedge clk) begin
                 else pqr_sample <= pqr_sample + 1;
             end else unit <= unit + 1;
         end
+`endif
+`ifdef DSCE_GROUP_FRONT
+        if (flat_issue && cmd_flatness.rdy) flat_issue <= 0;
+`endif
+`ifdef DSCE_GROUP_WRITE
+        if (write_issue && cmd_mode_commit.rdy) write_issue <= 0;
+`endif
+`ifdef DSCE_GROUP_SSP
+        ssp_issue <= ssp_issue & ~{cmd_entropy2.rdy,cmd_entropy1.rdy,cmd_entropy0.rdy};
 `endif
         if (command_pending) begin
             if (command_fire) begin

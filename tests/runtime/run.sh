@@ -26,7 +26,8 @@ if [[ ${DSCE_RUNTIME_WINDOWS:-1} == 1 ]]; then
                         case ${DSCE_RUNTIME_PQR:-capture} in
                             0) ;;
                             1) windows+=(-DDSCE_PQR_PREFETCH -DDSCE_PQR_BURST);;
-                            capture) windows+=(-DDSCE_PQR_PREFETCH -DDSCE_PQR_BURST -DDSCE_PQR_CAPTURE);;
+                            capture) windows+=(-DDSCE_PQR_PREFETCH -DDSCE_PQR_BURST -DDSCE_PQR_CAPTURE)
+                                if [[ ${DSCE_RUNTIME_GROUP:-1} == 1 ]]; then windows+=(-DDSCE_GROUP_FRONT -DDSCE_GROUP_WRITE -DDSCE_GROUP_SSP); fi;;
                             *) echo "expected 0, 1 or capture" >&2; exit 2;;
                         esac;;
                     1) windows+=(-DDSCE_MODE_PACK -DDSCE_MODE_WAIT);;

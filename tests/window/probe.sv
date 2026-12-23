@@ -226,4 +226,5 @@ always @(posedge clk) begin
         end
     end
 end
+`include "tests/window/group_trace.svh"
 endmodule

@@ -4,7 +4,10 @@ cd "$(dirname "$0")/../.."
 v=$(realpath "${1:?provide runtime vector directory}")
 shift
 variant=${1:-base}
-case "$variant" in
+# All three group schedulers share the capture datapath.
+baseline=$variant
+case "$variant" in front|writeback|ssp|group) baseline=capture;; esac
+case "$baseline" in
     base) flags=();;
     ich) flags=(-DDSCE_ICH_WINDOW);;
     flat) flags=(-DDSCE_FLAT_WINDOW);;
@@ -17,22 +20,31 @@ case "$variant" in
     overlap_taps) flags=(-DDSCE_ICH_WINDOW -DDSCE_FLAT_WINDOW -DDSCE_OVERLAP_PQR -DDSCE_PQR_TAPS);;
     fast) flags=(-DDSCE_ICH_WINDOW -DDSCE_FLAT_WINDOW -DDSCE_GROUP_ICH -DDSCE_OVERLAP_PQR -DDSCE_PQR_TAPS);;
     burst|bp|stream|early|wait_mode|pack_mode|mode|prefetch|burst_pqr|pqr|capture) flags=(-DDSCE_ICH_WINDOW -DDSCE_FLAT_WINDOW -DDSCE_GROUP_ICH -DDSCE_OVERLAP_PQR -DDSCE_PQR_TAPS)
-        if [[ $variant != bp ]]; then flags+=(-DDSCE_ICH_PIPE); fi
-        if [[ $variant != burst ]]; then flags+=(-DDSCE_BP_PIPE); fi
-        case "$variant" in early|wait_mode|pack_mode|mode|prefetch|burst_pqr|pqr|capture) flags+=(-DDSCE_EARLY_FLAT);; esac
-        case "$variant" in wait_mode|mode) flags+=(-DDSCE_MODE_WAIT);; esac
-        case "$variant" in pack_mode|mode|prefetch|burst_pqr|pqr|capture) flags+=(-DDSCE_MODE_PACK);; esac
-        case "$variant" in prefetch|pqr|capture) flags+=(-DDSCE_PQR_PREFETCH);; esac
-        case "$variant" in burst_pqr|pqr|capture) flags+=(-DDSCE_PQR_BURST);; esac
-        if [[ $variant == capture ]];then flags+=(-DDSCE_PQR_CAPTURE);fi;;
-    *) echo "expected base, ich, flat, both, overlap, grouped schedule, taps, grouped_taps, overlap_taps, fast, burst, bp, stream, early, wait_mode, pack_mode, mode, prefetch, burst_pqr, pqr or capture" >&2; exit 2;;
+        if [[ $baseline != bp ]]; then flags+=(-DDSCE_ICH_PIPE); fi
+        if [[ $baseline != burst ]]; then flags+=(-DDSCE_BP_PIPE); fi
+        case "$baseline" in early|wait_mode|pack_mode|mode|prefetch|burst_pqr|pqr|capture) flags+=(-DDSCE_EARLY_FLAT);; esac
+        case "$baseline" in wait_mode|mode) flags+=(-DDSCE_MODE_WAIT);; esac
+        case "$baseline" in pack_mode|mode|prefetch|burst_pqr|pqr|capture) flags+=(-DDSCE_MODE_PACK);; esac
+        case "$baseline" in prefetch|pqr|capture) flags+=(-DDSCE_PQR_PREFETCH);; esac
+        case "$baseline" in burst_pqr|pqr|capture) flags+=(-DDSCE_PQR_BURST);; esac
+        case "$baseline" in capture) flags+=(-DDSCE_PQR_CAPTURE);; esac
+        ;;
+    *) echo "expected base, ich, flat, both, overlap, grouped schedule, taps, grouped_taps, overlap_taps, fast, burst, bp, stream, early, wait_mode, pack_mode, mode, prefetch, burst_pqr, pqr, capture, front, writeback, ssp or group" >&2; exit 2;;
 esac
+case "$variant" in front|group) flags+=(-DDSCE_GROUP_FRONT);; esac
+case "$variant" in writeback|group) flags+=(-DDSCE_GROUP_WRITE);; esac
+case "$variant" in ssp|group) flags+=(-DDSCE_GROUP_SSP);; esac
 r=rtl/arch2code
 iface=$r/interfaces/rdy_vld/rdy_vld_if.sv
 if [[ ! -f $iface ]]; then iface=${A2C_DIR:?}/interfaces/rdy_vld/rdy_vld_if.sv; fi
+if [[ ${DSCE_GROUP_STALL:-0} == 1 ]]; then
+    variant=$variant-stall
+    python3 tests/window/stall_group.py "$r/rtl/dsce_dsce_frame.sv" "$v/$variant.sv"
+fi
 sources=()
 for src in "$r"/rtl/dsce_*.sv; do
     case "$src" in *frame_package.sv|*dsce_verif.sv|*verif_host.sv) continue;; esac
+    if [[ $src == "$r/rtl/dsce_dsce_frame.sv" && ${DSCE_GROUP_STALL:-0} == 1 ]]; then src="$v/$variant.sv"; fi
     sources+=("$src")
 done
 verilator --cc --exe --build -j 4 --assert -Wno-fatal --top-module probe --Mdir "$v/$variant" "${flags[@]}" \

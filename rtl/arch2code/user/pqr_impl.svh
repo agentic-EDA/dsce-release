@@ -57,6 +57,19 @@ logic [PQR_GROUPS-1:0] predictions_valid;
 int signed left_recon_values[0:3];
 logic [31:0] residual0_value, residual1_value;
 logic awaiting_line, awaiting_orig;
+`ifdef DSCE_PQR_CAPTURE
+`ifndef DSCE_PQR_PREFETCH
+initial $error("PQR capture requires original prefetch");
+`endif
+`endif
+`ifdef DSCE_PQR_PREFETCH
+logic orig_issued;
+`endif
+`ifdef DSCE_PQR_BURST
+// Issue 0..5 for the previous row, 6 for current left. Responses
+// remain ordered. Only the receive cursor modifies the tap banks.
+logic [2:0] issue_index;
+`endif
 logic [31:0] prediction_comb, sample_predicted, midpoint_from_leaf;
 logic [31:0] quant_normal, quant_midpoint, recon_normal, recon_midpoint;
 logic [31:0] midpoint_size;
@@ -106,7 +119,11 @@ end
 
 // Quantizer and normal-reconstruction results are sampled only when
 // the original response fires. Keep the valid signal on the enables.
+`ifdef DSCE_PQR_CAPTURE
+wire [31:0] original_for_leaf = original_value;
+`else
 wire [31:0] original_for_leaf = orig_resp.data.sample;
+`endif
 
 // The six previous-line reads are complete before the current-line
 // response. Filter the four inner taps in place on that response edge.
@@ -215,7 +232,15 @@ always_comb begin
     line_req.vld = 1'b0;
     orig_req.vld = 1'b0;
     line_resp.rdy = rst_n && awaiting_line;
+`ifdef DSCE_PQR_BURST
+    if (state == PQR_PREV || state == PQR_CURR)
+        line_resp.rdy = rst_n;
+`endif
+`ifdef DSCE_PQR_CAPTURE
+    orig_resp.rdy = rst_n && state == PQR_ORIG && !awaiting_orig;
+`else
     orig_resp.rdy = rst_n && awaiting_orig;
+`endif
     pred_map.rdy = rst_n;
     left_recon.rdy = rst_n;
     line_req.data = '0;
@@ -228,6 +253,19 @@ always_comb begin
     orig_req.data.component = current_component;
     line_req.data.address = 16'd0;
     orig_req.data.address = active_request.hpos + 16'd5;
+`ifdef DSCE_PQR_BURST
+    // Reset suppresses transfers. Invalid payload need not be zero, so
+    // keep reset out of the address and tag multiplexers.
+    if (state == PQR_PREV || state == PQR_CURR) begin
+        line_req.vld = rst_n && issue_index < 7;
+        if (issue_index == 6) begin
+            line_req.data.component = current_component;
+            line_req.data.tag = 0;
+            line_req.data.address = h_offset - 16'd1;
+        end else begin
+            line_req.data.address = h_offset - 16'd2 + {13'd0, issue_index};
+        end
+`else
     if (rst_n && state == PQR_PREV && !awaiting_line) begin
         line_req.vld = 1'b1;
         line_req.data.address = h_offset - 16'd2 + {13'd0, read_index};
@@ -235,11 +273,20 @@ always_comb begin
         line_req.vld = 1'b1;
         line_req.data.tag = 8'd0;
         line_req.data.address = h_offset - 16'd1;
-    end else if (rst_n && state == PQR_BLOCK && !awaiting_line) begin
-        line_req.vld = 1'b1;
+`endif
+    end else if (state == PQR_BLOCK && !awaiting_line) begin
+        line_req.vld = rst_n;
         line_req.data.tag = 8'd0;
         line_req.data.address = block_address;
+`ifdef DSCE_PQR_PREFETCH
+    end
+    // The original port is independent. Hold the response in its FIFO
+    // until the predictor and midpoint registers have both been loaded.
+    if (rst_n && !orig_issued && (state == PQR_PREV || state == PQR_CURR ||
+                                state == PQR_BLOCK || state == PQR_ORIG)) begin
+`else
     end else if (rst_n && state == PQR_ORIG && !awaiting_orig) begin
+`endif
         orig_req.vld = 1'b1;
     end
     result.data = '0;
@@ -278,6 +325,12 @@ always_ff @(posedge clk) begin
         clamp_iterations <= 16'd0;
         awaiting_line <= 1'b0;
         awaiting_orig <= 1'b0;
+`ifdef DSCE_PQR_PREFETCH
+        orig_issued <= 0;
+`endif
+`ifdef DSCE_PQR_BURST
+        issue_index <= 0;
+`endif
         pred_pending <= 1'b0;
         pred_rvalid <= 1'b0;
         pred_rdata <= 8'd0;
@@ -301,7 +354,24 @@ always_ff @(posedge clk) begin
         end
         if (left_recon.vld && left_recon.rdy && left_recon.data.component < 8'd4)
             left_recon_values[left_recon.data.component[1:0]] <= left_recon.data.sample;
+`ifdef DSCE_PQR_PREFETCH
+        if (orig_req.vld && orig_req.rdy) orig_issued <= 1;
+`endif
+`ifdef DSCE_PQR_BURST
+        if ((state == PQR_PREV || state == PQR_CURR) && line_req.vld && line_req.rdy)
+            issue_index <= issue_index + 1'b1;
+`endif
         if (request.vld && request.rdy) begin
+`ifdef DSCE_PQR_PREFETCH
+            orig_issued <= 0;
+`endif
+`ifdef DSCE_PQR_BURST
+            issue_index <= 0;
+`ifdef DSCE_PQR_TAPS
+            if (request.data.sample != 0) issue_index <= 6;
+            else if (request.data.hpos >= 3) issue_index <= 3;
+`endif
+`endif
             active_request <= request.data;
             current_qlevel <= request.data.qlevel;
             current_depth <= request.data.component_depth;
@@ -357,8 +427,10 @@ always_ff @(posedge clk) begin
             state <= PQR_PREV;
 `endif
         end else if (state == PQR_PREV) begin
+`ifndef DSCE_PQR_BURST
             if (line_req.vld && line_req.rdy) awaiting_line <= 1'b1;
-            if (awaiting_line && line_resp.vld && line_resp.rdy) begin
+`endif
+            if (line_resp.vld && line_resp.rdy) begin
                 prev_taps[read_index] <= line_resp.data.sample;
 `ifdef DSCE_PQR_TAPS
                 raw_taps[current_component[1:0]][read_index] <= line_resp.data.sample[8:0];
@@ -375,8 +447,10 @@ always_ff @(posedge clk) begin
                 end
             end
         end else if (state == PQR_CURR) begin
+`ifndef DSCE_PQR_BURST
             if (line_req.vld && line_req.rdy) awaiting_line <= 1'b1;
-            if (awaiting_line && line_resp.vld && line_resp.rdy) begin
+`endif
+            if (line_resp.vld && line_resp.rdy) begin
                 for (int tap = 1; tap <= 4; ++tap)
                     prev_taps[tap] <= pqr_filter($signed(prev_taps[tap-1]),
                                                  $signed(prev_taps[tap]),
@@ -398,9 +472,23 @@ always_ff @(posedge clk) begin
                 state <= PQR_ORIG;
             end
         end else if (state == PQR_ORIG) begin
-            // All line reads have committed. The earliest response is the
-            // next edge, so overlap prediction with the original-pixel read.
+            // All line reads have committed. Capture the prefetched original
+            // alongside prediction, isolating the input from quantization.
+`ifdef DSCE_PQR_CAPTURE
+            if (!awaiting_orig) begin
+                if (orig_resp.vld && orig_resp.rdy) begin
+                    original_value <= orig_resp.data.sample;
+                    sample_predicted <= prediction_comb;
+                    midpoint_value <= $signed(midpoint_from_leaf);
+                    awaiting_orig <= 1'b1;
+                end
+            end else begin
+`else
+`ifdef DSCE_PQR_PREFETCH
+            if (!awaiting_orig) begin
+`else
             if (orig_req.vld && orig_req.rdy) begin
+`endif
                 sample_predicted <= prediction_comb;
                 awaiting_orig <= 1'b1;
             end
@@ -408,6 +496,7 @@ always_ff @(posedge clk) begin
                 midpoint_value <= $signed(midpoint_from_leaf);
             if (awaiting_orig && orig_resp.vld && orig_resp.rdy) begin
                 original_value <= orig_resp.data.sample;
+`endif
                 normal_residual_value <= $signed(quant_normal);
                 midpoint_residual_value <= $signed(quant_midpoint);
                 normal_recon_value <= $signed(recon_normal);

@@ -176,4 +176,54 @@ always @(posedge clk) begin
         end
     end
 end
+
+// Measure accepted results within groups separately from inter-group gaps.
+integer pqr_fd, ii_fd, stamp, first_req, first_result, last_result, produced;
+integer gaps, gap_cycles, result_stalls, orig_count, source_wait;
+initial if ($value$plusargs("trace=%s", trace_prefix)) begin
+    pqr_fd = $fopen({trace_prefix,".pqr"}, "w");
+    ii_fd = $fopen({trace_prefix,".ii"}, "w");
+    assert (pqr_fd != 0 && ii_fd != 0);
+end
+final begin
+    if (pqr_fd != 0) $fclose(pqr_fd);
+    if (ii_fd != 0) $fclose(ii_fd);
+end
+always @(posedge clk) begin
+    if (!rst_n) begin
+        stamp <= 0;
+        first_req <= -1;
+        first_result <= 0;
+        last_result <= 0;
+        produced <= 0;
+        gap_cycles <= 0;
+        gaps <= 0;
+        result_stalls <= 0;
+        orig_count <= 0;
+        source_wait <= 0;
+    end else begin
+        stamp <= stamp + 1;
+        if (u.dut.orig_req_0.vld && u.dut.orig_req_0.rdy) orig_count <= orig_count+1;
+        if (u.dut.pqr_request_0__channel.rdy && !u.dut.pqr_request_0__channel.vld)
+            source_wait <= source_wait+1;
+        if (u.dut.pqr_request_0__channel.vld && u.dut.pqr_request_0__channel.rdy && first_req < 0)
+            first_req <= stamp;
+        if (u.dut.result_0.vld && !u.dut.result_0.rdy) result_stalls <= result_stalls+1;
+        if (u.dut.result_0.vld && u.dut.result_0.rdy) begin
+            if (pqr_fd != 0) $fdisplay(pqr_fd,"%h",u.dut.result_0.data);
+            if (produced == 0) first_result <= stamp;
+            if (produced % 960 % 9 != 0) begin
+                gaps <= gaps+1;
+                gap_cycles <= gap_cycles + stamp - last_result;
+            end
+            last_result <= stamp;
+            produced <= produced+1;
+        end
+        if (done) begin
+            assert (produced == 7680 && orig_count == produced && gaps == 6824);
+            if (ii_fd != 0) $fdisplay(ii_fd,"%0d,%0d,%0d,%0d,%0d,%0d,%0d",
+                produced,first_result-first_req,last_result-first_result,gaps,gap_cycles,result_stalls,source_wait);
+        end
+    end
+end
 endmodule

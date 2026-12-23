@@ -22,7 +22,13 @@ if [[ ${DSCE_RUNTIME_WINDOWS:-1} == 1 ]]; then
                 windows+=(-DDSCE_EARLY_FLAT)
                 case ${DSCE_RUNTIME_MODE:-pack} in
                     0) ;;
-                    pack) windows+=(-DDSCE_MODE_PACK);;
+                    pack) windows+=(-DDSCE_MODE_PACK)
+                        case ${DSCE_RUNTIME_PQR:-capture} in
+                            0) ;;
+                            1) windows+=(-DDSCE_PQR_PREFETCH -DDSCE_PQR_BURST);;
+                            capture) windows+=(-DDSCE_PQR_PREFETCH -DDSCE_PQR_BURST -DDSCE_PQR_CAPTURE);;
+                            *) echo "expected 0, 1 or capture" >&2; exit 2;;
+                        esac;;
                     1) windows+=(-DDSCE_MODE_PACK -DDSCE_MODE_WAIT);;
                     *) echo "expected 0, pack or 1 for DSCE_RUNTIME_MODE" >&2; exit 2;;
                 esac

@@ -1,0 +1,4 @@
+variant,module,setup_ns,setup_tns_ns,hold_ns,hold_tns_ns,reg2reg_ns,electrical_violations,unconstrained
+pack_mode,pqr,-1.23,-111.78,0.1,0.0,0.494993,8,0
+pqr,pqr,-1.18,-130.07,0.09,0.0,0.498073,26,0
+capture,pqr,-0.49,-11.19,0.09,0.0,0.396560,25,0

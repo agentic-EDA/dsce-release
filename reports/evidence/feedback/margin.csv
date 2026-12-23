@@ -1,0 +1,3 @@
+variant,module,area_um2,sequential_cells,hold_ns,hold_tns_ns,setup_ns,setup_tns_ns,reserve_ns,reserve_tns_ns,reg2reg_ns,electrical_violations,unconstrained,startpoint,endpoint
+vector,slice_ctrl,21573.930,1354,0.095898,0.000000,0.535176,0.000000,0.035176,0.000000,2.308339,0,0,_21596_,cmd_flatness_data[135]
+feedback,slice_ctrl,23984.688,1367,0.095898,0.000000,0.633928,0.000000,0.133928,0.000000,2.250908,0,0,_24987_,cmd_flatness_data[135]

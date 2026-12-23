@@ -1,0 +1,13 @@
+variant,workers,category,count
+vector,1,MULTIDRIVEN,3
+vector,1,WIDTHEXPAND,33
+vector,1,WIDTHTRUNC,45
+feedback,1,MULTIDRIVEN,3
+feedback,1,WIDTHEXPAND,33
+feedback,1,WIDTHTRUNC,45
+vector,4,MULTIDRIVEN,3
+vector,4,WIDTHEXPAND,33
+vector,4,WIDTHTRUNC,45
+feedback,4,MULTIDRIVEN,3
+feedback,4,WIDTHEXPAND,33
+feedback,4,WIDTHTRUNC,45

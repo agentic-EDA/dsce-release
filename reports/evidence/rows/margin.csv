@@ -1,0 +1,9 @@
+variant,module,area_um2,sequential_cells,hold_ns,hold_tns_ns,setup_ns,setup_tns_ns,reserve_ns,reserve_tns_ns,reg2reg_ns,electrical_violations,unconstrained,startpoint,endpoint
+feedback,flatness,27986.392,967,0.100619,0.000000,-0.280549,-5.189664,-0.780549,-26.004557,0.428532,0,0,cmd_data[142],resp_vld
+feedback,pixel_frontend,228529.644,15729,0.094302,0.000000,-1.616307,-40.586971,-2.116307,-105.782639,2.266798,0,0,cmd_data[106],resp_data[44]
+feedback,mode_commit,191546.068,13216,0.088176,0.000000,-2.998216,-12272.583008,-3.498216,-17587.925781,0.629883,0,0,cmd_data[142],resp_data[1]
+compact,flatness,28348.418,971,0.100619,0.000000,-0.297623,-5.315315,-0.797624,-28.394491,0.171950,0,0,cmd_data[142],resp_vld
+compact,pixel_frontend,145638.192,15811,0.094302,0.000000,-1.524037,-39.232399,-2.024037,-79.995216,2.430635,0,0,cmd_data[42],resp_data[66]
+compact,mode_commit,99603.168,3936,0.089393,0.000000,-3.061491,-351.927979,-3.561491,-1079.054443,0.916611,0,0,cmd_data[143],resp_data[1]
+vector,line_store,302581.384,23614,0.102740,0.000000,-0.477698,-14.617858,-0.977698,-63.497299,2.429255,0,0,cmd_data[142],resp_data[64]
+history,line_store,157751.832,16742,0.092163,0.000000,-0.323306,-8.534523,-0.823306,-35.534527,2.656194,0,0,rst_n,req_bp_rdy

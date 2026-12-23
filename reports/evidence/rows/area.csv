@@ -1,0 +1,9 @@
+variant,module,cells,area_um2
+feedback,flatness,18106,24227.014000
+feedback,pixel_frontend,115452,208050.038000
+feedback,mode_commit,110956,170567.978000
+compact,flatness,18320,24530.520000
+compact,pixel_frontend,68776,136849.818000
+compact,mode_commit,64121,86028.656000
+vector,line_store,161110,270032.028000
+history,line_store,72162,144412.198000

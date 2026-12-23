@@ -1,5 +1,7 @@
 # 让 ICH 查找和码率反馈少占用主控周期
 
+本页记录八行双缓冲版本，作为[单端口行存储版本](rows.md)的对照。
+
 在[相同的水平和四带并行硬件规模](stripes.md)下，本轮只改变切片控制器的调度。四带版编码一帧 FHD 需要 **3,795,738 拍**。按 250 MHz 换算，单帧约 15.18 ms，折合 **65.86 fps**，比 60 fps 的每帧周期预算少 8.90%。以此工作量达到 60 fps 至少需要约 227.74 MHz。这个数字描述单帧仿真的时钟需求，实际工作频率和不可暂停视频源的接入仍需验证。
 
 ## 整帧结果
@@ -99,7 +101,7 @@ Yosys 0.68+118 与 slang 重新提取[水平版](evidence/feedback/banks1.csv)�
 ```bash
 bash tests/window/feedback.sh "$SHORT"
 python3 tests/window/collect_vector.py "$SHORT" "$OUT" feedback
-export DSCE_RUNTIME_FEEDBACK=1
+export DSCE_RUNTIME_FEEDBACK=1 DSCE_RUNTIME_COMPACT=0
 DSCE_RUNTIME_WORKERS=1 bash tests/runtime/run.sh "$RUNTIME" 640x480 800x600 1920x1080 >"$OUT/horizontal.log" 2>&1
 DSCE_INPUT_GAPS=1 "$RUNTIME/obj/Vdsce_runtime" "$EDGES" 640x481 >>"$OUT/horizontal.log" 2>&1
 DSCE_RUNTIME_WORKERS=4 bash tests/runtime/run.sh "$RUNTIME" 1920x1080 >"$OUT/four_bands.log" 2>&1

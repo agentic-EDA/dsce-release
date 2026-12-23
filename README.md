@@ -4,13 +4,13 @@ DSCE 是显示流压缩编码器（Display Stream Compression Encoder）。它�
 
 ## 硬件指标
 
-**四带并行版的 FHD 帧周期已低于 60 fps 预算。** [切片控制器优化](reports/feedback.md)把 1920×1080 单帧从 4,929,484 拍缩短至 **3,795,738 拍**，减少 23.00%。假设 250 MHz，折合 **65.86 fps**。默认水平版由 19,403,394 拍降至 **14,895,077 拍**，折合 16.78 fps。[两版整帧仿真](reports/evidence/feedback/parallel.csv)均逐字节匹配 C Model 的 2,073,732 字节。输入端允许暂停，整机尚未验证 250 MHz 时序。
+**[逐行缓存版](reports/rows.md)将四带并行的 FHD 编码周期从 3,795,738 降至 3,488,824 拍，适配层数据缓存从 420 降至 112.5 KiB。** 假设时钟为 250 MHz，折合 **71.66 fps**。默认水平版使用 6 个切片引擎，FHD 用 13,699,649 拍，折合 18.25 fps。四带版设置 `DSCE_RUNTIME_WORKERS=4`，使用 24 个切片引擎。[整帧仿真](reports/evidence/rows/parallel.csv)均匹配 C Model 的 2,073,732 字节。输入允许暂停，尚未验证连续视频源和整机 250 MHz 时序。
 
-在[三分量 PQR 和 24 位输入](reports/vector.md)基础上，[水平版](reports/stripes.md)使用三套切片对引擎。6 个 5,120×24 位输入缓存和 3 个 640×64 位载荷缓存合计 [105 KiB](reports/evidence/feedback/banks1.csv)。四带版设置 `DSCE_RUNTIME_WORKERS=4`，使用十二套引擎和 [420 KiB](reports/evidence/feedback/banks4.csv) 适配层数据缓存。每个切片引擎另有三个 670×9 位重建行存储器，各 2 读 1 写。这轮提速没有增加引擎数量或存储端口。
+[水平版](reports/evidence/rows/banks1.csv)和[四带版](reports/evidence/rows/banks4.csv)分别有 3 和 60 个 640×24 位输入槽，取消整带输出缓存。每个切片另有 2 个 320×24 位原图阵列和 1 个 640×8 位、2 个 640×9 位重建阵列。上述存储合计 **29.0625 / 206.25 KiB**。Yosys 展开 256×8 位单端口 R6 版本，分别核对出 [189 / 1,188 个宏](reports/evidence/rows/r6.csv)，按 LEF 尺寸合计 1.3502 / 8.4869 mm²，未包含其他存储和逻辑。
 
-Yosys / ABC 使用 Nangate45 典型角库映射，OpenROAD 修复缓冲，OpenSTA 在 4 ns、输入输出延迟各 2 ns、20 fF 负载、无时序例外下分析。[切片控制器](reports/evidence/feedback/margin.csv)单实例面积增至 23,985 µm²，增加 11.17%。建立裕量 +0.634 ns，另留 0.5 ns 后剩 +0.134 ns。[其他模块](reports/evidence/vector/margin.csv)仍有接口违例。运行时整机面积与布线后频率尚未测量。
+Yosys / ABC 按 Nangate45 典型角映射，OpenROAD 修复缓冲，OpenSTA 使用 4 ns、输入输出各 2 ns、20 fF、无时序例外。[四个模块各取一个实例](reports/evidence/rows/margin.csv)，用标准单元实现存储，合计面积由 0.75064 降至 0.43134 mm²，下降 **42.54%**。此数与 R6 宏面积不能相加。最差建立裕量为模式提交接口的 −3.061 ns，运行时顶层尚未做整机映射或布线后分析。
 
-此前的优化依次涉及[窗口复用](reports/window.md)、[并行调度](reports/schedule.md)、[ICH 与块预测流水化](reports/response-pipe.md)、[提前检测平坦度](reports/early-flat.md)、[模式配置合并](reports/mode.md)、[PQR 结果间隔](reports/pqr-interval.md)和[组内并发调度](reports/group.md)。
+此前的优化依次涉及[窗口复用](reports/window.md)、[并行调度](reports/schedule.md)、[ICH 与块预测流水化](reports/response-pipe.md)、[提前检测平坦度](reports/early-flat.md)、[模式配置合并](reports/mode.md)、[PQR 结果间隔](reports/pqr-interval.md)、[组内并发调度](reports/group.md)、[三分量 PQR](reports/vector.md)、[切片对并行](reports/stripes.md)和[ICH、模式提交与码率反馈](reports/feedback.md)。
 
 [优化前的运行时配置顶层](reports/runtime.md)已在同一实例连续完成 VGA → 720p → FHD → 800×600，帧间无需重编译或外部复位。采用 RGB444、8 bpc、8 bpp CBR 和 320×8 切片。FHD 用 337,321,635 拍。下列面积和时序属于固定配置版本。
 

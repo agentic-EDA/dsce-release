@@ -4,13 +4,11 @@ DSCE 是显示流压缩编码器（Display Stream Compression Encoder）。它�
 
 ## 硬件指标
 
-[模式配置合并](reports/mode.md)使 8 项短帧总周期再降 **1.08%**，640×480 整帧减少 **0.96%**。运行时测试默认保留重试协议。取消重试的实验版在 4 ns 模块分析中出现寄存器间负裕量。
+[组内并发调度](reports/group.md)将运行时 FHD 从 **88,729,951 拍降到 70,359,604 拍**，减少 **20.70%**。VGA、800×600 和 FHD 在同一实例连续切换，码流逐字节匹配 C Model。按 250 MHz 换算约 3.55 fps，距离 FHD60 仍差约 16.9 倍。
 
-[提前启动平坦度检测](reports/early-flat.md)使 8 项短帧总周期再降 **10.50%**，切片控制器映射面积增加 1.15%。以下 FHD 数据来自上一轮。
+**切片控制器单实例**使用 Nangate45 典型角库，布局前缓冲修复后面积为 22,758 µm²，比对照增加 5.79%。在 4 ns、输入输出延迟各 2 ns、20 fF 负载且无时序例外时，建立裕量为 +0.584 ns，保持裕量 +0.088 ns。额外预留 0.5 ns 后仍有 +0.084 ns 建立裕量。[时序与电气检查](reports/evidence/group/margin.csv)仅覆盖控制器，尚未验证新版整机时序。
 
-[ICH 查找与行末块预测流水化](reports/response-pipe.md)后，运行时 FHD 每帧 **105,933,119 拍**，比[上一版](reports/schedule.md)减少 20.47%，2,073,732 字节全部匹配参考码流。Nangate45 下五个相关模块的单实例映射面积合计下降 8.15%。若按 250 MHz 换算，约 2.36 fps，达到 FHD 60 Hz 仍需提升约 25.4 倍。新版尚未验证整机时序。
-
-[上一轮运行时吞吐优化](reports/window.md)复用 ICH 上一行窗口，并把平坦度检测的三个颜色分量合并读取。VGA 和 800×600 整帧周期分别减少 44.4% 和 44.9%，码流与参考 C Model 一致。三个相关模块单路映射面积合计增加 0.81%。
+此前的优化依次涉及[窗口复用](reports/window.md)、[并行调度](reports/schedule.md)、[ICH 与块预测流水化](reports/response-pipe.md)、[提前检测平坦度](reports/early-flat.md)、[模式配置合并](reports/mode.md)和 [PQR 结果间隔](reports/pqr-interval.md)。
 
 [优化前的运行时配置顶层](reports/runtime.md)已在同一实例连续完成 VGA → 720p → FHD → 800×600，帧间无需重编译或外部复位。采用 RGB444、8 bpc、8 bpp CBR 和 320×8 切片。FHD 用 337,321,635 拍。下列面积和时序属于固定配置版本。
 

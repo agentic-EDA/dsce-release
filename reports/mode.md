@@ -43,7 +43,7 @@ Verilator 5.051，固定的 8 种 640×8 图案，切片宽 320，首路每帧 8
 
 ## 复核
 
-短帧使用相同向量目录。运行时脚本默认只合并配置，设置 `DSCE_RUNTIME_MODE=1` 测试组合版，设置 `DSCE_RUNTIME_MODE=0` 可切回 early。两项编译开关分别是 `DSCE_MODE_WAIT` 和 `DSCE_MODE_PACK`。
+短帧使用相同向量目录。复测本文组合时先设置 `DSCE_RUNTIME_PQR=0`。设置 `DSCE_RUNTIME_MODE=1` 测试组合版，设置 `DSCE_RUNTIME_MODE=0` 可切回 early。两项编译开关分别是 `DSCE_MODE_WAIT` 和 `DSCE_MODE_PACK`。
 
 ```bash
 set -e
@@ -57,7 +57,7 @@ for k in early wait_mode pack_mode mode; do
     done
 done
 DSCE_RUNTIME_MODE=0 bash tests/runtime/run.sh "$RUNTIME" 640x480
-DSCE_RUNTIME_MODE=pack bash tests/runtime/run.sh "$RUNTIME" 640x480
+DSCE_RUNTIME_PQR=0 DSCE_RUNTIME_MODE=pack bash tests/runtime/run.sh "$RUNTIME" 640x480
 DSCE_RUNTIME_MODE=1 bash tests/runtime/run.sh "$RUNTIME" 640x480
 python3 tests/window/verify_mode.py
 ```

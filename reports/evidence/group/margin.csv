@@ -1,0 +1,3 @@
+variant,area_um2,sequential_cells,hold_ns,hold_tns_ns,setup_ns,setup_tns_ns,reserve_ns,reserve_tns_ns,reg2reg_ns,electrical_violations,unconstrained
+capture,21511.952,1317,0.089393,0.000000,0.335482,0.000000,-0.164518,-0.310296,1.985241,0,0
+group,22758.162,1418,0.088180,0.000000,0.584478,0.000000,0.084478,0.000000,2.276324,0,0

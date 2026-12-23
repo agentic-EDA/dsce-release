@@ -53,4 +53,4 @@ Yosys 0.68+118 / ABC 映射第一路 PQR 及其五个算术子模块，OpenROAD 
 
 表内三版均使用相同的块预测请求复位逻辑。[调整前面积](evidence/pqr-interval/area-before-reset.csv)与[调整前时序](evidence/pqr-interval/timing-before-reset.csv)保留原始对照。capture 的建立 TNS 从 −11.19 ns 改善到 −3.06 ns。短帧编译仍有 33 条 WIDTHEXPAND、45 条 WIDTHTRUNC 和 3 条 MULTIDRIVEN 告警。
 
-VGA 整帧由 13,825,158 拍降至 13,000,685 拍，减少 5.96%，307,332 字节匹配参考码流。复核短帧可运行 `python3 tests/window/verify_pqr.py`。运行时脚本使用 `DSCE_RUNTIME_PQR=0` 恢复 pack_mode，设为 `1` 测试预取与连续读，设为 `capture` 启用同步锁存。
+VGA 整帧由 13,825,158 拍降至 13,000,685 拍，减少 5.96%，307,332 字节匹配参考码流。复核短帧可运行 `python3 tests/window/verify_pqr.py`。复测本文调度时先设置 `DSCE_RUNTIME_GROUP=0`。运行时脚本使用 `DSCE_RUNTIME_PQR=0` 恢复 pack_mode，设为 `1` 测试预取与连续读，设为 `capture` 启用同步锁存。

@@ -1,4 +1,4 @@
-"""Insert independent test-only stalls before the group command FIFOs."""
+"""Inject deterministic stalls before selected command, result and response FIFOs."""
 from pathlib import Path
 import sys
 
@@ -8,6 +8,11 @@ for core in range(2):
              for lane, name in enumerate(("flatness", "mode_commit", "entropy0", "entropy1", "entropy2"))]
     if "--results" in sys.argv[3:]:
         ports.append((f"result_{core}", "pqr_result_st", 10+core))
+    if "--feedback" in sys.argv[3:]:
+        ports.extend((f"cmd_{name}_{core}", "module_command_st", 12+2*core+lane)
+                     for lane, name in enumerate(("ich", "rate_control")))
+        ports.extend((f"resp_{4+13*core+lane}__channel", "module_response_st", 7-3*core-lane)
+                     for lane in range(3))
     for port, payload, bit in ports:
         gate = port + "_gate"
         before = f".in ({port}),"

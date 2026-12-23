@@ -1,12 +1,12 @@
 // Compare each ordered stream independently. Group issue changes their
 // interleaving, but must not alter the transactions within any stream.
-`define TRACE_GROUP(port, name) \
+`define TRACE_GROUP(port, name, condition=1'b1) \
     integer name; \
     initial if ($value$plusargs("trace=%s", trace_prefix)) begin \
         name = $fopen({trace_prefix,".",`"name`"}, "w"); \
         assert (name != 0); \
     end \
-    always @(posedge clk) if (rst_n && name != 0 && u.dut.port.vld && u.dut.port.rdy) \
+    always @(posedge clk) if (rst_n && name != 0 && u.dut.port.vld && u.dut.port.rdy && (condition)) \
         $fdisplay(name,"%h",u.dut.port.data); \
     final if (name != 0) $fclose(name);
 `TRACE_GROUP(resp_3,flat_rsp)
@@ -16,6 +16,14 @@
 `TRACE_GROUP(syntax_0__channel,stream0)
 `TRACE_GROUP(syntax_1__channel,stream1)
 `TRACE_GROUP(syntax_2__channel,stream2)
+`ifdef DSCE_VECTOR_PQR
+`TRACE_GROUP(cmd_ich_0__channel,ich_req)
+`TRACE_GROUP(resp_6__channel,rate_rsp)
+// Mode decisions can poll until the PQR results arrive. Successful decisions
+// are checked separately by probe.sv. Preserve every setup and writeback.
+`TRACE_GROUP(cmd_mode_commit_0__channel,mode_setup,u.dut.cmd_mode_commit_0__channel.data.opcode != 2)
+`TRACE_GROUP(resp_5__channel,commit_rsp,u.dut.resp_5__channel.data.opcode == 3)
+`endif
 `undef TRACE_GROUP
 
 // Measure first accepted PQR request to the next group's first request.

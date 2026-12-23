@@ -64,6 +64,24 @@ int signed pqr_sample;
 wire signed [31:0] pqr_sample = sample_index;
 `endif
 module_command_st pending_command;
+`ifdef DSCE_ICH_QUEUE
+// One update followed by the real samples only. The lookup engine and both
+// FIFOs preserve order. The group context stays frozen until all replies join.
+logic ich_issue;
+logic [1:0] ich_cursor;
+typedef enum logic [2:0] {IQ_IDLE, IQ_UPDATE, IQ_LOOKUP, IQ_SEND, IQ_ACK} ich_phase_t;
+ich_phase_t ich_phase;
+logic [1:0] ich_slot;
+`endif
+`ifdef DSCE_COMMIT_QUEUE
+// The first commit command starts writeback and returns busy. The second
+// cannot pass MC_IDLE until the commit token has transferred.
+logic write_first, write_busy;
+`endif
+`ifdef DSCE_RC_QUEUE
+logic rc_issue;
+logic [1:0] rc_cursor;
+`endif
 `ifdef DSCE_GROUP_FRONT
 // One group in flight. The response FIFO retains the early result until
 // SC_FLAT. Coordinates and quantizers are invariant up to that join.
@@ -258,6 +276,71 @@ always_comb begin
       end
     endcase
 
+`ifdef DSCE_ICH_QUEUE
+    // The main sequencer owns neither port between group launch and
+    // SC_MODE_RC. Keep one registered payload until mode accepts it.
+    if (ich_phase != IQ_IDLE) begin
+        resp_ich.rdy = !done && (ich_phase == IQ_UPDATE || ich_phase == IQ_LOOKUP);
+        resp_mode_commit.rdy = !done && ich_phase == IQ_ACK;
+        cmd_mode_commit.vld = !done && ich_phase == IQ_SEND;
+        cmd_mode_commit.data = '0;
+        cmd_mode_commit.data.slice_id = slice[15:0];
+        cmd_mode_commit.data.group_id = group_count[15:0];
+        cmd_mode_commit.data.opcode = 6;
+        cmd_mode_commit.data.arg0 = 32'(ich_slot);
+        cmd_mode_commit.data.arg1 = last_hit;
+        cmd_mode_commit.data.arg2 = last_lookup;
+        cmd_mode_commit.data.arg3 = last_pixels[0];
+    end
+    if (ich_issue) begin
+        cmd_ich.vld = !done;
+        cmd_ich.data = '0;
+        cmd_ich.data.slice_id = slice[15:0];
+        cmd_ich.data.group_id = group_count[15:0];
+        if (ich_cursor == 0) begin
+            cmd_ich.data.opcode = 2;
+            cmd_ich.data.arg0 = hpos;
+            cmd_ich.data.arg1 = vpos;
+            cmd_ich.data.arg2 = (hpos > 0) ? hpos - 1 : 0;
+            cmd_ich.data.arg3 = ich_selected;
+        end else begin
+            cmd_ich.data.opcode = 3;
+            cmd_ich.data.arg0 = hpos + int'(ich_cursor) - 1;
+            cmd_ich.data.arg1 = vpos;
+            cmd_ich.data.arg2 = qp;
+            cmd_ich.data.arg3 = int'(ich_cursor) - 1;
+        end
+    end
+`endif
+`ifdef DSCE_RC_QUEUE
+    // No result of an earlier command is an argument of a later command.
+    // The RC unit itself still applies each state update in FIFO order.
+    if (rc_issue) begin
+        cmd_rate_control.vld = !done;
+        cmd_rate_control.data = '0;
+        cmd_rate_control.data.slice_id = slice[15:0];
+        cmd_rate_control.data.group_id = group_count[15:0];
+        case (rc_cursor)
+          0: begin
+              cmd_rate_control.data.opcode = 5;
+              cmd_rate_control.data.arg0 = packed_rc;
+              cmd_rate_control.data.arg1 = packed_predicted;
+              cmd_rate_control.data.arg2 = midpoint_mask;
+              cmd_rate_control.data.arg3 = (ich_selected & 1) | ((first_flat + 1) << 1);
+          end
+          1: begin
+              cmd_rate_control.data.opcode = 2;
+              cmd_rate_control.data.arg0 = group_bits;
+          end
+          2: begin
+              cmd_rate_control.data.opcode = 3;
+              cmd_rate_control.data.arg0 = vpos;
+              cmd_rate_control.data.arg1 = sample_count;
+          end
+          3: cmd_rate_control.data.opcode = 4;
+        endcase
+    end
+`endif
 `ifdef DSCE_GROUP_FRONT
     if (flat_issue) begin
         cmd_flatness.vld = !done;
@@ -365,6 +448,20 @@ task automatic reset_slice(input logic [31:0] slice_for_position);
         chunk_count <= 0;
         chunk_sum <= 0;
         chunk_index <= 0;
+`ifdef DSCE_ICH_QUEUE
+        ich_issue <= 0;
+        ich_cursor <= 0;
+        ich_phase <= IQ_IDLE;
+        ich_slot <= 0;
+`endif
+`ifdef DSCE_COMMIT_QUEUE
+        write_first <= 0;
+        write_busy <= 0;
+`endif
+`ifdef DSCE_RC_QUEUE
+        rc_issue <= 0;
+        rc_cursor <= 0;
+`endif
 `ifdef DSCE_GROUP_FRONT
         flat_issue <= 0;
 `endif
@@ -494,12 +591,21 @@ task automatic step_once;
 `ifdef DSCE_GROUP_FRONT
             flat_issue <= 1;
 `endif
+`ifdef DSCE_ICH_QUEUE
+            // Flatness and RC setup are independent of the ICH results.
+            ich_issue <= 1;
+            ich_cursor <= 0;
+            ich_phase <= IQ_UPDATE;
+            ich_slot <= 0;
+            stage <= SC_FLAT;
+`else
 `ifdef DSCE_OVERLAP_PQR
             issue_command(SC_TARGET_ICH, 2, SC_ICH_SAMPLE, hpos, vpos,
 `else
             issue_command(SC_TARGET_ICH, 2, SC_PQR, hpos, vpos,
 `endif
                           (hpos > 0) ? hpos - 1 : 0, ich_selected);
+`endif
           end
           SC_ICH_SAMPLE:
             issue_command(SC_TARGET_ICH, 3, SC_ICH_PIXELS,
@@ -564,6 +670,10 @@ task automatic step_once;
             // All reconstruction choices are registered at decision.
             // Drain the first (busy) reply at the original commit barrier.
             write_issue <= 1;
+`ifdef DSCE_COMMIT_QUEUE
+            write_first <= 1;
+            write_busy <= 1;
+`endif
 `endif
             issue_command(SC_TARGET_MUX, 2, SC_ENTROPY_FLAT, 0, 0, 0, 0);
             entropy_index <= 0;
@@ -623,12 +733,20 @@ task automatic step_once;
 `endif
           end
           SC_RC_SET_ENT:
+`ifdef DSCE_RC_QUEUE
+            begin
+                issue_command(SC_TARGET_RC, 5, SC_RC_CREDIT, 0, 0, 0, 0);
+                command_pending <= 0;
+                waiting <= 1;
+            end
+`else
             issue_command(SC_TARGET_RC, 5, SC_RC_CREDIT, packed_rc, packed_predicted,
                           midpoint_mask, (ich_selected & 1) | ((first_flat + 1) << 1));
           SC_RC_CREDIT:
             issue_command(SC_TARGET_RC, 2, SC_RC_UPDATE, group_bits, 0, 0, 0);
           SC_RC_UPDATE:
             issue_command(SC_TARGET_RC, 3, SC_RC_EVENT, vpos, sample_count, 0, 0);
+`endif
           SC_RC_EVENT:
             issue_command(SC_TARGET_RC, 4, SC_RC_EVENT, 0, 0, 0, 0);
           SC_LINE_OUTPUT:
@@ -694,6 +812,20 @@ task automatic accept_response(
     logic append_chunk;
     int signed effective_count;
     begin
+`ifdef DSCE_COMMIT_QUEUE
+        if (stage == SC_MODE_COMMIT && write_busy) begin
+            // Consume exactly the launch acknowledgement. No third poll.
+            if (response_status != 1) begin
+                error <= 2;
+                stage <= SC_DONE;
+                done <= 1;
+            end else begin
+                write_busy <= 0;
+                waiting <= 1;
+            end
+            return;
+        end
+`endif
         if ((response_status == 1) && (stage != SC_RC_EVENT) &&
             (stage != SC_RC_PAD_EVENT) && (stage != SC_MUX_DRAIN)) begin
             command_pending <= 1'b1;
@@ -762,6 +894,10 @@ task automatic accept_response(
           SC_ENTROPY_DETAIL: begin
 `ifdef DSCE_GROUP_SSP
             group_bits <= ssp_bits[0] + ssp_bits[1] + ssp_bits[2];
+`endif
+`ifdef DSCE_RC_QUEUE
+            rc_cursor <= 0;
+            rc_issue <= 1;
 `endif
             midpoint_mask <= entropy_midpoint;
             first_flat <= $signed(value1);
@@ -848,6 +984,20 @@ task automatic accept_response(
             return;
         end
 `endif
+`ifdef DSCE_RC_QUEUE
+        // Validate every response against the expected tag and opcode.
+        // Only the first event poll is speculative. Further events use
+        // SC_RC_EVENT's ordinary one-at-a-time drain, including errors.
+        if (stage == SC_RC_SET_ENT || stage == SC_RC_CREDIT || stage == SC_RC_UPDATE) begin
+            waiting <= 1;
+            case (stage)
+              SC_RC_SET_ENT: begin stage <= SC_RC_CREDIT; pending_command.opcode <= 2; end
+              SC_RC_CREDIT:  begin stage <= SC_RC_UPDATE; pending_command.opcode <= 3; end
+              default:       begin stage <= SC_RC_EVENT; pending_command.opcode <= 4; end
+            endcase
+            return;
+        end
+`endif
         if (stage == SC_ICH_SAMPLE) begin
             last_hit <= $signed(value0);
             last_lookup <= $signed(value1);
@@ -909,7 +1059,59 @@ always @(posedge clk) begin
         if (flat_issue && cmd_flatness.rdy) flat_issue <= 0;
 `endif
 `ifdef DSCE_GROUP_WRITE
+`ifdef DSCE_COMMIT_QUEUE
+        if (write_issue && cmd_mode_commit.rdy) begin
+            write_issue <= write_first;
+            write_first <= 0;
+        end
+`else
         if (write_issue && cmd_mode_commit.rdy) write_issue <= 0;
+`endif
+`endif
+`ifdef DSCE_ICH_QUEUE
+        // The next lookup can execute while the previous result travels
+        // to mode. Only a matching acknowledgement releases the slot.
+        if (resp_ich.vld && resp_ich.rdy && ich_phase != IQ_IDLE) begin
+            if (resp_ich.data.slice_id != slice[15:0] ||
+                resp_ich.data.group_id != group_count[15:0] ||
+                resp_ich.data.opcode != (ich_phase == IQ_UPDATE ? 8'd2 : 8'd3) ||
+                resp_ich.data.status != 0) begin
+                error <= 2;
+                done <= 1;
+            end else if (ich_phase == IQ_UPDATE) begin
+                ich_phase <= IQ_LOOKUP;
+            end else begin
+                group_ich[ich_slot] <= {resp_ich.data.value0[0], resp_ich.data.value1[4:0]};
+                last_hit <= resp_ich.data.value0;
+                last_lookup <= resp_ich.data.value1;
+                last_pixels[0] <= resp_ich.data.value2;
+                ich_phase <= IQ_SEND;
+            end
+        end
+        if (ich_phase == IQ_SEND && cmd_mode_commit.rdy) ich_phase <= IQ_ACK;
+        if (ich_phase == IQ_ACK && resp_mode_commit.vld) begin
+            if (resp_mode_commit.data.slice_id != slice[15:0] ||
+                resp_mode_commit.data.group_id != group_count[15:0] ||
+                resp_mode_commit.data.opcode != 6 || resp_mode_commit.data.status != 0) begin
+                error <= 2;
+                done <= 1;
+            end else if (ich_slot + 1'b1 == sample_count[1:0]) begin
+                ich_phase <= IQ_IDLE;
+            end else begin
+                ich_slot <= ich_slot + 1'b1;
+                ich_phase <= IQ_LOOKUP;
+            end
+        end
+        if (ich_issue && cmd_ich.rdy) begin
+            ich_issue <= ich_cursor != sample_count[1:0];
+            ich_cursor <= ich_cursor + 1'b1;
+        end
+`endif
+`ifdef DSCE_RC_QUEUE
+        if (rc_issue && cmd_rate_control.rdy) begin
+            rc_issue <= rc_cursor != 3;
+            rc_cursor <= rc_cursor + 1'b1;
+        end
 `endif
 `ifdef DSCE_GROUP_SSP
         ssp_issue <= ssp_issue & ~{cmd_entropy2.rdy,cmd_entropy1.rdy,cmd_entropy0.rdy};
@@ -940,6 +1142,10 @@ always @(posedge clk) begin
         end else if (stage == SC_FLAT && pqr_active) begin
 `endif
             // Do not advance group state while the last request is stalled.
+`ifdef DSCE_ICH_QUEUE
+        end else if (stage == SC_MODE_RC && ich_phase != IQ_IDLE) begin
+            // Only the mode setup depends on all ICH samples being accepted.
+`endif
 `else
         end else if (stage == SC_PQR) begin
             if (pqr_fire) begin

@@ -23,6 +23,28 @@ int main(int argc,char** argv) {
         d.clk=0;d.rst_n=0;d.pixel_vld=0;d.ready=0;
         for(int i=0;i<3;i++){d.eval();tick();}
         d.rst_n=1;
+        // Replay the same input after interrupting the first group in flight.
+        // Use a separate no-trace run so the aborted prefix is not compared.
+        if (std::getenv("DSCE_RESTART")) {
+            for (int stage : {10, 24, 27}) {
+                size_t offset=0;
+                for (int c=0;;++c) {
+                    if (c>200000) throw std::runtime_error("restart target missed");
+                    d.ready=1;
+                    d.pixel_vld=offset<pixels.size();
+                    if (d.pixel_vld) d.sample=pixels[offset];
+                    d.eval();
+                    if (d.pixel_rdy && d.pixel_vld) ++offset;
+                    bool interrupt=d.stage==stage && d.waiting;
+                    tick();
+                    if (interrupt) break;
+                }
+                d.rst_n=0;
+                d.pixel_vld=0;
+                for (int i=0;i<3;i++) { d.eval(); tick(); }
+                d.rst_n=1;
+            }
+        }
         size_t pos=0,n=0;
         bool last=false;
         int cycles[41]={}, waits[41]={};

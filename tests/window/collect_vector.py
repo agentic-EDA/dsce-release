@@ -1,4 +1,4 @@
-"""Summarize vector.sh output without storing raw traces or host paths."""
+"""Summarize vector.sh or feedback.sh output without storing raw traces or host paths."""
 from collections import Counter
 import csv
 import hashlib
@@ -6,10 +6,19 @@ from pathlib import Path
 from statistics import mean, median
 import sys
 
-src, dst = map(Path, sys.argv[1:])
+if len(sys.argv) != 3 and sys.argv[3:] != ["feedback"]:
+    sys.exit("usage: collect_vector.py TRACE_DIR OUTPUT_DIR [feedback]")
+src, dst = map(Path, sys.argv[1:3])
+feedback = sys.argv[3:] == ["feedback"]
 dst.mkdir(exist_ok=True, parents=True)
 variants = ["vector", "vector-open", "vector-stall"]
 channels = "ich bp mode pqr flat_rsp writes left rate stream0 stream1 stream2".split()
+
+if feedback:
+    variants = ["vector", "lookup", "commit", "credit", "feedback",
+                "vector-open", "feedback-open", "vector-stall", "feedback-stall"]
+    channels += ["ich_req", "rate_rsp", "mode_setup", "commit_rsp"]
+reference = "vector" if feedback else "group"
 
 
 def save(name, header, rows):
@@ -31,7 +40,7 @@ for v in variants:
                     f"{mean(intervals):.6f}", max(intervals)])
     for ch in channels:
         data = (src/f"{v}.{ch}").read_bytes()
-        assert data and data == (src/f"group.{ch}").read_bytes()
+        assert data and data == (src/f"{reference}.{ch}").read_bytes()
         streams.append([v, ch, data.count(b"\n"), hashlib.sha256(data).hexdigest()])
     total, waiting = Counter(), Counter()
     with (src/f"{v}-stages.csv").open() as f:

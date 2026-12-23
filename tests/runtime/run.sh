@@ -32,6 +32,9 @@ if [[ ${DSCE_RUNTIME_WINDOWS:-1} == 1 ]]; then
                                     windows+=(-DDSCE_GROUP_FRONT -DDSCE_GROUP_WRITE -DDSCE_GROUP_SSP)
                                     if [[ ${DSCE_RUNTIME_VECTOR:-1} == 1 ]]; then
                                         windows+=(-DDSCE_VECTOR_PQR)
+                                        if [[ ${DSCE_RUNTIME_FEEDBACK:-1} == 1 ]]; then
+                                            windows+=(-DDSCE_ICH_QUEUE -DDSCE_COMMIT_QUEUE -DDSCE_RC_QUEUE)
+                                        fi
                                         rgb24_default=1
                                     fi
                                 fi;;

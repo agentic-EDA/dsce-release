@@ -5,6 +5,8 @@ v=$(realpath "${1:?provide runtime vector directory}")
 shift
 variant=${1:-base}
 # All three group schedulers share the capture datapath.
+profile=$variant
+case "$profile" in lookup|commit|credit|feedback) variant=vector;; esac
 baseline=$variant
 case "$variant" in front|writeback|ssp|group|vector) baseline=capture;; esac
 case "$baseline" in
@@ -29,20 +31,26 @@ case "$baseline" in
         case "$baseline" in burst_pqr|pqr|capture) flags+=(-DDSCE_PQR_BURST);; esac
         case "$baseline" in capture) flags+=(-DDSCE_PQR_CAPTURE);; esac
         ;;
-    *) echo "expected base, ich, flat, both, overlap, grouped schedule, taps, grouped_taps, overlap_taps, fast, burst, bp, stream, early, wait_mode, pack_mode, mode, prefetch, burst_pqr, pqr, capture, front, writeback, ssp, group or vector" >&2; exit 2;;
+    *) echo "expected base, ich, flat, both, overlap, grouped schedule, taps, grouped_taps, overlap_taps, fast, burst, bp, stream, early, wait_mode, pack_mode, mode, prefetch, burst_pqr, pqr, capture, front, writeback, ssp, group, vector, lookup, commit, credit or feedback" >&2; exit 2;;
 esac
 case "$variant" in front|group|vector) flags+=(-DDSCE_GROUP_FRONT);; esac
 case "$variant" in writeback|group|vector) flags+=(-DDSCE_GROUP_WRITE);; esac
 case "$variant" in ssp|group|vector) flags+=(-DDSCE_GROUP_SSP);; esac
 if [[ $variant == vector ]]; then flags+=(-DDSCE_VECTOR_PQR); fi
+case "$profile" in lookup|feedback) flags+=(-DDSCE_ICH_QUEUE);; esac
+case "$profile" in commit|feedback) flags+=(-DDSCE_COMMIT_QUEUE);; esac
+case "$profile" in credit|feedback) flags+=(-DDSCE_RC_QUEUE);; esac
 r=rtl/arch2code
 iface=$r/interfaces/rdy_vld/rdy_vld_if.sv
 if [[ ! -f $iface ]]; then iface=${A2C_DIR:?}/interfaces/rdy_vld/rdy_vld_if.sv; fi
 if [[ ${DSCE_GROUP_STALL:-0} == 1 ]]; then
     extra=()
     if [[ $variant == vector ]]; then extra+=(--results); fi
-    variant=$variant-stall
+    if [[ $profile == feedback || ${DSCE_FEEDBACK_STALL:-0} == 1 ]]; then extra+=(--feedback); fi
+    variant=$profile-stall
     python3 tests/window/stall_group.py "$r/rtl/dsce_dsce_frame.sv" "$v/$variant.sv" "${extra[@]}"
+else
+    variant=$profile
 fi
 sources=()
 for src in "$r"/rtl/dsce_*.sv; do

@@ -6,10 +6,10 @@ from pathlib import Path
 from statistics import mean, median
 import sys
 
-if len(sys.argv) != 3 and sys.argv[3:] != ["feedback"]:
-    sys.exit("usage: collect_vector.py TRACE_DIR OUTPUT_DIR [feedback]")
+if len(sys.argv) != 3 and sys.argv[3:] not in (["feedback"], ["compact"]):
+    sys.exit("usage: collect_vector.py TRACE_DIR OUTPUT_DIR [feedback|compact]")
 src, dst = map(Path, sys.argv[1:3])
-feedback = sys.argv[3:] == ["feedback"]
+feedback = len(sys.argv) == 4
 dst.mkdir(exist_ok=True, parents=True)
 variants = ["vector", "vector-open", "vector-stall"]
 channels = "ich bp mode pqr flat_rsp writes left rate stream0 stream1 stream2".split()
@@ -19,6 +19,10 @@ if feedback:
                 "vector-open", "feedback-open", "vector-stall", "feedback-stall"]
     channels += ["ich_req", "rate_rsp", "mode_setup", "commit_rsp"]
 reference = "vector" if feedback else "group"
+if sys.argv[3:] == ["compact"]:
+    reference = "feedback"
+    variants = ["feedback", "local_recon", "flat_burst", "shared_orig", "compact",
+                "history", "feedback-open", "history-open", "feedback-stall", "history-stall"]
 
 
 def save(name, header, rows):

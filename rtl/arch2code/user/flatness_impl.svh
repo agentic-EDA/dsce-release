@@ -26,6 +26,9 @@ int signed flat_flatness_type, flat_prev_flatness_type;
 int signed flat_orig_is_flat, flat_prev_is_flat;
 int signed flat_cpnt, flat_read_index, flat_previous_qp;
 logic flat_active, flat_awaiting, flat_response_pending;
+`ifdef DSCE_FLAT_BURST
+logic [4:0] flat_sent;
+`endif
 
 wire signed [31:0] flat_base = $signed(flat_request.arg0) + FLAT_PADDING_LEFT;
 
@@ -268,16 +271,33 @@ always_comb begin
     flat_init_response.group_id = cmd.data.group_id;
     flat_init_response.opcode = cmd.data.opcode;
     resp.data = flat_response_pending ? flat_response : flat_init_response;
+`ifdef DSCE_FLAT_BURST
+    // Ordered requests and replies have separate cursors. A blocked
+    // request stays on the same address until the frontend accepts it.
+    orig_resp.rdy = flat_active && flat_slot < int'(flat_sent);
+    orig_req.vld = flat_active && int'(flat_sent) < flat_limit &&
+                   flat_base + int'(flat_sent) < DERIVED_LINE_READ_SAMPLES;
+`else
     orig_resp.rdy = flat_active && flat_awaiting;
     orig_req.vld = flat_active && !flat_awaiting &&
                    flat_read_index < DERIVED_LINE_READ_SAMPLES && flat_slot < flat_limit;
+`endif
     orig_req.data = '0;
     orig_req.data.slice_id = flat_request.slice_id;
     orig_req.data.component = flat_cpnt[7:0];
+`ifdef DSCE_FLAT_BURST
+    orig_req.data.address = 16'(flat_base + int'(flat_sent));
+`else
     orig_req.data.address = flat_read_index[15:0];
+`endif
     orig_req.data.tag = 0;
 end
 
+`ifdef DSCE_FLAT_BURST
+always_ff @(posedge clk)
+    if (!rst_n || (cmd.vld && cmd.rdy)) flat_sent <= 0;
+    else if (orig_req.vld && orig_req.rdy) flat_sent <= flat_sent + 1'b1;
+`endif
 always_ff @(posedge clk) begin
     if (!rst_n) begin
         flat_request <= '0;
@@ -328,6 +348,10 @@ always_ff @(posedge clk) begin
                 end
             end
         end else if (flat_active) begin
+`ifdef DSCE_FLAT_BURST
+            if (flat_read_index < DERIVED_LINE_READ_SAMPLES && flat_slot < flat_limit) begin
+                if (orig_resp.vld && orig_resp.rdy) flat_read_index <= flat_read_index + 1;
+`else
             if (flat_awaiting) begin
                 if (orig_resp.vld) begin
                     flat_read_index <= flat_read_index + 1;
@@ -336,6 +360,7 @@ always_ff @(posedge clk) begin
             end else if (flat_read_index < DERIVED_LINE_READ_SAMPLES && flat_slot < flat_limit) begin
                 if (orig_req.rdy)
                     flat_awaiting <= 1;
+`endif
             end else if (flat_cpnt + 1 < FLAT_PASSES) begin
                 flat_cpnt <= flat_cpnt + 1;
                 flat_read_index <= flat_base;

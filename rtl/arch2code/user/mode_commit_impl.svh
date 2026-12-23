@@ -847,6 +847,33 @@ end
 
 wire mc_soft_reset = cmd.vld && cmd.rdy && (cmd.data.opcode == 8'd1);
 `ifdef DSCE_COMPACT_LINE_STORE
+`ifdef DSCE_LOCAL_RECON
+// Only RGB888 bitstream-only engines use this specialization. Each successful
+// group contains a normal PQR result for the last valid column of every
+// active component. mc_eff_curr selects it (including a simultaneous final
+// transfer) before the ICH / midpoint override. No previous column is read.
+`ifndef DSCE_NO_RECON_PROBE
+    $error("Local reconstruction requires a bitstream-only engine");
+`endif
+if (MODE_COMMIT_NUM_COMPONENTS != 3 || MODE_COMMIT_UNITS_PER_GROUP != 3 ||
+    DSC_NATIVE_422 != 0 || DSC_NATIVE_420 != 0 || DSC_CONVERT_RGB != 1)
+    $error("Unsupported reconstruction geometry");
+for (genvar c=0; c<4; ++c) assign mc_row_sample[c] = DERIVED_COMPONENT_INIT_VALUE[c];
+`ifdef VERILATOR
+always_ff @(posedge clk) if (rst_n && mc_use_next &&
+        mc_eff_result_count >= MODE_COMMIT_UNITS_PER_GROUP * $signed(cmd.data.arg3)) begin
+    for (int c=0; c<3; ++c) begin
+        logic present;
+        present = mc_accept_pqr && int'(mc_in_info.unit) == c &&
+                  int'(mc_in_info.hpos) + 5 == mc_left_index;
+        for (int k=0; k<MC_MAX_RESULTS; ++k)
+            if (k < mc_result_count && int'(mc_info[k].unit) == c &&
+                int'(mc_info[k].hpos) + 5 == mc_left_index) present = 1;
+        assert (present);
+    end
+end
+`endif
+`else
 // In the frame protocol each decision is followed by a complete drain
 // before another decision or reconstruction. The existing bypass tree
 // handles this group's results. Mirror the ordered base/override handshakes
@@ -881,6 +908,7 @@ for (genvar c = 0; c < 4; ++c) begin : recon_bank
         assign mc_row_sample[c] = DERIVED_COMPONENT_INIT_VALUE[c];
     end
 end
+`endif
 `endif
 
 
@@ -1163,8 +1191,14 @@ always_ff @(posedge clk) begin
         if ((mc_state == MC_LEFT) && left_recon.rdy) begin
             if (mc_commit_index == MODE_COMMIT_NUM_COMPONENTS - 1) begin
                 mc_commit_index <= mc_commit_index + 1;
+`ifdef DSCE_LOCAL_RECON
+                // The private debug image is absent. Architectural writes
+                // and the three left-neighbour transfers have all completed.
+                mc_state <= MC_DONE;
+`else
                 if (mc_group_hpos >= MODE_COMMIT_SLICE_WIDTH - 1) mc_state <= MC_RECON;
                 else mc_state <= MC_DONE;
+`endif
             end else begin
                 mc_commit_index <= mc_commit_index + 1;
             end

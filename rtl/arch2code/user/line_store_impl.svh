@@ -1,3 +1,6 @@
+`ifdef DSCE_ROW_HISTORY
+`include "../user/line_store_rows.svh"
+`else
 // A line commit publishes all padded samples in one tick. Standalone
 // addresses retain the entire ABI range. Only committed previous-line
 // planes have data, and only within the padded line.
@@ -442,5 +445,6 @@ always @(posedge clk) if (rst_n) begin
     if (req_ich.vld && req_ich.rdy) assert (req_ich.data.address < LS_CAPACITY_ADDR);
     if (req_pqr.vld && req_pqr.rdy) assert (req_pqr.data.address < LS_CAPACITY_ADDR);
 end
+`endif
 `endif
 `endif

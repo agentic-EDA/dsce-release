@@ -76,6 +76,63 @@ function automatic int pf_bank_samples();
         if (n * PF_SAMPLE_BITS <= 64 && MODEL_SLICE_WIDTH % n == 0) return n;
     return 1;
 endfunction
+`ifdef DSCE_SHARED_ORIG
+// A bank holds a complete row of this slice. Its transmit limit permits
+// only the opposite bank to be filled while read clients own this row.
+logic [2:0] pf_return;
+line_read_req_st pf_pick, pf_saved;
+wire [23:0] pf_bank_data [0:1];
+logic pf_read_page;
+wire [23:0] pf_read_data = pf_bank_data[pf_read_page];
+wire pf_read = (orig_req_pqr.rdy && orig_req_pqr.vld) ||
+               (orig_req_ich.rdy && orig_req_ich.vld) ||
+               (orig_req_flat.rdy && orig_req_flat.vld);
+wire [15:0] pf_x = pf_pick.address - 16'(DERIVED_PADDING_LEFT);
+wire [8:0] pf_local = pf_x >= 320 ? 9'd319 : pf_x[8:0];
+wire pf_page = pf_line_cmd.arg0[0];
+wire pf_store = rst_n && pf_pixel_write && pixel.data.slice_id[0] == CORE_ID[0];
+logic [7:0] pf_r, pf_g;
+always_ff @(posedge clk) begin
+    if (pf_store && pixel.data.component == 0) pf_r <= pixel.data.sample[7:0];
+    if (pf_store && pixel.data.component == 1) pf_g <= pixel.data.sample[7:0];
+    if (!rst_n) pf_return <= 0;
+    else pf_return <= {orig_req_flat.rdy && orig_req_flat.vld,
+                       orig_req_ich.rdy && orig_req_ich.vld,
+                       orig_req_pqr.rdy && orig_req_pqr.vld};
+    if (pf_read) begin
+        pf_read_page <= pf_page;
+        pf_saved <= pf_pick;
+    end
+end
+for (genvar b=0; b<2; ++b) begin : row_bank
+    wire wr = pf_store && pixel.data.component == 2 && pixel.data.y[0] == b;
+    wire rd = pf_read && pf_page == b;
+    wire [8:0] addr = wr ? 9'(int'(pixel.data.x) - CORE_ID*320) : pf_local;
+    wire [23:0] rgb = {pixel.data.sample[7:0],pf_g,pf_r};
+`ifdef DSCE_R6
+    dsce_row_1rw #(.DEPTH(320)) memory(.clk, .wr, .rd, .addr, .din(rgb), .q(pf_bank_data[b]));
+`else
+    logic [23:0] pixels [0:319];
+    logic [23:0] q;
+    always_ff @(posedge clk) begin
+        if (wr) pixels[addr] <= rgb;
+        else if (rd) q <= pixels[addr];
+    end
+    assign pf_bank_data[b] = q;
+`endif
+`ifdef VERILATOR
+    always_ff @(posedge clk) if (rst_n && (wr || rd)) begin
+        assert (!(wr && rd) && addr < 320);
+        if (rd) assert (pf_line_valid);
+    end
+`endif
+end
+if (!PF_RING || MODEL_SLICE_WIDTH != 320 || PF_WIDTH != 640 || PF_SAMPLE_BITS != 8)
+    $error("Shared original rows require the 640x8 RGB engine");
+assign pf_rgb_pairs[0] = '0;
+assign pf_raw[0] = '0;
+assign pf_rgb_line = '0;
+`else
 if (PF_RGB_ROWS) begin : rgb_store
     assign pf_rgb_pairs[0] = '0;
     assign pf_raw[0] = '0;
@@ -136,6 +193,7 @@ end else begin : scalar_store
             pf_raw[pixel.data.component * PF_STORE_PIXELS + pf_position(int'(pixel.data.y), int'(pixel.data.x))]
                 <= pixel.data.sample[PF_SAMPLE_BITS-1:0];
 end
+`endif
 
 function automatic int pf_clamp(input int value, input int low, input int high);
     if (value < low) return low;
@@ -464,7 +522,11 @@ function automatic logic [31:0] pf_flat_word(input line_read_req_st request);
     if (col >= MODEL_SLICE_WIDTH) col = MODEL_SLICE_WIDTH - 1;
     row = int'(pf_line_cmd.arg2) + int'(pf_line_cmd.arg0);
     if (row >= PF_HEIGHT) return {5'd0,9'd256,9'd256,9'd128};
+`ifdef DSCE_SHARED_ORIG
+    rgb = pf_read_data;
+`else
     rgb = pf_rgb_pairs[pf_position(row, int'(pf_line_cmd.arg1) + col)];
+`endif
     rb = {1'b0,rgb[0]} + {1'b0,rgb[2]};
     gy = {1'b0,rgb[1]} + {1'b0,rb[8:1]};
     co = {1'b1,rgb[0]} - {1'b0,rgb[2]};
@@ -535,9 +597,24 @@ always_comb begin
     resp.vld = pf_response_pending || pf_response_comb_valid;
     resp.data = pf_response_pending ? pf_response : pf_response_comb;
 
+`ifdef DSCE_SHARED_ORIG
+    // PQR and ICH each need at most three reads before the group can
+    // advance. Flatness consumes the remaining slots. Reserve the response
+    // register until both the synchronous read and its transfer complete.
+    orig_req_pqr.rdy = !pf_pqr_pending && !pf_return[0];
+    orig_req_ich.rdy = !pf_ich_pending && !pf_return[1] &&
+                       !(orig_req_pqr.vld && orig_req_pqr.rdy);
+    orig_req_flat.rdy = !pf_flat_pending && !pf_return[2] &&
+                        !(orig_req_pqr.vld && orig_req_pqr.rdy) &&
+                        !(orig_req_ich.vld && orig_req_ich.rdy);
+    pf_pick = orig_req_flat.data;
+    if (orig_req_ich.vld && orig_req_ich.rdy) pf_pick = orig_req_ich.data;
+    if (orig_req_pqr.vld && orig_req_pqr.rdy) pf_pick = orig_req_pqr.data;
+`else
     orig_req_pqr.rdy = !pf_pqr_pending && !pf_filling;
     orig_req_ich.rdy = !pf_ich_pending && !pf_filling;
     orig_req_flat.rdy = !pf_flat_pending && !pf_filling;
+`endif
     orig_resp_pqr.vld = pf_pqr_pending;
     orig_resp_ich.vld = pf_ich_pending;
     orig_resp_flat.vld = pf_flat_pending;
@@ -564,6 +641,26 @@ always_ff @(posedge clk) begin
         if (pf_pqr_pending && orig_resp_pqr.rdy) pf_pqr_pending <= 1'b0;
         if (pf_ich_pending && orig_resp_ich.rdy) pf_ich_pending <= 1'b0;
         if (pf_flat_pending && orig_resp_flat.rdy) pf_flat_pending <= 1'b0;
+`ifdef DSCE_SHARED_ORIG
+        if (pf_return[0]) begin
+            pf_pqr_response.slice_id <= pf_saved.slice_id;
+            pf_pqr_response.tag <= pf_saved.tag;
+            pf_pqr_response.sample <= pf_flat_word(pf_saved);
+            pf_pqr_pending <= 1;
+        end
+        if (pf_return[1]) begin
+            pf_ich_response.slice_id <= pf_saved.slice_id;
+            pf_ich_response.tag <= pf_saved.tag;
+            pf_ich_response.sample <= pf_flat_word(pf_saved);
+            pf_ich_pending <= 1;
+        end
+        if (pf_return[2]) begin
+            pf_flat_response.slice_id <= pf_saved.slice_id;
+            pf_flat_response.tag <= pf_saved.tag;
+            pf_flat_response.sample <= pf_flat_word(pf_saved);
+            pf_flat_pending <= 1;
+        end
+`else
         if (orig_req_pqr.vld && orig_req_pqr.rdy) begin
             pf_pqr_response <= '0;
             pf_pqr_response.slice_id <= orig_req_pqr.data.slice_id;
@@ -597,6 +694,7 @@ always_ff @(posedge clk) begin
 `endif
             pf_flat_pending <= 1'b1;
         end
+`endif
 
         if (pf_response_pending && resp.rdy) pf_response_pending <= 1'b0;
         if (cmd.vld && cmd.rdy) begin

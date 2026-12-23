@@ -1,0 +1,11 @@
+variant,module,setup_ns,setup_tns_ns,hold_ns,hold_tns_ns,reg2reg_ns,electrical_violations,unconstrained
+group,pqr,-0.47,-3.98,0.1,0.0,0.469726,20,0
+group,slice_ctrl,0.61,0.0,0.09,0.0,2.195015,307,0
+group,line_store,-0.77,-12.37,0.1,0.0,2.357603,2,0
+group,pixel_frontend,-1.81,-55.67,0.09,0.0,0.183976,4,0
+group,mode_commit,-3.15,-14016.77,0.09,0.0,0.461589,56,0
+vector,pqr,-0.61,-3.03,0.1,0.0,0.361213,23,0
+vector,slice_ctrl,0.56,0.0,0.1,0.0,2.227941,305,0
+vector,line_store,-0.77,-18.5,0.1,0.0,2.431694,38,0
+vector,pixel_frontend,-1.61,-40.84,0.09,0.0,2.157725,0,0
+vector,mode_commit,-3.15,-14016.77,0.09,0.0,0.461589,56,0

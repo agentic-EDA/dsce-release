@@ -1,0 +1,4 @@
+variant,count,min,median,mean,max
+vector,6784,134,143.0,143.295696,159
+vector-open,6784,134,143.0,143.295696,159
+vector-stall,6784,135,154.0,153.790389,185

@@ -1,0 +1,11 @@
+variant,module,cells,area_um2
+group,pqr,26314,36899.254000
+group,slice_ctrl,11874,17972.290000
+group,line_store,356804,522359.362000
+group,pixel_frontend,124559,206379.558000
+group,mode_commit,110956,170567.978000
+vector,pqr,61968,81613.588000
+vector,slice_ctrl,11135,16983.302000
+vector,line_store,161110,270032.028000
+vector,pixel_frontend,115452,208050.038000
+vector,mode_commit,110956,170567.978000

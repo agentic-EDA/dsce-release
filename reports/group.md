@@ -99,14 +99,16 @@ Verilator 5.051 使用同一组 [8 幅 640×8 图案](evidence/group/inputs.csv)
 1. 每行 6 个切片，每个切片 107 组，整帧 693,360 组。两路均衡分担、忽略行切换和排空开销时，每路平均每 12.02 拍就要接收一组。现有 PQR 的 11.46 拍是一个分量结果的平均组内间隔。一组 3 个 RGB 像素需要 9 个结果。下一步需要把同一位置的三个分量并行计算，只保留相邻像素的残差递推，并以组为单位提供原始像素和上一行窗口。
 2. [运行时接口](runtime.md)每拍最多接收一个 8 位分量。FHD 仅输入就需 6,220,800 拍，即使其余计算全部隐藏，250 MHz 也只能支持约 40.19 fps。要做连续光栅输入，需要同时改变输入带宽和行缓存调度，例如每拍接收一个 24 位像素并允许写入下一行时读取当前行。
 
+这两项改动的实现、代价和新结果见[三分量组级 PQR 与输入重叠](vector.md)。
+
 ## 复核
 
-运行时测试默认启用 `DSCE_GROUP_FRONT`、`DSCE_GROUP_WRITE`、`DSCE_GROUP_SSP`，适用于默认 RGB444、8 bpc、8 bpp CBR、三子流的 320×8 切片。将 `DSCE_RUNTIME_GROUP=0` 传给脚本可恢复 capture 调度。两个候选使用相同的 CBR 索引和响应路径改动。短帧回归见[脚本](../tests/window/group.sh)，输出目录需备好相同的 8 项向量及相应参考码流。
+复测本文时需关闭三分量并行与 24 位输入。本文的 group 版本启用 `DSCE_GROUP_FRONT`、`DSCE_GROUP_WRITE`、`DSCE_GROUP_SSP`，适用于默认 RGB444、8 bpc、8 bpp CBR、三子流的 320×8 切片。将 `DSCE_RUNTIME_GROUP=0` 传给脚本可恢复 capture 调度。两个候选使用相同的 CBR 索引和响应路径改动。短帧回归见[脚本](../tests/window/group.sh)，输出目录需备好相同的 8 项向量及相应参考码流。
 
 ```bash
 bash tests/window/group.sh "$SHORT"
 DSCE_RUNTIME_GROUP=0 bash tests/runtime/run.sh "$RUNTIME" 640x480 800x600 1920x1080
-DSCE_RUNTIME_GROUP=1 bash tests/runtime/run.sh "$RUNTIME" 640x480 800x600 1920x1080
+DSCE_RUNTIME_VECTOR=0 DSCE_RUNTIME_RGB24=0 DSCE_RUNTIME_GROUP=1 bash tests/runtime/run.sh "$RUNTIME" 640x480 800x600 1920x1080
 python3 tests/window/verify_group.py
 ```
 

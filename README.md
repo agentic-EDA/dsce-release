@@ -4,11 +4,13 @@ DSCE 是显示流压缩编码器（Display Stream Compression Encoder）。它�
 
 ## 硬件指标
 
-[组内并发调度](reports/group.md)将运行时 FHD 从 **88,729,951 拍降到 70,359,604 拍**，减少 **20.70%**。VGA、800×600 和 FHD 在同一实例连续切换，码流逐字节匹配 C Model。按 250 MHz 换算约 3.55 fps，距离 FHD60 仍差约 16.9 倍。
+**FHD 编码**。在[三分量 PQR 和 24 位输入](reports/vector.md)基础上，[水平并行](reports/stripes.md)将每帧从 57,406,365 拍降至 **19,403,394 拍**。四带并行进一步降至 **4,929,484 拍**，与`chronon_dsce` 示例的约 488 万拍/帧相差 0.92%。两个并行配置输出的 2,073,732 字节都与 C Model 一致。[整帧实测](reports/evidence/vector/parallel.csv)按 250 MHz 换算分别约 12.88 和 50.72 fps，尚未达到 FHD60。
 
-**切片控制器单实例**使用 Nangate45 典型角库，布局前缓冲修复后面积为 22,758 µm²，比对照增加 5.79%。在 4 ns、输入输出延迟各 2 ns、20 fF 负载且无时序例外时，建立裕量为 +0.584 ns，保持裕量 +0.088 ns。额外预留 0.5 ns 后仍有 +0.084 ns 建立裕量。[时序与电气检查](reports/evidence/group/margin.csv)仅覆盖控制器，尚未验证新版整机时序。
+**存储和并行度**。默认水平版使用三套切片对引擎，输入有 6 个 5,120×24 位缓存，输出有 3 个 640×64 位缓存，共 [105 KiB](reports/evidence/vector/banks1.csv)。四带版设置 `DSCE_RUNTIME_WORKERS=4`，使用十二套引擎和 [420 KiB](reports/evidence/vector/banks4.csv) 适配层数据缓存。每路重建行另有三个 670×9 位存储器，各 2 读 1 写。
 
-此前的优化依次涉及[窗口复用](reports/window.md)、[并行调度](reports/schedule.md)、[ICH 与块预测流水化](reports/response-pipe.md)、[提前检测平坦度](reports/early-flat.md)、[模式配置合并](reports/mode.md)和 [PQR 结果间隔](reports/pqr-interval.md)。
+[布局前模块测量](reports/evidence/vector/margin.csv)使用 Nangate45 典型角库。Yosys / ABC 映射后，OpenROAD 修复缓冲，OpenSTA 在 4 ns、输入输出延迟各 2 ns、20 fF 负载、无时序例外下分析。PQR 单实例面积为 91,101 µm²，寄存器间建立裕量 +0.576 ns，计入接口后为 **−0.387 ns**。新版尚未通过 4 ns 时序验收，未测整机面积和布线后频率。
+
+此前的优化依次涉及[窗口复用](reports/window.md)、[并行调度](reports/schedule.md)、[ICH 与块预测流水化](reports/response-pipe.md)、[提前检测平坦度](reports/early-flat.md)、[模式配置合并](reports/mode.md)、[PQR 结果间隔](reports/pqr-interval.md)和[组内并发调度](reports/group.md)。
 
 [优化前的运行时配置顶层](reports/runtime.md)已在同一实例连续完成 VGA → 720p → FHD → 800×600，帧间无需重编译或外部复位。采用 RGB444、8 bpc、8 bpp CBR 和 320×8 切片。FHD 用 337,321,635 拍。下列面积和时序属于固定配置版本。
 

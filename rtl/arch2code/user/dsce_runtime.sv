@@ -28,12 +28,19 @@ state_t state;
 logic [15:0] width, height;
 logic [7:0] identifier;
 logic [2:0] columns, col;
-logic [1:0] pair_idx, component;
 logic [15:0] band_y;
 logic [2:0] row;
-logic [10:0] x;
 logic [5:0] word_x;
-logic [4:0] header_idx, skip;
+wire [15:0] w = config_data[15:0], h = config_data[31:16];
+wire [2:0] ncols = (w <= 640) ? 2 : (w <= 960) ? 3 : (w <= 1280) ? 4 : (w <= 1600) ? 5 : 6;
+wire last_band = band_y + 8 >= height;
+logic [4:0] header_idx;
+`ifdef DSCE_BAND_WORKERS
+`include "../user/runtime_stripes.svh"
+`else
+logic [1:0] pair_idx, component;
+logic [10:0] x;
+logic [4:0] skip;
 logic [9:0] result_words;
 `ifndef DSCE_RGB24
 logic [7:0] source [0:46079];
@@ -44,8 +51,6 @@ chunk_st beat;
 status_st completion;
 pixel_sample_st sample;
 logic in_ready, out_valid, complete;
-wire [15:0] w = config_data[15:0], h = config_data[31:16];
-wire [2:0] ncols = (w <= 640) ? 2 : (w <= 960) ? 3 : (w <= 1280) ? 4 : (w <= 1600) ? 5 : 6;
 `ifndef DSCE_RGB24
 wire [15:0] src_x = state == LOAD ? 16'(x) : 16'(pair_idx)*640 + 16'(x);
 wire [15:0] clipped_x = src_x < width ? src_x : width-1;
@@ -57,7 +62,6 @@ wire [10:0] rd = 11'(row)*240 + 11'(col)*40 + 11'(word_x);
 `ifndef DSCE_RGB24
 wire last_row = band_y + 16'(row) + 1 == height;
 `endif
-wire last_band = band_y + 8 >= height;
 wire end_pair = 4'({pair_idx,1'b0}) + 2 >= 4'(columns);
 `ifdef DSCE_RGB24
 `include "../user/rgb24_bands.svh"
@@ -78,6 +82,9 @@ dsce_frame_synth_top engine(
     .frame_status_vld(complete), .frame_status_rdy(1'b1), .frame_status_data(completion),
     .slice_status_c0_vld(), .slice_status_c0_data(), .slice_status_c0_rdy(1'b1),
     .slice_status_c1_vld(), .slice_status_c1_data(), .slice_status_c1_rdy(1'b1));
+
+wire [63:0] drain_word = payload[rd];
+`endif
 
 function automatic logic [7:0] header_byte(input int i);
     case (i)
@@ -103,7 +110,7 @@ assign dsc_vld = rst_n && (state == HEADER || state == DRAIN);
 assign dsc_last = state == DRAIN && last_band && row == 7 && col+1 == columns && word_x == 39;
 assign dsc_keep = state == HEADER && header_idx == 16 ? 8'h0f : 8'hff;
 always_comb begin
-    dsc_data = payload[rd];
+    dsc_data = drain_word;
     if (state == HEADER)
         for (int i=0; i<8; i++) dsc_data[8*i+:8] = header_byte(int'(header_idx)*8+i);
 end
@@ -111,10 +118,17 @@ always_ff @(posedge clk) begin
     if (!rst_n) begin
         state <= IDLE;
         status_error <= 0;
+`ifndef DSCE_BAND_WORKERS
         feeding <= 0;
+`endif
         col <= 0;
         word_x <= 0;
         row <= 0;
+`ifdef DSCE_BAND_WORKERS
+    end else if (running && |failed) begin
+        state <= DONE;
+        status_error <= 1;
+`endif
     end else case (state)
         IDLE: if (config_vld) begin
             width <= w;
@@ -124,8 +138,10 @@ always_ff @(posedge clk) begin
             band_y <= 0;
             header_idx <= 0;
             row <= 0;
+`ifndef DSCE_BAND_WORKERS
             component <= 0;
             x <= 0;
+`endif
             status_error <= 0;
             if (w < 640 || w > 1920 || h < 480 || h > 1080) begin
                 status_error <= 1;
@@ -136,6 +152,9 @@ always_ff @(posedge clk) begin
             if (header_idx == 16) state <= LOAD;
             else header_idx <= header_idx + 1'b1;
         end
+`ifdef DSCE_BAND_WORKERS
+        LOAD: if (readable[consumer]) state <= DRAIN;
+`else
 `ifdef DSCE_RGB24
         LOAD: if (full[rd_bank]) begin
             pair_idx <= 0;
@@ -202,6 +221,7 @@ always_ff @(posedge clk) begin
                 end
             end
         end
+`endif
         DRAIN: if (dsc_rdy) begin
             if (word_x != 39) word_x <= word_x + 1'b1;
             else begin

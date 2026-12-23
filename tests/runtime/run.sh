@@ -31,7 +31,7 @@ if [[ ${DSCE_RUNTIME_WINDOWS:-1} == 1 ]]; then
                                 if [[ ${DSCE_RUNTIME_GROUP:-1} == 1 ]]; then
                                     windows+=(-DDSCE_GROUP_FRONT -DDSCE_GROUP_WRITE -DDSCE_GROUP_SSP)
                                     if [[ ${DSCE_RUNTIME_VECTOR:-1} == 1 ]]; then
-                                        windows+=(-DDSCE_VECTOR_PQR -DDSCE_MODE_WAIT)
+                                        windows+=(-DDSCE_VECTOR_PQR)
                                         rgb24_default=1
                                     fi
                                 fi;;
@@ -49,7 +49,16 @@ cpp=()
 # the caller explicitly asks for the RGB24-only experiment.
 if [[ ${DSCE_RUNTIME_RGB24:-$rgb24_default} == 1 ]]; then
     windows+=(-DDSCE_RGB24)
+    workers=${DSCE_RUNTIME_WORKERS:-$rgb24_default}
+    case "$workers" in
+        0) ;;
+        1|2|3|4) windows+=("-DDSCE_BAND_WORKERS=$workers");;
+        *) echo "DSCE_RUNTIME_WORKERS must be 0..4" >&2; exit 2;;
+    esac
     cpp+=(-DDSCE_INPUT_PROBE -CFLAGS -DDSCE_RGB24)
+elif [[ ${DSCE_RUNTIME_WORKERS:-0} != 0 ]]; then
+    echo "Parallel stripes require DSCE_RUNTIME_RGB24=1" >&2
+    exit 2
 fi
 rtl=("${windows[@]}" -DDSCE_BAND_STREAM -DDSCE_COMPACT_LINE_STORE -DDSCE_COMPACT_PQR -DDSCE_FIXED_SSP -DDSCE_NO_RECON_PROBE
      -I"$r/rtl" "$iface" "$r/rtl/dsce_dsce_frame_package.sv" "$r/runtime/dsce_case_config_pkg.sv"

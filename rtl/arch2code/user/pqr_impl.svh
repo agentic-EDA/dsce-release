@@ -6,6 +6,47 @@ parameter logic PQR_NATIVE_420 = 1'b0;
 
 `ifdef DSCE_VECTOR_PQR
 `include "../user/pqr_group.svh"
+`else
+logic lane_request_vld, lane_request_rdy;
+pqr_request_st lane_request_data;
+logic lane_result_vld, lane_result_rdy;
+pqr_result_st lane_result_data;
+logic lane_pred_map_vld, lane_pred_map_rdy;
+pred_map_st lane_pred_map_data;
+logic lane_left_recon_vld, lane_left_recon_rdy;
+left_recon_st lane_left_recon_data;
+logic lane_line_req_vld, lane_line_req_rdy;
+line_read_req_st lane_line_req_data;
+logic lane_orig_req_vld, lane_orig_req_rdy;
+line_read_req_st lane_orig_req_data;
+logic lane_line_resp_vld, lane_line_resp_rdy;
+line_read_resp_st lane_line_resp_data;
+logic lane_orig_resp_vld, lane_orig_resp_rdy;
+line_read_resp_st lane_orig_resp_data;
+assign lane_request_vld = request.vld;
+assign request.rdy = lane_request_rdy;
+assign lane_request_data = request.data;
+assign result.vld = lane_result_vld;
+assign lane_result_rdy = result.rdy;
+assign result.data = lane_result_data;
+assign lane_pred_map_vld = pred_map.vld;
+assign pred_map.rdy = lane_pred_map_rdy;
+assign lane_pred_map_data = pred_map.data;
+assign lane_left_recon_vld = left_recon.vld;
+assign left_recon.rdy = lane_left_recon_rdy;
+assign lane_left_recon_data = left_recon.data;
+assign line_req.vld = lane_line_req_vld;
+assign lane_line_req_rdy = line_req.rdy;
+assign line_req.data = lane_line_req_data;
+assign orig_req.vld = lane_orig_req_vld;
+assign lane_orig_req_rdy = orig_req.rdy;
+assign orig_req.data = lane_orig_req_data;
+assign lane_line_resp_vld = line_resp.vld;
+assign line_resp.rdy = lane_line_resp_rdy;
+assign lane_line_resp_data = line_resp.data;
+assign lane_orig_resp_vld = orig_resp.vld;
+assign orig_resp.rdy = lane_orig_resp_rdy;
+assign lane_orig_resp_data = orig_resp.data;
 `endif
 localparam logic [2:0] PQR_IDLE = 3'd0, PQR_PREV = 3'd1, PQR_CURR = 3'd2,
                        PQR_BLOCK = 3'd3, PQR_ORIG = 3'd4, PQR_CLAMP = 3'd5,
@@ -36,7 +77,7 @@ logic [5:0][8:0] raw_taps [0:0];
 localparam int tap_rd = 0, tap_wr = 0;
 `else
 logic [5:0][8:0] raw_taps [0:2];
-wire [1:0] tap_rd = request.data.unit[1:0], tap_wr = current_component[1:0];
+wire [1:0] tap_rd = lane_request_data.unit[1:0], tap_wr = current_component[1:0];
 `endif
 `endif
 logic [31:0] curr_left, curr_block;
@@ -116,7 +157,7 @@ always_comb begin
 end
 
 always_comb begin
-    request_group_index = request.data.hpos / 16'd3;
+    request_group_index = lane_request_data.hpos / 16'd3;
 end
 
 always_comb begin
@@ -132,7 +173,7 @@ end
 `ifdef DSCE_PQR_CAPTURE
 wire [31:0] original_for_leaf = original_value;
 `else
-wire [31:0] original_for_leaf = orig_resp.data.sample;
+wire [31:0] original_for_leaf = lane_orig_resp_data.sample;
 `endif
 
 // The six previous-line reads are complete before the current-line
@@ -163,10 +204,10 @@ dsce_sample_predict_direct #(.FILTERED(1'b1)) u_predict (
 
 // Keep the midpoint current during stalls. A simultaneous update to
 // left_recon takes effect on the *next* cycle, just like the table write.
-// left_recon.rdy is exactly rst_n. Reset already clears midpoint_value
+// lane_left_recon_rdy is exactly rst_n. Reset already clears midpoint_value
 // with priority, so do not route rst_n through the remainder datapath.
-wire [31:0] midpoint_left = left_recon.vld &&
-                            left_recon.data.component == {6'd0, current_component[1:0]} ? left_recon.data.sample :
+wire [31:0] midpoint_left = lane_left_recon_vld &&
+                            lane_left_recon_data.component == {6'd0, current_component[1:0]} ? lane_left_recon_data.sample :
                             left_recon_values[current_component[1:0]];
 dsce_find_midpoint_direct u_midpoint (
     .cpnt_depth(32'(current_depth)),
@@ -237,57 +278,57 @@ dsce_find_residual_size_direct u_midpoint_size (.eq(midpoint_residual_value), .o
 always_comb begin
     residual0_value = 32'($signed(residuals[active_request.unit[1:0]][0]));
     residual1_value = 32'($signed(residuals[active_request.unit[1:0]][1]));
-    request.rdy = rst_n && state == PQR_IDLE;
-    result.vld = rst_n && state == PQR_SEND;
-    line_req.vld = 1'b0;
-    orig_req.vld = 1'b0;
-    line_resp.rdy = rst_n && awaiting_line;
+    lane_request_rdy = rst_n && state == PQR_IDLE;
+    lane_result_vld = rst_n && state == PQR_SEND;
+    lane_line_req_vld = 1'b0;
+    lane_orig_req_vld = 1'b0;
+    lane_line_resp_rdy = rst_n && awaiting_line;
 `ifdef DSCE_PQR_BURST
     if (state == PQR_PREV || state == PQR_CURR)
-        line_resp.rdy = rst_n;
+        lane_line_resp_rdy = rst_n;
 `endif
 `ifdef DSCE_PQR_CAPTURE
-    orig_resp.rdy = rst_n && state == PQR_ORIG && !awaiting_orig;
+    lane_orig_resp_rdy = rst_n && state == PQR_ORIG && !awaiting_orig;
 `else
-    orig_resp.rdy = rst_n && awaiting_orig;
+    lane_orig_resp_rdy = rst_n && awaiting_orig;
 `endif
-    pred_map.rdy = rst_n;
-    left_recon.rdy = rst_n;
-    line_req.data = '0;
-    orig_req.data = '0;
-    line_req.data.slice_id = active_request.slice;
-    orig_req.data.slice_id = active_request.slice;
-    line_req.data.tag = 8'd1;
-    orig_req.data.tag = 8'd0;
-    line_req.data.component = state == PQR_PREV ? prev_component_value : current_component;
-    orig_req.data.component = current_component;
-    line_req.data.address = 16'd0;
-    orig_req.data.address = active_request.hpos + 16'd5;
+    lane_pred_map_rdy = rst_n;
+    lane_left_recon_rdy = rst_n;
+    lane_line_req_data = '0;
+    lane_orig_req_data = '0;
+    lane_line_req_data.slice_id = active_request.slice;
+    lane_orig_req_data.slice_id = active_request.slice;
+    lane_line_req_data.tag = 8'd1;
+    lane_orig_req_data.tag = 8'd0;
+    lane_line_req_data.component = state == PQR_PREV ? prev_component_value : current_component;
+    lane_orig_req_data.component = current_component;
+    lane_line_req_data.address = 16'd0;
+    lane_orig_req_data.address = active_request.hpos + 16'd5;
 `ifdef DSCE_PQR_BURST
     // Reset suppresses transfers. Invalid payload need not be zero, so
     // keep reset out of the address and tag multiplexers.
     if (state == PQR_PREV || state == PQR_CURR) begin
-        line_req.vld = rst_n && issue_index < 7;
+        lane_line_req_vld = rst_n && issue_index < 7;
         if (issue_index == 6) begin
-            line_req.data.component = current_component;
-            line_req.data.tag = 0;
-            line_req.data.address = h_offset - 16'd1;
+            lane_line_req_data.component = current_component;
+            lane_line_req_data.tag = 0;
+            lane_line_req_data.address = h_offset - 16'd1;
         end else begin
-            line_req.data.address = h_offset - 16'd2 + {13'd0, issue_index};
+            lane_line_req_data.address = h_offset - 16'd2 + {13'd0, issue_index};
         end
 `else
     if (rst_n && state == PQR_PREV && !awaiting_line) begin
-        line_req.vld = 1'b1;
-        line_req.data.address = h_offset - 16'd2 + {13'd0, read_index};
+        lane_line_req_vld = 1'b1;
+        lane_line_req_data.address = h_offset - 16'd2 + {13'd0, read_index};
     end else if (rst_n && state == PQR_CURR && !awaiting_line) begin
-        line_req.vld = 1'b1;
-        line_req.data.tag = 8'd0;
-        line_req.data.address = h_offset - 16'd1;
+        lane_line_req_vld = 1'b1;
+        lane_line_req_data.tag = 8'd0;
+        lane_line_req_data.address = h_offset - 16'd1;
 `endif
     end else if (state == PQR_BLOCK && !awaiting_line) begin
-        line_req.vld = rst_n;
-        line_req.data.tag = 8'd0;
-        line_req.data.address = block_address;
+        lane_line_req_vld = rst_n;
+        lane_line_req_data.tag = 8'd0;
+        lane_line_req_data.address = block_address;
 `ifdef DSCE_PQR_PREFETCH
     end
     // The original port is independent. Hold the response in its FIFO
@@ -297,20 +338,20 @@ always_comb begin
 `else
     end else if (rst_n && state == PQR_ORIG && !awaiting_orig) begin
 `endif
-        orig_req.vld = 1'b1;
+        lane_orig_req_vld = 1'b1;
     end
-    result.data = '0;
-    result.data.slice = active_request.slice;
-    result.data.hpos = active_request.hpos;
-    result.data.vpos = active_request.vpos;
-    result.data.sample = active_request.sample;
-    result.data.unit = active_request.unit;
-    result.data.qp = active_request.qp;
-    result.data.normal_residual = normal_residual_value;
-    result.data.midpoint_residual = midpoint_residual_value;
-    result.data.normal_recon = normal_recon_value;
-    result.data.midpoint_recon = midpoint_recon_value;
-    result.data.original = original_value;
+    lane_result_data = '0;
+    lane_result_data.slice = active_request.slice;
+    lane_result_data.hpos = active_request.hpos;
+    lane_result_data.vpos = active_request.vpos;
+    lane_result_data.sample = active_request.sample;
+    lane_result_data.unit = active_request.unit;
+    lane_result_data.qp = active_request.qp;
+    lane_result_data.normal_residual = normal_residual_value;
+    lane_result_data.midpoint_residual = midpoint_residual_value;
+    lane_result_data.normal_recon = normal_recon_value;
+    lane_result_data.midpoint_recon = midpoint_recon_value;
+    lane_result_data.original = original_value;
 end
 
 always_ff @(posedge clk) begin
@@ -358,59 +399,59 @@ always_ff @(posedge clk) begin
             block_index <= $signed(pred_block_calc);
             pred_pending <= 1'b0;
         end
-        if (pred_map.vld && pred_map.rdy && pred_map.data.block_index < 16'(PQR_GROUPS)) begin
-            predictions[pred_map.data.block_index[PQR_GROUP_BITS-1:0]] <= pred_map.data.pred_type;
-            predictions_valid[pred_map.data.block_index[PQR_GROUP_BITS-1:0]] <= 1'b1;
+        if (lane_pred_map_vld && lane_pred_map_rdy && lane_pred_map_data.block_index < 16'(PQR_GROUPS)) begin
+            predictions[lane_pred_map_data.block_index[PQR_GROUP_BITS-1:0]] <= lane_pred_map_data.pred_type;
+            predictions_valid[lane_pred_map_data.block_index[PQR_GROUP_BITS-1:0]] <= 1'b1;
         end
-        if (left_recon.vld && left_recon.rdy && left_recon.data.component < 8'd4)
-            left_recon_values[left_recon.data.component[1:0]] <= left_recon.data.sample;
+        if (lane_left_recon_vld && lane_left_recon_rdy && lane_left_recon_data.component < 8'd4)
+            left_recon_values[lane_left_recon_data.component[1:0]] <= lane_left_recon_data.sample;
 `ifdef DSCE_PQR_PREFETCH
-        if (orig_req.vld && orig_req.rdy) orig_issued <= 1;
+        if (lane_orig_req_vld && lane_orig_req_rdy) orig_issued <= 1;
 `endif
 `ifdef DSCE_PQR_BURST
-        if ((state == PQR_PREV || state == PQR_CURR) && line_req.vld && line_req.rdy)
+        if ((state == PQR_PREV || state == PQR_CURR) && lane_line_req_vld && lane_line_req_rdy)
             issue_index <= issue_index + 1'b1;
 `endif
-        if (request.vld && request.rdy) begin
+        if (lane_request_vld && lane_request_rdy) begin
 `ifdef DSCE_PQR_PREFETCH
             orig_issued <= 0;
 `endif
 `ifdef DSCE_PQR_BURST
             issue_index <= 0;
 `ifdef DSCE_PQR_TAPS
-            if (request.data.sample != 0) issue_index <= 6;
-            else if (request.data.hpos >= 3) issue_index <= 3;
+            if (lane_request_data.sample != 0) issue_index <= 6;
+            else if (lane_request_data.hpos >= 3) issue_index <= 3;
 `endif
 `endif
-            active_request <= request.data;
-            current_qlevel <= request.data.qlevel;
-            current_depth <= request.data.component_depth;
-            current_component <= request.data.unit;
-            if (last_slice != request.data.slice ||
+            active_request <= lane_request_data;
+            current_qlevel <= lane_request_data.qlevel;
+            current_depth <= lane_request_data.component_depth;
+            current_component <= lane_request_data.unit;
+            if (last_slice != lane_request_data.slice ||
 `ifdef DSCE_VECTOR_PQR
-                request.data.sample == 0) begin
+                lane_request_data.sample == 0) begin
 `else
-                (request.data.sample == 0 && request.data.unit == 0)) begin
+                (lane_request_data.sample == 0 && lane_request_data.unit == 0)) begin
 `endif
                 for (init_index = 0; init_index < 4; ++init_index) begin
                     residuals[init_index] <= '0;
                 end
             end
-            if (last_slice != request.data.slice) begin
+            if (last_slice != lane_request_data.slice) begin
                 predictions_valid <= '0;
                 for (init_index = 0; init_index < 4; ++init_index)
                     left_recon_values[init_index] <= 0;
             end
-            last_slice <= request.data.slice;
-            h_offset <= (request.data.hpos / 16'd3) * 16'd3 + 16'd5;
-            pred_rvalid <= (last_slice == request.data.slice) &&
+            last_slice <= lane_request_data.slice;
+            h_offset <= (lane_request_data.hpos / 16'd3) * 16'd3 + 16'd5;
+            pred_rvalid <= (last_slice == lane_request_data.slice) &&
                            (request_group_index < 16'(PQR_GROUPS)) &&
                            predictions_valid[request_group_index[PQR_GROUP_BITS-1:0]];
-            pred_hpos <= request.data.hpos;
-            pred_vpos <= request.data.vpos;
-            pred_unit <= request.data.unit;
+            pred_hpos <= lane_request_data.hpos;
+            pred_vpos <= lane_request_data.vpos;
+            pred_unit <= lane_request_data.unit;
             pred_pending <= 1'b1;
-            curr_block <= 32'd1 << (request.data.component_depth - 8'd1);
+            curr_block <= 32'd1 << (lane_request_data.component_depth - 8'd1);
             original_value <= 32'd0;
             normal_residual_value <= 0;
             midpoint_residual_value <= 0;
@@ -423,12 +464,12 @@ always_ff @(posedge clk) begin
 `ifdef DSCE_PQR_TAPS
             // SliceCtrl sends sample 0 for every component before samples
             // 1 and 2. A row always starts at hpos 0 with a full refill.
-            if (request.data.sample != 0) begin
+            if (lane_request_data.sample != 0) begin
                 for (int i=0;i<6;++i)
                     prev_taps[i] <= 32'(raw_taps[tap_rd][i]);
                 state <= PQR_CURR;
             end else begin
-                if (request.data.hpos >= 3) begin
+                if (lane_request_data.hpos >= 3) begin
                     for (int i=0;i<3;++i) begin
                         prev_taps[i] <= 32'(raw_taps[tap_rd][i+3]);
                         raw_taps[tap_rd][i] <= raw_taps[tap_rd][i+3];
@@ -442,14 +483,14 @@ always_ff @(posedge clk) begin
 `endif
         end else if (state == PQR_PREV) begin
 `ifndef DSCE_PQR_BURST
-            if (line_req.vld && line_req.rdy) awaiting_line <= 1'b1;
+            if (lane_line_req_vld && lane_line_req_rdy) awaiting_line <= 1'b1;
 `endif
-            if (line_resp.vld && line_resp.rdy) begin
-                prev_taps[read_index] <= line_resp.data.sample;
+            if (lane_line_resp_vld && lane_line_resp_rdy) begin
+                prev_taps[read_index] <= lane_line_resp_data.sample;
 `ifdef DSCE_PQR_TAPS
-                raw_taps[tap_wr][read_index] <= line_resp.data.sample[8:0];
+                raw_taps[tap_wr][read_index] <= lane_line_resp_data.sample[8:0];
 `ifdef VERILATOR
-                assert (line_resp.data.sample[31:9] == 0);
+                assert (lane_line_resp_data.sample[31:9] == 0);
 `endif
 `endif
                 awaiting_line <= 1'b0;
@@ -462,26 +503,26 @@ always_ff @(posedge clk) begin
             end
         end else if (state == PQR_CURR) begin
 `ifndef DSCE_PQR_BURST
-            if (line_req.vld && line_req.rdy) awaiting_line <= 1'b1;
+            if (lane_line_req_vld && lane_line_req_rdy) awaiting_line <= 1'b1;
 `endif
-            if (line_resp.vld && line_resp.rdy) begin
+            if (lane_line_resp_vld && lane_line_resp_rdy) begin
                 for (int tap = 1; tap <= 4; ++tap)
                     prev_taps[tap] <= pqr_filter($signed(prev_taps[tap-1]),
                                                  $signed(prev_taps[tap]),
                                                  $signed(prev_taps[tap+1]), current_qlevel);
-                curr_left <= line_resp.data.sample;
+                curr_left <= lane_line_resp_data.sample;
                 if (block_address[5:0] == h_offset[5:0] - 6'd1)
-                    curr_block <= line_resp.data.sample;
+                    curr_block <= lane_line_resp_data.sample;
                 awaiting_line <= 1'b0;
                 state <= pred_type >= 8'd2 ? PQR_BLOCK : PQR_ORIG;
             end
         end else if (state == PQR_BLOCK) begin
-            if (line_req.vld && line_req.rdy) awaiting_line <= 1'b1;
-            if (awaiting_line && line_resp.vld && line_resp.rdy) begin
-                curr_block <= line_resp.data.sample;
+            if (lane_line_req_vld && lane_line_req_rdy) awaiting_line <= 1'b1;
+            if (awaiting_line && lane_line_resp_vld && lane_line_resp_rdy) begin
+                curr_block <= lane_line_resp_data.sample;
                 // Preserve last-write priority when both addresses alias.
                 if (block_address[5:0] == h_offset[5:0] - 6'd1)
-                    curr_left <= line_resp.data.sample;
+                    curr_left <= lane_line_resp_data.sample;
                 awaiting_line <= 1'b0;
                 state <= PQR_ORIG;
             end
@@ -490,8 +531,8 @@ always_ff @(posedge clk) begin
             // alongside prediction, isolating the input from quantization.
 `ifdef DSCE_PQR_CAPTURE
             if (!awaiting_orig) begin
-                if (orig_resp.vld && orig_resp.rdy) begin
-                    original_value <= orig_resp.data.sample;
+                if (lane_orig_resp_vld && lane_orig_resp_rdy) begin
+                    original_value <= lane_orig_resp_data.sample;
                     sample_predicted <= prediction_comb;
                     midpoint_value <= $signed(midpoint_from_leaf);
                     awaiting_orig <= 1'b1;
@@ -501,15 +542,15 @@ always_ff @(posedge clk) begin
 `ifdef DSCE_PQR_PREFETCH
             if (!awaiting_orig) begin
 `else
-            if (orig_req.vld && orig_req.rdy) begin
+            if (lane_orig_req_vld && lane_orig_req_rdy) begin
 `endif
                 sample_predicted <= prediction_comb;
                 awaiting_orig <= 1'b1;
             end
-            if (!(awaiting_orig && orig_resp.vld && orig_resp.rdy))
+            if (!(awaiting_orig && lane_orig_resp_vld && lane_orig_resp_rdy))
                 midpoint_value <= $signed(midpoint_from_leaf);
-            if (awaiting_orig && orig_resp.vld && orig_resp.rdy) begin
-                original_value <= orig_resp.data.sample;
+            if (awaiting_orig && lane_orig_resp_vld && lane_orig_resp_rdy) begin
+                original_value <= lane_orig_resp_data.sample;
 `endif
                 normal_residual_value <= $signed(quant_normal);
                 midpoint_residual_value <= $signed(quant_midpoint);
@@ -528,7 +569,7 @@ always_ff @(posedge clk) begin
                                            midpoint_residual_value - 1 : midpoint_residual_value + 1;
                 clamp_iterations <= clamp_iterations + 16'd1;
             end
-        end else if (state == PQR_SEND && result.rdy) begin
+        end else if (state == PQR_SEND && lane_result_rdy) begin
             state <= PQR_IDLE;
         end
     end

@@ -34,7 +34,7 @@ esac
 case "$variant" in front|group|vector) flags+=(-DDSCE_GROUP_FRONT);; esac
 case "$variant" in writeback|group|vector) flags+=(-DDSCE_GROUP_WRITE);; esac
 case "$variant" in ssp|group|vector) flags+=(-DDSCE_GROUP_SSP);; esac
-if [[ $variant == vector ]]; then flags+=(-DDSCE_VECTOR_PQR -DDSCE_MODE_WAIT); fi
+if [[ $variant == vector ]]; then flags+=(-DDSCE_VECTOR_PQR); fi
 r=rtl/arch2code
 iface=$r/interfaces/rdy_vld/rdy_vld_if.sv
 if [[ ! -f $iface ]]; then iface=${A2C_DIR:?}/interfaces/rdy_vld/rdy_vld_if.sv; fi

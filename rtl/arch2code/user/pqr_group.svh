@@ -52,51 +52,61 @@ wire line_return = line_resp.vld, orig_return = orig_resp.vld;
 wire line_read_resp_st line_word = line_resp.data, orig_word = orig_resp.data;
 
 for (genvar lane=0; lane<3; ++lane) begin : components
-    rdy_vld_if #(.data_t(pqr_request_st)) request();
-    rdy_vld_if #(.data_t(pqr_result_st)) result();
-    rdy_vld_if #(.data_t(pred_map_st)) pred_map();
-    rdy_vld_if #(.data_t(left_recon_st)) left_recon();
-    rdy_vld_if #(.data_t(line_read_req_st)) line_req(), orig_req();
-    rdy_vld_if #(.data_t(line_read_resp_st)) line_resp(), orig_resp();
+logic lane_request_vld, lane_request_rdy;
+pqr_request_st lane_request_data;
+logic lane_result_vld, lane_result_rdy;
+pqr_result_st lane_result_data;
+logic lane_pred_map_vld, lane_pred_map_rdy;
+pred_map_st lane_pred_map_data;
+logic lane_left_recon_vld, lane_left_recon_rdy;
+left_recon_st lane_left_recon_data;
+logic lane_line_req_vld, lane_line_req_rdy;
+line_read_req_st lane_line_req_data;
+logic lane_orig_req_vld, lane_orig_req_rdy;
+line_read_req_st lane_orig_req_data;
+logic lane_line_resp_vld, lane_line_resp_rdy;
+line_read_resp_st lane_line_resp_data;
+logic lane_orig_resp_vld, lane_orig_resp_rdy;
+line_read_resp_st lane_orig_resp_data;
 
-    assign request.vld = start_pixel;
-    assign ready_inputs[lane] = request.rdy;
+    assign lane_request_vld = start_pixel;
+    assign ready_inputs[lane] = lane_request_rdy;
     always_comb begin
-        request.data = group_req;
-        request.data.hpos = pixel_x;
-        request.data.sample = 8'(pixel);
-        request.data.unit = 8'(lane);
-        request.data.component_depth = 8'(MODEL_CPNT_DEPTH[lane]);
-        if (lane != 0) request.data.qlevel = 8'(MODEL_QUANT_CHROMA[group_req.qp[3:0]]);
-        line_resp.data = line_word;
-        line_resp.data.sample = 32'(line_word.sample[lane*9+:9]);
-        orig_resp.data = orig_word;
-        orig_resp.data.sample = 32'(orig_word.sample[lane*9+:9]);
+        lane_request_data = group_req;
+        lane_request_data.hpos = pixel_x;
+        lane_request_data.sample = 8'(pixel);
+        lane_request_data.unit = 8'(lane);
+        lane_request_data.component_depth = 8'(MODEL_CPNT_DEPTH[lane]);
+        if (lane != 0) lane_request_data.qlevel = 8'(MODEL_QUANT_CHROMA[group_req.qp[3:0]]);
+        lane_line_resp_data = line_word;
+        lane_line_resp_data.sample = 32'(line_word.sample[lane*9+:9]);
+        lane_orig_resp_data = orig_word;
+        lane_orig_resp_data.sample = 32'(orig_word.sample[lane*9+:9]);
     end
-    assign pred_map.vld = map_valid;
-    assign pred_map.data = map_update;
-    assign left_recon.vld = left_valid;
-    assign left_recon.data = left_update;
-    assign line_valid[lane] = line_req.vld;
-    assign line_cmd[lane] = line_req.data;
-    assign line_req.rdy = line_accept;
-    assign line_resp.vld = line_return;
-    assign line_ready[lane] = line_resp.rdy;
-    assign orig_valid[lane] = orig_req.vld;
-    assign orig_cmd[lane] = orig_req.data;
-    assign orig_req.rdy = orig_accept;
-    assign orig_resp.vld = orig_return;
-    assign orig_ready[lane] = orig_resp.rdy;
-    assign valid_results[lane] = result.vld;
-    assign results[lane] = result.data;
+    assign lane_pred_map_vld = map_valid;
+    assign lane_pred_map_data = map_update;
+    assign lane_left_recon_vld = left_valid;
+    assign lane_left_recon_data = left_update;
+    assign line_valid[lane] = lane_line_req_vld;
+    assign line_cmd[lane] = lane_line_req_data;
+    assign lane_line_req_rdy = line_accept;
+    assign lane_line_resp_vld = line_return;
+    assign line_ready[lane] = lane_line_resp_rdy;
+    assign orig_valid[lane] = lane_orig_req_vld;
+    assign orig_cmd[lane] = lane_orig_req_data;
+    assign lane_orig_req_rdy = orig_accept;
+    assign lane_orig_resp_vld = orig_return;
+    assign orig_ready[lane] = lane_orig_resp_rdy;
+    assign valid_results[lane] = lane_result_vld;
+    assign results[lane] = lane_result_data;
     // Hold every lane until the complete vector transfers in ABI order.
-    assign result.rdy = advance;
+    assign lane_result_rdy = advance;
 `ifdef VERILATOR
     always_ff @(posedge clk) if (rst_n) begin
-        assert (line_req.vld == line_valid[0] && line_resp.rdy == line_ready[0]);
-        assert (orig_req.vld == orig_valid[0] && orig_resp.rdy == orig_ready[0]);
-        if (line_req.vld) assert (line_req.data.address == line_cmd[0].address &&
-                                  line_req.data.tag == line_cmd[0].tag);
-        if (orig_req.vld) assert (orig_req.data.address == orig_cmd[0].address);
+        assert (lane_line_req_vld == line_valid[0] && lane_line_resp_rdy == line_ready[0]);
+        assert (lane_orig_req_vld == orig_valid[0] && lane_orig_resp_rdy == orig_ready[0]);
+        if (lane_line_req_vld) assert (lane_line_req_data.address == line_cmd[0].address &&
+                                  lane_line_req_data.tag == line_cmd[0].tag);
+        if (lane_orig_req_vld) assert (lane_orig_req_data.address == orig_cmd[0].address);
     end
 `endif

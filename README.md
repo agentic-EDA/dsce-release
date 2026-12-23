@@ -4,11 +4,11 @@ DSCE 是显示流压缩编码器（Display Stream Compression Encoder）。它�
 
 ## 硬件指标
 
-**FHD 编码**。在[三分量 PQR 和 24 位输入](reports/vector.md)基础上，[水平并行](reports/stripes.md)将每帧从 57,406,365 拍降至 **19,403,394 拍**。四带并行进一步降至 **4,929,484 拍**，与`chronon_dsce` 示例的约 488 万拍/帧相差 0.92%。两个并行配置输出的 2,073,732 字节都与 C Model 一致。[整帧实测](reports/evidence/vector/parallel.csv)按 250 MHz 换算分别约 12.88 和 50.72 fps，尚未达到 FHD60。
+**四带并行版的 FHD 帧周期已低于 60 fps 预算。** [切片控制器优化](reports/feedback.md)把 1920×1080 单帧从 4,929,484 拍缩短至 **3,795,738 拍**，减少 23.00%。假设 250 MHz，折合 **65.86 fps**。默认水平版由 19,403,394 拍降至 **14,895,077 拍**，折合 16.78 fps。[两版整帧仿真](reports/evidence/feedback/parallel.csv)均逐字节匹配 C Model 的 2,073,732 字节。输入端允许暂停，整机尚未验证 250 MHz 时序。
 
-**存储和并行度**。默认水平版使用三套切片对引擎，输入有 6 个 5,120×24 位缓存，输出有 3 个 640×64 位缓存，共 [105 KiB](reports/evidence/vector/banks1.csv)。四带版设置 `DSCE_RUNTIME_WORKERS=4`，使用十二套引擎和 [420 KiB](reports/evidence/vector/banks4.csv) 适配层数据缓存。每路重建行另有三个 670×9 位存储器，各 2 读 1 写。
+在[三分量 PQR 和 24 位输入](reports/vector.md)基础上，[水平版](reports/stripes.md)使用三套切片对引擎。6 个 5,120×24 位输入缓存和 3 个 640×64 位载荷缓存合计 [105 KiB](reports/evidence/feedback/banks1.csv)。四带版设置 `DSCE_RUNTIME_WORKERS=4`，使用十二套引擎和 [420 KiB](reports/evidence/feedback/banks4.csv) 适配层数据缓存。每个切片引擎另有三个 670×9 位重建行存储器，各 2 读 1 写。这轮提速没有增加引擎数量或存储端口。
 
-[布局前模块测量](reports/evidence/vector/margin.csv)使用 Nangate45 典型角库。Yosys / ABC 映射后，OpenROAD 修复缓冲，OpenSTA 在 4 ns、输入输出延迟各 2 ns、20 fF 负载、无时序例外下分析。PQR 单实例面积为 91,101 µm²，寄存器间建立裕量 +0.576 ns，计入接口后为 **−0.387 ns**。新版尚未通过 4 ns 时序验收，未测整机面积和布线后频率。
+Yosys / ABC 使用 Nangate45 典型角库映射，OpenROAD 修复缓冲，OpenSTA 在 4 ns、输入输出延迟各 2 ns、20 fF 负载、无时序例外下分析。[切片控制器](reports/evidence/feedback/margin.csv)单实例面积增至 23,985 µm²，增加 11.17%。建立裕量 +0.634 ns，另留 0.5 ns 后剩 +0.134 ns。[其他模块](reports/evidence/vector/margin.csv)仍有接口违例。运行时整机面积与布线后频率尚未测量。
 
 此前的优化依次涉及[窗口复用](reports/window.md)、[并行调度](reports/schedule.md)、[ICH 与块预测流水化](reports/response-pipe.md)、[提前检测平坦度](reports/early-flat.md)、[模式配置合并](reports/mode.md)、[PQR 结果间隔](reports/pqr-interval.md)和[组内并发调度](reports/group.md)。
 

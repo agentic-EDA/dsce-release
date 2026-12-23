@@ -115,7 +115,7 @@ Verilator 5.051 在[同一组八幅 640×8 图案](evidence/group/inputs.csv)上
 本文启用 `DSCE_VECTOR_PQR` 和 `DSCE_RGB24`，并设 `DSCE_RUNTIME_WORKERS=0` 复现单个切片对引擎的结果。当前脚本默认采用[水平并行架构](stripes.md)，只适用于本项目 320×8 切片的 RGB888 配置。输入位宽是接口编译选项，帧尺寸是运行时配置。`SHORT`、`RUNTIME` 和 `EDGES` 分别指向八项短帧、整帧和边界向量目录，目录含输入和参考码流。运行时脚本在向量目录的 obj 子目录构建。
 
 ```bash
-export DSCE_RUNTIME_WORKERS=0
+export DSCE_RUNTIME_WORKERS=0 DSCE_RUNTIME_FEEDBACK=0
 bash tests/window/vector.sh "$SHORT"
 python3 tests/window/collect_vector.py "$SHORT" "$OUT"
 DSCE_RUNTIME_VECTOR=0 DSCE_RUNTIME_RGB24=0 bash tests/runtime/run.sh "$RUNTIME" 640x480

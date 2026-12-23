@@ -36,7 +36,11 @@ wire [2:0] ncols = (w <= 640) ? 2 : (w <= 960) ? 3 : (w <= 1280) ? 4 : (w <= 160
 wire last_band = band_y + 8 >= height;
 logic [4:0] header_idx;
 `ifdef DSCE_BAND_WORKERS
+`ifdef DSCE_ROW_STREAM
+`include "../user/runtime_rows.svh"
+`else
 `include "../user/runtime_stripes.svh"
+`endif
 `else
 logic [1:0] pair_idx, component;
 logic [10:0] x;
@@ -106,7 +110,11 @@ assign config_rdy = rst_n && state == IDLE;
 assign pixel_rdy = rst_n && state == LOAD;
 `endif
 assign status_vld = rst_n && state == DONE;
+`ifdef DSCE_ROW_STREAM
+assign dsc_vld = rst_n && (state == HEADER || (state == DRAIN && readable[consumer]));
+`else
 assign dsc_vld = rst_n && (state == HEADER || state == DRAIN);
+`endif
 assign dsc_last = state == DRAIN && last_band && row == 7 && col+1 == columns && word_x == 39;
 assign dsc_keep = state == HEADER && header_idx == 16 ? 8'h0f : 8'hff;
 always_comb begin
@@ -154,6 +162,14 @@ always_ff @(posedge clk) begin
         end
 `ifdef DSCE_BAND_WORKERS
         LOAD: if (readable[consumer]) state <= DRAIN;
+`ifdef DSCE_ROW_STREAM
+        // Drain hidden padding and wait for every internal status before
+        // releasing the worker, including on the final partial band.
+        ENCODE: if (retire) begin
+            band_y <= band_y + 8;
+            state <= last_band ? DONE : LOAD;
+        end
+`endif
 `else
 `ifdef DSCE_RGB24
         LOAD: if (full[rd_bank]) begin
@@ -222,7 +238,7 @@ always_ff @(posedge clk) begin
             end
         end
 `endif
-        DRAIN: if (dsc_rdy) begin
+        DRAIN: if (dsc_vld && dsc_rdy) begin
             if (word_x != 39) word_x <= word_x + 1'b1;
             else begin
                 word_x <= 0;
@@ -232,8 +248,12 @@ always_ff @(posedge clk) begin
                     if (row != 7) row <= row + 1'b1;
                     else begin
                         row <= 0;
+`ifdef DSCE_ROW_STREAM
+                        state <= ENCODE;
+`else
                         band_y <= band_y + 8;
                         state <= last_band ? DONE : LOAD;
+`endif
                     end
                 end
             end

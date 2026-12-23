@@ -13,6 +13,7 @@ for src in "$r"/rtl/dsce_*.sv; do
 done
 windows=()
 rgb24_default=0
+row_default=0
 if [[ ${DSCE_RUNTIME_WINDOWS:-1} == 1 ]]; then
     windows=(-DDSCE_ICH_WINDOW -DDSCE_FLAT_WINDOW)
     if [[ ${DSCE_RUNTIME_SCHEDULE:-1} == 1 ]]; then
@@ -34,6 +35,11 @@ if [[ ${DSCE_RUNTIME_WINDOWS:-1} == 1 ]]; then
                                         windows+=(-DDSCE_VECTOR_PQR)
                                         if [[ ${DSCE_RUNTIME_FEEDBACK:-1} == 1 ]]; then
                                             windows+=(-DDSCE_ICH_QUEUE -DDSCE_COMMIT_QUEUE -DDSCE_RC_QUEUE)
+                                            if [[ ${DSCE_RUNTIME_COMPACT:-1} == 1 ]]; then
+                                                windows+=(-DDSCE_LOCAL_RECON -DDSCE_FLAT_BURST -DDSCE_SHARED_ORIG)
+                                                if [[ ${DSCE_RUNTIME_HISTORY:-1} == 1 ]]; then windows+=(-DDSCE_ROW_HISTORY); fi
+                                                row_default=1
+                                            fi
                                         fi
                                         rgb24_default=1
                                     fi
@@ -55,7 +61,11 @@ if [[ ${DSCE_RUNTIME_RGB24:-$rgb24_default} == 1 ]]; then
     workers=${DSCE_RUNTIME_WORKERS:-$rgb24_default}
     case "$workers" in
         0) ;;
-        1|2|3|4) windows+=("-DDSCE_BAND_WORKERS=$workers");;
+        1|2|3|4) windows+=("-DDSCE_BAND_WORKERS=$workers")
+            if [[ ${DSCE_RUNTIME_ROWS:-$row_default} == 1 ]]; then
+                windows+=(-DDSCE_ROW_STREAM)
+                if [[ ${DSCE_ROW_PREFETCH:-1} == 1 ]]; then windows+=(-DDSCE_ROW_PREFETCH); fi
+            fi;;
         *) echo "DSCE_RUNTIME_WORKERS must be 0..4" >&2; exit 2;;
     esac
     cpp+=(-DDSCE_INPUT_PROBE -CFLAGS -DDSCE_RGB24)
@@ -63,18 +73,32 @@ elif [[ ${DSCE_RUNTIME_WORKERS:-0} != 0 ]]; then
     echo "Parallel stripes require DSCE_RUNTIME_RGB24=1" >&2
     exit 2
 fi
+if [[ -n ${DSCE_R6_MODEL:-} && ${1:-} != --memory ]]; then
+    windows+=(-DDSCE_R6)
+    sources+=("$r/user/dsce_row_1rw.sv" "$DSCE_R6_MODEL")
+fi
 rtl=("${windows[@]}" -DDSCE_BAND_STREAM -DDSCE_COMPACT_LINE_STORE -DDSCE_COMPACT_PQR -DDSCE_FIXED_SSP -DDSCE_NO_RECON_PROBE
      -I"$r/rtl" "$iface" "$r/rtl/dsce_dsce_frame_package.sv" "$r/runtime/dsce_case_config_pkg.sv"
      "${sources[@]}" rtl/direct_leaves.sv "$r/user/dsce_frame_synth_top.sv" "$r/user/dsce_runtime.sv")
+if [[ ${1:-} == --r6 ]]; then
+    : "${DSCE_R6_MODEL:?provide the 256x8 SRAM model}"
+    yosys -Q -m slang -p "read_slang --keep-hierarchy --no-proc --top dsce_runtime ${rtl[*]};
+        select -write $v/macros.txt t:dsce_sram_256x8_1rw*"
+    exit
+fi
 if [[ ${1:-} == --memory ]]; then
+    extra=""
+    if [[ $row_default == 1 ]]; then extra='dsce_pixel_frontend*'; fi
     # Collect logical memories before technology mapping. Keep the engine
     # hierarchy to separate wrapper banks from reconstructed line stores.
     yosys -Q -m slang -p "read_slang --keep-hierarchy --top dsce_runtime ${rtl[*]};
-        select dsce_runtime dsce_line_store*; proc; opt; memory_collect; opt_clean;
+        select dsce_runtime dsce_line_store* $extra; proc; opt; memory_collect; opt_clean;
         write_rtlil -selected \"$v/memories.il\""
     exit
 fi
-verilator --cc --exe --build -j 4 --assert -Wno-fatal --top-module dsce_runtime --Mdir "$v/obj" \
+parallel=()
+if [[ ${DSCE_SIM_THREADS:-1} == 4 ]]; then parallel=(--threads 4 --output-groups 32); fi
+verilator "${parallel[@]}" --cc --exe --build -j 4 --assert -Wno-fatal --top-module dsce_runtime --Mdir "$v/obj" \
     "${rtl[@]}" "${cpp[@]}" "$PWD/tests/runtime/check.cpp"
 if (( !$# )); then set -- 640x480 1280x720 1920x1080 800x600; fi
 "$v/obj/Vdsce_runtime" "$v" "$@"

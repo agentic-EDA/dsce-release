@@ -55,13 +55,34 @@ def striped_banks(workers):
     return result
 
 
+
+def row_banks(workers, slots=5):
+    if workers not in range(1, 5):
+        raise ValueError("row streaming requires 1 to 4 workers")
+    banks = {}
+    for s in range(workers):
+        for p in range(3):
+            group = f"workers[{s}].stripes[{p}]"
+            for b in range(1 if workers == 1 else slots):
+                banks["runtime", group + f".banks[{b}].source"] = (640, 24, 1, 1)
+            for i in range(2):
+                for b in range(2):
+                    banks[f"{group}.pixel_frontend_c{i}_i0", f"row_bank[{b}].pixels"] = (320, 24, 1, 1)
+                for plane, bits in enumerate((8, 9, 9)):
+                    banks[f"{group}.line_store_c{i}_i0", f"plane[{plane}].samples"] = (640, bits, 1, 1)
+    return banks
+
+
 if __name__ == "__main__":
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("rtlil", type=Path)
     parser.add_argument("--workers", type=int, choices=range(5), default=1)
+    parser.add_argument("--rows", action="store_true")
+    parser.add_argument("--slots", type=int, choices=[4, 5], default=5)
     args = parser.parse_args()
     actual = inspect(args.rtlil)
-    if actual != striped_banks(args.workers):
+    target = row_banks(args.workers, args.slots) if args.rows else striped_banks(args.workers)
+    if actual != target:
         raise ValueError(f"unexpected bank geometry or port count: {actual}")
     writer = csv.writer(sys.stdout, lineterminator="\n")
     writer.writerow(["owner", "bank", "depth", "width", "reads", "writes"])

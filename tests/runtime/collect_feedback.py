@@ -28,7 +28,9 @@ def save(path, first_column, rows):
 if __name__ == "__main__":
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("directory", type=Path, help="directory with three runtime logs")
-    root = parser.parse_args().directory
+    parser.add_argument("--rows", action="store_true", help="collect row-stream and transport runs")
+    args = parser.parse_args()
+    root = args.directory
     frames = []
     for variant, sizes in [
         ("horizontal", ["640x480", "800x600", "1920x1080", "640x481"]),
@@ -36,6 +38,22 @@ if __name__ == "__main__":
     ]:
         rows = parse(root / (variant + ".log"), sizes)
         frames.extend((variant, *r) for r in rows)
-    repeat = parse(root / "repeat.log", ["1920x1080"]*2)
+    if args.rows and (root / "four_slots.log").is_file():
+        rows = parse(root / "four_slots.log", ["1920x1080", "640x481"])
+        frames.extend(("four_slots", *r) for r in rows)
     save(root / "parallel.csv", "variant", frames)
-    save(root / "repeat.csv", "frame", [(i, *r) for i, r in enumerate(repeat, start=1)])
+    if args.rows:
+        results = []
+        for line in (root / "transport.log").read_text().splitlines():
+            if mode := re.fullmatch(r"workers=([1-4]) (long|short)", line):
+                workers, pause = mode.groups()
+            if check := re.fullmatch(r"PASS (\d+x\d+) backpressure=(\d+)", line):
+                results.append((workers, pause, *check.groups(), "PASS"))
+        assert len(results) == 24
+        with (root / "transport.csv").open("w") as f:
+            writer = csv.writer(f, lineterminator="\n")
+            writer.writerow("workers pause resolution simultaneous_stalls byte_check".split())
+            writer.writerows(results)
+    else:
+        repeat = parse(root / "repeat.log", ["1920x1080"]*2)
+        save(root / "repeat.csv", "frame", [(i, *r) for i, r in enumerate(repeat, start=1)])

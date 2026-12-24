@@ -81,9 +81,13 @@ endfunction
 // only the opposite bank to be filled while read clients own this row.
 logic [2:0] pf_return;
 line_read_req_st pf_pick, pf_saved;
+`ifdef DSCE_DENSE_ORIG
+wire [23:0] pf_read_data;
+`else
 wire [23:0] pf_bank_data [0:1];
 logic pf_read_page;
 wire [23:0] pf_read_data = pf_bank_data[pf_read_page];
+`endif
 wire pf_read = (orig_req_pqr.rdy && orig_req_pqr.vld) ||
                (orig_req_ich.rdy && orig_req_ich.vld) ||
                (orig_req_flat.rdy && orig_req_flat.vld);
@@ -100,10 +104,44 @@ always_ff @(posedge clk) begin
                        orig_req_ich.rdy && orig_req_ich.vld,
                        orig_req_pqr.rdy && orig_req_pqr.vld};
     if (pf_read) begin
+`ifndef DSCE_DENSE_ORIG
         pf_read_page <= pf_page;
+`endif
         pf_saved <= pf_pick;
     end
 end
+`ifdef DSCE_DENSE_ORIG
+// Two 320-entry pages share three 256-entry macro rows. Only the B beat
+// writes a complete pixel. Reserve that clock for it and arbitrate reads
+// on every other clock. A pending response owns its own return register.
+wire pf_rgb_write = pf_store && pixel.data.component == 2;
+wire pf_port_free = !pf_rgb_write;
+wire [9:0] pf_write_addr = 10'(int'(pixel.data.x) - CORE_ID*320)
+                           + (pixel.data.y[0] ? 10'd320 : 10'd0);
+wire [9:0] pf_src_addr = pf_rgb_write ? pf_write_addr :
+                         10'(pf_local) + (pf_page ? 10'd320 : 10'd0);
+wire [23:0] pf_rgb = {pixel.data.sample[7:0],pf_g,pf_r};
+`ifdef DSCE_R6
+dsce_row_1rw #(.DEPTH(640)) original_memory(.clk, .wr(pf_rgb_write), .rd(pf_read),
+    .addr(pf_src_addr), .din(pf_rgb), .q(pf_read_data));
+`else
+logic [23:0] original_pixels [0:639];
+logic [23:0] pf_q;
+always_ff @(posedge clk) begin
+    if (pf_rgb_write) original_pixels[pf_src_addr] <= pf_rgb;
+    else if (pf_read) pf_q <= original_pixels[pf_src_addr];
+end
+assign pf_read_data = pf_q;
+`endif
+`ifdef VERILATOR
+always_ff @(posedge clk) if (rst_n && (pf_rgb_write || pf_read)) begin
+    assert (!(pf_rgb_write && pf_read) && pf_src_addr < 640);
+    if (pf_read) assert (pf_line_valid);
+    if (pf_rgb_write && pf_line_valid) assert (pixel.data.y[0] != pf_page);
+end
+`endif
+`else
+wire pf_port_free = 1'b1;
 for (genvar b=0; b<2; ++b) begin : row_bank
     wire wr = pf_store && pixel.data.component == 2 && pixel.data.y[0] == b;
     wire rd = pf_read && pf_page == b;
@@ -127,6 +165,7 @@ for (genvar b=0; b<2; ++b) begin : row_bank
     end
 `endif
 end
+`endif
 if (!PF_RING || MODEL_SLICE_WIDTH != 320 || PF_WIDTH != 640 || PF_SAMPLE_BITS != 8)
     $error("Shared original rows require the 640x8 RGB engine");
 assign pf_rgb_pairs[0] = '0;
@@ -570,6 +609,8 @@ always_comb begin
     pf_pixel_write = pixel.vld && pixel.rdy && pixel.data.x < PF_WIDTH && pixel.data.y < PF_HEIGHT
                      && pixel.data.component < 3;
 
+end
+always_comb begin
     cmd.rdy = !pf_response_pending && !pf_filling;
     pf_response_comb = pf_make_response(cmd.data, 8'd2, 32'd0, 32'd0);
     pf_response_comb_valid = 1'b0;
@@ -601,10 +642,10 @@ always_comb begin
     // PQR and ICH each need at most three reads before the group can
     // advance. Flatness consumes the remaining slots. Reserve the response
     // register until both the synchronous read and its transfer complete.
-    orig_req_pqr.rdy = !pf_pqr_pending && !pf_return[0];
-    orig_req_ich.rdy = !pf_ich_pending && !pf_return[1] &&
+    orig_req_pqr.rdy = pf_port_free && !pf_pqr_pending && !pf_return[0];
+    orig_req_ich.rdy = pf_port_free && !pf_ich_pending && !pf_return[1] &&
                        !(orig_req_pqr.vld && orig_req_pqr.rdy);
-    orig_req_flat.rdy = !pf_flat_pending && !pf_return[2] &&
+    orig_req_flat.rdy = pf_port_free && !pf_flat_pending && !pf_return[2] &&
                         !(orig_req_pqr.vld && orig_req_pqr.rdy) &&
                         !(orig_req_ich.vld && orig_req_ich.rdy);
     pf_pick = orig_req_flat.data;

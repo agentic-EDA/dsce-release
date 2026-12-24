@@ -76,12 +76,65 @@ always_ff @(posedge clk) begin
         midpoint <= !request.tag[0] && outside_row;
     end
 end
+`ifdef DSCE_PACK_CHROMA
+// One group stores the two chroma MSBs of each of its three pixels in
+// one byte. A write only changes its own bit. Group writes are contiguous,
+// including ICH/midpoint overrides, so no RAM read/modify/write is needed.
+// floor(x/3) = (171*x)>>9 for x<512; 171*3=513. Since 3=-1 mod 4,
+// the remainder is the bottom two bits of x + floor(x/3).
+wire [8:0] high_col = store ? write.data.address[8:0]-9'd5 : col;
+wire [16:0] product = high_col * 17'd171;
+wire [6:0] high_group = product[15:9];
+wire [1:0] lane = high_col[1:0] + high_group[1:0];
+wire [7:0] high_addr = {current_page ^ (!store && request.tag[0]),high_group};
+wire high_wr = store && write.data.component != 0;
+wire [2:0] bit_index = {lane,write.data.component == 2};
+logic [5:0] high_build;
+logic [1:0] returned_lane;
+wire [5:0] high_mask = 6'b1 << bit_index;
+wire [5:0] high_next = (high_build & ~high_mask) | ({6{write.data.sample[8]}} & high_mask);
+always_ff @(posedge clk) begin
+    if (high_wr) high_build <= high_next;
+    if (|select_read) returned_lane <= lane;
+end
+`ifdef DSCE_R6
+wire [7:0] high_data;
+dsce_sram_256x8_1rw high_memory(
+    .clk0(clk),.csb0(!(high_wr || (|select_read))),.web0(!high_wr),
+    .addr0(high_addr),.din0({2'b0,high_next}),.dout0(high_data));
+`else
+logic [5:0] high_bits [0:255];
+logic [5:0] high_data;
+always_ff @(posedge clk) begin
+    if (high_wr) high_bits[high_addr] <= high_next;
+    else if (|select_read) high_data <= high_bits[high_addr];
+end
+`endif
+wire [2:0] high_sample = {high_data[{returned_lane,1'b1}],high_data[{returned_lane,1'b0}],1'b0};
+`ifdef VERILATOR
+logic [6:0] last_group;
+always_ff @(posedge clk) begin
+    if (!rst_n || (cmd.vld && cmd.rdy)) last_group <= 0;
+    else if (high_wr) begin
+        assert (high_group >= last_group);
+        last_group <= high_group;
+    end
+    if (rst_n && (store || (|select_read))) begin
+        assert (int'(high_group) == int'(high_col)/3 && int'(lane) == int'(high_col)%3);
+    end
+end
+`endif
+`endif
 for (genvar c=0; c<3; ++c) begin : plane
+`ifdef DSCE_PACK_CHROMA
+    localparam int BITS = 8;
+`else
     localparam int BITS = c==0 ? 8 : 9;
+`endif
     wire wr = store && write.data.component == c;
     wire rd = |select_read;
 `ifdef DSCE_R6
-    localparam int BYTES = c==0 ? 1 : 2;
+    localparam int BYTES = (BITS+7)/8;
     wire [8*BYTES-1:0] data;
     dsce_row_1rw #(.DEPTH(640), .BYTES(BYTES)) memory(
         .clk,.rd,.wr,.addr,.din(write.data.sample[8*BYTES-1:0]),.q(data));
@@ -94,7 +147,11 @@ for (genvar c=0; c<3; ++c) begin : plane
     end
 `endif
     assign sample[c] = first_line ? 9'd128 : midpoint ? (c==0 ? 9'd128 : 9'd256) :
+`ifdef DSCE_PACK_CHROMA
+                       {high_sample[c],data[7:0]};
+`else
                        9'(data[BITS-1:0]);
+`endif
 end
 always_comb begin
     resp_pqr.vld = route[0];

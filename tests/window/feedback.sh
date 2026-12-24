@@ -12,6 +12,11 @@ if [[ ${2:-} == compact ]]; then
     reference=feedback
     candidate=history
 fi
+if [[ ${2:-} == packed ]]; then
+    profiles=(history dense packed)
+    reference=history
+    candidate=packed
+fi
 for profile in "${profiles[@]}"; do
     for suffix in "" -open -stall; do
         if [[ $profile != "$reference" && $profile != "$candidate" && -n $suffix ]]; then continue; fi

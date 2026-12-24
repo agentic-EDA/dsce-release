@@ -6,7 +6,7 @@ shift
 variant=${1:-base}
 # All three group schedulers share the capture datapath.
 profile=$variant
-case "$profile" in local_recon|flat_burst|shared_orig|compact|history) variant=feedback;; esac
+case "$profile" in local_recon|flat_burst|shared_orig|compact|history|dense|packed) variant=feedback;; esac
 scheduler=$variant
 case "$scheduler" in lookup|commit|credit|feedback) variant=vector;; esac
 baseline=$variant
@@ -33,7 +33,7 @@ case "$baseline" in
         case "$baseline" in burst_pqr|pqr|capture) flags+=(-DDSCE_PQR_BURST);; esac
         case "$baseline" in capture) flags+=(-DDSCE_PQR_CAPTURE);; esac
         ;;
-    *) echo "expected base, ich, flat, both, overlap, grouped schedule, taps, grouped_taps, overlap_taps, fast, burst, bp, stream, early, wait_mode, pack_mode, mode, prefetch, burst_pqr, pqr, capture, front, writeback, ssp, group, vector, lookup, commit, credit, feedback, local_recon, flat_burst, shared_orig, compact or history" >&2; exit 2;;
+    *) echo "expected base, ich, flat, both, overlap, grouped schedule, taps, grouped_taps, overlap_taps, fast, burst, bp, stream, early, wait_mode, pack_mode, mode, prefetch, burst_pqr, pqr, capture, front, writeback, ssp, group, vector, lookup, commit, credit, feedback, local_recon, flat_burst, shared_orig, compact, history, dense or packed" >&2; exit 2;;
 esac
 case "$variant" in front|group|vector) flags+=(-DDSCE_GROUP_FRONT);; esac
 case "$variant" in writeback|group|vector) flags+=(-DDSCE_GROUP_WRITE);; esac
@@ -42,10 +42,12 @@ if [[ $variant == vector ]]; then flags+=(-DDSCE_VECTOR_PQR); fi
 case "$scheduler" in lookup|feedback) flags+=(-DDSCE_ICH_QUEUE);; esac
 case "$scheduler" in commit|feedback) flags+=(-DDSCE_COMMIT_QUEUE);; esac
 case "$scheduler" in credit|feedback) flags+=(-DDSCE_RC_QUEUE);; esac
-case "$profile" in local_recon|compact|history) flags+=(-DDSCE_LOCAL_RECON);; esac
-case "$profile" in flat_burst|compact|history) flags+=(-DDSCE_FLAT_BURST);; esac
-case "$profile" in shared_orig|compact|history) flags+=(-DDSCE_SHARED_ORIG);; esac
-if [[ $profile == history ]]; then flags+=(-DDSCE_ROW_HISTORY); fi
+case "$profile" in local_recon|compact|history|dense|packed) flags+=(-DDSCE_LOCAL_RECON);; esac
+case "$profile" in flat_burst|compact|history|dense|packed) flags+=(-DDSCE_FLAT_BURST);; esac
+case "$profile" in shared_orig|compact|history|dense|packed) flags+=(-DDSCE_SHARED_ORIG);; esac
+if [[ $profile == history || $profile == dense || $profile == packed ]]; then flags+=(-DDSCE_ROW_HISTORY); fi
+if [[ $profile == dense || $profile == packed ]]; then flags+=(-DDSCE_DENSE_ORIG); fi
+if [[ $profile == packed ]]; then flags+=(-DDSCE_PACK_CHROMA); fi
 r=rtl/arch2code
 iface=$r/interfaces/rdy_vld/rdy_vld_if.sv
 if [[ ! -f $iface ]]; then iface=${A2C_DIR:?}/interfaces/rdy_vld/rdy_vld_if.sv; fi
@@ -59,7 +61,7 @@ else
     variant=$profile
 fi
 sources=()
-if [[ -n ${DSCE_R6_MODEL:-} && ($profile == compact || $profile == shared_orig || $profile == history) ]]; then
+if [[ -n ${DSCE_R6_MODEL:-} && ($profile == compact || $profile == shared_orig || $profile == history || $profile == dense || $profile == packed) ]]; then
     flags+=(-DDSCE_R6)
     sources+=("$r/user/dsce_row_1rw.sv" "$DSCE_R6_MODEL")
 fi

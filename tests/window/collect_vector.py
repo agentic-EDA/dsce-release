@@ -6,8 +6,8 @@ from pathlib import Path
 from statistics import mean, median
 import sys
 
-if len(sys.argv) != 3 and sys.argv[3:] not in (["feedback"], ["compact"]):
-    sys.exit("usage: collect_vector.py TRACE_DIR OUTPUT_DIR [feedback|compact]")
+if len(sys.argv) != 3 and sys.argv[3:] not in (["feedback"], ["compact"], ["packed"]):
+    sys.exit("usage: collect_vector.py TRACE_DIR OUTPUT_DIR [feedback|compact|packed]")
 src, dst = map(Path, sys.argv[1:3])
 feedback = len(sys.argv) == 4
 dst.mkdir(exist_ok=True, parents=True)
@@ -23,6 +23,11 @@ if sys.argv[3:] == ["compact"]:
     reference = "feedback"
     variants = ["feedback", "local_recon", "flat_burst", "shared_orig", "compact",
                 "history", "feedback-open", "history-open", "feedback-stall", "history-stall"]
+
+if sys.argv[3:] == ["packed"]:
+    reference = "history"
+    variants = ["history", "dense", "packed", "history-open", "packed-open",
+                "history-stall", "packed-stall"]
 
 
 def save(name, header, rows):

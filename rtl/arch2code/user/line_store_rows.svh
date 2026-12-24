@@ -38,8 +38,8 @@ always_ff @(posedge clk) begin
     end else if (resp.rdy) cmd_pending <= 0;
 end
 
-// One synchronous read of the three planes serves a whole PQR tuple
-// or one scalar ICH/BP sample. Keep the RAM outputs, tag and routing
+// One synchronous read serves all three planes. The older ICH/BP
+// clients select one plane. Keep the RAM outputs, tag and routing
 // together when a response cannot transfer. ICH requests are bounded
 // per group, and block prediction has exclusive use after line advance.
 logic [2:0] route;
@@ -162,14 +162,27 @@ always_comb begin
     resp_pqr.data.tag = saved.tag;
     resp_pqr.data.sample = {5'd0,sample[2],sample[1],sample[0]};
     resp_ich.data = resp_pqr.data;
+`ifndef DSCE_ICH_TUPLE
     resp_ich.data.sample = 32'(sample[component]);
-    resp_bp.data = resp_ich.data;
+`endif
+    resp_bp.data = resp_pqr.data;
+`ifndef DSCE_BP_TUPLE
+    resp_bp.data.sample = 32'(sample[component]);
+`endif
 end
 
 `ifdef VERILATOR
 // Check the stronger contract at every access, even with result stalls.
 // A final short group may write a padded column that is never committed.
 logic [319:0] covered [0:2];
+wire read_tuple = select_read[0]
+`ifdef DSCE_ICH_TUPLE
+                  || select_read[1]
+`endif
+`ifdef DSCE_BP_TUPLE
+                  || select_read[2]
+`endif
+                  ;
 always_ff @(posedge clk) begin
     if (!rst_n || (cmd.vld && cmd.rdy)) begin
         for (int c=0; c<3; ++c) begin
@@ -185,7 +198,7 @@ always_ff @(posedge clk) begin
         assert (!store && addr < 640 && request.address < 335);
         if (!request.tag[0] && !outside_row)
             for (int c=0; c<3; ++c)
-                if (select_read[0] || int'(request.component) == c) assert (covered[c][col]);
+                if (read_tuple || int'(request.component) == c) assert (covered[c][col]);
     end
     if (rst_n && cmd.vld && cmd.rdy) assert (!store && !(|select_read));
 end

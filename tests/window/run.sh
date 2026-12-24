@@ -6,6 +6,19 @@ shift
 variant=${1:-base}
 # All three group schedulers share the capture datapath.
 profile=$variant
+trial=$profile
+fast_flags=()
+case "$profile" in
+    tuple) fast_flags=(-DDSCE_ICH_TUPLE);;
+    bp_tuple) fast_flags=(-DDSCE_BP_TUPLE);;
+    parallel|flow|launch|baseflow|swift|lead)
+        fast_flags=(-DDSCE_ICH_TUPLE -DDSCE_BP_TUPLE)
+        if [[ $trial != parallel ]]; then fast_flags+=(-DDSCE_FLAT_FLOW); fi
+        case "$trial" in launch|swift|lead) fast_flags+=(-DDSCE_STREAM_SETUP);; esac
+        case "$trial" in baseflow|swift|lead) fast_flags+=(-DDSCE_EARLY_BASE);; esac
+        if [[ $trial == lead ]]; then fast_flags+=(-DDSCE_LOOKAHEAD_ORIG); fi;;
+esac
+if (( ${#fast_flags[@]} )); then profile=packed;variant=packed;fi
 case "$profile" in local_recon|flat_burst|shared_orig|compact|history|dense|packed) variant=feedback;; esac
 scheduler=$variant
 case "$scheduler" in lookup|commit|credit|feedback) variant=vector;; esac
@@ -33,7 +46,7 @@ case "$baseline" in
         case "$baseline" in burst_pqr|pqr|capture) flags+=(-DDSCE_PQR_BURST);; esac
         case "$baseline" in capture) flags+=(-DDSCE_PQR_CAPTURE);; esac
         ;;
-    *) echo "expected base, ich, flat, both, overlap, grouped schedule, taps, grouped_taps, overlap_taps, fast, burst, bp, stream, early, wait_mode, pack_mode, mode, prefetch, burst_pqr, pqr, capture, front, writeback, ssp, group, vector, lookup, commit, credit, feedback, local_recon, flat_burst, shared_orig, compact, history, dense or packed" >&2; exit 2;;
+    *) echo "expected base, ich, flat, both, overlap, grouped schedule, taps, grouped_taps, overlap_taps, fast, burst, bp, stream, early, wait_mode, pack_mode, mode, prefetch, burst_pqr, pqr, capture, front, writeback, ssp, group, vector, lookup, commit, credit, feedback, local_recon, flat_burst, shared_orig, compact, history, dense, packed, tuple, bp_tuple, parallel, flow, launch, baseflow, swift or lead" >&2; exit 2;;
 esac
 case "$variant" in front|group|vector) flags+=(-DDSCE_GROUP_FRONT);; esac
 case "$variant" in writeback|group|vector) flags+=(-DDSCE_GROUP_WRITE);; esac
@@ -48,6 +61,7 @@ case "$profile" in shared_orig|compact|history|dense|packed) flags+=(-DDSCE_SHAR
 if [[ $profile == history || $profile == dense || $profile == packed ]]; then flags+=(-DDSCE_ROW_HISTORY); fi
 if [[ $profile == dense || $profile == packed ]]; then flags+=(-DDSCE_DENSE_ORIG); fi
 if [[ $profile == packed ]]; then flags+=(-DDSCE_PACK_CHROMA); fi
+flags+=("${fast_flags[@]}")
 r=rtl/arch2code
 iface=$r/interfaces/rdy_vld/rdy_vld_if.sv
 if [[ ! -f $iface ]]; then iface=${A2C_DIR:?}/interfaces/rdy_vld/rdy_vld_if.sv; fi
@@ -55,10 +69,10 @@ if [[ ${DSCE_GROUP_STALL:-0} == 1 ]]; then
     extra=()
     if [[ $variant == vector ]]; then extra+=(--results); fi
     if [[ $scheduler == feedback || ${DSCE_FEEDBACK_STALL:-0} == 1 ]]; then extra+=(--feedback); fi
-    variant=$profile-stall
+    variant=$trial-stall
     python3 tests/window/stall_group.py "$r/rtl/dsce_dsce_frame.sv" "$v/$variant.sv" "${extra[@]}"
 else
-    variant=$profile
+    variant=$trial
 fi
 sources=()
 if [[ -n ${DSCE_R6_MODEL:-} && ($profile == compact || $profile == shared_orig || $profile == history || $profile == dense || $profile == packed) ]]; then

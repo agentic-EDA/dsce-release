@@ -74,6 +74,38 @@ logic [7:0] selected_pred;
 logic process_commit;
 
 
+`ifdef DSCE_BP_TUPLE
+// Only edge detection reduces across components within a pixel. Each
+// candidate error and each horizontal history has a single plane owner.
+if (BP_PREV_BITS != 9 || BP_PLANES != 3 || DSC_BITS_PER_COMPONENT != 8 ||
+    DSC_CONVERT_RGB != 1 || DSC_NATIVE_420 != 0 || DSC_NATIVE_422 != 0)
+    $error("Packed prediction requires three RGB888 lifting components");
+bp_errors_t plane_sum [0:2];
+wire [2:0] edge_hit;
+for (genvar c=0; c<3; ++c) begin : lanes
+    localparam int SHIFT = MODEL_CPNT_DEPTH[c] - 7;
+    localparam logic [8:0] MID = 9'd1 << (MODEL_CPNT_DEPTH[c] - 1);
+    wire [8:0] reconstructed = line_resp.data.sample[c*9+:9];
+    for (genvar k=0; k<BP_RANGE; ++k) begin : candidates
+        wire [8:0] predicted = hpos > k ? history[c][k] : MID;
+        wire [8:0] magnitude = reconstructed >= predicted ?
+                reconstructed - predicted : predicted - reconstructed;
+        wire [8:0] scaled = magnitude >> SHIFT;
+        wire [5:0] clipped = scaled > 63 ? 6'd63 : scaled[5:0];
+        // Each three-pixel group fits in eight bits (3 * 63).
+        assign plane_sum[c][k] = (pixel_mod_cnt == 0 ? 8'd0 : pred_err[c][k]) +
+                                 {2'b0,clipped};
+        if (k == 0) assign edge_hit[c] = magnitude > 32;
+    end
+end
+always_comb begin
+    cursamp = (int'(hpos) / BP_PRED_BLK_SIZE) % BP_SIZE;
+    pixel_mod_cnt = int'(hpos) % BP_PRED_BLK_SIZE;
+    edge_next = |edge_hit;
+    last_edge_next = edge_next ? 0 : (hpos == 0 ? 11 : last_edge_count + 1);
+    process_commit = pixel_mod_cnt == BP_PRED_BLK_SIZE - 1;
+end
+`else
 always_comb begin : bp_arithmetic_comb
     integer cv;
 `ifdef DSCE_BP_PIPE
@@ -118,6 +150,7 @@ always_comb begin : bp_arithmetic_comb
                      (DSC_NATIVE_420 == 0 || cpnt_proc <= 1);
 end
 
+`endif
 // last_err now includes the just-completed block. Score it on the
 // existing pred_map drain cycle. No inputs change until the handshake.
 always_comb begin : bp_score
@@ -209,10 +242,14 @@ always_ff @(posedge clk) begin : bp_sequential
     end else begin
 `ifdef DSCE_BP_PIPE
         if (line_req.vld && line_req.rdy) begin
+`ifdef DSCE_BP_TUPLE
+            read_index <= read_index + 1'b1;
+`else
             if (cpnt_read == BP_NUM_COMPONENTS_3 - 1'b1) begin
                 cpnt_read <= 0;
                 read_index <= read_index + 1'b1;
             end else cpnt_read <= cpnt_read + 1'b1;
+`endif
         end
 `endif
         // 1. A queued prediction drains before any other unit activity.
@@ -292,6 +329,14 @@ always_ff @(posedge clk) begin : bp_sequential
                     bp_count <= 0;
                     last_err <= '0;
                 end
+`ifdef DSCE_BP_TUPLE
+                for (int c=0; c<3; ++c) begin
+                    history[c] <= {history[c][BP_RANGE-2:0],line_resp.data.sample[c*9+:9]};
+                    pred_err[c] <= plane_sum[c];
+                    if (process_commit) last_err[c][cursamp] <= plane_sum[c];
+                end
+                last_edge_count <= last_edge_next;
+`else
                 // Shift one component as a single word, newest sample at index zero.
                 history[$clog2(BP_PLANES)'(cpnt_proc)] <=
                     {history[$clog2(BP_PLANES)'(cpnt_proc)][BP_RANGE-2:0],
@@ -301,6 +346,7 @@ always_ff @(posedge clk) begin : bp_sequential
                 pred_err[cpnt_proc] <= bp_next_vector;
                 if (pixel_mod_cnt == BP_PRED_BLK_SIZE - 1)
                     last_err[cpnt_proc][cursamp] <= bp_next_vector;
+`endif
                 if (process_commit) begin
                     prediction <= '0;
                     prediction.slice_id <= slice_id;
@@ -308,12 +354,16 @@ always_ff @(posedge clk) begin : bp_sequential
                     pred_pending <= 1'b1;
                 end
             end
+`ifdef DSCE_BP_TUPLE
+            hpos <= hpos + 1'b1;
+`else
             if (cpnt_proc == BP_LAST_CPNT) begin
                 cpnt_proc <= '0;
                 hpos <= hpos + 1'b1;
             end else begin
                 cpnt_proc <= cpnt_proc + 1'b1;
             end
+`endif
         end else begin
             // Completion follows the last pred_map drain, never precedes it.
             active <= 1'b0;

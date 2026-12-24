@@ -17,6 +17,11 @@ if [[ ${2:-} == packed ]]; then
     reference=history
     candidate=packed
 fi
+if [[ ${2:-} == tri ]]; then
+    profiles=(packed tuple bp_tuple parallel flow launch baseflow swift lead)
+    reference=packed
+    candidate=lead
+fi
 for profile in "${profiles[@]}"; do
     for suffix in "" -open -stall; do
         if [[ $profile != "$reference" && $profile != "$candidate" && -n $suffix ]]; then continue; fi

@@ -80,6 +80,14 @@ endfunction
 // A bank holds a complete row of this slice. Its transmit limit permits
 // only the opposite bank to be filled while read clients own this row.
 logic [2:0] pf_return;
+`ifdef DSCE_FLAT_FLOW
+// A flatness reply may replace another on the same edge. The SRAM output
+// is a second holding slot. If both fill, freeze the tag and all reads.
+// Writes do not change the registered data outputs of this 1RW model.
+wire pf_hold = pf_return[2] && pf_flat_pending && !orig_resp_flat.rdy;
+`else
+wire pf_hold = 1'b0;
+`endif
 line_read_req_st pf_pick, pf_saved;
 `ifdef DSCE_DENSE_ORIG
 wire [23:0] pf_read_data;
@@ -100,7 +108,7 @@ always_ff @(posedge clk) begin
     if (pf_store && pixel.data.component == 0) pf_r <= pixel.data.sample[7:0];
     if (pf_store && pixel.data.component == 1) pf_g <= pixel.data.sample[7:0];
     if (!rst_n) pf_return <= 0;
-    else pf_return <= {orig_req_flat.rdy && orig_req_flat.vld,
+    else if (!pf_hold) pf_return <= {orig_req_flat.rdy && orig_req_flat.vld,
                        orig_req_ich.rdy && orig_req_ich.vld,
                        orig_req_pqr.rdy && orig_req_pqr.vld};
     if (pf_read) begin
@@ -642,10 +650,14 @@ always_comb begin
     // PQR and ICH each need at most three reads before the group can
     // advance. Flatness consumes the remaining slots. Reserve the response
     // register until both the synchronous read and its transfer complete.
-    orig_req_pqr.rdy = pf_port_free && !pf_pqr_pending && !pf_return[0];
-    orig_req_ich.rdy = pf_port_free && !pf_ich_pending && !pf_return[1] &&
+    orig_req_pqr.rdy = pf_port_free && !pf_hold && !pf_pqr_pending && !pf_return[0];
+    orig_req_ich.rdy = pf_port_free && !pf_hold && !pf_ich_pending && !pf_return[1] &&
                        !(orig_req_pqr.vld && orig_req_pqr.rdy);
+`ifdef DSCE_FLAT_FLOW
+    orig_req_flat.rdy = pf_port_free && !pf_hold &&
+`else
     orig_req_flat.rdy = pf_port_free && !pf_flat_pending && !pf_return[2] &&
+`endif
                         !(orig_req_pqr.vld && orig_req_pqr.rdy) &&
                         !(orig_req_ich.vld && orig_req_ich.rdy);
     pf_pick = orig_req_flat.data;
@@ -695,7 +707,7 @@ always_ff @(posedge clk) begin
             pf_ich_response.sample <= pf_flat_word(pf_saved);
             pf_ich_pending <= 1;
         end
-        if (pf_return[2]) begin
+        if (pf_return[2] && !pf_hold) begin
             pf_flat_response.slice_id <= pf_saved.slice_id;
             pf_flat_response.tag <= pf_saved.tag;
             pf_flat_response.sample <= pf_flat_word(pf_saved);

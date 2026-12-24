@@ -134,14 +134,23 @@ always @(posedge clk) begin
             orig_reads <= orig_reads + 1;
         if (u.dut.line_req_2.vld && u.dut.line_req_2.rdy) begin
 `ifdef DSCE_BP_PIPE
+`ifdef DSCE_BP_TUPLE
+            assert (u.dut.line_req_2.data.component == 0);
+            assert (int'(u.dut.line_req_2.data.address) == 5 + bp_reads % 320);
+`else
             assert (int'(u.dut.line_req_2.data.component) == bp_reads % 3);
             assert (int'(u.dut.line_req_2.data.address) == 5 + bp_reads / 3 % 320);
+`endif
 `endif
             bp_reads <= bp_reads + 1;
         end
         if (done) begin
 `ifdef DSCE_BP_PIPE
+`ifdef DSCE_BP_TUPLE
+            assert (bp_reads == 7*320);
+`else
             assert (bp_reads == 7*320*3);
+`endif
 `endif
 `ifdef DSCE_ICH_PIPE
             assert (orig_reads == 8*320);

@@ -749,8 +749,16 @@ always_comb begin
     end
 end
 
+`ifdef DSCE_EARLY_BASE
+// Current group columns are private until commit. ICH reads the preceding
+// group and PQR reads the previous page. Accept each normal result exactly
+// when its write is accepted. The overrides still serialize after decision.
+wire mc_can_base = mc_state == MC_IDLE && mc_result_count < MC_MAX_RESULTS;
+assign pqr_result.rdy = mc_can_base && line_write.rdy;
+`else
+assign pqr_result.rdy = (mc_result_count < MC_MAX_RESULTS);
+`endif
 always_comb begin
-    pqr_result.rdy = (mc_result_count < MC_MAX_RESULTS);
     cmd.rdy = (mc_state == MC_IDLE) && !mc_response_pending;
 `ifdef DSCE_MODE_WAIT
     // Keep the decision in the FIFO instead of polling with status 1.
@@ -805,6 +813,16 @@ always_comb begin
     resp.data = mc_response_pending ? mc_response :
                 (cmd.data.opcode == 8'd1 ? mc_init_response : mc_simple_response);
 
+`ifdef DSCE_EARLY_BASE
+    line_write.vld = (mc_can_base && pqr_result.vld) || mc_state == MC_WRITE_OVERRIDE;
+    line_write.data = '0;
+    line_write.data.slice_id = mc_slice_id;
+    if (mc_state != MC_WRITE_OVERRIDE) begin
+        line_write.data.slice_id = pqr_result.data.slice;
+        line_write.data.component = 8'(MODE_COMMIT_UNIT_CTYPE[mc_in_info.unit]);
+        line_write.data.address = mc_in_info.hpos + 16'd5;
+        line_write.data.sample = 32'(mc_in_pixels.normal_recon);
+`else
     line_write.vld = (mc_state == MC_WRITE_BASE) || (mc_state == MC_WRITE_OVERRIDE);
     line_write.data = '0;
     line_write.data.slice_id = mc_slice_id;
@@ -812,6 +830,7 @@ always_comb begin
         line_write.data.component = 8'(MODE_COMMIT_UNIT_CTYPE[mc_committed_info[mc_base_index].unit]);
         line_write.data.address = mc_committed_info[mc_base_index].hpos + 16'd5;
         line_write.data.sample = 32'(mc_committed[mc_base_index].normal_recon);
+`endif
     end else begin
         line_write.data.component = mc_result_writes[mc_override_index].cpnt;
         line_write.data.address = mc_result_writes[mc_override_index].index;
@@ -1064,8 +1083,11 @@ always_ff @(posedge clk) begin
                               mc_curr[mc_result_writes[mc_i].cpnt][mc_result_writes[mc_i].index]
                                   <= mc_result_writes[mc_i].value;
 `endif
+`ifndef DSCE_EARLY_BASE
                       if (mc_committed_count > 0) mc_state <= MC_WRITE_BASE;
-                      else if (mc_result_write_count > 0) mc_state <= MC_WRITE_OVERRIDE;
+                      else
+`endif
+                      if (mc_result_write_count > 0) mc_state <= MC_WRITE_OVERRIDE;
                       else mc_state <= MC_LEFT;
                       mc_response.status <= 8'd1;
                       mc_response.value0 <= mc_committed_count + mc_result_write_count;

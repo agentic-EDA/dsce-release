@@ -93,6 +93,16 @@ logic write_issue;
 `ifdef DSCE_GROUP_SSP
 // Broadcast setup/code, but keep per-lane ready and ordered retirement.
 logic [2:0] ssp_issue;
+`ifdef DSCE_STREAM_SETUP
+// Entropy setup only needs the previous flatness result and this group's
+// confirmed ICH tuples. Mux-open is independent of the mode decision.
+logic [3:0] setup_send, setup_wait;
+module_command_st setup_cmd;
+function automatic logic setup_bad(input module_response_st reply, input logic [7:0] op);
+    return reply.slice_id != slice[15:0] || reply.group_id != group_count[15:0] ||
+           reply.opcode != op || reply.status != 0;
+endfunction
+`endif
 // Every successful lane reply overwrites its slot before detail retirement.
 int signed ssp_bits [0:2];
 if (MODEL_NUM_SSPS != 3) begin : invalid_ssp_group
@@ -364,6 +374,29 @@ always_comb begin
     end
 `endif
 `ifdef DSCE_GROUP_SSP
+`ifdef DSCE_STREAM_SETUP
+    setup_cmd = '0;
+    setup_cmd.slice_id = slice[15:0];
+    setup_cmd.group_id = group_count[15:0];
+    setup_cmd.opcode = 7;
+    setup_cmd.arg0 = 32'(flat_prev[7:0]);
+    setup_cmd.arg1 = 32'(flat_prev[15:8]);
+    setup_cmd.arg2 = 32'(group_ich);
+    if (setup_send[0]) begin cmd_entropy0.vld = !done; cmd_entropy0.data = setup_cmd; end
+    if (setup_send[1]) begin cmd_entropy1.vld = !done; cmd_entropy1.data = setup_cmd; end
+    if (setup_send[2]) begin cmd_entropy2.vld = !done; cmd_entropy2.data = setup_cmd; end
+    if (setup_send[3]) begin
+        cmd_substream_mux.vld = !done;
+        cmd_substream_mux.data = '0;
+        cmd_substream_mux.data.slice_id = slice[15:0];
+        cmd_substream_mux.data.group_id = group_count[15:0];
+        cmd_substream_mux.data.opcode = 2;
+    end
+    if (setup_wait[0]) resp_entropy0.rdy = !done;
+    if (setup_wait[1]) resp_entropy1.rdy = !done;
+    if (setup_wait[2]) resp_entropy2.rdy = !done;
+    if (setup_wait[3]) resp_substream_mux.rdy = !done;
+`endif
     if (ssp_issue[0]) cmd_entropy0.vld = !done;
     if (ssp_issue[1]) cmd_entropy1.vld = !done;
     if (ssp_issue[2]) cmd_entropy2.vld = !done;
@@ -470,6 +503,10 @@ task automatic reset_slice(input logic [31:0] slice_for_position);
 `endif
 `ifdef DSCE_GROUP_SSP
         ssp_issue <= 0;
+`ifdef DSCE_STREAM_SETUP
+        setup_wait <= 0;
+        setup_send <= 0;
+`endif
 `endif
         last_hit <= 0;
         last_lookup <= 0;
@@ -649,9 +686,13 @@ task automatic step_once;
             issue_command(SC_TARGET_RC, 8, SC_RC_FORCE, 0, 0, 0, 0);
           SC_RC_FORCE:
             issue_command(SC_TARGET_RC, 9, SC_MODE_RC, 0, 0, 0, 0);
-          SC_MODE_RC:
+          SC_MODE_RC: begin
+`ifdef DSCE_STREAM_SETUP
+            setup_send <= '1;
+`endif
             issue_command(SC_TARGET_MODE, 9, SC_MODE_FLAT,
                           buffer_fullness, num_bits_chunk, pixel_count, 0);
+          end
           SC_MODE_FLAT:
 `ifdef DSCE_MODE_PACK
             issue_command(SC_TARGET_MODE, 10, SC_MODE_DECIDE, very_flat, vpos, packed_predicted, 0);
@@ -675,7 +716,11 @@ task automatic step_once;
             write_busy <= 1;
 `endif
 `endif
+`ifdef DSCE_STREAM_SETUP
+            stage <= SC_ENTROPY_CODE;
+`else
             issue_command(SC_TARGET_MUX, 2, SC_ENTROPY_FLAT, 0, 0, 0, 0);
+`endif
             entropy_index <= 0;
             group_bits <= 0;
             packed_rc <= 0;
@@ -1114,6 +1159,20 @@ always @(posedge clk) begin
         end
 `endif
 `ifdef DSCE_GROUP_SSP
+`ifdef DSCE_STREAM_SETUP
+        // Each channel is independent under backpressure. Acknowledgements
+        // cannot appear until after the command FIFO accepts the request.
+        setup_send <= setup_send & ~{cmd_substream_mux.rdy,cmd_entropy2.rdy,cmd_entropy1.rdy,cmd_entropy0.rdy};
+        setup_wait <= (setup_wait & ~{resp_substream_mux.vld,resp_entropy2.vld,resp_entropy1.vld,resp_entropy0.vld}) |
+                      (setup_send & {cmd_substream_mux.rdy,cmd_entropy2.rdy,cmd_entropy1.rdy,cmd_entropy0.rdy});
+        if ((setup_wait[0] && resp_entropy0.vld && setup_bad(resp_entropy0.data,7)) ||
+            (setup_wait[1] && resp_entropy1.vld && setup_bad(resp_entropy1.data,7)) ||
+            (setup_wait[2] && resp_entropy2.vld && setup_bad(resp_entropy2.data,7)) ||
+            (setup_wait[3] && resp_substream_mux.vld && setup_bad(resp_substream_mux.data,2))) begin
+            done <= 1;
+            error <= 2;
+        end
+`endif
         ssp_issue <= ssp_issue & ~{cmd_entropy2.rdy,cmd_entropy1.rdy,cmd_entropy0.rdy};
 `endif
         if (command_pending) begin
@@ -1145,6 +1204,10 @@ always @(posedge clk) begin
 `ifdef DSCE_ICH_QUEUE
         end else if (stage == SC_MODE_RC && ich_phase != IQ_IDLE) begin
             // Only the mode setup depends on all ICH samples being accepted.
+`ifdef DSCE_STREAM_SETUP
+        end else if (stage == SC_MUX_BEGIN && (|setup_send || |setup_wait)) begin
+            // Do not launch any syntax until all four destinations are ready.
+`endif
 `endif
 `else
         end else if (stage == SC_PQR) begin

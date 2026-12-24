@@ -36,20 +36,21 @@ if __name__ == "__main__":
     parser.add_argument("lef", type=Path)
     parser.add_argument("horizontal", type=Path)
     parser.add_argument("parallel", type=Path)
+    parser.add_argument("--workers", type=int, choices=(2, 3, 4), default=4)
     parser.add_argument("--slots", type=int, choices=[4, 5], default=5)
     parser.add_argument("--dense", action="store_true")
     parser.add_argument("--packed", action="store_true")
     parser.add_argument("--pool", type=int, choices=range(21), default=0,
-                        help="Number of banks per shared stripe in the four-worker run")
+                        help="Number of banks per shared stripe in the parallel run")
     args = parser.parse_args()
     macro = args.lef.read_text().split("MACRO dsce_sram_256x8_1rw", 1)[1].split("END dsce_sram_256x8_1rw", 1)[0]
     size = re.search(r"\bSIZE\s+([\d.]+)\s+BY\s+([\d.]+)\s*;", macro)
     width, height = map(Decimal, size.groups())
     out = csv.writer(sys.stdout, lineterminator="\n")
     out.writerow("workers group macros bytes width_um height_um area_um2".split())
-    for workers, path in [(1, args.horizontal), (4, args.parallel)]:
+    for workers, path in [(1, args.horizontal), (args.workers, args.parallel)]:
         expected = bindings(workers, args.slots, dense=args.dense, packed=args.packed,
-                            pool=args.pool if workers == 4 else 0)
+                            pool=args.pool if workers > 1 else 0)
         actual = path.read_text().splitlines()
         if len(actual) != len(expected) or set(actual) != expected.keys():
             raise ValueError(f"Unexpected macro hierarchy or count in {path}: {len(actual)} vs {len(expected)}")

@@ -15,6 +15,7 @@ windows=()
 rgb24_default=0
 row_default=0
 packed_default=0
+fast_default=0
 if [[ ${DSCE_RUNTIME_WINDOWS:-1} == 1 ]]; then
     windows=(-DDSCE_ICH_WINDOW -DDSCE_FLAT_WINDOW)
     if [[ ${DSCE_RUNTIME_SCHEDULE:-1} == 1 ]]; then
@@ -41,6 +42,7 @@ if [[ ${DSCE_RUNTIME_WINDOWS:-1} == 1 ]]; then
                                                 if [[ ${DSCE_RUNTIME_HISTORY:-1} == 1 ]]; then
                                                     windows+=(-DDSCE_ROW_HISTORY)
                                                     packed_default=${DSCE_RUNTIME_PACKED:-1}
+                                                    fast_default=${DSCE_RUNTIME_FAST:-$packed_default}
                                                     if [[ ${DSCE_PACK_CHROMA:-$packed_default} == 1 ]]; then windows+=(-DDSCE_PACK_CHROMA); fi
                                                 fi
                                                 if [[ ${DSCE_DENSE_ORIG:-$packed_default} == 1 ]]; then windows+=(-DDSCE_DENSE_ORIG); fi
@@ -59,6 +61,14 @@ if [[ ${DSCE_RUNTIME_WINDOWS:-1} == 1 ]]; then
         fi
     fi
 fi
+# Fast scheduling uses the packed three-plane return format and a shared
+# synchronous RGB port. Preserve the earlier schedules for the ablations.
+if [[ $fast_default == 1 && ${DSCE_DENSE_ORIG:-$packed_default} == 1 && ${DSCE_PACK_CHROMA:-$packed_default} == 1 ]]; then
+    windows+=(-DDSCE_ICH_TUPLE -DDSCE_BP_TUPLE -DDSCE_FLAT_FLOW -DDSCE_STREAM_SETUP -DDSCE_EARLY_BASE)
+    if [[ ${DSCE_ICH_PREFETCH:-1} == 1 ]]; then windows+=(-DDSCE_LOOKAHEAD_ORIG); fi
+else
+    fast_default=0
+fi
 cpp=()
 # Keep historical schedules on their original byte-wide interface unless
 # the caller explicitly asks for the RGB24-only experiment.
@@ -73,6 +83,8 @@ if [[ ${DSCE_RUNTIME_RGB24:-$rgb24_default} == 1 ]]; then
                 pool=0
                 if [[ $workers == 4 && $packed_default == 1 && ${DSCE_ROW_PREFETCH:-1} == 1 ]]; then
                     pool=10
+                elif [[ $workers == 3 && $fast_default == 1 && ${DSCE_ROW_PREFETCH:-1} == 1 ]]; then
+                    pool=6
                 fi
                 pool=${DSCE_POOL_SLOTS:-$pool}
                 case "$pool" in

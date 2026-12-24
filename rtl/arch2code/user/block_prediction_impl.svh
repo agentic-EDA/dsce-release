@@ -82,6 +82,24 @@ if (BP_PREV_BITS != 9 || BP_PLANES != 3 || DSC_BITS_PER_COMPONENT != 8 ||
     $error("Packed prediction requires three RGB888 lifting components");
 bp_errors_t plane_sum [0:2];
 wire [2:0] edge_hit;
+// Advance only on returned columns. A stalled map or line response must
+// freeze both counters. Keep division off the history-write path.
+localparam int BP_INDEX_BITS = $clog2(MODEL_INTERNAL_WIDTH/3+1);
+logic [1:0] bp_phase;
+logic [BP_INDEX_BITS-1:0] bp_index;
+always_ff @(posedge clk) begin
+    if (!rst_n || (cmd.vld && cmd.rdy && cmd.data.opcode == 2)) begin
+        bp_phase <= 0;
+        bp_index <= 0;
+    end else if (line_resp.vld && line_resp.rdy) begin
+        bp_phase <= bp_phase == 2 ? 0 : bp_phase + 1'b1;
+        if (bp_phase == 2) bp_index <= bp_index + 1'b1;
+`ifdef VERILATOR
+        assert (int'(bp_phase) == int'(hpos) % BP_PRED_BLK_SIZE);
+        assert (int'(bp_index) == int'(hpos) / BP_PRED_BLK_SIZE);
+`endif
+    end
+end
 for (genvar c=0; c<3; ++c) begin : lanes
     localparam int SHIFT = MODEL_CPNT_DEPTH[c] - 7;
     localparam logic [8:0] MID = 9'd1 << (MODEL_CPNT_DEPTH[c] - 1);
@@ -93,17 +111,15 @@ for (genvar c=0; c<3; ++c) begin : lanes
         wire [8:0] scaled = magnitude >> SHIFT;
         wire [5:0] clipped = scaled > 63 ? 6'd63 : scaled[5:0];
         // Each three-pixel group fits in eight bits (3 * 63).
-        assign plane_sum[c][k] = (pixel_mod_cnt == 0 ? 8'd0 : pred_err[c][k]) +
+        assign plane_sum[c][k] = (bp_phase == 0 ? 8'd0 : pred_err[c][k]) +
                                  {2'b0,clipped};
         if (k == 0) assign edge_hit[c] = magnitude > 32;
     end
 end
 always_comb begin
-    cursamp = (int'(hpos) / BP_PRED_BLK_SIZE) % BP_SIZE;
-    pixel_mod_cnt = int'(hpos) % BP_PRED_BLK_SIZE;
     edge_next = |edge_hit;
     last_edge_next = edge_next ? 0 : (hpos == 0 ? 11 : last_edge_count + 1);
-    process_commit = pixel_mod_cnt == BP_PRED_BLK_SIZE - 1;
+    process_commit = bp_phase == 2;
 end
 `else
 always_comb begin : bp_arithmetic_comb
@@ -333,7 +349,10 @@ always_ff @(posedge clk) begin : bp_sequential
                 for (int c=0; c<3; ++c) begin
                     history[c] <= {history[c][BP_RANGE-2:0],line_resp.data.sample[c*9+:9]};
                     pred_err[c] <= plane_sum[c];
-                    if (process_commit) last_err[c][cursamp] <= plane_sum[c];
+                    // The score sums three independently clipped blocks.
+                    // Shift all planes together so the oldest drops out
+                    // without an indexed write or a modulo-three decoder.
+                    if (process_commit) last_err[c] <= {last_err[c][BP_SIZE-2:0],plane_sum[c]};
                 end
                 last_edge_count <= last_edge_next;
 `else
@@ -350,7 +369,11 @@ always_ff @(posedge clk) begin : bp_sequential
                 if (process_commit) begin
                     prediction <= '0;
                     prediction.slice_id <= slice_id;
+`ifdef DSCE_BP_TUPLE
+                    prediction.block_index <= 16'(bp_index);
+`else
                     prediction.block_index <= 16'(int'(hpos) / BP_PRED_BLK_SIZE);
+`endif
                     pred_pending <= 1'b1;
                 end
             end

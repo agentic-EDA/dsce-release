@@ -18,6 +18,8 @@ for n in 1 2 3 4; do
         count=0
         if [[ $n == 4 && ${DSCE_RUNTIME_PACKED:-1} == 1 && ${DSCE_ROW_PREFETCH:-1} == 1 ]]; then
             count=10
+        elif [[ $n == 3 && ${DSCE_RUNTIME_FAST:-${DSCE_RUNTIME_PACKED:-1}} == 1 && ${DSCE_ROW_PREFETCH:-1} == 1 ]]; then
+            count=6
         fi
         count=${DSCE_POOL_SLOTS:-$count}
         if [[ $count != 0 ]]; then pool+=("-DDSCE_INPUT_POOL=$count"); fi

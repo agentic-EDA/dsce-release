@@ -27,18 +27,29 @@ def save(path, first_column, rows):
 
 if __name__ == "__main__":
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("directory", type=Path, help="directory with three runtime logs")
+    parser.add_argument("directory", type=Path, help="directory with runtime logs")
     parser.add_argument("--rows", action="store_true", help="collect row-stream and transport runs")
+    parser.add_argument("--tri", action="store_true", help="compare worker and input pool sizes")
     args = parser.parse_args()
+    if args.tri:
+        args.rows = True
     root = args.directory
     frames = []
-    for variant, sizes in [
+    profiles = [
         ("horizontal", ["640x480", "800x600", "1920x1080", "640x481"]),
         ("four_bands", ["1920x1080", "640x481"]),
-    ]:
+    ]
+    if args.tri:
+        profiles = [("swift_horizontal", profiles[0][1])] + [
+            (name, ["1920x1080", "640x481"])
+            for name in ("packed_3x10", "swift_2x6", "swift_3x8", "swift_3x6", "lead_2x6", "lead_3x6")]
+    for variant, sizes in profiles:
         rows = parse(root / (variant + ".log"), sizes)
         frames.extend((variant, *r) for r in rows)
-    if args.rows and (root / "four_slots.log").is_file():
+    if args.tri:
+        rows = parse(root / "switch.log", ["640x480", "800x600"])
+        frames.extend(("lead_3x6", *r) for r in rows)
+    if args.rows and not args.tri and (root / "four_slots.log").is_file():
         rows = parse(root / "four_slots.log", ["1920x1080", "640x481"])
         frames.extend(("four_slots", *r) for r in rows)
     save(root / "parallel.csv", "variant", frames)

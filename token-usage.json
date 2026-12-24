@@ -1,29 +1,76 @@
 {
   "per_model": {
-    "MiniMax-M4": {
-      "input_tokens": 1994849,
-      "output_tokens": 574020,
-      "cache_read_input_tokens": 98969312
+    "gpt-6.2-sol": {
+      "calls": 34,
+      "input_tokens": 39510,
+      "output_tokens": 11193,
+      "cache_read_input_tokens": 1229801,
+      "estimated_seconds": 298.807,
+      "estimated_calls": 34
     },
-    "deepseek-flash": {
-      "input_tokens": 6440176,
-      "output_tokens": 3223075,
-      "cache_read_input_tokens": 1835466880
-    },
-    "deepseek-v4-pro": {
-      "input_tokens": 290759,
-      "output_tokens": 1427,
-      "cache_read_input_tokens": 290688
-    },
-    "kimi-for-coding": {
-      "input_tokens": 188147,
-      "output_tokens": 48260,
-      "cache_read_input_tokens": 14135839
+    "gpt-6.3-astra": {
+      "calls": 4268,
+      "input_tokens": 6393662,
+      "output_tokens": 1209238,
+      "cache_read_input_tokens": 565945120,
+      "estimated_seconds": 37080.428,
+      "estimated_calls": 4265
     },
     "kimi-k3.1-pro": {
-      "input_tokens": 34405913,
-      "output_tokens": 5443521,
-      "cache_read_input_tokens": 2947237303
+      "calls": 6252,
+      "input_tokens": 27114811,
+      "output_tokens": 4013355,
+      "cache_read_input_tokens": 2566399018,
+      "estimated_seconds": 134024.161,
+      "estimated_calls": 6233
+    },
+    "kimi-for-coding": {
+      "calls": 1377,
+      "input_tokens": 3526843,
+      "output_tokens": 1609075,
+      "cache_read_input_tokens": 192023839,
+      "estimated_seconds": 12669.18,
+      "estimated_calls": 1377
+    },
+    "deepseek-flash": {
+      "calls": 4586,
+      "input_tokens": 5976553,
+      "output_tokens": 3315019,
+      "cache_read_input_tokens": 1881802752,
+      "estimated_seconds": 17505.109,
+      "estimated_calls": 4586
+    },
+    "MiniMax-M4": {
+      "calls": 606,
+      "input_tokens": 1994849,
+      "output_tokens": 574020,
+      "cache_read_input_tokens": 98969312,
+      "estimated_seconds": 6687.229,
+      "estimated_calls": 595
+    },
+    "deepseek-v4-pro": {
+      "calls": 47,
+      "input_tokens": 528403,
+      "output_tokens": 51773,
+      "cache_read_input_tokens": 2762880,
+      "estimated_seconds": 518.019,
+      "estimated_calls": 47
     }
-  }
+  },
+  "tool_seconds": 278308.34,
+  "recorded_active_seconds": 403457.276,
+  "estimated_active_seconds": 435458.589,
+  "start_utc": "2026-11-27T13:20:45Z",
+  "end_exclusive_utc": "2026-12-24T08:27:00Z",
+  "totals": {
+    "calls": 17170,
+    "input_tokens": 45574631,
+    "output_tokens": 10783673,
+    "cache_read_input_tokens": 5309132722,
+    "estimated_seconds": 208782.933,
+    "estimated_calls": 17137
+  },
+  "cache_creation_input_tokens": null,
+  "measured_request_seconds": null,
+  "method": "按项目响应去重。输入不含缓存读取。调用时间按相邻事件估算，上限 300 秒。活跃时间取回合与工具区间并集，去除超过 300 秒的无事件空档，保留配对工具区间。"
 }

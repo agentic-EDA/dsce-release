@@ -94,10 +94,11 @@ flowchart LR
 
 ## 复测
 
-`SHORT`、`RUNTIME`、`EDGES` 分别指向短帧、整帧和边界向量目录，包含像素和 C Model 码流。`OUT` 为新目录。`R6_ROOT` 指向 [R6 来源版本](https://github.com/agentic-EDA/chronon_dsce/tree/eca3922)。默认脚本启用新结构，四带配置每个水平位置有 10 个共享槽，其他配置保留固定行槽。设置 `DSCE_RUNTIME_PACKED=0` 可恢复上一版。单独设置 `DSCE_POOL_SLOTS=0` 关闭共享，`DSCE_DENSE_ORIG=0` 分开存原图两行，`DSCE_PACK_CHROMA=0` 分开存色度高位。
+`SHORT`、`RUNTIME`、`EDGES` 分别指向短帧、整帧和边界向量目录，包含像素和 C Model 码流。`OUT` 为新目录。`R6_ROOT` 指向 [R6 来源版本](https://github.com/agentic-EDA/chronon_dsce/tree/eca3922)。复测本页使用 `DSCE_RUNTIME_FAST=0` 关闭[后续的组调度优化](tri.md)，四带配置每个水平位置有 10 个共享槽，其他配置保留固定行槽。设置 `DSCE_RUNTIME_PACKED=0` 可恢复上一版。单独设置 `DSCE_POOL_SLOTS=0` 关闭共享，`DSCE_DENSE_ORIG=0` 分开存原图两行，`DSCE_PACK_CHROMA=0` 分开存色度高位。
 
 ```bash
 mkdir -p "$OUT"
+export DSCE_RUNTIME_FAST=0
 export DSCE_R6_MODEL="$R6_ROOT/rtl/dsce_sram_256x8_1rw.sv"
 python3 tests/runtime/prove_chroma.py
 bash tests/window/feedback.sh "$SHORT" packed

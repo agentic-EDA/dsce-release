@@ -1,0 +1,14 @@
+variant,module,cells,area_um2
+packed,ich,97158,127413.468000
+packed,block_prediction,12517,18258.240000
+packed,mode_commit,63761,85903.104000
+packed,slice_ctrl,12982,19003.306000
+packed,pixel_frontend,68598,136474.758000
+packed,line_store,74097,147491.946000
+swift,ich,83768,110665.044000
+swift,block_prediction,12272,17737.412000
+swift,mode_commit,63694,84616.462000
+swift,slice_ctrl,13711,19873.924000
+swift,pixel_frontend,68742,136663.086000
+swift,line_store,73960,147406.826000
+lead,ich,85683,111656.426000

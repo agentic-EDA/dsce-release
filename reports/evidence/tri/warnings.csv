@@ -1,0 +1,13 @@
+variant,workers,category,count
+packed,1,MULTIDRIVEN,3
+packed,1,WIDTHEXPAND,33
+packed,1,WIDTHTRUNC,45
+swift,1,MULTIDRIVEN,3
+swift,1,WIDTHEXPAND,33
+swift,1,WIDTHTRUNC,45
+packed,3,MULTIDRIVEN,3
+packed,3,WIDTHEXPAND,33
+packed,3,WIDTHTRUNC,45
+lead,3,MULTIDRIVEN,3
+lead,3,WIDTHEXPAND,33
+lead,3,WIDTHTRUNC,45

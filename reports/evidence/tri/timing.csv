@@ -1,0 +1,14 @@
+variant,module,setup_ns,setup_tns_ns,hold_ns,hold_tns_ns,reg2reg_ns,electrical_violations,unconstrained
+packed,ich,-0.49,-35.48,0.09,0.0,0.607412,6,0
+packed,block_prediction,-0.31,-5.23,0.1,0.0,-0.010555,0,0
+packed,mode_commit,-3.34,-440.3,0.09,0.0,0.671935,51,0
+packed,slice_ctrl,0.62,0.0,0.1,0.0,2.202826,304,0
+packed,pixel_frontend,-1.59,-41.45,0.09,0.0,1.912751,1,0
+packed,line_store,-0.99,-14.0,0.09,0.0,2.347679,3,0
+swift,ich,-0.86,-34.74,0.1,0.0,0.777309,3,0
+swift,block_prediction,-0.28,-4.8,0.09,0.0,2.300584,1,0
+swift,mode_commit,-3.14,-462.94,0.09,0.0,0.732246,47,0
+swift,slice_ctrl,0.55,0.0,0.1,0.0,2.107426,337,0
+swift,pixel_frontend,-1.76,-44.46,0.09,0.0,1.900401,0,0
+swift,line_store,-0.68,-11.9,0.09,0.0,2.120761,11,0
+lead,ich,-0.87,-42.6,0.09,0.0,0.704853,8,0

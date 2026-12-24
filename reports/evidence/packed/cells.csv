@@ -1,0 +1,11 @@
+variant,module,copies,blackbox_pairs,macros,cells,area_um2
+rows,adapter,1,12,540,14306,19761.406000
+rows,pixel_frontend_0,12,0,12,3136,4769.114000
+rows,pixel_frontend_1,12,0,12,3138,4771.242000
+rows,line_store_0,12,0,15,775,1149.386000
+rows,line_store_1,12,0,15,778,1156.568000
+packed,adapter,1,12,270,14507,20870.094000
+packed,pixel_frontend_0,12,0,9,3078,4693.836000
+packed,pixel_frontend_1,12,0,9,3078,4711.126000
+packed,line_store_0,12,0,10,1017,1447.306000
+packed,line_store_1,12,0,10,1030,1468.320000

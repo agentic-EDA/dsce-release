@@ -1,0 +1,13 @@
+variant,workers,category,count
+history,1,MULTIDRIVEN,3
+history,1,WIDTHEXPAND,33
+history,1,WIDTHTRUNC,45
+packed,1,MULTIDRIVEN,3
+packed,1,WIDTHEXPAND,33
+packed,1,WIDTHTRUNC,45
+history,4,MULTIDRIVEN,3
+history,4,WIDTHEXPAND,33
+history,4,WIDTHTRUNC,45
+packed,4,MULTIDRIVEN,3
+packed,4,WIDTHEXPAND,33
+packed,4,WIDTHTRUNC,45

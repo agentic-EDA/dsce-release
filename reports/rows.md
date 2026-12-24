@@ -1,5 +1,7 @@
 # 逐行送入像素，用单端口存储器保存原图和重建行
 
+本文记录固定行槽版本。默认运行时脚本的存储组织和面积见[共享行槽与高位打包](packed.md)。
+
 一帧 FHD 分成 6 列、135 个八行带。[上一版](feedback.md)为每个切片对保存两整带输入和一整带输出。以四带并行为例，十二个切片对仅在适配层就占用 420 KiB。把输入分配单位缩到一行，再从引擎直接选取输出，可以把这一项降到 **112.5 KiB**。各切片内部也去除了重复的重建行副本。
 
 ## FHD 下的容量与帧周期
@@ -116,6 +118,7 @@ Yosys 0.68+118 与 slang 展开运行时顶层，在 `memory_collect` 后检查[
 
 ```bash
 mkdir -p "$OUT"
+export DSCE_RUNTIME_PACKED=0
 export DSCE_R6_MODEL="$R6_ROOT/rtl/dsce_sram_256x8_1rw.sv"
 bash tests/window/feedback.sh "$SHORT" compact
 python3 tests/window/collect_vector.py "$SHORT" "$OUT" compact

@@ -1,0 +1,3 @@
+scope,cells,macros,setup_ns,setup_tns_ns,hold_ns,hold_tns_ns,reg_setup_ns,unconstrained,electrical,internal_W,switching_W,leakage_W,total_W
+pair_top,1446779,38,-1.114276,-11821.089844,0.081415,0.000000,-0.092936,64,319,6.011502e-01,2.123266e-01,4.698095e-02,8.604578e-01
+dsce_runtime,13029774,504,-1.269331,-270819.843750,0.081415,0.000000,,0,2903,,,,

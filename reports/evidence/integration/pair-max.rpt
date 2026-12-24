@@ -1,0 +1,56 @@
+Startpoint: rst_n (input port clocked by clk)
+Endpoint: dut/channel_057/_2108_
+          (rising edge-triggered flip-flop clocked by clk)
+Path Group: clk
+Path Type: max
+
+      Delay        Time   Description
+-----------------------------------------------------------------
+   0.000000    0.000000   clock clk (rise edge)
+   0.000000    0.000000   clock network delay (ideal)
+   2.000000    2.000000 ^ input external delay
+   1.450336    3.450336 ^ rst_n (in)
+   0.129150    3.579486 ^ dut/slice_output_c0_i0/_2533_/ZN (AND2_X1)
+   0.027134    3.606620 v dut/slice_output_c0_i0/_2566_/ZN (OAI21_X1)
+   0.082490    3.689109 ^ dut/slice_output_c0_i0/_2567_/ZN (NOR3_X1)
+   0.013990    3.703099 v dut/slice_output_c0_i0/_2572_/ZN (NOR2_X1)
+   0.044640    3.747740 ^ dut/slice_output_c0_i0/_2573_/ZN (OAI21_X1)
+   0.024489    3.772229 v dut/slice_output_c0_i0/_2575_/ZN (AOI21_X1)
+   0.075814    3.848043 ^ dut/slice_output_c0_i0/_2576_/ZN (OAI21_X1)
+   0.057367    3.905410 v dut/slice_output_c0_i0/_2577_/ZN (NAND4_X1)
+   0.149658    4.055068 ^ dut/slice_output_c0_i0/_2578_/ZN (NOR4_X1)
+   0.047515    4.102583 v dut/slice_output_c0_i0/_2579_/ZN (NAND4_X1)
+   0.057109    4.159692 ^ dut/slice_output_c0_i0/_2580_/ZN (NOR2_X1)
+   0.031964    4.191657 v dut/slice_output_c0_i0/_2581_/ZN (NAND3_X1)
+   0.051890    4.243547 ^ dut/slice_output_c0_i0/_2582_/ZN (NOR2_X1)
+   0.031763    4.275311 v dut/slice_output_c0_i0/_2583_/ZN (NAND3_X1)
+   0.069773    4.345084 ^ dut/slice_output_c0_i0/_2584_/ZN (NOR2_X1)
+   0.075937    4.421020 ^ dut/slice_output_c0_i0/_2585_/ZN (AND4_X1)
+   0.029659    4.450679 v dut/slice_output_c0_i0/_2586_/ZN (NAND3_X1)
+   0.056301    4.506980 ^ dut/slice_output_c0_i0/_2587_/ZN (NOR2_X1)
+   0.075266    4.582246 ^ dut/slice_output_c0_i0/_2588_/ZN (AND4_X1)
+   0.025015    4.607261 v dut/slice_output_c0_i0/_2589_/ZN (NAND3_X1)
+   0.045706    4.652967 ^ dut/slice_output_c0_i0/_2590_/Z (XOR2_X1)
+   0.055919    4.708886 ^ dut/slice_output_c0_i0/_2625_/ZN (AND4_X1)
+   0.037819    4.746705 ^ dut/slice_output_c0_i0/_2626_/Z (BUF_X1)
+   0.022715    4.769420 v dut/slice_output_c0_i0/_2770_/ZN (AOI21_X1)
+   0.122671    4.892090 ^ dut/slice_output_c0_i0/_2771_/ZN (NOR3_X1)
+   0.070272    4.962363 ^ dut/slice_output_c0_i0/_2778_/Z (BUF_X1)
+   0.020032    4.982395 v dut/slice_output_c0_i0/_2863_/ZN (AOI21_X1)
+   0.043938    5.026333 ^ dut/slice_output_c0_i0/_2865_/ZN (AOI21_X1)
+   0.036996    5.063329 ^ dut/channel_057/_1810_/Z (MUX2_X1)
+   0.020208    5.083537 ^ dut/channel_057/_1811_/Z (BUF_X1)
+   0.000000    5.083537 ^ dut/channel_057/_2108_/D (DFF_X1)
+               5.083537   data arrival time
+
+   4.000000    4.000000   clock clk (rise edge)
+   0.000000    4.000000   clock network delay (ideal)
+   0.000000    4.000000   clock reconvergence pessimism
+               4.000000 ^ dut/channel_057/_2108_/CK (DFF_X1)
+  -0.030739    3.969261   library setup time
+               3.969261   data required time
+-----------------------------------------------------------------
+               3.969261   data required time
+              -5.083537   data arrival time
+-----------------------------------------------------------------
+              -1.114276   slack (VIOLATED)

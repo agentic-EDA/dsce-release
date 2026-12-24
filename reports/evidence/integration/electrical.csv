@@ -1,0 +1,5 @@
+scope,check,violations,pin,limit,actual,slack
+pair_top,slew,201,,,,
+pair_top,capacitance,118,,,,
+dsce_runtime,slew,1811,_15631_/Z,0.20,1.38,-1.18
+dsce_runtime,capacitance,1092,_15631_/Z,60.65,603.57,-542.92

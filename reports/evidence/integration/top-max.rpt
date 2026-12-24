@@ -1,0 +1,60 @@
+Startpoint: rst_n (input port clocked by clk)
+Endpoint: workers[0].stripes[0].engine/dut/channel_057/_2108_
+          (rising edge-triggered flip-flop clocked by clk)
+Path Group: clk
+Path Type: max
+
+      Delay        Time   Description
+-----------------------------------------------------------------
+   0.000000    0.000000   clock clk (rise edge)
+   0.000000    0.000000   clock network delay (ideal)
+   2.000000    2.000000 ^ input external delay
+   0.002687    2.002687 ^ rst_n (in)
+   0.052742    2.055429 ^ _08657_/Z (BUF_X1)
+   0.049196    2.104625 ^ _15177_/Z (BUF_X1)
+   0.033673    2.138298 ^ _15630_/ZN (AND2_X1)
+   1.467068    3.605366 ^ _15631_/Z (BUF_X1)
+   0.129172    3.734538 ^ workers[0].stripes[0].engine/dut/slice_output_c0_i0/_2533_/ZN (AND2_X1)
+   0.027136    3.761674 v workers[0].stripes[0].engine/dut/slice_output_c0_i0/_2566_/ZN (OAI21_X1)
+   0.082490    3.844164 ^ workers[0].stripes[0].engine/dut/slice_output_c0_i0/_2567_/ZN (NOR3_X1)
+   0.013990    3.858153 v workers[0].stripes[0].engine/dut/slice_output_c0_i0/_2572_/ZN (NOR2_X1)
+   0.044640    3.902794 ^ workers[0].stripes[0].engine/dut/slice_output_c0_i0/_2573_/ZN (OAI21_X1)
+   0.024489    3.927283 v workers[0].stripes[0].engine/dut/slice_output_c0_i0/_2575_/ZN (AOI21_X1)
+   0.075814    4.003098 ^ workers[0].stripes[0].engine/dut/slice_output_c0_i0/_2576_/ZN (OAI21_X1)
+   0.057367    4.060464 v workers[0].stripes[0].engine/dut/slice_output_c0_i0/_2577_/ZN (NAND4_X1)
+   0.149658    4.210122 ^ workers[0].stripes[0].engine/dut/slice_output_c0_i0/_2578_/ZN (NOR4_X1)
+   0.047515    4.257637 v workers[0].stripes[0].engine/dut/slice_output_c0_i0/_2579_/ZN (NAND4_X1)
+   0.057109    4.314746 ^ workers[0].stripes[0].engine/dut/slice_output_c0_i0/_2580_/ZN (NOR2_X1)
+   0.031964    4.346711 v workers[0].stripes[0].engine/dut/slice_output_c0_i0/_2581_/ZN (NAND3_X1)
+   0.051890    4.398601 ^ workers[0].stripes[0].engine/dut/slice_output_c0_i0/_2582_/ZN (NOR2_X1)
+   0.031763    4.430365 v workers[0].stripes[0].engine/dut/slice_output_c0_i0/_2583_/ZN (NAND3_X1)
+   0.069773    4.500138 ^ workers[0].stripes[0].engine/dut/slice_output_c0_i0/_2584_/ZN (NOR2_X1)
+   0.075937    4.576074 ^ workers[0].stripes[0].engine/dut/slice_output_c0_i0/_2585_/ZN (AND4_X1)
+   0.029659    4.605734 v workers[0].stripes[0].engine/dut/slice_output_c0_i0/_2586_/ZN (NAND3_X1)
+   0.056301    4.662035 ^ workers[0].stripes[0].engine/dut/slice_output_c0_i0/_2587_/ZN (NOR2_X1)
+   0.075266    4.737300 ^ workers[0].stripes[0].engine/dut/slice_output_c0_i0/_2588_/ZN (AND4_X1)
+   0.025015    4.762315 v workers[0].stripes[0].engine/dut/slice_output_c0_i0/_2589_/ZN (NAND3_X1)
+   0.045706    4.808021 ^ workers[0].stripes[0].engine/dut/slice_output_c0_i0/_2590_/Z (XOR2_X1)
+   0.055919    4.863940 ^ workers[0].stripes[0].engine/dut/slice_output_c0_i0/_2625_/ZN (AND4_X1)
+   0.037819    4.901759 ^ workers[0].stripes[0].engine/dut/slice_output_c0_i0/_2626_/Z (BUF_X1)
+   0.022715    4.924474 v workers[0].stripes[0].engine/dut/slice_output_c0_i0/_2770_/ZN (AOI21_X1)
+   0.122671    5.047145 ^ workers[0].stripes[0].engine/dut/slice_output_c0_i0/_2771_/ZN (NOR3_X1)
+   0.070272    5.117417 ^ workers[0].stripes[0].engine/dut/slice_output_c0_i0/_2778_/Z (BUF_X1)
+   0.020032    5.137450 v workers[0].stripes[0].engine/dut/slice_output_c0_i0/_2863_/ZN (AOI21_X1)
+   0.043938    5.181387 ^ workers[0].stripes[0].engine/dut/slice_output_c0_i0/_2865_/ZN (AOI21_X1)
+   0.036996    5.218384 ^ workers[0].stripes[0].engine/dut/channel_057/_1810_/Z (MUX2_X1)
+   0.020208    5.238592 ^ workers[0].stripes[0].engine/dut/channel_057/_1811_/Z (BUF_X1)
+   0.000000    5.238592 ^ workers[0].stripes[0].engine/dut/channel_057/_2108_/D (DFF_X1)
+               5.238592   data arrival time
+
+   4.000000    4.000000   clock clk (rise edge)
+   0.000000    4.000000   clock network delay (ideal)
+   0.000000    4.000000   clock reconvergence pessimism
+               4.000000 ^ workers[0].stripes[0].engine/dut/channel_057/_2108_/CK (DFF_X1)
+  -0.030739    3.969261   library setup time
+               3.969261   data required time
+-----------------------------------------------------------------
+               3.969261   data required time
+              -5.238592   data arrival time
+-----------------------------------------------------------------
+              -1.269331   slack (VIOLATED)

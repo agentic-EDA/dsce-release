@@ -14,6 +14,7 @@ done
 windows=()
 rgb24_default=0
 row_default=0
+packed_default=0
 if [[ ${DSCE_RUNTIME_WINDOWS:-1} == 1 ]]; then
     windows=(-DDSCE_ICH_WINDOW -DDSCE_FLAT_WINDOW)
     if [[ ${DSCE_RUNTIME_SCHEDULE:-1} == 1 ]]; then
@@ -37,7 +38,12 @@ if [[ ${DSCE_RUNTIME_WINDOWS:-1} == 1 ]]; then
                                             windows+=(-DDSCE_ICH_QUEUE -DDSCE_COMMIT_QUEUE -DDSCE_RC_QUEUE)
                                             if [[ ${DSCE_RUNTIME_COMPACT:-1} == 1 ]]; then
                                                 windows+=(-DDSCE_LOCAL_RECON -DDSCE_FLAT_BURST -DDSCE_SHARED_ORIG)
-                                                if [[ ${DSCE_RUNTIME_HISTORY:-1} == 1 ]]; then windows+=(-DDSCE_ROW_HISTORY); fi
+                                                if [[ ${DSCE_RUNTIME_HISTORY:-1} == 1 ]]; then
+                                                    windows+=(-DDSCE_ROW_HISTORY)
+                                                    packed_default=${DSCE_RUNTIME_PACKED:-1}
+                                                    if [[ ${DSCE_PACK_CHROMA:-$packed_default} == 1 ]]; then windows+=(-DDSCE_PACK_CHROMA); fi
+                                                fi
+                                                if [[ ${DSCE_DENSE_ORIG:-$packed_default} == 1 ]]; then windows+=(-DDSCE_DENSE_ORIG); fi
                                                 row_default=1
                                             fi
                                         fi
@@ -64,6 +70,16 @@ if [[ ${DSCE_RUNTIME_RGB24:-$rgb24_default} == 1 ]]; then
         1|2|3|4) windows+=("-DDSCE_BAND_WORKERS=$workers")
             if [[ ${DSCE_RUNTIME_ROWS:-$row_default} == 1 ]]; then
                 windows+=(-DDSCE_ROW_STREAM)
+                pool=0
+                if [[ $workers == 4 && $packed_default == 1 && ${DSCE_ROW_PREFETCH:-1} == 1 ]]; then
+                    pool=10
+                fi
+                pool=${DSCE_POOL_SLOTS:-$pool}
+                case "$pool" in
+                    0) ;;
+                    [1-9]|1[0-9]|20) windows+=("-DDSCE_INPUT_POOL=$pool");;
+                    *) echo "DSCE_POOL_SLOTS must be 0..20" >&2; exit 2;;
+                esac
                 if [[ ${DSCE_ROW_PREFETCH:-1} == 1 ]]; then windows+=(-DDSCE_ROW_PREFETCH); fi
             fi;;
         *) echo "DSCE_RUNTIME_WORKERS must be 0..4" >&2; exit 2;;
@@ -82,8 +98,10 @@ rtl=("${windows[@]}" -DDSCE_BAND_STREAM -DDSCE_COMPACT_LINE_STORE -DDSCE_COMPACT
      "${sources[@]}" rtl/direct_leaves.sv "$r/user/dsce_frame_synth_top.sv" "$r/user/dsce_runtime.sv")
 if [[ ${1:-} == --r6 ]]; then
     : "${DSCE_R6_MODEL:?provide the 256x8 SRAM model}"
+    post=""
+    if [[ -n ${2:-} ]]; then post="; script $2"; fi
     yosys -Q -m slang -p "read_slang --keep-hierarchy --no-proc --top dsce_runtime ${rtl[*]};
-        select -write $v/macros.txt t:dsce_sram_256x8_1rw*"
+        select -write $v/macros.txt t:dsce_sram_256x8_1rw*$post"
     exit
 fi
 if [[ ${1:-} == --memory ]]; then

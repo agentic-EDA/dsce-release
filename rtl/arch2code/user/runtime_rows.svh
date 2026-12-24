@@ -45,6 +45,9 @@ always_ff @(posedge clk) begin
     end
 end
 
+`ifdef DSCE_INPUT_POOL
+`include "../user/runtime_pool.svh"
+`endif
 for (genvar s=0; s<WORKERS; ++s) begin : workers
     wire [2:0] finished, errors, space, available, fetching;
     wire [63:0] words_out [0:2];
@@ -77,6 +80,17 @@ for (genvar s=0; s<WORKERS; ++s) begin : workers
         wire [15:0] stripe_width = width - 16'(p*640);
         wire [9:0] next_col = buffered ? pos+1'b1 : pos;
         wire [9:0] clipped = 16'(next_col)<stripe_width ? next_col : 10'(stripe_width-1);
+`ifdef DSCE_INPUT_POOL
+        assign pool_y[s][p] = y;
+        assign pool_col[s][p] = clipped;
+        assign pool_release[s][p] = row_end && !padding;
+        wire [23:0] pixel = pool_pixel[s][p];
+        wire fetch = run && feeding && !padding && pool_ready[s][p] &&
+                     (!buffered || (consumed && pos!=639));
+        assign pool_request[s][p] = fetch;
+        assign space[p] = pool_space[p];
+        wire is_last = pool_last[s][p];
+`else
         localparam int INDEX_BITS = ROWS == 1 ? 1 : $clog2(ROWS);
         // A band always starts at slot zero. Each slot is reused
         // at most once before the next band in a multi-worker setup.
@@ -92,10 +106,7 @@ for (genvar s=0; s<WORKERS; ++s) begin : workers
         wire [23:0] pixel = q[read_slot];
         wire fetch = run && feeding && !padding && full[read_slot] &&
                      (!buffered || (consumed && pos!=639));
-        assign fetching[p] = fetch;
         assign space[p] = !full[write_slot];
-        assign finished[p] = !active || done;
-        assign errors[p] = error_flag;
 
         for (genvar b=0; b<ROWS; ++b) begin : banks
             wire wr = store && write_slot==b;
@@ -128,6 +139,11 @@ for (genvar s=0; s<WORKERS; ++s) begin : workers
             end
 `endif
         end
+        wire is_last = final_row[read_slot];
+`endif
+        assign fetching[p] = fetch;
+        assign finished[p] = !active || done;
+        assign errors[p] = error_flag;
         always_comb begin
             sample = '0;
             case (part)
@@ -176,7 +192,7 @@ for (genvar s=0; s<WORKERS; ++s) begin : workers
                         else begin
                             pos <= 0;
                             buffered <= 0;
-                            if (final_row[read_slot]) padding <= 1;
+                            if (is_last) padding <= 1;
                             if (y==7) feeding <= 0;
                             else y <= y+1'b1;
                         end

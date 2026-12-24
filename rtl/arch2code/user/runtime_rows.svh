@@ -17,7 +17,7 @@ logic [10:0] wr_x, wr_y;
 wire [WORKERS-1:0] writable, readable, drained, failed, read_active;
 wire [63:0] band_word [0:WORKERS-1];
 wire [2:0] active_pairs = {columns>4,columns>2,1'b1};
-wire configure = config_vld && config_rdy;
+wire configure = rst_n && config_vld && config_rdy;
 wire running = state == HEADER || state == LOAD || state == DRAIN || state == ENCODE;
 wire [1:0] wr_pair = wr_x < 640 ? 0 : wr_x < 1280 ? 1 : 2;
 wire [9:0] wr_col = 10'(wr_x - 11'(wr_pair)*11'd640);
@@ -25,8 +25,8 @@ wire end_row = 16'(wr_x)+1 == width;
 wire end_frame = 16'(wr_y)+1 == height;
 wire retire = state == ENCODE && drained[consumer];
 wire [63:0] drain_word = band_word[consumer];
-assign pixel_rdy = rst_n && running && 16'(wr_y)<height && writable[producer];
-wire push = pixel_vld && pixel_rdy;
+assign pixel_rdy = running && 16'(wr_y)<height && writable[producer];
+wire push = rst_n && pixel_vld && pixel_rdy;
 always_ff @(posedge clk) begin
     if (!rst_n || configure) begin
         producer <= 0;

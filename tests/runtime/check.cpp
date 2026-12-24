@@ -28,6 +28,7 @@ int main(int argc, char** argv) {
     auto tick = [&]() { ++now; d.clk=1; d.eval(); d.clk=0; d.eval(); };
     d.clk=0; d.rst_n=0; d.config_vld=0; d.pixel_vld=0; d.status_rdy=0; d.dsc_rdy=0;
     d.eval(); tick(); tick(); d.rst_n=1;
+    const bool sync_probe=std::getenv("DSCE_SYNC_RESET_CHECK")!=nullptr;
     auto configure = [&](int w,int h) {
         d.config_data=(h<<16)|w; d.config_id=0; d.config_vld=1; d.eval();
         check(d.config_rdy, "configuration blocked"); tick(); d.config_vld=0;
@@ -35,7 +36,19 @@ int main(int argc, char** argv) {
     };
     configure(1921,1080); tick();
     check(d.status_vld && d.status_error && !d.dsc_vld && !d.pixel_rdy, "bad dimensions accepted");
-    d.status_rdy=1; tick(); d.status_rdy=0;
+    if (sync_probe) {
+        // A pending error may remain visible up to the synchronous reset edge.
+        d.rst_n=0; d.status_rdy=1; d.eval();
+        check(d.status_vld && d.status_error,"combinational status reset");
+        tick();
+        check(!d.status_vld && !d.status_error && d.config_rdy && !d.pixel_rdy && !d.dsc_vld,
+              "reset did not clear status");
+        d.status_rdy=0; d.config_vld=1; tick();
+        check(d.config_rdy && !d.status_vld,"accepted configuration in reset");
+        d.config_vld=0; d.rst_n=1;
+    } else {
+        d.status_rdy=1; tick(); d.status_rdy=0;
+    }
     const std::filesystem::path root(argv[1]);
     for (int arg=2; arg<argc; arg++) {
         std::string id(argv[arg]), magic;
@@ -100,7 +113,15 @@ int main(int argc, char** argv) {
             if (held) ++pauses;
             if (interrupt && pauses==16) {
                 check(held && !d.status_vld,"expected stalled stream");
-                d.rst_n=0; d.pixel_vld=0; tick(); tick();
+                d.rst_n=0;
+                if (sync_probe) {
+                    bool ready = d.pixel_rdy;
+                    d.pixel_vld=1; d.dsc_rdy=1; d.eval();
+                    check(d.dsc_vld && d.pixel_rdy==ready,"combinational stream reset");
+                } else d.pixel_vld=0;
+                tick();
+                check(!d.status_vld && !d.dsc_vld && !d.pixel_rdy,"stale transfer after reset edge");
+                d.pixel_vld=0; d.dsc_rdy=0; tick();
                 d.rst_n=1; d.eval();
                 check(!d.status_vld && !d.dsc_vld && d.config_rdy,"stale frame after reset");
                 std::cout<<"RESET "<<id<<" partial="<<pos<<" held="<<pauses<<std::endl;

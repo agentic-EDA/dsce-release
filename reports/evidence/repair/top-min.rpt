@@ -1,0 +1,28 @@
+Startpoint: workers[0].stripes[0].engine/dut/channel_053/_2311_
+            (rising edge-triggered flip-flop clocked by clk)
+Endpoint: workers[0].stripes[0].engine/dut/rate_control_c0_i0/_50201_
+          (rising edge-triggered flip-flop clocked by clk)
+Path Group: clk
+Path Type: min
+
+      Delay        Time   Description
+-----------------------------------------------------------------
+   0.000000    0.000000   clock clk (rise edge)
+   0.000000    0.000000   clock network delay (ideal)
+   0.000000    0.000000 ^ workers[0].stripes[0].engine/dut/channel_053/_2311_/CK (DFF_X1)
+   0.074143    0.074143 ^ workers[0].stripes[0].engine/dut/channel_053/_2311_/QN (DFF_X1)
+   0.008883    0.083026 v workers[0].stripes[0].engine/dut/rate_control_c0_i0/_47022_/ZN (NOR2_X1)
+   0.000000    0.083026 v workers[0].stripes[0].engine/dut/rate_control_c0_i0/_50201_/D (DFF_X1)
+               0.083026   data arrival time
+
+   0.000000    0.000000   clock clk (rise edge)
+   0.000000    0.000000   clock network delay (ideal)
+   0.000000    0.000000   clock reconvergence pessimism
+               0.000000 ^ workers[0].stripes[0].engine/dut/rate_control_c0_i0/_50201_/CK (DFF_X1)
+   0.001611    0.001611   library hold time
+               0.001611   data required time
+-----------------------------------------------------------------
+               0.001611   data required time
+              -0.083026   data arrival time
+-----------------------------------------------------------------
+               0.081415   slack (MET)

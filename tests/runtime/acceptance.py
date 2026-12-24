@@ -12,8 +12,8 @@ FIELDS = ("run size frame cycles finish interval bytes beats input_stalls "
           "longest_input_stall output_stalls peak_pixels host_seconds").split()
 
 
-def extract(root):
-    for name, sizes in RUNS.items():
+def extract(root, runs=RUNS):
+    for name, sizes in runs.items():
         lines = (root/(name+".log")).read_text().splitlines()
         assert [s.split()[1] for s in lines if s.startswith("PASS ")] == sizes
         if name == "reset":
@@ -29,9 +29,9 @@ def extract(root):
                 yield row
 
 
-def verify(rows):
-    assert len(rows) == sum(map(len, RUNS.values()))
-    for name, sizes in RUNS.items():
+def verify(rows, runs=RUNS):
+    assert len(rows) == sum(map(len, runs.values()))
+    for name, sizes in runs.items():
         frames = [row for row in rows if row["run"] == name]
         assert [r["size"] for r in frames] == sizes
         prev = 0

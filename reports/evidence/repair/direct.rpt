@@ -1,0 +1,111 @@
+Startpoint: rst_n (input port clocked by clk)
+Endpoint: status_vld (output port clocked by clk)
+Path Group: clk
+Path Type: max
+
+      Delay        Time   Description
+-----------------------------------------------------------------
+   0.000000    0.000000   clock clk (rise edge)
+   0.000000    0.000000   clock network delay (ideal)
+   2.000000    2.000000 ^ input external delay
+   0.002687    2.002687 ^ rst_n (in)
+   0.052742    2.055429 ^ _08657_/Z (BUF_X1)
+   0.015238    2.070668 v _13298_/ZN (INV_X1)
+   0.049914    2.120582 v _13299_/Z (BUF_X1)
+   0.171819    2.292401 ^ _15711_/ZN (NOR4_X2)
+   0.000000    2.292401 ^ status_vld (out)
+               2.292401   data arrival time
+
+   4.000000    4.000000   clock clk (rise edge)
+   0.000000    4.000000   clock network delay (ideal)
+   0.000000    4.000000   clock reconvergence pessimism
+  -2.000000    2.000000   output external delay
+               2.000000   data required time
+-----------------------------------------------------------------
+               2.000000   data required time
+              -2.292401   data arrival time
+-----------------------------------------------------------------
+              -0.292401   slack (VIOLATED)
+Startpoint: rst_n (input port clocked by clk)
+Endpoint: config_rdy (output port clocked by clk)
+Path Group: clk
+Path Type: max
+
+      Delay        Time   Description
+-----------------------------------------------------------------
+   0.000000    0.000000   clock clk (rise edge)
+   0.000000    0.000000   clock network delay (ideal)
+   2.000000    2.000000 ^ input external delay
+   0.002687    2.002687 ^ rst_n (in)
+   0.052742    2.055429 ^ _08657_/Z (BUF_X1)
+   0.015238    2.070668 v _13298_/ZN (INV_X1)
+   0.049914    2.120582 v _13299_/Z (BUF_X1)
+   0.120841    2.241423 ^ _15853_/ZN (NOR2_X1)
+   0.000000    2.241423 ^ config_rdy (out)
+               2.241423   data arrival time
+
+   4.000000    4.000000   clock clk (rise edge)
+   0.000000    4.000000   clock network delay (ideal)
+   0.000000    4.000000   clock reconvergence pessimism
+  -2.000000    2.000000   output external delay
+               2.000000   data required time
+-----------------------------------------------------------------
+               2.000000   data required time
+              -2.241423   data arrival time
+-----------------------------------------------------------------
+              -0.241423   slack (VIOLATED)
+Startpoint: rst_n (input port clocked by clk)
+Endpoint: dsc_vld (output port clocked by clk)
+Path Group: clk
+Path Type: max
+
+      Delay        Time   Description
+-----------------------------------------------------------------
+   0.000000    0.000000   clock clk (rise edge)
+   0.000000    0.000000   clock network delay (ideal)
+   2.000000    2.000000 ^ input external delay
+   0.002687    2.002687 ^ rst_n (in)
+   0.052742    2.055429 ^ _08657_/Z (BUF_X1)
+   0.015238    2.070668 v _13298_/ZN (INV_X1)
+   0.049914    2.120582 v _13299_/Z (BUF_X1)
+   0.120841    2.241423 ^ _15710_/ZN (NOR2_X1)
+   0.000000    2.241423 ^ dsc_vld (out)
+               2.241423   data arrival time
+
+   4.000000    4.000000   clock clk (rise edge)
+   0.000000    4.000000   clock network delay (ideal)
+   0.000000    4.000000   clock reconvergence pessimism
+  -2.000000    2.000000   output external delay
+               2.000000   data required time
+-----------------------------------------------------------------
+               2.000000   data required time
+              -2.241423   data arrival time
+-----------------------------------------------------------------
+              -0.241423   slack (VIOLATED)
+Startpoint: rst_n (input port clocked by clk)
+Endpoint: pixel_rdy (output port clocked by clk)
+Path Group: clk
+Path Type: max
+
+      Delay        Time   Description
+-----------------------------------------------------------------
+   0.000000    0.000000   clock clk (rise edge)
+   0.000000    0.000000   clock network delay (ideal)
+   2.000000    2.000000 ^ input external delay
+   0.002687    2.002687 ^ rst_n (in)
+   0.052742    2.055429 ^ _08657_/Z (BUF_X1)
+   0.038986    2.094415 v _08669_/ZN (OAI211_X1)
+   0.145387    2.239802 ^ _13249_/ZN (AOI21_X1)
+   0.000000    2.239802 ^ pixel_rdy (out)
+               2.239802   data arrival time
+
+   4.000000    4.000000   clock clk (rise edge)
+   0.000000    4.000000   clock network delay (ideal)
+   0.000000    4.000000   clock reconvergence pessimism
+  -2.000000    2.000000   output external delay
+               2.000000   data required time
+-----------------------------------------------------------------
+               2.000000   data required time
+              -2.239802   data arrival time
+-----------------------------------------------------------------
+              -0.239802   slack (VIOLATED)

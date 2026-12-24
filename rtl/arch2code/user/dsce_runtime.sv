@@ -105,14 +105,19 @@ function automatic logic [7:0] header_byte(input int i);
     endcase
 endfunction
 
+// The row scheduler uses synchronous reset. Both sides ignore transfers
+// on a reset edge. The registered state returns to IDLE on that edge,
+// allowing a configuration on the first edge after reset is released.
+`ifdef DSCE_ROW_STREAM
+assign config_rdy = state == IDLE;
+assign status_vld = state == DONE;
+assign dsc_vld = state == HEADER || (state == DRAIN && readable[consumer]);
+`else
 assign config_rdy = rst_n && state == IDLE;
 `ifndef DSCE_RGB24
 assign pixel_rdy = rst_n && state == LOAD;
 `endif
 assign status_vld = rst_n && state == DONE;
-`ifdef DSCE_ROW_STREAM
-assign dsc_vld = rst_n && (state == HEADER || (state == DRAIN && readable[consumer]));
-`else
 assign dsc_vld = rst_n && (state == HEADER || state == DRAIN);
 `endif
 assign dsc_last = state == DRAIN && last_band && row == 7 && col+1 == columns && word_x == 39;

@@ -1,0 +1,5 @@
+# ABC timing constraints for Nangate45 (G6 buffer/upsize flow).
+# NangateOpenCellLibrary_typical.lib uses 1 fF as its capacitance unit.
+# Keep this 20 fF output load identical to constraints/g6_10ns.sdc (0.02 pF).
+set_driving_cell BUF_X1
+set_load 20.0
